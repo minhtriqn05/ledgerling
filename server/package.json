@@ -1,7 +1,7 @@
 {
   "name": "ledgerling-server",
   "version": "1.0.0",
-  "description": "Ledgerling backend API",
+  "description": "Ledgerling backend API. Course project, ",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
