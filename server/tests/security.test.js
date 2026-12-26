@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import express from "express";
 import request from "supertest";
 import vm from "node:vm";
-import app, { createApp } from "../src/app.js";
-import { errorHandler } from "../src/middlewares/errorHandler.js";
+import { createApp } from "../src/app.ts";
+import { log } from "../src/core/log.ts";
+import { errorHandler } from "../src/core/http/errorHandler.ts";
 import { api, auth, registerUser } from "./helpers.js";
 
 describe("security headers (helmet)", () => {
@@ -71,8 +72,9 @@ describe("rate limit", () => {
   };
 
   it("is off in the tests, so the other test files can send as many requests as they need", async () => {
+    const unlimited = createApp();
     for (let i = 0; i < 25; i += 1) {
-      const res = await login(app);
+      const res = await login(unlimited);
       expect(res.status).toBe(401);
     }
   });
@@ -310,7 +312,7 @@ describe("error handler in production", () => {
   it("answers an unexpected error with a fixed message and no stack trace", async () => {
     const previous = process.env.NODE_ENV;
     process.env.NODE_ENV = "production";
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const errorLog = vi.spyOn(log, "error").mockImplementation(() => {});
     try {
       const app = express();
       app.get("/boom", () => {
@@ -326,10 +328,10 @@ describe("error handler in production", () => {
       expect(res.text).not.toContain("stack");
       expect(res.text).not.toMatch(/\bat .*\.js/);
       // The real error is still written to the server log
-      expect(log).toHaveBeenCalled();
+      expect(errorLog).toHaveBeenCalled();
     } finally {
       process.env.NODE_ENV = previous;
-      log.mockRestore();
+      errorLog.mockRestore();
     }
   });
 });

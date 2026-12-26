@@ -8,7 +8,8 @@ const WORKERS = Math.max(1, Math.min(availableParallelism() - 1, Math.floor(free
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["tests/**/*.test.js"],
+    // The tests of one module lie beside its code; tests/ has the ones about the whole API
+    include: ["src/**/*.test.js", "tests/**/*.test.js"],
     // One in-memory MongoDB for the whole run, and a database of its own on it for every test file
     globalSetup: ["tests/globalSetup.js"],
     // today.mjs moves the date when TEST_NOW is set (npm run test:dates)
@@ -21,17 +22,19 @@ export default defineConfig({
     // npm run test:coverage: which lines of src/ the tests run (report in coverage/, not committed)
     coverage: {
       provider: "v8",
-      include: ["src/**/*.js"],
+      include: ["src/**/*.ts"],
       reporter: ["text-summary", "json-summary", "html"],
       // npm run test:coverage fails below these (the CI runs it)
       thresholds: { lines: 80, branches: 80 },
     },
     // Tests never read .env, so they can never reach the Atlas database
     env: {
-      // src/app.js turns the rate limits off when NODE_ENV is "test"
+      // src/app.ts turns the rate limits off when NODE_ENV is "test"
       NODE_ENV: "test",
       JWT_SECRET: "test-secret",
       JWT_EXPIRES_IN: "1h",
+      // A test that is about the log listens to it (vi.spyOn(log, "error"))
+      LOG_LEVEL: "silent",
     },
   },
 });

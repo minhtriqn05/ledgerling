@@ -1,8 +1,10 @@
 import mongoose from "mongoose";
 import request from "supertest";
-import app from "../src/app.js";
+import { createApp } from "../src/app.ts";
 
-// Supertest sends requests straight to the Express app, without opening a port
+// Supertest sends requests straight to the Express app, without opening a port. Every answer is compared with the
+// documentation of its route (tests/setup.js).
+const app = createApp({ checkAnswers: true });
 export const api = () => request(app);
 
 let counter = 0;
