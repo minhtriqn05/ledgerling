@@ -27,12 +27,12 @@ commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](m
 | Documents and repository | `npm run docs:check`, `npm run repo:check`, `npm run test:scripts` | no problem found |
 | Clean code | `npm run lint`, `npm run quality` | no problem found |
 | Server lint | `cd server && npm run lint` | 0 warnings |
-| Server tests | `cd server && npm test` | <!-- facts:server.files -->45<!-- /facts --> files, **<!-- facts:server.tests -->794<!-- /facts --> passed** |
+| Server tests | `cd server && npm test` | <!-- facts:server.files -->61<!-- /facts --> files, **<!-- facts:server.tests -->794<!-- /facts --> passed** |
 | Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->95.2%<!-- /facts --> lines**, <!-- facts:server.branches -->90.9%<!-- /facts --> branches (fails below 80% lines or branches) |
 | Client lint | `cd client && npm run lint` | 0 warnings |
 | Client unit tests | `cd client && npm test` | <!-- facts:client.files -->186<!-- /facts --> files, **<!-- facts:client.tests -->1,557<!-- /facts --> passed** |
 | Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->82%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
-| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,178<!-- /facts --> keys each |
+| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,179<!-- /facts --> keys each |
 | Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->113<!-- /facts --> entries |
 | Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->274 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
 | Special days | `npm run test:dates` in both folders, in two time zones | every unit test green on 5 difficult days |
@@ -41,13 +41,14 @@ commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](m
 
 ## Server: Vitest + Supertest
 
-`server/tests/` holds <!-- facts:server.files -->45<!-- /facts --> files. One MongoDB in memory is started for the whole run (`tests/globalSetup.js`);
-`tests/setup.js` gives every file its own empty database in it and builds the unique indexes first, so duplicates are
-refused from the first test. Supertest sends real HTTP requests to the Express app, so the whole chain of middlewares
-runs.
+The tests of a feature stand beside its code (`server/src/modules/budgets/budgets.test.js`), those of the whole API in
+`server/tests/`: <!-- facts:server.files -->61<!-- /facts --> files. One MongoDB in memory, a replica set because every write is a transaction, is started for the
+whole run (`tests/globalSetup.js`); `tests/setup.js` gives every file its own empty database in it and builds the unique indexes
+first, so duplicates are refused from the first test. Supertest sends real HTTP requests to the Express app, so everything a
+request goes through runs, and every answer is compared with its documentation.
 
 Every endpoint is tested for **success, 400, 401, 404 for another user's data and 409** where it applies. Besides the
-files per resource (`transactions.test.js`, `budgets.test.js` ...) there are cross-cutting suites:
+files per feature there are cross-cutting suites:
 
 | File | What it proves |
 |------|----------------|
@@ -63,11 +64,17 @@ files per resource (`transactions.test.js`, `budgets.test.js` ...) there are cro
 | `upgrade.test.js` | An account made by an older version gets the new default categories once, in its language, and keeps every category, transaction and goal it had |
 | `vietnamTime.test.js` | Month borders at 00:00 +07:00, every page just after midnight on the 1st, the 7 days of the weekly summary. Short months and leap years are in `recurrence.test.js` |
 | `indexes.test.js` | The main queries use an index (`explain()`), never a collection scan |
+| `change.test.js` | A write is saved as a whole or not at all, and the writes of one user wait for each other |
+| `ledger.test.js` | Hundreds of random writes (fast-check): the kept sums always equal those made from nothing, and those of the old aggregations |
+| `onlyTheStore.test.js` | No file but `ledger/store.ts` writes transactions or transfers |
+| `idempotency.test.js`, `version.test.js`, `etag.test.js` | A repeated request saves nothing twice, an edit never overwrites a newer one, and nothing new answers 304 |
+| `events.test.js`, `jobs.test.js` | What a stopped server left behind is done by the next one |
+| `migrations.test.js` | A migration shows what it would do, does it once and is remembered |
 | `apiDocs.test.js` | Routes, Swagger, `docs/api-plan.md`, `docs/erd.md` and the client translations list the same endpoints, codes and fields |
 | `realtime.test.js` | Socket.IO events reach only the user's own devices; revoked tokens are disconnected |
 | `loginTiming.test.js` | A login with an unknown email takes as long as one with a wrong password |
 
-Run one file: `npx vitest run tests/budgets.test.js` (in `server/`).
+Run one file: `npx vitest run src/modules/budgets` (in `server/`). `npm run typecheck` looks for wrong types.
 
 ## Client: Vitest + React Testing Library
 
@@ -159,6 +166,9 @@ a sleeping API, going back to a page, the first dialog, saving, typing, scrollin
 commands of the Dashboard, and the memory after 80 page changes, compared with 40. What is timed runs five times (the save with
 a slow API three times) and the middle one counts; the rest is counted once. The results go to `study/perf/`, which git ignores. `--screens=phone --only=open,save --runs=3` measures a part, and `--from=<folder>` another
 copy of the project.
+
+`npm run perf:api` asks the API alone, with an account of 5,000 and one of 50,000 transactions: how long each question takes, one
+at a time and ten at once, and how much memory the server needs.
 
 The browser can be told to make its processor four times slower, but on some computers that brake makes the layout of a page 15
 times slower. So the brake is tried on a page of its own before every step and set to what really is about four times

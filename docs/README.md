@@ -21,5 +21,5 @@ read, run or change the code.
 | [assets/](assets/README.md) | Logo files and the social preview image of the repository |
 | [postman/](postman/ledgerling.postman_collection.json) | A Postman collection of the API |
 
-`api-plan.md` and `erd.md` are read by `server/tests/apiDocs.test.js`: when a route, an error code or a schema field
+`api-plan.md` and `erd.md` are read by `server/src/core/http/apiDocs.test.js`: when a route, an error code or a schema field
 changes without the docs, a test fails.

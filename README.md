@@ -262,7 +262,7 @@ dark theme.
 | Part | Technology |
 |------|------------|
 | **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules with design tokens, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
-| **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> REST API, JWT + bcryptjs, helmet, express-rate-limit, compression, swagger-jsdoc + swagger-ui-express |
+| **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> TypeScript run directly by Node.js, REST API, zod, JWT + bcryptjs, helmet, express-rate-limit, compression, pino, swagger-ui-express |
 | **Database** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Realtime** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) on the same server as the API |
 | **Testing** | ![Vitest](https://img.shields.io/badge/Vitest_5-6e9f18?logo=vitest&logoColor=white) ![Testing Library](https://img.shields.io/badge/Testing_Library-e33332?logo=testinglibrary&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2ead33?logo=playwright&logoColor=white) <br> Supertest, mongodb-memory-server, axe-core, ESLint |
@@ -283,7 +283,8 @@ flowchart LR
     Vercel["Vercel<br/>static build, SPA rewrite,<br/>security headers"]
     subgraph Render["Render (Node.js 24)"]
         MW["Express middlewares<br/>helmet, CORS, rate limit,<br/>JSON limit, operator filter"]
-        Layers["routes → validation →<br/>controllers → services → models"]
+        Layers["modules: routes + zod →<br/>services → models"]
+        Ledger["ledger<br/>the sums of every month"]
         Socket["Socket.IO<br/>data:changed, notification:new"]
         Docs["Swagger UI /api-docs"]
     end
@@ -292,22 +293,24 @@ flowchart LR
     Vercel -->|HTML, JS, CSS| App
     App -->|"HTTPS + Bearer JWT"| MW
     MW --> Layers
-    Layers -->|Mongoose| Atlas
+    Layers -->|"Mongoose, one transaction per write"| Atlas
+    Layers --> Ledger --> Atlas
     Layers -->|after each write| Socket
     Socket <-->|"WebSocket + JWT"| App
     App -.- SW
     App <-.-> IDB
 ```
 
-The server keeps one job per layer: a **route** declares the path, its Swagger comment and its validation middleware, a
-**controller** reads the request and writes the answer, a **service** holds the business logic and a **model** is the
-Mongoose schema. The client calls the API only through `client/src/api` (one small layer on `fetch` that adds the token and
+The server is written in TypeScript and cut by feature. In each one a **route** is written down as data (its path, the zod
+schemas of what comes in and goes out, its errors), a **service** holds the business logic and a **model** is the Mongoose
+schema; Swagger UI is made from the same routes. Every write is one MongoDB transaction, and the sums of each month are kept
+beside the transactions, so a page never adds up thousands of rows. The client calls the API only through `client/src/api` (one small layer on `fetch` that adds the token and
 turns the API's error codes into translated messages) and keeps every answer in `client/src/data`. The full walk of a request, why
 nothing has to be waited for, the real-time flow, offline mode and i18n are explained in [docs/architecture.md](docs/architecture.md).
 
 ### Data model
 
-The database has <!-- facts:collections -->11<!-- /facts --> collections; every document except a user belongs to one user through `userId`. Fields, indexes and the reasons
+The database has <!-- facts:collections -->17<!-- /facts --> collections; every document except a user belongs to one user through `userId`. Fields, indexes and the reasons
 behind them: [docs/database.md](docs/database.md).
 
 <!-- facts:erd-short -->
@@ -335,12 +338,14 @@ erDiagram
     GOAL |o--o{ TRANSACTION : "savings lines"
     GOAL ||--o{ CONTRIBUTION : "holds (embedded)"
     WALLET |o--o{ CONTRIBUTION : "sets money aside"
+    WALLET |o--o{ RECURRING_RULE : "pays or receives"
 
     BUDGET {
         ObjectId userId FK
         ObjectId categoryId FK
         string month "YYYY-MM"
         number amount
+        number version
     }
     CATEGORY {
         ObjectId userId FK
@@ -350,12 +355,14 @@ erDiagram
         boolean system "cannot be deleted"
         string color
         string icon
+        number version
     }
     DEBT {
         ObjectId userId FK
         string kind "borrow | lend"
         string person
         date dueDate
+        number version
     }
     GOAL {
         ObjectId userId FK
@@ -364,6 +371,7 @@ erDiagram
         number savedAmount
         date deadline
         string color
+        number version
     }
     CONTRIBUTION {
         number amount "+ deposit, - withdrawal"
@@ -380,10 +388,12 @@ erDiagram
         object params
         boolean read
         string dedupeKey "unique per user"
+        number version
     }
     RECURRING_RULE {
         ObjectId userId FK
         ObjectId categoryId FK
+        ObjectId walletId FK
         number amount
         string note
         string frequency "weekly | monthly"
@@ -391,6 +401,7 @@ erDiagram
         date nextRunDate
         date endDate
         boolean active
+        number version
     }
     TRANSACTION {
         ObjectId userId FK
@@ -406,6 +417,8 @@ erDiagram
         string debtKind "lend | borrow | collect | repay"
         ObjectId debtId FK
         ObjectId goalId FK
+        string clientId
+        number version
     }
     TRANSACTION_TEMPLATE {
         ObjectId userId FK
@@ -413,6 +426,7 @@ erDiagram
         ObjectId categoryId FK
         number amount
         string note
+        number version
     }
     TRANSFER {
         ObjectId userId FK
@@ -421,6 +435,7 @@ erDiagram
         number amount
         string note
         date date
+        number version
     }
     USER {
         string name
@@ -441,6 +456,7 @@ erDiagram
         number initialBalance
         boolean archived
         boolean isDefault
+        number version
     }
 ```
 
@@ -455,7 +471,7 @@ conventions, error codes, pagination and `curl` examples are in [docs/api.md](do
 answer in [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>All <!-- facts:endpoints.count -->79<!-- /facts --> endpoints</b> (click to open)</summary>
+<summary><b>All <!-- facts:endpoints.count -->80<!-- /facts --> endpoints</b> (click to open)</summary>
 
 <!-- facts:endpoints -->
 
@@ -540,6 +556,7 @@ answer in [docs/api-plan.md](docs/api-plan.md).
 | PATCH | `/admin/users/:id/status` | Admin | Disable or enable an account |
 | GET | `/lookups` | JWT | Several of my lists that fill the choices of a form, with one request |
 | GET | `/dashboard` | JWT | Everything the dashboard shows of a month, with one request |
+| GET | `/ready` | – | Check that the database answers too |
 
 <!-- /facts -->
 
@@ -565,7 +582,7 @@ first time, MongoDB itself is downloaded: about 100 MB on macOS and Linux, 800 M
 ### Requirements of the full set-up
 
 - **Node.js 24** (the `engines` field of both packages and [.nvmrc](.nvmrc); with nvm: `nvm use 24`)
-- **MongoDB**: a free [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) cluster or a MongoDB server on your computer
+- **MongoDB**: a free [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) cluster, or a MongoDB server on your computer that runs as a replica set ([how](docs/deployment.md#1-mongodb-atlas))
 - Git, and a terminal for each side
 
 ### Run it with your own database
@@ -609,6 +626,7 @@ npm run dev
 | `DEMO_PASSWORD` | for `npm run seed` | `demo-password-123` | Password of the demo account, at least 6 characters |
 | `RATE_LIMIT_OFF` | no | `true` | Turns the rate limits off; only for the end-to-end API |
 | `RENDER_GIT_COMMIT` | set by Render | – | Shown by `/api/health` as `version` |
+| `LOG_LEVEL` | no | `info` (default) | How much the server writes to its log: `debug`, `info`, `warn` or `error` |
 
 <!-- /facts -->
 
@@ -643,8 +661,9 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 | root | `npm run quality` | Copied code, import cycles, code nothing uses, files that are too long |
 | root | `npm run test:scripts` | Tests of these scripts |
 | root | `npm run perf` | Measures in a real browser how quick the app feels, with 5,000 transactions, on a wide screen and on a slow phone |
+| root | `npm run perf:api` | Measures how quickly the API answers an account with 5,000 and one with 50,000 transactions |
 | server | `npm start` | API with Node (Render uses this) |
-| server | `npm run dev` | API with nodemon (restarts on save) |
+| server | `npm run dev` | API that restarts on save |
 | server | `npm run start:e2e` | API on port 4100 with a MongoDB in memory, for Playwright and the demo |
 | server | `npm run make-admin -- <email>` | Give an account the admin role |
 | server | `npm run seed` | Create or refresh the demo account |
@@ -652,6 +671,8 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 | server | `npm run test:coverage` | The same tests, with coverage thresholds |
 | server | `npm run test:dates` | The same tests on New Year's Eve, a leap day and other difficult days |
 | server | `npm run lint` | ESLint, zero warnings allowed |
+| server | `npm run migrate` | Shows what the open migrations would change; `-- --apply` does it |
+| server | `npm run typecheck` | Looks for wrong types (TypeScript) |
 | client | `npm run dev` | Vite dev server on port 5173 |
 | client | `npm run build` | Production build into `dist/` |
 | client | `npm run size` | Checks the JavaScript of the first load against its budget |
@@ -676,14 +697,14 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 
 | Kind | Tools | Result (<!-- facts:measured.date -->25 December 2026<!-- /facts -->) |
 |------|-------|--------------------------|
-| API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> tests** in <!-- facts:server.files -->45<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
+| API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> tests** in <!-- facts:server.files -->61<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
 | API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->95.2%<!-- /facts --> lines, <!-- facts:server.branches -->90.9%<!-- /facts --> branches** (the run fails below 80%) |
 | Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1,557<!-- /facts --> tests** in <!-- facts:client.files -->186<!-- /facts --> files |
 | Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->82%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60% / 80%) |
 | End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->397<!-- /facts --> passed, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
 | Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page (the signed-in ones in both themes), the user menu, the form of a transaction, the drawer, the tour and the command palette |
 | Live | Playwright against the deployed site | health, Swagger, the app and its headers, the demo, the rate limit and the main flow with one temporary account that is deleted at the end |
-| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,178<!-- /facts --> keys |
+| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,179<!-- /facts --> keys |
 
 The end-to-end tests start their own API with an in-memory database, so they never touch Atlas. How each suite is
 organised and how to run one file: [docs/testing.md](docs/testing.md).
@@ -699,7 +720,7 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
   alphabets, so no other website is asked for them.
 - `npm run perf` measures all of it in a real browser with 5,000 transactions: [docs/testing.md](docs/testing.md).
 - The API compresses its answers (gzip), and every list and check reads through an index
-  (`server/tests/indexes.test.js` checks the main queries with `explain()`).
+  (`server/src/core/db/indexes.test.js` checks the main queries with `explain()`).
 - Lighthouse, first visit of the production build (<!-- facts:lighthouse.date -->25 December 2026<!-- /facts -->): performance on desktop is **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** for `/welcome` and
   **<!-- facts:lighthouse.dashboard.desktop -->97<!-- /facts -->** for the Dashboard; on a throttled phone it is **<!-- facts:lighthouse.welcome.phone -->75–78<!-- /facts -->** and **<!-- facts:lighthouse.dashboard.phone -->53–57<!-- /facts -->**, because the pages are drawn by
   JavaScript. Accessibility, Best Practices and SEO are **100**.
@@ -788,14 +809,10 @@ ledgerling/
 │       └── test/       set-up of the unit tests
 ├── server/             Express API
 │   ├── src/
-│   │   ├── config/     environment check, database, CORS origins, Swagger
-│   │   ├── routes/     routers with their Swagger comments
-│   │   ├── middlewares/ auth, roles, validation, rate limits, errors
-│   │   ├── controllers/ request in, answer out
-│   │   ├── services/   business logic, real-time events
-│   │   ├── models/     Mongoose schemas
-│   │   ├── utils/      shared helpers
-│   │   └── scripts/    make-admin
+│   │   ├── scripts/    make-admin
+│   │   ├── core/       what every feature uses: HTTP, database, sign-in, money, time, events, jobs
+│   │   ├── migrations/ changes to the stored data, one numbered file each
+│   │   └── modules/    one folder for each feature: model, schemas, service, routes and tests
 │   └── tests/          Vitest + Supertest
 ├── docs/               architecture, database, API, testing, deployment, screenshots, assets
 └── scripts/            the whole CI on your computer, documents written from the code
@@ -826,7 +843,7 @@ Questions and ideas are welcome in [Issues](https://github.com/minhtriqn05/ledge
   [Recharts](https://recharts.org), [i18next](https://www.i18next.com), [motion](https://motion.dev),
   [vite-plugin-pwa](https://vite-pwa-org.netlify.app) and [PapaParse](https://www.papaparse.com) on the client.
 - [Express](https://expressjs.com), [Mongoose](https://mongoosejs.com), [Socket.IO](https://socket.io),
-  [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [helmet](https://helmet.js.org) and
+  [zod](https://zod.dev), [pino](https://getpino.io), [helmet](https://helmet.js.org) and
   [bcrypt.js](https://github.com/dcodeIO/bcrypt.js) on the server.
 - [Vitest](https://vitest.dev), [Testing Library](https://testing-library.com), [Playwright](https://playwright.dev),
   [axe-core](https://github.com/dequelabs/axe-core) and

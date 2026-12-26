@@ -259,7 +259,7 @@ tối.
 | Phần | Công nghệ |
 |------|-----------|
 | **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules với design token, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
-| **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> REST API, JWT + bcryptjs, helmet, express-rate-limit, compression, swagger-jsdoc + swagger-ui-express |
+| **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> TypeScript do Node.js chạy thẳng, REST API, zod, JWT + bcryptjs, helmet, express-rate-limit, compression, pino, swagger-ui-express |
 | **Cơ sở dữ liệu** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Thời gian thực** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) chạy chung server với API |
 | **Kiểm thử** | ![Vitest](https://img.shields.io/badge/Vitest_5-6e9f18?logo=vitest&logoColor=white) ![Testing Library](https://img.shields.io/badge/Testing_Library-e33332?logo=testinglibrary&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2ead33?logo=playwright&logoColor=white) <br> Supertest, mongodb-memory-server, axe-core, ESLint |
@@ -280,7 +280,8 @@ flowchart LR
     Vercel["Vercel<br/>bản build tĩnh, SPA rewrite,<br/>security headers"]
     subgraph Render["Render (Node.js 24)"]
         MW["Middleware Express<br/>helmet, CORS, rate limit,<br/>giới hạn JSON, chặn toán tử"]
-        Layers["routes → validation →<br/>controllers → services → models"]
+        Layers["modules: routes + zod →<br/>services → models"]
+        Ledger["sổ cái<br/>tổng của từng tháng"]
         Socket["Socket.IO<br/>data:changed, notification:new"]
         Docs["Swagger UI /api-docs"]
     end
@@ -289,22 +290,25 @@ flowchart LR
     Vercel -->|HTML, JS, CSS| App
     App -->|"HTTPS + Bearer JWT"| MW
     MW --> Layers
-    Layers -->|Mongoose| Atlas
+    Layers -->|"Mongoose, mỗi lần ghi một transaction"| Atlas
+    Layers --> Ledger --> Atlas
     Layers -->|sau mỗi lần ghi| Socket
     Socket <-->|"WebSocket + JWT"| App
     App -.- SW
     App <-.-> IDB
 ```
 
-Mỗi lớp của server làm đúng một việc: **route** khai báo đường dẫn, chú thích Swagger và middleware kiểm tra dữ liệu;
-**controller** đọc request và trả response; **service** chứa nghiệp vụ; **model** là schema Mongoose. Client chỉ gọi API
+Server viết bằng TypeScript và chia theo tính năng. Trong mỗi tính năng, **route** được viết ra như dữ liệu (đường dẫn, schema zod
+của những gì vào và ra, các lỗi có thể có), **service** chứa nghiệp vụ, **model** là schema Mongoose; Swagger UI được tạo từ chính
+các route đó. Mỗi lần ghi là một transaction của MongoDB, và tổng của từng tháng được lưu cạnh các giao dịch, nên không trang nào
+phải cộng lại hàng nghìn dòng. Client chỉ gọi API
 qua `client/src/api` (một lớp mỏng trên `fetch`, gắn token và đổi mã lỗi của API thành thông báo đã dịch) và giữ mọi câu trả lời ở
 `client/src/data`. Đường đi đầy đủ của một request, vì sao không phải chờ, luồng thời gian thực, chế độ offline và i18n được
 giải thích trong [docs/architecture.md](docs/architecture.md).
 
 ### Mô hình dữ liệu
 
-Cơ sở dữ liệu có <!-- facts:collections -->11<!-- /facts --> collection; mọi document (trừ user) thuộc về một người dùng qua `userId`. Field, index và lý do thiết kế:
+Cơ sở dữ liệu có <!-- facts:collections -->17<!-- /facts --> collection; mọi document (trừ user) thuộc về một người dùng qua `userId`. Field, index và lý do thiết kế:
 [docs/database.md](docs/database.md).
 
 <!-- facts:erd-short -->
@@ -332,12 +336,14 @@ erDiagram
     GOAL |o--o{ TRANSACTION : "savings lines"
     GOAL ||--o{ CONTRIBUTION : "holds (embedded)"
     WALLET |o--o{ CONTRIBUTION : "sets money aside"
+    WALLET |o--o{ RECURRING_RULE : "pays or receives"
 
     BUDGET {
         ObjectId userId FK
         ObjectId categoryId FK
         string month "YYYY-MM"
         number amount
+        number version
     }
     CATEGORY {
         ObjectId userId FK
@@ -347,12 +353,14 @@ erDiagram
         boolean system "cannot be deleted"
         string color
         string icon
+        number version
     }
     DEBT {
         ObjectId userId FK
         string kind "borrow | lend"
         string person
         date dueDate
+        number version
     }
     GOAL {
         ObjectId userId FK
@@ -361,6 +369,7 @@ erDiagram
         number savedAmount
         date deadline
         string color
+        number version
     }
     CONTRIBUTION {
         number amount "+ deposit, - withdrawal"
@@ -377,10 +386,12 @@ erDiagram
         object params
         boolean read
         string dedupeKey "unique per user"
+        number version
     }
     RECURRING_RULE {
         ObjectId userId FK
         ObjectId categoryId FK
+        ObjectId walletId FK
         number amount
         string note
         string frequency "weekly | monthly"
@@ -388,6 +399,7 @@ erDiagram
         date nextRunDate
         date endDate
         boolean active
+        number version
     }
     TRANSACTION {
         ObjectId userId FK
@@ -403,6 +415,8 @@ erDiagram
         string debtKind "lend | borrow | collect | repay"
         ObjectId debtId FK
         ObjectId goalId FK
+        string clientId
+        number version
     }
     TRANSACTION_TEMPLATE {
         ObjectId userId FK
@@ -410,6 +424,7 @@ erDiagram
         ObjectId categoryId FK
         number amount
         string note
+        number version
     }
     TRANSFER {
         ObjectId userId FK
@@ -418,6 +433,7 @@ erDiagram
         number amount
         string note
         date date
+        number version
     }
     USER {
         string name
@@ -438,6 +454,7 @@ erDiagram
         number initialBalance
         boolean archived
         boolean isDefault
+        number version
     }
 ```
 
@@ -452,7 +469,7 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>Toàn bộ <!-- facts:endpoints.count -->79<!-- /facts --> endpoint</b> (bấm để mở)</summary>
+<summary><b>Toàn bộ <!-- facts:endpoints.count -->80<!-- /facts --> endpoint</b> (bấm để mở)</summary>
 
 <!-- facts:endpoints -->
 
@@ -537,6 +554,7 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | PATCH | `/admin/users/:id/status` | Admin | Khoá hoặc mở khoá tài khoản |
 | GET | `/lookups` | JWT | Các danh sách để chọn trong form và bộ lọc (danh mục, ví, mẫu, nhãn), gộp vào một request |
 | GET | `/dashboard` | JWT | Mọi thứ trang Tổng quan cần của một tháng, trong một request |
+| GET | `/ready` | – | Server đã nối được với cơ sở dữ liệu chưa |
 
 <!-- /facts -->
 
@@ -562,7 +580,7 @@ máy sẽ tải chính MongoDB về: khoảng 100 MB trên macOS và Linux, 800 
 ### Yêu cầu khi cài đầy đủ
 
 - **Node.js 24** (trường `engines` của cả hai package và file [.nvmrc](.nvmrc); dùng nvm thì chạy `nvm use 24`)
-- **MongoDB**: một cluster [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) miễn phí hoặc MongoDB server cài trên máy
+- **MongoDB**: một cluster [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) miễn phí, hoặc MongoDB server cài trên máy và chạy dạng replica set ([cách làm](docs/deployment.md#1-mongodb-atlas))
 - Git, và mỗi phía một cửa sổ terminal
 
 ### Chạy với cơ sở dữ liệu của bạn
@@ -606,6 +624,7 @@ npm run dev
 | `DEMO_PASSWORD` | khi chạy `npm run seed` | `demo-password-123` | Mật khẩu tài khoản demo, ít nhất 6 ký tự |
 | `RATE_LIMIT_OFF` | không | `true` | Tắt rate limit; chỉ dành cho API của test end-to-end |
 | `RENDER_GIT_COMMIT` | Render tự đặt | – | `/api/health` hiển thị nó trong `version` |
+| `LOG_LEVEL` | không | `info` (mặc định) | Server ghi log nhiều hay ít: `debug`, `info`, `warn` hoặc `error` |
 
 <!-- /facts -->
 
@@ -640,8 +659,9 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 | root | `npm run quality` | Code chép lại, import vòng, code không ai dùng, file quá dài |
 | root | `npm run test:scripts` | Test cho chính các script này |
 | root | `npm run perf` | Đo bằng trình duyệt thật xem app nhanh cỡ nào, với 5.000 giao dịch, trên màn hình rộng và trên điện thoại chậm |
+| root | `npm run perf:api` | Đo API trả lời nhanh đến đâu với tài khoản 5.000 và 50.000 giao dịch |
 | server | `npm start` | API chạy bằng Node (Render dùng lệnh này) |
-| server | `npm run dev` | API chạy bằng nodemon (tự khởi động lại khi lưu file) |
+| server | `npm run dev` | API tự khởi động lại khi lưu file |
 | server | `npm run start:e2e` | API ở cổng 4100 với MongoDB trong bộ nhớ, cho Playwright và lệnh demo |
 | server | `npm run make-admin -- <email>` | Cấp vai trò admin cho một tài khoản |
 | server | `npm run seed` | Tạo hoặc làm mới tài khoản demo |
@@ -649,6 +669,8 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 | server | `npm run test:coverage` | Các test đó, có ngưỡng coverage |
 | server | `npm run test:dates` | Các test đó vào đêm giao thừa, ngày nhuận và các ngày dễ sai khác |
 | server | `npm run lint` | ESLint, không cho phép cảnh báo nào |
+| server | `npm run migrate` | Cho xem các migration đang chờ sẽ thay đổi gì; `-- --apply` để làm thật |
+| server | `npm run typecheck` | Tìm chỗ sai kiểu dữ liệu (TypeScript) |
 | client | `npm run dev` | Vite dev server ở cổng 5173 |
 | client | `npm run build` | Build production vào `dist/` |
 | client | `npm run size` | So dung lượng JavaScript của lần tải đầu với mức cho phép |
@@ -673,14 +695,14 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 
 | Loại | Công cụ | Kết quả (<!-- facts:measured.date -->25/12/2026<!-- /facts -->) |
 |------|---------|---------------------|
-| Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> test** trong <!-- facts:server.files -->45<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
+| Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> test** trong <!-- facts:server.files -->61<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
 | Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->95,2%<!-- /facts --> dòng, <!-- facts:server.branches -->90,9%<!-- /facts --> nhánh** (dưới 80% là fail) |
 | Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1.557<!-- /facts --> test** trong <!-- facts:client.files -->186<!-- /facts --> file |
 | Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->82%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (dưới 60% / 80% là fail) |
 | End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->397<!-- /facts --> pass, <!-- facts:chrome.skipped -->15<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
 | Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang (các trang sau đăng nhập ở cả hai giao diện), menu người dùng, form giao dịch, drawer, tour và bảng lệnh |
 | Site thật | Playwright trên bản đã deploy | health, Swagger, ứng dụng và header của nó, demo, rate limit và luồng chính với một tài khoản tạm bị xoá khi xong |
-| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.178<!-- /facts --> key |
+| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.179<!-- /facts --> key |
 
 Test end-to-end tự khởi động API riêng với cơ sở dữ liệu trong bộ nhớ, nên không bao giờ đụng tới Atlas. Cách tổ chức
 từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/testing.md).
@@ -695,7 +717,7 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 - React Compiler giữ nguyên những gì không đổi, không vẽ lại. Hai font là file của ứng dụng, cắt theo bộ chữ, nên không phải
   hỏi website nào khác.
 - `npm run perf` đo tất cả những điều này trong trình duyệt thật với 5.000 giao dịch: [docs/testing.md](docs/testing.md).
-- API nén response (gzip), và mọi danh sách, mọi phép kiểm tra đều đi qua index (`server/tests/indexes.test.js` kiểm tra
+- API nén response (gzip), và mọi danh sách, mọi phép kiểm tra đều đi qua index (`server/src/core/db/indexes.test.js` kiểm tra
   các truy vấn chính bằng `explain()`).
 - Lighthouse, lần truy cập đầu trên bản build production (<!-- facts:lighthouse.date -->25/12/2026<!-- /facts -->): hiệu năng trên máy tính là **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** cho `/welcome` và
   **<!-- facts:lighthouse.dashboard.desktop -->97<!-- /facts -->** cho Dashboard; trên điện thoại giả lập chậm là **<!-- facts:lighthouse.welcome.phone -->75–78<!-- /facts -->** và **<!-- facts:lighthouse.dashboard.phone -->53–57<!-- /facts -->**, vì trang được vẽ bằng
@@ -784,14 +806,10 @@ ledgerling/
 │       └── test/       thiết lập cho test đơn vị
 ├── server/             API Express
 │   ├── src/
-│   │   ├── config/     kiểm tra biến môi trường, database, CORS, Swagger
-│   │   ├── routes/     router kèm chú thích Swagger
-│   │   ├── middlewares/ xác thực, vai trò, validation, rate limit, lỗi
-│   │   ├── controllers/ nhận request, trả response
-│   │   ├── services/   nghiệp vụ, sự kiện thời gian thực
-│   │   ├── models/     schema Mongoose
-│   │   ├── utils/      hàm tiện ích dùng chung
-│   │   └── scripts/    make-admin
+│   │   ├── scripts/    make-admin
+│   │   ├── core/       phần mọi tính năng cùng dùng: HTTP, database, đăng nhập, tiền, thời gian, sự kiện, việc nền
+│   │   ├── migrations/ các lần đổi dữ liệu đã lưu, mỗi lần một file có số thứ tự
+│   │   └── modules/    mỗi tính năng một thư mục: model, schema, service, route và test
 │   └── tests/          Vitest + Supertest
 ├── docs/               kiến trúc, cơ sở dữ liệu, API, kiểm thử, triển khai, ảnh chụp, tài sản hình ảnh
 └── scripts/            chạy cả CI trên máy bạn, ghi tài liệu từ code
@@ -822,7 +840,7 @@ Câu hỏi và ý tưởng xin gửi vào [Issues](https://github.com/minhtriqn0
   [Recharts](https://recharts.org), [i18next](https://www.i18next.com), [motion](https://motion.dev),
   [vite-plugin-pwa](https://vite-pwa-org.netlify.app) và [PapaParse](https://www.papaparse.com) ở phía client.
 - [Express](https://expressjs.com), [Mongoose](https://mongoosejs.com), [Socket.IO](https://socket.io),
-  [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [helmet](https://helmet.js.org) và
+  [zod](https://zod.dev), [pino](https://getpino.io), [helmet](https://helmet.js.org) và
   [bcrypt.js](https://github.com/dcodeIO/bcrypt.js) ở phía server.
 - [Vitest](https://vitest.dev), [Testing Library](https://testing-library.com), [Playwright](https://playwright.dev),
   [axe-core](https://github.com/dequelabs/axe-core) và

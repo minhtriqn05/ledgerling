@@ -19,7 +19,9 @@ A push (or a merged pull request) to `main` deploys both sides by itself; the
 4. **Connect → Drivers** gives the connection string. Add the database name before the `?`:
    `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/ledgerling?retryWrites=true&w=majority`.
 
-Mongoose creates the collections and the indexes the first time the API connects.
+The API creates the collections and the indexes the first time it connects. It needs a replica set, because every write is a
+transaction: every Atlas cluster is one. A MongoDB on your own computer has to be started as one
+(`mongod --replSet rs0`, then once `rs.initiate()` in `mongosh`).
 
 ## 2. Render (API)
 
@@ -30,7 +32,7 @@ Create a **Web Service** from the GitHub repository:
 | Root directory | `server` |
 | Runtime | Node (version 24 is taken from `engines` in `server/package.json`) |
 | Build command | `npm ci` |
-| Start command | `npm start` |
+| Start command | `npm start`. It keeps the memory of Node.js small enough for the 512 MB of the free plan (`--max-old-space-size` in `server/package.json`) |
 | Health check path | `/api/health` |
 | Auto-deploy | on, from `main` |
 
@@ -43,6 +45,7 @@ Environment variables (**Environment** tab):
 | `CLIENT_URL` | `https://ledgerling-ten.vercel.app` (add more addresses separated by commas, e.g. a preview domain) |
 | `JWT_EXPIRES_IN` | `7d` (optional) |
 | `NODE_ENV` | `production` |
+| `LOG_LEVEL` | `info` (optional): `debug`, `info`, `warn` or `error` |
 
 `PORT` and `RENDER_GIT_COMMIT` are set by Render. The server stops at start-up with a clear message when a required
 variable is missing, so a wrong setting shows in the deploy log instead of as errors later.
@@ -88,6 +91,14 @@ npm run make-admin -- you@example.com      # the account must exist already
 Running the seed again moves the sample dates up to today and only rebuilds the demo user's documents. Check it with
 `curl -X POST https://ledgerling-api.onrender.com/api/auth/demo` (200 with a token).
 
+After a deploy the server looks after the data by itself. A change of the whole database, such as removing an index that is not used
+any more, is a migration that you start yourself, in the same way:
+
+```bash
+npm run migrate                            # shows what would change, writes nothing
+npm run migrate -- --apply                 # does it
+```
+
 ## 5. Redeploy and roll back
 
 | Need | How |
@@ -101,12 +112,12 @@ Running the seed again moves the sample dates up to today and only rebuilds the 
 ## 6. Changing an address
 
 The public addresses of the app, the API and the repository belong to two files that have to agree:
-`client/src/config/links.js` and `server/src/config/links.js` (Vercel and Render each get only their own folder). After a
+`client/src/config/links.js` and `server/src/core/links.ts` (Vercel and Render each get only their own folder). After a
 change there:
 
 1. `npm run docs:sync` writes the new addresses into the documents and the three `package.json` files.
 2. `npm run docs:check` names every other place that still has an old one: the example of `GET /api` in
-   `server/src/routes/index.js`, `live-smoke.yml`, the issue forms and the `.env.example` files.
+   `server/src/modules/system/systemRoutes.ts`, `live-smoke.yml`, the issue forms and the `.env.example` files.
 3. `npm run docs:links` opens every address once.
 
 The picture and the link of a shared page use the production address Vercel gives each build, or `VITE_SITE_URL` when it
