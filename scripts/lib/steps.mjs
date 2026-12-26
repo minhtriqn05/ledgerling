@@ -18,6 +18,7 @@ export const STEPS = [
   { job: 'repo', folder: '.', run: 'npm run quality', label: 'clean code: copies, cycles, unused code, long files', quick: true, minutes: 5 },
   { job: 'repo', folder: '.', run: 'npm run test:scripts', label: 'tests of the scripts', quick: true, minutes: 5 },
   { job: 'server', folder: 'server', run: 'npm run lint', label: 'server lint', quick: true, minutes: 5 },
+  { job: 'server', folder: 'server', run: 'npm run typecheck', label: 'server types', quick: true, minutes: 3 },
   { job: 'server', folder: 'server', run: 'npm run test:coverage', label: 'server tests with coverage', quick: true, minutes: 15 },
   { job: 'client', folder: 'client', run: 'npm run lint', label: 'client lint', quick: true, minutes: 5 },
   { job: 'client', folder: 'client', run: 'npm run i18n:check', label: 'translations', quick: true, minutes: 2 },

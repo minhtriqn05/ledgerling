@@ -74,6 +74,9 @@ function versions({ versions: majors, languages }, old) {
   return text;
 }
 
+// The README shows what people write down. What the server keeps for itself (events, jobs, sums) has no createdAt.
+const isWrittenByPeople = ({ embedded, fields }) => embedded || fields.some(({ name }) => name === 'createdAt');
+
 const RENDERERS = {
   endpoints,
   pages,
@@ -83,7 +86,7 @@ const RENDERERS = {
   'env-client': environment('client'),
   tree: ({ files }, old) => fence(old, 'text', (inside) => drawTree(files, inside)),
   erd: ({ models }, old) => fence(old, 'mermaid', (inside) => drawEntities(models, inside)),
-  'erd-short': ({ models }, old) => fence(old, 'mermaid', (inside) => drawEntities(models, inside, { short: true })),
+  'erd-short': ({ models }, old) => fence(old, 'mermaid', (inside) => drawEntities(models.filter(isWrittenByPeople), inside, { short: true })),
 };
 
 export function renderBlock(facts, name, old, language) {
