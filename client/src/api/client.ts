@@ -2,6 +2,7 @@ import i18n from '../i18n/index.ts';
 import { holdPage } from '../utils/leaving.ts';
 import { noteAnswer, requestFinished, requestStarted } from '../utils/requestTracker.ts';
 import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.ts';
+import { heldUntil } from './hold.ts';
 import { keyFor, noteSent } from './sendKeys.ts';
 import { answerAgain, etagOf, rememberAnswer } from './unchanged.ts';
 import { noteNewest, type Versioned } from './versions.ts';
@@ -41,12 +42,13 @@ export function bodyOf(error: unknown): ErrorBody | undefined {
 }
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-interface RequestOptions {
+export interface RequestOptions {
   params?: Record<string, unknown>;
   signal?: AbortSignal;
   timeout?: number;
   responseType?: 'blob';
   headers?: Record<string, string>;
+  kept?: boolean; // the change is safe on the device until the API has it (outbox/)
 }
 interface Envelope {
   data: unknown;
@@ -143,7 +145,7 @@ async function ask(url: string, token: Token, options: RequestOptions = {}) {
   if (options.responseType) return send('GET', url, undefined, token, options);
   const address = addressOf(url, options.params);
   const etag = etagOf(address, token);
-  const answer = await send('GET', url, undefined, token, { ...options, headers: etag ? { 'If-None-Match': etag } : undefined });
+  const answer = await send('GET', url, undefined, token, { ...options, headers: { ...options.headers, ...(etag && { 'If-None-Match': etag }) } });
   // Between the question and this answer it may have been forgotten (a log out): then it is asked for as if it were new
   if (answer === null) return answerAgain(address) ?? send('GET', url, undefined, token, options);
   rememberAnswer(address, token, answer);
@@ -198,6 +200,7 @@ function noticeOutdated(url: string, error: unknown) {
 
 // Tells the rest of the app that a request runs, and returns what says that it is over
 function announce(method: Method, url: string, options?: RequestOptions) {
+  if (options?.kept) return () => {};
   const release = isChange(method, url) ? holdPage() : null;
   const waited = isWaitedFor(method, url, options);
   if (waited) requestStarted();
@@ -207,7 +210,16 @@ function announce(method: Method, url: string, options?: RequestOptions) {
   };
 }
 
+// Before there is a session (hold.ts). A request that brings its own token goes at once, and so does the one for the session.
+async function waitForSession(url: string, options?: RequestOptions) {
+  const session = heldUntil();
+  if (!session || url.startsWith('/auth/') || options?.headers?.Authorization) return;
+  await session;
+  if (!localStorage.getItem('token')) throw new RequestError('There is no session any more');
+}
+
 async function request<Data>(method: Method, url: string, body: unknown, options?: RequestOptions) {
+  if (heldUntil()) await waitForSession(url, options);
   const over = announce(method, url, options);
   const token = localStorage.getItem('token');
   try {

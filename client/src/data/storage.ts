@@ -130,6 +130,9 @@ export function forgetAnswers() {
   return forgetCopy();
 }
 
+// The same person under another id (context/earlyDemo.ts)
+export const handAnswersTo = (userId: string) => localStorage.setItem(OWNER_KEY, userId);
+
 // The answers that are kept from now on belong to this person. Those of somebody else go first.
 export function keepAnswersOf(userId: string) {
   if (answersOwner() !== userId) void forgetAnswers();

@@ -44,11 +44,14 @@ export async function exportTransactions(filters: TransactionFilters = {}) {
 
 // The type comes from the category; the currency defaults to VND, the wallet to the default one. debtId: the debt a payment
 // (Trả nợ, Thu nợ) is for.
-export const createTransaction = (body: NewTransaction) => call('POST /transactions', { body });
+// how: see call.ts
+type How = { timeout?: number; kept?: boolean };
+export const createTransaction = (body: NewTransaction, how?: How) => call('POST /transactions', { body, how });
 
-export const updateTransaction = (id: string, body: BodyOf<'PATCH /transactions/{id}'>) => call('PATCH /transactions/{id}', { path: { id }, body });
+export const updateTransaction = (id: string, body: BodyOf<'PATCH /transactions/{id}'>, how?: How) =>
+  call('PATCH /transactions/{id}', { path: { id }, body, how });
 
-export const deleteTransaction = (id: string) => call('DELETE /transactions/{id}', { path: { id } });
+export const deleteTransaction = (id: string, how?: How) => call('DELETE /transactions/{id}', { path: { id }, how });
 
 // The rows of a CSV file (utils/csvImport.ts), 1 to 500. Good rows are saved even when others fail, so an answer with errors
 // is not a thrown error. Row 1 is the first row sent.

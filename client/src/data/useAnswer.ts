@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { keepPreviousData, useQuery, type QueryKey } from '@tanstack/react-query';
+import { hashKey, keepPreviousData, useQuery, type QueryKey } from '@tanstack/react-query';
 import { getErrorMessage } from '../api/client.ts';
+import { useOutbox } from '../outbox/outbox.ts';
+import { withWaiting } from '../outbox/overlay.ts';
 import { isNew, type Item } from './patch.ts';
 import { queryClient } from './queryClient.ts';
 
@@ -23,11 +25,12 @@ export interface AnswerOptions {
 //   while a newer one is on its way. When that one fails, it is asked for again every few seconds (useLiveAnswers.ts).
 // - error is the message to show, or ''. reload() asks again, e.g. for a "Try again" button, or waits for the request that is
 //   on its way.
+// - data has the transactions in it that wait on this device for the API (outbox/).
 // - keepPrevious: when the question changes (another month, the next page of a list), the old answer stays until the new
 //   one is there. changing is true meanwhile.
 // - enabled: false waits with the question. askEvery: asks again every so many ms, while the tab is open.
 export function useAnswer<Data>(question: Question<Data>, { keepPrevious = false, enabled = true, askEvery }: AnswerOptions = {}) {
-  const { data, error, isFetching, isPlaceholderData, refetch } = useQuery(
+  const { data, dataUpdatedAt, error, isFetching, isPlaceholderData, refetch } = useQuery(
     {
       ...asQuery(question),
       enabled,
@@ -37,14 +40,25 @@ export function useAnswer<Data>(question: Question<Data>, { keepPrevious = false
     },
     queryClient
   );
+  const waiting = useOutbox();
+  const key = useKeyShown(question.key, isPlaceholderData);
+  const answeredAt = isPlaceholderData ? (queryClient.getQueryState(key)?.dataUpdatedAt ?? 0) : dataUpdatedAt;
   const empty = data === undefined;
   return {
-    data: empty ? null : data,
+    data: empty ? null : withWaiting(key, data, answeredAt, waiting),
     loading: empty && isFetching,
     error: empty && error && !isFetching ? getErrorMessage(error) : '',
     changing: isPlaceholderData,
     reload: () => refetch({ cancelRefetch: false }),
   };
+}
+
+// With keepPrevious, what is on screen can still be the answer to the question before
+function useKeyShown(key: QueryKey, isBefore: boolean) {
+  const [shown, setShown] = useState(key);
+  if (isBefore) return shown;
+  if (hashKey(shown) !== hashKey(key)) setShown(key);
+  return key;
 }
 
 // The things that a form offers: the same answer without what is new and still being saved. The API would not know the id it
