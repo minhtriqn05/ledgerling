@@ -57,8 +57,9 @@ function pages({ pages: list }, old) {
 
 // The names of the tools as the badges and the tables write them → the package whose main version follows
 const TOOLS = {
-  React: 'react', Vite: 'vite', 'React Router': 'react-router-dom', Recharts: 'recharts', Express: 'express', Mongoose: 'mongoose',
-  'Socket.IO': 'socket.io', Vitest: 'vitest', 'Node.js': 'node', TypeScript: 'typescript', Zod: 'zod',
+  React: 'react', Vite: 'vite', 'React Router': 'react-router-dom', 'TanStack Query': '@tanstack/react-query',
+  Recharts: 'recharts', Express: 'express', Mongoose: 'mongoose', 'Socket.IO': 'socket.io', Vitest: 'vitest',
+  'Node.js': 'node', TypeScript: 'typescript', Zod: 'zod',
 };
 
 // "React 19", "badge/React_19-20232a" and "badge/react-19-61dafb" with the version of package.json
