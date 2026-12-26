@@ -99,6 +99,9 @@
   --color-danger-hover: #a83423;
   --color-danger-text: #b5381f;   /* error messages and icons */
   --color-danger-soft: #fceae6;
+  /* Not an error, but worth a look: a budget that is almost used, more money than what is available */
+  --color-warning: var(--accent-sun);
+  --color-warning-text: color-mix(in srgb, var(--accent-sun) 45%, var(--color-text));
 
   /* ---------- Accents: icon tiles, tinted cards, illustrations ---------- */
   /* Same hues as the category colors; soft tints are mixed in CSS with color-mix(). */
@@ -124,6 +127,11 @@
   --chart-bar-track: #eeeeea;
   --chart-highlight-from: #1f9e86;
   --chart-highlight-to: #1e6fa8;
+  /* The two parts of the expenses: what was really spent, and what was set aside for savings. In the daily chart the
+     savings are striped too, so the two never differ by color alone. */
+  --chart-spent: var(--chart-5);
+  --chart-saved: var(--chart-6);
+  --pattern-saved: repeating-linear-gradient(135deg, var(--chart-saved) 0 4px, color-mix(in srgb, var(--chart-saved) 60%, transparent) 4px 6px);
   /* The free part of a progress bar: pale diagonal stripes */
   --pattern-track: repeating-linear-gradient(135deg, #e6e6e0 0 4px, #f3f3ef 4px 8px);
   --chart-highlight: #0b6a63;
@@ -172,6 +180,7 @@
   --space-8: 5rem;    /* 80px: between the sections of the landing page */
 
   /* ---------- Radius ---------- */
+  --radius-xs: 4px;     /* the columns of a chart with many of them, legend swatches */
   --radius-sm: 10px;    /* swatches, small badges */
   --radius-md: 14px;    /* inputs, nav items, tiles, tooltips */
   --radius-lg: 24px;    /* cards, chart panels, dialogs */

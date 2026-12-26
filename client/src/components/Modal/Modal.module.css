@@ -19,6 +19,8 @@
 /* [open]: a closed dialog stays hidden (display: grid would otherwise override the browser's display: none). */
 .overlay[open] {
   display: grid;
+  /* As wide as the screen, never as its content: a long name in a select would push the panel out of a phone */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
 }
 

@@ -3,7 +3,7 @@
 const STEPS = [
   { key: 'transaction', to: '/transactions', doneWhen: ({ hasTransactions }) => hasTransactions },
   { key: 'budget', to: '/budgets', doneWhen: ({ budgetCount }) => budgetCount > 0 },
-  { key: 'goal', to: '/goals', doneWhen: ({ goalCount }) => goalCount > 0 },
+  { key: 'goal', to: '/savings', doneWhen: ({ goalCount }) => goalCount > 0 },
 ];
 
 // progress: { hasTransactions, budgetCount, goalCount } -> [{ key, to, done }] in the order of the steps

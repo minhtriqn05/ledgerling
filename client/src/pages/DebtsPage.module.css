@@ -1,0 +1,32 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Open / Settled / All, above the cards; it scrolls sideways on a narrow phone instead of breaking the page */
+.toolbar {
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Cards fill the row; each is at least 280px wide (one column on phones), like the savings goals */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Nothing in the chosen filter */
+.none {
+  margin: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  text-align: center;
+}

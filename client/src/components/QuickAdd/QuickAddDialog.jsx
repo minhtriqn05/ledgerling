@@ -10,13 +10,14 @@ import { getErrorMessage } from '../../api/axios.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useLoad } from '../../hooks/useLoad.js';
 import { useOfflineLock } from '../../hooks/useOnline.js';
-import { formatNumber, formatVnd } from '../../utils/format.js';
+import { formatNumber, formatVnd, vndSymbol } from '../../utils/format.js';
 import { parseQuickAdd } from '../../utils/quickAdd.js';
-import { activeWallets, defaultWalletId } from '../../utils/wallets.js';
+import { activeWallets, defaultWalletId, overAvailable } from '../../utils/wallets.js';
 import { fromDateInput, todayInput } from '../../utils/vnDate.js';
 import Modal from '../Modal/Modal.jsx';
 import Button from '../Button/Button.jsx';
 import Alert from '../Alert/Alert.jsx';
+import OverAvailableNote from '../OverAvailableNote/OverAvailableNote.jsx';
 import TagInput from '../TagInput/TagInput.jsx';
 import CategoryMark from '../CategoryMark/CategoryMark.jsx';
 import Select from '../Select/Select.jsx';
@@ -32,7 +33,7 @@ import DatePicker from '../DatePicker/DatePicker.jsx';
 //   3. The fields (amount, category chips, wallet, date, note, tags), which can be changed before saving.
 // onSaved() runs after a transaction is created; the app then reloads the page that is open. onClose closes the dialog.
 export default function QuickAddDialog({ onSaved, onClose }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { locked, note: lockNote } = useOfflineLock();
   const toast = useToast();
   // The categories and the templates; a failing template list must not stop the user from adding a transaction.
@@ -40,7 +41,9 @@ export default function QuickAddDialog({ onSaved, onClose }) {
     () => Promise.all([getCategories(), getTemplates().catch(() => [])]),
     []
   );
-  const categories = useMemo(() => data?.[0] ?? [], [data]);
+  // Without the debt categories: a debt starts on the Debts page and is paid in the transaction form, which ask for more
+  // than this short form does.
+  const categories = useMemo(() => (data?.[0] ?? []).filter((category) => category.type !== 'debt'), [data]);
   const [removedTemplates, setRemovedTemplates] = useState([]); // ids deleted in this dialog
   const templates = (data?.[1] ?? []).filter((t) => !removedTemplates.includes(t._id));
 
@@ -56,7 +59,8 @@ export default function QuickAddDialog({ onSaved, onClose }) {
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const parsed = useMemo(() => parseQuickAdd(smart, { categories }), [smart, categories]);
+  const language = i18n.resolvedLanguage;
+  const parsed = useMemo(() => parseQuickAdd(smart, { categories, language }), [smart, categories, language]);
 
   // Each field: the user's own value if there is one, else what the line says, else the default.
   const amount = manual.amount ?? (parsed.amount ? String(parsed.amount) : '');
@@ -65,6 +69,7 @@ export default function QuickAddDialog({ onSaved, onClose }) {
   const note = manual.note ?? parsed.note;
   const tags = manual.tags ?? parsed.tags;
   const walletId = manual.walletId ?? defaultWalletId(wallets);
+  const wallet = wallets.find((option) => option._id === walletId);
 
   const selectedCategory = categories.find((c) => c._id === categoryId);
   const tone = selectedCategory?.type ?? 'expense'; // the amount takes the color of the type
@@ -125,6 +130,11 @@ export default function QuickAddDialog({ onSaved, onClose }) {
         ...(walletId ? { walletId } : {}),
       });
       toast.success(t('quickAdd.templateUsed', { name: template.name }));
+      // One click leaves no time to warn before, so it is said after
+      const result = template.category.type === 'expense' ? overAvailable(wallet, template.amount) : null;
+      if (result) {
+        toast.warning(t('wallets.over.after', { wallet: wallet.name, available: formatVnd(-result.over) }), { duration: 6000 });
+      }
       onSaved();
       onClose();
     } catch (err) {
@@ -158,7 +168,7 @@ export default function QuickAddDialog({ onSaved, onClose }) {
     if (categories.length === 0) {
       return (
         <p className={form.hint}>
-          <Trans i18nKey="quickAdd.noCategories" components={{ link: <Link to="/categories" /> }} />
+          <Trans i18nKey="quickAdd.noCategories" components={{ a: <Link to="/categories" onClick={onClose} /> }} />
         </p>
       );
     }
@@ -271,8 +281,9 @@ export default function QuickAddDialog({ onSaved, onClose }) {
               onChange={changeAmount}
               disabled={saving}
             />
-            <span>₫</span>
+            <span>{vndSymbol()}</span>
           </div>
+          <OverAvailableNote wallet={wallet} amount={selectedCategory?.type === 'expense' ? Number(amount) : 0} />
         </div>
 
         <fieldset className={form.fieldset}>

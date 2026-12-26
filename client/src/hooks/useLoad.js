@@ -8,6 +8,7 @@ import { getErrorMessage } from '../api/axios.js';
 // - error is the message to show (from getErrorMessage), or '' when the request worked.
 // - reload() runs the request again, e.g. for a "Try again" button.
 // - refresh() runs it in the background: no loading state, and if it fails the data on screen stays. For live updates.
+//   When it takes the place of a request that was still loading, its failure is shown: nothing else would end the loading.
 // An outdated answer (the deps changed while the request was running, or StrictMode ran the effect twice) is ignored.
 export function useLoad(loader, deps) {
   const [state, setState] = useState({ data: null, loading: true, error: '' });
@@ -24,7 +25,9 @@ export function useLoad(loader, deps) {
         if (!cancelled) setState({ data, loading: false, error: '' });
       })
       .catch((err) => {
-        if (!cancelled && !silent) setState({ data: null, loading: false, error: getErrorMessage(err) });
+        if (cancelled) return;
+        const failed = { data: null, loading: false, error: getErrorMessage(err) };
+        setState((previous) => (silent && !previous.loading ? previous : failed));
       });
     return () => {
       cancelled = true;

@@ -35,6 +35,20 @@
   letter-spacing: 0;
 }
 
+/* "Balance 12.000.000đ  Set aside 2.000.000đ" under the money that can be used */
+.totalSplit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.totalSplit b {
+  color: var(--color-hero-text);
+  font-weight: var(--font-weight-medium);
+}
+
 .split {
   display: flex;
   flex-direction: column;

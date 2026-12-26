@@ -8,8 +8,8 @@ import api from './axios.js';
 // Returns { month, currency,
 //   totals: { income, expense, balance }, previousMonth, previousTotals: { income, expense, balance },
 //   changes: { income, expense, balance },   // % change from last month, null when last month was 0
-//   topCategories: [{ categoryId, name, color, icon, total, percent, previousTotal, changePercent }],
-//   dailyExpense: [{ date: 'YYYY-MM-DD', total }],   // every day of the month
+//   topCategories: [{ categoryId, name, color, icon, type, total, percent, previousTotal, changePercent }],
+//   dailyExpense: [{ date: 'YYYY-MM-DD', total, saving }],   // every day; saving: the part of total put into savings
 //   averagePerDay, noSpendDays,
 //   largestExpense: { _id, amount, note, date, category: { _id, name, color, icon } } or null,
 //   topTags: [{ tag, total, count }] }

@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -8,9 +8,10 @@ import { getTags } from '../../api/tags.js';
 import { deleteTemplate, getTemplates } from '../../api/templates.js';
 import { getWallets } from '../../api/wallets.js';
 import { createTransaction } from '../../api/transactions.js';
+import i18n from '../../i18n/index.js';
 import { fromDateInput, todayInput } from '../../utils/vnDate.js';
 
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
 
 vi.mock('../../api/categories.js', () => ({ getCategories: vi.fn() }));
 vi.mock('../../api/tags.js', () => ({ getTags: vi.fn() }));
@@ -212,6 +213,75 @@ describe('QuickAddDialog: the fields', () => {
   });
 });
 
+// A debt needs a person, and a payment needs the debt it pays back: this short form asks for neither, so the debt
+// categories of the account are left out
+describe('QuickAddDialog: the debt categories', () => {
+  const debtCategories = [
+    { _id: 'collect', name: 'Collect debt', type: 'debt', debtKind: 'collect', system: true, color: '#3DB383', icon: 'coins' },
+    { _id: 'lend', name: 'Lend', type: 'debt', debtKind: 'lend', system: true, color: '#F19A52', icon: 'hand-coins' },
+  ];
+
+  it('are not among the chips', async () => {
+    getCategories.mockResolvedValue([...debtCategories, ...categories]);
+    await renderReady();
+
+    expect(screen.queryByRole('button', { name: 'Lend' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Collect debt' })).not.toBeInTheDocument();
+    expect(chip('Salary')).toBeInTheDocument();
+  });
+
+  it('are not guessed from the text, even when it holds their name: the user has to choose', async () => {
+    getCategories.mockResolvedValue([...debtCategories, ...categories]);
+    await renderReady();
+    await userEvent.type(quickText(), 'lend 500k');
+
+    expect(amountBox()).toHaveValue('500,000');
+    expect(screen.getByLabelText('Note')).toHaveValue('lend');
+    expect(screen.queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
+    expect(screen.getByText('Please choose a category.')).toBeInTheDocument();
+    expect(createTransaction).not.toHaveBeenCalled();
+  });
+
+  it('do not count when the account has no other category: the dialog asks to create one', async () => {
+    getCategories.mockResolvedValue(debtCategories);
+    const { onClose } = renderDialog();
+
+    expect(await screen.findByText(/^No categories yet\./)).toHaveTextContent('No categories yet. Create one first.');
+    expect(screen.queryByRole('button', { name: 'Lend' })).not.toBeInTheDocument();
+
+    // The dialog is over every page, so it closes when the link opens another one
+    const link = screen.getByRole('link', { name: 'Create one' });
+    expect(link).toHaveAttribute('href', '/categories');
+    await userEvent.click(link);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('QuickAddDialog: in Vietnamese', () => {
+  beforeEach(() => i18n.changeLanguage('vi'));
+  afterEach(() => i18n.changeLanguage('en'));
+
+  it('guesses the category named in Vietnamese when an older account also has the English one', async () => {
+    getCategories.mockResolvedValue([...categories, { _id: 'an-uong', name: 'Ăn uống', type: 'expense', color: '#F07D62', icon: 'utensils' }]);
+    await renderReady();
+    await userEvent.type(screen.getByLabelText('Nhập nhanh'), 'cà phê 35k');
+
+    expect(chip('Ăn uống')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('Food')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows the amount with dots and the letter đ after it', async () => {
+    await renderReady();
+    await userEvent.type(screen.getByLabelText('Nhập nhanh'), 'cà phê 35k');
+
+    expect(screen.getByLabelText('Số tiền')).toHaveValue('35.000');
+    expect(screen.getByText('đ')).toBeInTheDocument();
+    expect(screen.queryByText('₫')).not.toBeInTheDocument();
+  });
+});
+
 describe('QuickAddDialog: templates', () => {
   beforeEach(() => {
     getTemplates.mockResolvedValue([template]);
@@ -267,6 +337,53 @@ describe('QuickAddDialog: templates', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Template not found'));
     expect(screen.getByRole('button', { name: /^Morning coffee/ })).toBeInTheDocument();
+  });
+});
+
+describe('QuickAddDialog: more than what is available', () => {
+  const warning = () => screen.queryByText(/more than what is available/);
+
+  beforeEach(() => {
+    getWallets.mockResolvedValue([
+      { _id: 'cash', name: 'Cash', isDefault: true, archived: false, balance: 100000, saved: 80000, available: 20000 },
+    ]);
+  });
+
+  it('warns once the text line or a click says that it is an expense', async () => {
+    await renderReady();
+    await screen.findByLabelText('Wallet');
+    await userEvent.type(amountBox(), '35000');
+    // Nobody knows yet whether the money comes in or goes out
+    expect(warning()).not.toBeInTheDocument();
+
+    await userEvent.click(chip('Food'));
+    expect(warning()).toHaveTextContent('This is 15,000 ₫ more than what is available in Cash (20,000 ₫)');
+    await userEvent.click(chip('Salary'));
+    expect(warning()).not.toBeInTheDocument();
+  });
+
+  it('says it after a template was saved with one click', async () => {
+    getTemplates.mockResolvedValue([template]);
+    await renderReady();
+    await screen.findByLabelText('Wallet');
+    await userEvent.click(screen.getByRole('button', { name: /^Morning coffee/ }));
+
+    await waitFor(() => expect(toast.warning).toHaveBeenCalled());
+    expect(toast.success).toHaveBeenCalledTimes(1);
+    // The no-break space of the amount, as the app writes it
+    expect(toast.warning.mock.calls[0][0].replace(/\s/g, ' ')).toBe('What is available in Cash is now below zero: -15,000 ₫.');
+  });
+
+  it.each([
+    ['the wallet can pay', { amount: 20000 }],
+    ['brings money in', { category: categories[2] }],
+  ])('says nothing after a template that %s', async (_what, change) => {
+    getTemplates.mockResolvedValue([{ ...template, ...change }]);
+    const { onClose } = await renderReady();
+    await screen.findByLabelText('Wallet');
+    await userEvent.click(screen.getByRole('button', { name: /^Morning coffee/ }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(toast.warning).not.toHaveBeenCalled();
   });
 });
 

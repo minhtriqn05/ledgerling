@@ -168,6 +168,14 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* A list that could not be loaded, with its "Try again" */
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 /* "Save as template" checkbox */
 .checkLabel {
   display: inline-flex;
@@ -231,4 +239,35 @@
   .deleteButton {
     margin-right: 0;
   }
+}
+
+/* ---------- Debts ---------- */
+/* The debt categories (Trả nợ / Thu nợ) under the usual ones, with a small title */
+.debtGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.groupLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+/* "Payment of the debt with Anh Nam" above an edited debt transaction */
+.debtNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }

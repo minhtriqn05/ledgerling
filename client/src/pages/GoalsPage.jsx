@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { getGoals } from '../api/goals.js';
+import { getWallets } from '../api/wallets.js';
 import { getErrorMessage } from '../api/axios.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatVnd } from '../utils/format.js';
@@ -18,9 +19,12 @@ import MoneyDialog from './goals/MoneyDialog.jsx';
 import HistoryDialog from './goals/HistoryDialog.jsx';
 import DeleteGoalDialog from './goals/DeleteGoalDialog.jsx';
 import { useLiveRefresh } from '../hooks/useLiveRefresh.js';
+import { useLoad } from '../hooks/useLoad.js';
 import styles from './GoalsPage.module.css';
 
-// A grid of savings goal cards. The API sorts them: goals still to reach first (nearest deadline first), completed last.
+// Savings ("Tiết kiệm"): a grid of savings goal cards. The API sorts them: goals still to reach first (nearest deadline
+// first), completed last. Money is set aside from an account (it stays there but is no longer available) and can be
+// taken back to it; the accounts with their available money come from GET /wallets.
 export default function GoalsPage() {
   const { t } = useTranslation();
   const [goals, setGoals] = useState([]);
@@ -28,7 +32,10 @@ export default function GoalsPage() {
   const [loadError, setLoadError] = useState('');
   // "Try again" changes this, which runs the effect again
   const [reloadKey, setReloadKey] = useState(0);
-  // The open dialog: null, { form: goal } (goal = null for a new one), { money: goal, mode: 'add' | 'withdraw' },
+  // The accounts the money comes from, with what each has available
+  const wallets = useLoad(getWallets, []);
+  // The open dialog: null, { form: goal } (goal = null for a new one), { money: goal, mode: 'add' | 'withdraw' }
+  // (money: null asks which goal receives it),
   // { history: goal } or { delete: goal }
   const [dialog, setDialog] = useState(null);
   const toast = useToast();
@@ -61,7 +68,9 @@ export default function GoalsPage() {
   }, [reloadKey]);
 
   // Another device changed something: the cards change in place, an open dialog stays open
-  useLiveRefresh('goals', () => setReloadKey((key) => key + 1));
+  // "transactions" too: deleting a savings line there takes its money back from the goal
+  useLiveRefresh(['goals', 'transactions'], () => setReloadKey((key) => key + 1));
+  useLiveRefresh(['wallets', 'transactions'], wallets.refresh);
 
   function retry() {
     setLoading(true);
@@ -93,6 +102,8 @@ export default function GoalsPage() {
     toast.success(dialog.mode === 'withdraw' ? t('goals.withdrawn') : t('goals.moneyAdded'));
     setDialog(null);
     showSaved(saved);
+    // The money available in the account changed
+    wallets.refresh();
   }
 
   function handleDeleted(goal) {
@@ -100,6 +111,7 @@ export default function GoalsPage() {
     setDialog(null);
     localChanges.current += 1;
     setGoals((list) => list.filter((g) => g._id !== goal._id));
+    wallets.refresh();
   }
 
   const ready = !loading && !loadError;
@@ -115,7 +127,7 @@ export default function GoalsPage() {
     if (goals.length === 0) {
       return (
         <EmptyState
-          icon="target"
+          icon="piggyBank"
           title={t('goals.emptyTitle')}
           text={t('goals.emptyText')}
         >
@@ -147,7 +159,7 @@ export default function GoalsPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        icon="target"
+        icon="piggyBank"
         title={t('nav.goals')}
         subtitle={
           ready
@@ -159,11 +171,20 @@ export default function GoalsPage() {
           ready && goals.length > 0 ? (
             <HeroStats label={t('nav.goals')}>
               <HeroStat tone="income" icon="sprout" label={t('goals.totalSaved')} value={formatVnd(totalSaved)} />
-              <HeroStat icon="target" label={t('goals.totalTarget')} value={formatVnd(totalTarget)} />
+              <HeroStat icon="piggyBank" label={t('goals.totalTarget')} value={formatVnd(totalTarget)} />
             </HeroStats>
           ) : null
         }
       >
+        <Button
+          needsNetwork
+          variant="secondary"
+          icon="piggyBank"
+          onClick={() => setDialog({ money: null, mode: 'add' })}
+          disabled={!ready || goals.length === 0}
+        >
+          {t('goals.addMoneyAny')}
+        </Button>
         <Button needsNetwork icon="plus" onClick={() => setDialog({ form: null })} disabled={!ready}>
           {t('goals.new')}
         </Button>
@@ -175,11 +196,29 @@ export default function GoalsPage() {
         {dialog && 'form' in dialog && (
           <GoalFormDialog key="form" goal={dialog.form} onSaved={handleFormSaved} onClose={() => setDialog(null)} />
         )}
-        {dialog?.money && (
-          <MoneyDialog key="money" goal={dialog.money} mode={dialog.mode} onSaved={handleMoneySaved} onClose={() => setDialog(null)} />
+        {dialog && 'money' in dialog && (
+          <MoneyDialog
+            key="money"
+            goal={dialog.money}
+            goals={goals}
+            wallets={wallets.data}
+            walletsFailed={Boolean(wallets.error)}
+            onReloadWallets={wallets.reload}
+            mode={dialog.mode}
+            onSaved={handleMoneySaved}
+            onClose={() => setDialog(null)}
+          />
         )}
         {dialog?.history && (
-          <HistoryDialog key="history" goal={dialog.history} onChanged={showSaved} onClose={() => setDialog(null)} />
+          <HistoryDialog
+            key="history"
+            goal={dialog.history}
+            onChanged={(saved) => {
+              showSaved(saved);
+              wallets.refresh();
+            }}
+            onClose={() => setDialog(null)}
+          />
         )}
         {dialog?.delete && (
           <DeleteGoalDialog key="delete" goal={dialog.delete} onDeleted={handleDeleted} onClose={() => setDialog(null)} />

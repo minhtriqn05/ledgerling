@@ -7,7 +7,7 @@ describe('getStartedSteps', () => {
   it('has the three steps in order, each with the page where it is done', () => {
     const steps = getStartedSteps();
     expect(steps.map((step) => step.key)).toEqual(['transaction', 'budget', 'goal']);
-    expect(steps.map((step) => step.to)).toEqual(['/transactions', '/budgets', '/goals']);
+    expect(steps.map((step) => step.to)).toEqual(['/transactions', '/budgets', '/savings']);
   });
 
   it('ticks nothing for a brand new account', () => {

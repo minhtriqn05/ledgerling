@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { createBudget, updateBudget } from '../../api/budgets.js';
 import { getErrorMessage } from '../../api/axios.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { formatNumber } from '../../utils/format.js';
+import { formatNumber, vndSymbol } from '../../utils/format.js';
 import { formatMonth } from '../../utils/vnDate.js';
 import Modal from '../../components/Modal/Modal.jsx';
 import Button from '../../components/Button/Button.jsx';
@@ -73,7 +73,7 @@ export default function BudgetFormDialog({ budget, month, availableCategories, o
               <Trans
                 i18nKey="budgets.allHaveBudget"
                 values={{ month: formatMonth(month) }}
-                components={{ link: <Link to="/categories" /> }}
+                components={{ a: <Link to="/categories" /> }}
               />
             </p>
           ) : (
@@ -118,7 +118,7 @@ export default function BudgetFormDialog({ budget, month, availableCategories, o
               value={amount ? formatNumber(Number(amount)) : ''}
               onChange={changeAmount}
             />
-            <span>₫</span>
+            <span>{vndSymbol()}</span>
           </div>
         </div>
 

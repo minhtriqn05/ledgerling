@@ -1,0 +1,62 @@
+/* "Still to pay 3.000.000đ" above the form */
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary strong {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The "All of it" shortcut under the amount */
+.fill {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.fill:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.fill:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Interest is a transaction of its own: a quiet box below the payment */
+.interest {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+/* A legend sits on the top edge of its fieldset, where the box starts; a floating one moves inside */
+.interest > legend {
+  float: left;
+  width: 100%;
+}
+
+.interest > legend + * {
+  clear: both;
+}

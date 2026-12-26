@@ -29,7 +29,7 @@
 }
 
 .warning {
-  --tone: var(--accent-sun);
+  --tone: var(--color-warning);
 }
 
 .success {

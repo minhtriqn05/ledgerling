@@ -161,6 +161,21 @@ li:hover > .card::before {
   color: var(--color-income-text);
 }
 
+/* Số dư thực tế and Đã để dành, under the money that can be used */
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.split b {
+  color: var(--color-hero-text);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .started {
   color: var(--color-hero-text-soft);
   font-size: var(--font-size-xs);
@@ -183,6 +198,7 @@ li:hover > .card::before {
 
   .balance strong,
   .balance small,
+  .split b,
   .flows em,
   .started,
   .type,

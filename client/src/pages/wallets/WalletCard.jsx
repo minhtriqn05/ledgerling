@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatNumber, formatSignedVnd, formatVnd } from '../../utils/format.js';
+import { formatNumber, formatSignedVnd, formatVnd, vndGap, vndSymbol } from '../../utils/format.js';
 import { walletIcon } from '../../utils/wallets.js';
 import IconButton from '../../components/IconButton/IconButton.jsx';
 import Icon from '../../components/Icon.jsx';
@@ -7,10 +7,13 @@ import styles from './WalletCard.module.css';
 
 // One wallet, drawn like a real card: dark in both themes (data-tone), lit in the color of the wallet.
 // The default wallet cannot be archived or deleted, so those buttons are not there. An archived wallet can only come back.
+// It leads with the money that can be used (Có thể sử dụng): the balance (Số dư thực tế, the money really there) minus
+// what is set aside for savings goals (Đã để dành). Money in and out counts debts too (borrowed, collected / lent, paid back).
 export default function WalletCard({ wallet, onEdit, onArchive, onRestore, onDelete }) {
   const { t } = useTranslation();
-  const moneyIn = wallet.income + wallet.transfersIn;
-  const moneyOut = wallet.expense + wallet.transfersOut;
+  const moneyIn = wallet.income + wallet.transfersIn + (wallet.debtIn ?? 0);
+  const moneyOut = wallet.expense + wallet.transfersOut + (wallet.debtOut ?? 0);
+  const available = wallet.available ?? wallet.balance;
 
   return (
     <article className={`${styles.card} ${wallet.archived ? styles.archived : ''}`} style={{ '--tone': wallet.color }} data-tone="noir" data-testid="wallet-card">
@@ -40,11 +43,22 @@ export default function WalletCard({ wallet, onEdit, onArchive, onRestore, onDel
       </div>
 
       <div className={styles.balance}>
-        <span className="eyebrow">{t('common.balance')}</span>
-        <strong data-testid="wallet-balance">
-          {formatNumber(wallet.balance)}
-          <small>&nbsp;₫</small>
+        <span className="eyebrow">{t('wallets.available')}</span>
+        <strong data-testid="wallet-available">
+          {formatNumber(available)}
+          <small>
+            {vndGap()}
+            {vndSymbol()}
+          </small>
         </strong>
+        <span className={styles.split}>
+          <span>
+            {t('wallets.actual')} <b data-testid="wallet-balance">{formatVnd(wallet.balance)}</b>
+          </span>
+          <span>
+            {t('wallets.saved')} <b data-testid="wallet-saved">{formatVnd(wallet.saved ?? 0)}</b>
+          </span>
+        </span>
         <span className={styles.started}>{t('wallets.startedWith', { amount: formatVnd(wallet.initialBalance) })}</span>
       </div>
 

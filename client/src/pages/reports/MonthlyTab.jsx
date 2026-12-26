@@ -41,14 +41,16 @@ export default function MonthlyTab({ month }) {
   if (loading) return <LoadingState skeleton="cards">{t('reports.loading')}</LoadingState>;
   if (error) return <ErrorState message={error} onRetry={reload} />;
 
-  const { totals, changes, topCategories, topTags, largestExpense } = report;
+  const { totals, changes, topCategories, topTags, largestExpense, dailyExpense } = report;
 
-  // Nothing recorded this month: the cards and charts would only show zeros
-  if (totals.income === 0 && totals.expense === 0) {
+  // No income and no expense this month: the cards and charts would only show zeros. (There can be debt transactions,
+  // which are neither.) An expense total of 0 is not enough to know it: savings taken back can make up for exactly what
+  // was spent.
+  if (totals.income === 0 && !largestExpense && dailyExpense.every((day) => day.total === 0)) {
     return (
       <EmptyState
         icon="chart"
-        title={t('transactions.noneInMonth', { month: formatMonth(month) })}
+        title={t('reports.noneInMonth', { month: formatMonth(month) })}
         text={t('reports.emptyText')}
       >
         <Button needsNetwork icon="plus" onClick={() => navigate('/transactions')}>
@@ -125,7 +127,8 @@ export default function MonthlyTab({ month }) {
                       <th scope="row">
                         <span className={styles.categoryName}>
                           <CategoryMark category={c} />
-                          <span>{c.name}</span>
+                          {/* The money set aside is in a category of the app itself, so it has the app's name for it */}
+                          <span>{c.type === 'saving' ? t('transactions.label.saving') : c.name}</span>
                         </span>
                       </th>
                       <td className={styles.number}>{formatVnd(c.total)}</td>

@@ -11,6 +11,7 @@ import styles from './GoalCard.module.css';
 // One savings goal in the grid: color dot + name, "saved / target", a progress bar, the deadline with the days left,
 // "Save X per month to reach it", and the Add money / Withdraw buttons.
 // A completed goal gets a "Completed" label and a green bar. The history, edit and delete buttons are in the top corner.
+// Under the bar: the accounts its money is set aside in.
 // `today` ("YYYY-MM-DD") is only given by tests.
 export default function GoalCard({ goal, today, onAddMoney, onWithdraw, onHistory, onEdit, onDelete }) {
   const { t } = useTranslation();
@@ -66,6 +67,12 @@ export default function GoalCard({ goal, today, onAddMoney, onWithdraw, onHistor
         <p className={`${styles.deadline} ${late ? styles.late : ''}`}>
           <span>{t('goals.due', { date: formatDate(goal.deadline) })}</span>
           {!goal.completed && <span>{formatDaysLeft(daysLeft)}</span>}
+        </p>
+      )}
+
+      {goal.wallets?.length > 0 && (
+        <p className={styles.wallets}>
+          {t('goals.inWallets', { list: goal.wallets.map((entry) => `${entry.wallet.name} ${formatVnd(entry.saved)}`).join(' · ') })}
         </p>
       )}
 

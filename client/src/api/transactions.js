@@ -7,7 +7,7 @@ import api from './axios.js';
 // filters (all optional, see docs/api-plan.md endpoint 10):
 //   month: 'YYYY-MM' (the server uses the current month by default; cannot be combined with from / to)
 //   from, to: 'YYYY-MM-DD' (both days included)
-//   type: 'income' | 'expense', categoryId, q (search in the note), tag (one tag)
+//   type: 'income' | 'expense' | 'debt', categoryId, walletId, q (search in the note), tag (one tag)
 //   sort: 'date' | '-date' (default) | 'amount' | '-amount'
 //   page (default 1), limit (default 20, at most 100)
 // Returns one page: { items, meta }.
@@ -40,13 +40,14 @@ export async function exportTransactions(filters = {}) {
   }
 }
 
-// transaction: { categoryId, amount, note, tags, date }. The type comes from the category; the currency defaults to VND.
+// transaction: { categoryId, amount, note, tags, date, walletId, debtId }. The type comes from the category; the currency
+// defaults to VND, the wallet to the default one. debtId: the debt a payment (Trả nợ, Thu nợ) is for.
 export async function createTransaction(transaction) {
   const response = await api.post('/transactions', transaction);
   return response.data.data;
 }
 
-// changes: any of { categoryId, amount, note, tags, date }
+// changes: any of { categoryId, amount, note, tags, date, walletId, debtId }
 export async function updateTransaction(id, changes) {
   const response = await api.patch(`/transactions/${id}`, changes);
   return response.data.data;

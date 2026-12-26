@@ -51,7 +51,7 @@ describe('BudgetCard', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '80');
   });
 
-  it('turns red at 100% and says "Over by" once the limit is passed', () => {
+  it('turns red above 100% and says "Over by" with the amount over the limit', () => {
     renderCard(makeBudget({ spent: 1250000, remaining: -250000, percent: 125, status: 'over' }));
 
     expect(cardOf()).toHaveClass('over');
@@ -61,8 +61,10 @@ describe('BudgetCard', () => {
     expect(screen.getByRole('progressbar').firstChild).toHaveStyle({ width: '100%' });
   });
 
-  it('says "0 ₫ left" when the spending is exactly the limit', () => {
-    renderCard(makeBudget({ spent: 1000000, remaining: 0, percent: 100, status: 'over' }));
+  it('is still yellow and says "0 ₫ left" when the spending is exactly the limit', () => {
+    renderCard(makeBudget({ spent: 1000000, remaining: 0, percent: 100, status: 'warning' }));
+
+    expect(cardOf()).toHaveClass('warning');
     expect(screen.getByText(`0${NBSP}₫ left`)).toBeInTheDocument();
   });
 

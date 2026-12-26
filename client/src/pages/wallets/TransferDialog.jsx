@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { createTransfer } from '../../api/wallets.js';
 import { getErrorMessage } from '../../api/axios.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { formatNumber, formatVnd } from '../../utils/format.js';
+import { formatNumber, formatVnd, vndSymbol } from '../../utils/format.js';
 import { fromDateInput, todayInput } from '../../utils/vnDate.js';
 import Alert from '../../components/Alert/Alert.jsx';
 import Button from '../../components/Button/Button.jsx';
 import DatePicker from '../../components/DatePicker/DatePicker.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
+import OverAvailableNote from '../../components/OverAvailableNote/OverAvailableNote.jsx';
 import Select from '../../components/Select/Select.jsx';
 import fields from '../transactions/TransactionFormDialog.module.css';
 
@@ -91,8 +92,9 @@ export default function TransferDialog({ wallets, onSaved, onClose }) {
               value={amount ? formatNumber(Number(amount)) : ''}
               onChange={changeAmount}
             />
-            <span>₫</span>
+            <span>{vndSymbol()}</span>
           </div>
+          <OverAvailableNote wallet={wallets.find((wallet) => wallet._id === fromId)} amount={fromId === toId ? 0 : Number(amount)} />
         </div>
 
         <div className={fields.row}>

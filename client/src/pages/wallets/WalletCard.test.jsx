@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import i18n from '../../i18n/index.js';
 import WalletCard from './WalletCard.jsx';
 
 const bank = {
@@ -75,5 +76,70 @@ describe('WalletCard', () => {
   it('a balance below 0 shows its minus', () => {
     renderCard({ ...bank, balance: -2500 });
     expect(screen.getByTestId('wallet-balance')).toHaveTextContent('-2,500');
+  });
+});
+
+describe('WalletCard: available, actual balance and set aside', () => {
+  // 400,000 ₫ of the 1,150,000 ₫ in the bank is set aside for savings goals
+  const withSavings = { ...bank, saved: 400000, available: 750000 };
+  // The amount beside "In" or "Out"
+  const flow = (label) => screen.getByText(label, { selector: 'em' }).nextElementSibling;
+
+  afterEach(() => i18n.changeLanguage('en'));
+
+  it('leads with the money that can be used, then says what is really there and what is set aside', () => {
+    renderCard(withSavings);
+
+    // The text in reading order: Available comes first, the two numbers it is worked out from come after it
+    expect(screen.getByTestId('wallet-card')).toHaveTextContent(
+      /Available ?750,000 ₫ ?Actual balance 1,150,000 ₫ ?Set aside 400,000 ₫/
+    );
+  });
+
+  it('a wallet without savings has all of its money available', () => {
+    renderCard({ ...bank, saved: 0, available: 1150000 });
+
+    expect(screen.getByTestId('wallet-available')).toHaveTextContent(/^1,150,000 ₫$/);
+    expect(screen.getByTestId('wallet-balance')).toHaveTextContent(/^1,150,000 ₫$/);
+    expect(screen.getByTestId('wallet-saved')).toHaveTextContent(/^0 ₫$/);
+  });
+
+  it('counts the whole balance as available in an answer kept offline from before savings', () => {
+    // bank has no `saved` and no `available`, like a wallet this device stored with an older version of the app
+    renderCard(bank);
+
+    expect(screen.getByTestId('wallet-available')).toHaveTextContent(/^1,150,000 ₫$/);
+    expect(screen.getByTestId('wallet-saved')).toHaveTextContent(/^0 ₫$/);
+  });
+
+  it('shows a minus when more is set aside than the wallet still holds', () => {
+    renderCard({ ...bank, balance: 300000, saved: 400000, available: -100000 });
+
+    expect(screen.getByTestId('wallet-available')).toHaveTextContent(/^-100,000 ₫$/);
+    expect(screen.getByTestId('wallet-balance')).toHaveTextContent(/^300,000 ₫$/);
+  });
+
+  it('counts the money of debts in what came in and what went out', () => {
+    renderCard({ ...bank, debtIn: 2000000, debtOut: 700000, balance: 2450000 });
+
+    // In: 550,000 and 2,000,000 borrowed or collected. Out: 400,000 and 700,000 lent or paid back.
+    expect(flow('In')).toHaveTextContent('+2,550,000 ₫');
+    expect(flow('Out')).toHaveTextContent('−1,100,000 ₫');
+  });
+
+  it('keeps the ₫ sign on the same line as the main number', () => {
+    renderCard(withSavings);
+
+    // The raw text: a non-breaking space between the two
+    expect(screen.getByTestId('wallet-available').textContent).toBe(`750,000${String.fromCharCode(0xa0)}₫`);
+  });
+
+  it('writes the three numbers the Vietnamese way in Vietnamese, with đ right after the amount', async () => {
+    await i18n.changeLanguage('vi');
+    renderCard(withSavings);
+
+    expect(screen.getByTestId('wallet-card')).toHaveTextContent(
+      /Có thể sử dụng ?750\.000đ ?Số dư thực tế 1\.150\.000đ ?Đã để dành 400\.000đ/
+    );
   });
 });

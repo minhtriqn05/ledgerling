@@ -19,7 +19,7 @@
   min-width: 0;
 }
 
-/* A row, so the Expense / Income switch keeps its own width instead of stretching. */
+/* A row, so the Expense / Income / Debt switch keeps its own width instead of stretching. */
 .listHeader {
   display: flex;
   flex-wrap: wrap;
@@ -48,5 +48,12 @@
   /* The form comes once the list is there: shown during the loading, it was pushed down when the list arrived */
   .layout[data-loading] > :not(.listColumn) {
     display: none;
+  }
+}
+
+/* The three groups with their counts are too wide for a small phone in German: less room beside each word */
+@media (max-width: 480px) {
+  .listHeader button {
+    padding-inline: var(--space-2);
   }
 }

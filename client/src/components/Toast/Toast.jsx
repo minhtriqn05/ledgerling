@@ -6,9 +6,9 @@ import styles from './Toast.module.css';
 
 export const DEFAULT_DURATION = 3000; // ms before a toast hides itself
 
-// One small message. toast = { id, type: 'success' | 'error', message, duration?, action? }.
+// One small message. toast = { id, type: 'success' | 'warning' | 'error', message, duration?, action? }.
 // action = { label, onClick }: a button next to the message ("Undo"). Clicking it runs onClick and closes the toast.
-// Errors use role="alert" (read out at once), success uses role="status" (read out politely).
+// Errors use role="alert" (read out at once), the others role="status" (read out politely).
 // onDismiss(id) must keep the same identity between renders, or the timer would restart.
 export default function Toast({ toast, onDismiss }) {
   const { t } = useTranslation();
@@ -27,7 +27,7 @@ export default function Toast({ toast, onDismiss }) {
   return (
     <div className={`${styles.toast} ${styles[type]}`} role={type === 'error' ? 'alert' : 'status'}>
       <span className={styles.tile}>
-        <Icon name={type === 'error' ? 'alert' : 'check'} size={18} />
+        <Icon name={type === 'success' ? 'check' : 'alert'} size={18} />
       </span>
       <p className={styles.message}>{message}</p>
       {action && (

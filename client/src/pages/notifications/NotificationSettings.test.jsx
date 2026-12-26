@@ -36,7 +36,7 @@ describe('NotificationSettings', () => {
   it('shows the saved choices', () => {
     renderSettings({ budget: false, goals: true, recurring: true, weekly: false });
     expect(screen.getByRole('checkbox', { name: /^Budgets/ })).not.toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /^Savings goals/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /^Savings/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /^Weekly summary/ })).not.toBeChecked();
   });
 

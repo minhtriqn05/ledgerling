@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { useReducedMotion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { cssVar } from '../../utils/cssVar.js';
-import { formatCompact, formatVnd } from '../../utils/format.js';
+import { formatCompact, formatVnd, vndSymbol } from '../../utils/format.js';
 import { tooltipLeft } from '../../utils/chartTooltip.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import styles from './DashboardCharts.module.css';
@@ -143,7 +143,7 @@ export function CategoryDonut({ data, total }) {
         </PieChart>
       </ResponsiveContainer>
       <div className={styles.donutCenter}>
-        <strong>{formatCompact(total)}&nbsp;₫</strong>
+        <strong>{formatCompact(total)}&nbsp;{vndSymbol()}</strong>
         <span>{t('dashboard.spent')}</span>
       </div>
     </div>
@@ -184,7 +184,9 @@ export function MonthlyExpenseChart({ data, selected }) {
             </linearGradient>
           </defs>
           <XAxis dataKey="label" axisLine={false} tickLine={false} tickMargin={10} interval={0} tick={axisTick()} />
-          <YAxis hide domain={[0, biggest]} />
+          {/* A month that took back more savings than it spent is below 0. Without allowDataOverflow the axis would grow
+              down to it and every other capsule would leave the bottom of its track. */}
+          <YAxis hide domain={[0, biggest]} allowDataOverflow />
           <Tooltip {...TOOLTIP_PROPS} active={tooltipActive} cursor={false} content={<ChartTooltip />} />
           <Bar
             dataKey="expense"

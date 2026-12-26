@@ -11,6 +11,8 @@ import Button from '../../components/Button/Button.jsx';
 import Alert from '../../components/Alert/Alert.jsx';
 import Icon from '../../components/Icon.jsx';
 import IconPicker from '../../components/IconPicker/IconPicker.jsx';
+import Select from '../../components/Select/Select.jsx';
+import { DEBT_KINDS } from '../../utils/debts.js';
 import CategoryMark from '../../components/CategoryMark/CategoryMark.jsx';
 import styles from './CategoryForm.module.css';
 
@@ -29,11 +31,14 @@ const PRESETS = [
 // "New category" form, or "Edit category" when `category` is given.
 // The page gives the form a new `key` each time it opens it, so the fields below start again from the props.
 // onSaved(category) receives the category returned by the API.
+// A debt category must say which of the four debt kinds it works as (Cho vay, Đi vay, Thu nợ, Trả nợ): its money then
+// moves the same way. Like the type, the kind cannot change once the category exists.
 export default function CategoryForm({ category, defaultType, autoFocus, onSaved, onCancel }) {
   const { t } = useTranslation();
   const typeOptions = [
     { value: 'expense', label: t('common.expense'), tone: 'expense' },
     { value: 'income', label: t('common.income'), tone: 'income' },
+    { value: 'debt', label: t('common.debt') },
   ];
   const isEdit = Boolean(category);
 
@@ -45,6 +50,7 @@ export default function CategoryForm({ category, defaultType, autoFocus, onSaved
   const [type, setType] = useState(category?.type ?? defaultType);
   const [color, setColor] = useState(category?.color.toUpperCase() ?? colors[0].hex);
   const [icon, setIcon] = useState(category?.icon ?? null); // an icon name (older categories: an emoji), or null for Auto
+  const [debtKind, setDebtKind] = useState(category?.debtKind ?? '');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const toast = useToast();
@@ -54,6 +60,7 @@ export default function CategoryForm({ category, defaultType, autoFocus, onSaved
 
     // Basic check first; the server validates again.
     if (!name.trim()) return setError(t('form.enterName'));
+    if (type === 'debt' && !debtKind) return setError(t('categories.chooseKind'));
 
     setError('');
     setSaving(true);
@@ -61,7 +68,7 @@ export default function CategoryForm({ category, defaultType, autoFocus, onSaved
       // The type cannot be changed, so an edit only sends the name, the color and the icon (null removes it).
       const saved = isEdit
         ? await updateCategory(category._id, { name: name.trim(), color, icon })
-        : await createCategory({ name: name.trim(), type, color, icon });
+        : await createCategory({ name: name.trim(), type, color, icon, ...(type === 'debt' ? { debtKind } : {}) });
       // The page updates the list and opens a fresh form, so there is nothing to reset here.
       onSaved(saved);
     } catch (err) {
@@ -96,6 +103,26 @@ export default function CategoryForm({ category, defaultType, autoFocus, onSaved
           <SegmentedControl block options={typeOptions} value={type} onChange={setType} disabled={isEdit} />
           {isEdit && <p className={styles.hint}>{t('categories.typeLocked')}</p>}
         </fieldset>
+
+        {type === 'debt' && (
+          <div className={styles.picker}>
+            <label className={styles.legend} htmlFor="category-debt-kind">
+              {t('categories.kindLabel')}
+            </label>
+            <Select
+              id="category-debt-kind"
+              value={debtKind}
+              disabled={isEdit || saving}
+              options={[
+                ...(debtKind ? [] : [{ value: '', label: t('categories.chooseKindOption') }]),
+                ...DEBT_KINDS.map((kind) => ({ value: kind, label: t(`categories.kind.${kind}`) })),
+              ]}
+              onChange={setDebtKind}
+            />
+            <p className={styles.hint}>{debtKind ? t(`categories.kindHint.${debtKind}`) : t('categories.kindIntro')}</p>
+            {category?.system && <p className={styles.hint}>{t('categories.systemHint')}</p>}
+          </div>
+        )}
 
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>{t('common.color')}</legend>

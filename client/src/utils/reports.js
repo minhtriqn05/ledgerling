@@ -35,25 +35,33 @@ export function intensityLevel(total, max) {
   return Math.min(4, Math.ceil((total / max) * 4));
 }
 
+// What went out on a day of the monthly report, spent or set aside. Savings taken back lower the expense of the month,
+// but they do not undo the spending of their day: a day with 200,000 spent and 2,000,000 taken back shows 200,000.
+// (saving is missing in an answer that was kept for offline use before it existed.)
+export function daySpending({ total, saving = 0 }) {
+  return total - Math.min(saving, 0);
+}
+
 // The cells of a month grid whose weeks start on Monday (default) or Sunday: empty (null) cells before the 1st,
 // then one cell per day. The list is padded with nulls to whole weeks, so it always has 28, 35 or 42 cells.
-// dailyExpense: [{ date: 'YYYY-MM-DD', total }] for every day of the month, like the monthly report.
+// dailyExpense: [{ date: 'YYYY-MM-DD', total, saving }] for every day of the month, like the monthly report.
 // weekStartsOn: 'monday' | 'sunday', the user's preference.
-// Returns { cells: [null | { date, day, total, level }], max } where max is the biggest day.
+// Returns { cells: [null | { date, day, total, level }], max } where total is what went out that day (daySpending) and
+// max is the biggest day.
 export function buildCalendar(month, dailyExpense, weekStartsOn = 'monday') {
   const [year, monthNumber] = month.split('-').map(Number);
   // getUTCDay(): 0 = Sunday ... 6 = Saturday. Monday first means Monday = 0 ... Sunday = 6; Sunday first keeps it as is.
   const firstDay = new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay();
   const offset = weekStartsOn === 'sunday' ? firstDay : (firstDay + 6) % 7;
-  const max = dailyExpense.reduce((biggest, d) => Math.max(biggest, d.total), 0);
+  const max = dailyExpense.reduce((biggest, d) => Math.max(biggest, daySpending(d)), 0);
 
   const cells = [
     ...Array(offset).fill(null),
     ...dailyExpense.map((d) => ({
       date: d.date,
       day: Number(d.date.slice(8, 10)),
-      total: d.total,
-      level: intensityLevel(d.total, max),
+      total: daySpending(d),
+      level: intensityLevel(daySpending(d), max),
     })),
   ];
   while (cells.length % 7 !== 0) cells.push(null);

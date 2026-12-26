@@ -87,7 +87,7 @@ function isValidDate(text) {
 // The first problem of a row as the same message the server gives (by its code), or '' when the row is fine.
 // categories: the user's categories ({ name, type }), because a row can only use a category that already exists.
 export function validateImportRow(row, categories) {
-  if (!TYPES.includes(row.type)) return i18n.t('errors.TYPE_INVALID');
+  if (!TYPES.includes(row.type)) return i18n.t('errors.IMPORT_TYPE_INVALID');
   if (!row.category) return i18n.t('errors.CATEGORY_REQUIRED');
   if (!isWholeAmount(row.amount)) return i18n.t('errors.AMOUNT_INVALID');
   if (!isValidDate(row.date)) return i18n.t('errors.DATE_INVALID');

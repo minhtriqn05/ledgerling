@@ -20,23 +20,15 @@
   gap: var(--space-3);
 }
 
-/* Everything is below 80% */
-.onTrack {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-income) 12%, var(--color-surface));
-  color: var(--color-income-text);
-  font-weight: var(--font-weight-medium);
+/* Same colors as the bars on the Budgets page: green, yellow from 80%, red above 100%. */
+.ok {
+  --tone: var(--color-income);
+  --status-text: var(--color-income-text);
 }
 
-/* Same colors as the bars on the Budgets page: yellow from 80%, red from 100%. */
 .warning {
-  --tone: var(--accent-sun);
-  --status-text: color-mix(in srgb, var(--accent-sun) 45%, var(--color-text));
+  --tone: var(--color-warning);
+  --status-text: var(--color-warning-text);
 }
 
 .over {
@@ -45,14 +37,22 @@
 }
 
 .item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 52px;
-  align-items: center;
-  gap: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 12%, var(--color-surface));
+  background: color-mix(in srgb, var(--tone) 9%, var(--color-surface));
   font-variant-numeric: tabular-nums;
+}
+
+/* The name and the status above the bar, the amounts and what is left under it. On a narrow card the right part wraps. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
 }
 
 .name {
@@ -69,33 +69,42 @@
   white-space: nowrap;
 }
 
-.dot {
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
+.status {
+  padding: 2px var(--space-2);
   border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--tone) 16%, var(--color-surface));
+  color: var(--status-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
 }
 
-.message {
+.track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--pattern-track);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--tone);
+}
+
+.amounts {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.amounts strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.left {
   color: var(--status-text);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  text-align: right;
-}
-
-.percent {
-  font-weight: var(--font-weight-bold);
-  text-align: right;
-}
-
-@media (max-width: 480px) {
-  .item {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .message {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    text-align: left;
-  }
 }

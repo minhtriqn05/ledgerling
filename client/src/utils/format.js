@@ -48,14 +48,30 @@ export function formatNumber(amount) {
   return vndNumber().format(amount);
 }
 
-// 12450000 -> "12,450,000 ₫" (non-breaking space, so the unit never wraps alone)
-export function formatVnd(amount) {
-  return `${vndNumber().format(amount)}\u00a0₫`;
+const NO_BREAK_SPACE = String.fromCharCode(0xa0);
+const isVietnamese = () => i18n.resolvedLanguage === 'vi';
+
+// The unit after an amount: "đ" in Vietnamese, the way prices are written in Vietnam ("2.000.000đ"), "₫" elsewhere
+export function vndSymbol() {
+  return isVietnamese() ? 'đ' : '₫';
 }
 
-// Adds "+" for income and "−" for expense: "+18,500,000 ₫"
+// What stands between an amount and its unit: nothing in Vietnamese, a non-breaking space elsewhere, so the unit never
+// wraps alone
+export function vndGap() {
+  return isVietnamese() ? '' : NO_BREAK_SPACE;
+}
+
+// 12450000 -> "12,450,000 ₫" (English), "12.450.000đ" (Tiếng Việt)
+export function formatVnd(amount) {
+  return `${vndNumber().format(amount)}${vndGap()}${vndSymbol()}`;
+}
+
+// Adds "+" for income and "−" for expense: "+18,500,000 ₫". An expense total can be below 0, in a month that took more
+// money back from its savings than it spent: that money came back, so it gets a "+".
 export function formatSignedVnd(amount, type) {
-  return `${type === 'income' ? '+' : '−'}${formatVnd(amount)}`;
+  const comesIn = (type === 'income') === amount >= 0;
+  return `${comesIn ? '+' : '−'}${formatVnd(Math.abs(amount))}`;
 }
 
 // 13600000 -> "13.6M", 650000 -> "650K" (chart axes and small labels)

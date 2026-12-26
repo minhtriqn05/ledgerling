@@ -34,6 +34,10 @@
   pointer-events: auto;
 }
 
+.warning {
+  --tone: var(--color-warning);
+}
+
 .error {
   --tone: var(--color-expense);
 }

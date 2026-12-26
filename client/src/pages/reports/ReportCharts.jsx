@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { cssVar } from '../../utils/cssVar.js';
 import { formatCompact } from '../../utils/format.js';
-import { formatLongDay } from '../../utils/reports.js';
+import { daySpending, formatLongDay } from '../../utils/reports.js';
 import { formatMonth, formatMonthShort } from '../../utils/vnDate.js';
 import { ChartTooltip, TOOLTIP_PROPS, niceTicks, useTapAway } from '../dashboard/DashboardCharts.jsx';
 import styles from './ReportCharts.module.css';
@@ -30,8 +30,8 @@ function FullLabelTooltip(props) {
   return <ChartTooltip {...props} label={props.payload?.[0]?.payload.fullLabel} />;
 }
 
-// Expense of every day of one month as a smooth line over a soft fill.
-// dailyExpense: [{ date: 'YYYY-MM-DD', total }], one entry per day (the monthly report sends them all).
+// What went out on every day of one month (daySpending) as a smooth line over a soft fill.
+// dailyExpense: [{ date: 'YYYY-MM-DD', total, saving }], one entry per day (the monthly report sends them all).
 export function DailyExpenseChart({ dailyExpense, month }) {
   useTheme(); // the colors below are read from the CSS variables, so draw again when the theme changes
   const { t } = useTranslation();
@@ -39,7 +39,7 @@ export function DailyExpenseChart({ dailyExpense, month }) {
   const data = dailyExpense.map((d) => ({
     day: Number(d.date.slice(8, 10)),
     fullLabel: formatLongDay(d.date),
-    expense: d.total,
+    expense: daySpending(d),
   }));
   const ticks = niceTicks(Math.max(...data.map((d) => d.expense)));
   const color = cssVar('--color-expense');
@@ -88,7 +88,9 @@ export function DailyExpenseChart({ dailyExpense, month }) {
   );
 }
 
-// Income and expense of the 12 months of a year as pairs of capsule bars.
+// Income and expense of the 12 months of a year as pairs of capsule bars. A month that took back more savings than it
+// spent has an expense below 0: allowDataOverflow keeps the bottom of the chart at 0, so it has no bar (the card and the
+// table give its number).
 // months: [{ month: 'YYYY-MM', income, expense }]
 export function YearlyChart({ months, year }) {
   useTheme(); // the colors below are read from the CSS variables, so draw again when the theme changes
@@ -119,6 +121,7 @@ export function YearlyChart({ months, year }) {
             width={64}
             ticks={ticks}
             domain={[0, ticks[ticks.length - 1]]}
+            allowDataOverflow
             tick={axisTick()}
             tickFormatter={formatCompact}
           />

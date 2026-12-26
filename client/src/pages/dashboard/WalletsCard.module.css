@@ -14,6 +14,21 @@
   line-height: var(--line-height-tight);
 }
 
+/* "Balance 12.000.000đ  Set aside 2.000.000đ" */
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.split b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
 .list {
   display: flex;
   flex-direction: column;

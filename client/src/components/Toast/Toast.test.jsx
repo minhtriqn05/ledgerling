@@ -42,6 +42,15 @@ describe('Toast', () => {
     expect(onDismiss).toHaveBeenCalledWith(1);
   });
 
+  it.each([
+    ['success', 'status'],
+    ['warning', 'status'],
+    ['error', 'alert'],
+  ])('is read out with the right urgency (%s)', (type, role) => {
+    render(<Toast toast={{ ...base, type }} onDismiss={vi.fn()} />);
+    expect(screen.getByRole(role)).toHaveTextContent('Transaction deleted');
+  });
+
   it('shows no action button unless it is given one', () => {
     render(<Toast toast={base} onDismiss={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();

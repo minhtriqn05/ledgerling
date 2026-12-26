@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCalendar, dayTransactionsPath, describeChange, formatLongDay, intensityLevel, weekdayLabels } from './reports.js';
+import { buildCalendar, daySpending, dayTransactionsPath, describeChange, formatLongDay, intensityLevel, weekdayLabels } from './reports.js';
 
 describe('describeChange', () => {
   it('shows "No data last month" when there is nothing to compare with (null)', () => {
@@ -58,6 +58,16 @@ function days(month, count, spent = {}) {
   });
 }
 
+describe('daySpending', () => {
+  it('counts money set aside, but not money taken back from savings', () => {
+    expect(daySpending({ total: 700000, saving: 500000 })).toBe(700000);
+    expect(daySpending({ total: -1800000, saving: -2000000 })).toBe(200000);
+    expect(daySpending({ total: -2000000, saving: -2000000 })).toBe(0);
+    // An answer from before the savings part existed
+    expect(daySpending({ total: 45000 })).toBe(45000);
+  });
+});
+
 describe('buildCalendar', () => {
   it('starts the weeks on Monday: 1 October 2026 is a Thursday, so 3 empty cells come first', () => {
     const { cells } = buildCalendar('2026-10', days('2026-10', 31));
@@ -102,6 +112,18 @@ describe('buildCalendar', () => {
     expect(byDate['2026-10-03']).toMatchObject({ total: 120000, level: 1 });
     expect(byDate['2026-10-31']).toMatchObject({ total: 50000, level: 1 });
     expect(byDate['2026-10-02'].level).toBe(0);
+  });
+
+  it('shows what was spent on a day that also took savings back', () => {
+    const month = days('2026-10', 31, { '2026-10-03': -1800000, '2026-10-10': 400000 });
+    month[2].saving = -2000000;
+    month[9].saving = 300000;
+    const { cells, max } = buildCalendar('2026-10', month);
+    const byDate = Object.fromEntries(cells.filter(Boolean).map((c) => [c.date, c]));
+
+    expect(max).toBe(400000);
+    expect(byDate['2026-10-03']).toMatchObject({ total: 200000, level: 2 });
+    expect(byDate['2026-10-10']).toMatchObject({ total: 400000, level: 4 });
   });
 
   it('works for a month without any spending', () => {

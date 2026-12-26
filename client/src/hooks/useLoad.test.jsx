@@ -39,6 +39,19 @@ describe('useLoad', () => {
     expect(result.current.error).toBe('');
   });
 
+  it('shows the error when a refresh takes the place of the first load and fails', async () => {
+    // The first request never answers in time: the refresh asks again, and only its answer counts
+    const loader = vi.fn().mockReturnValueOnce(new Promise(() => {})).mockRejectedValueOnce(new Error('no network'));
+    const { result } = renderHook(() => useLoad(loader, []));
+    expect(result.current.loading).toBe(true);
+
+    await act(async () => result.current.refresh());
+    expect(loader).toHaveBeenCalledTimes(2);
+    expect(result.current.loading).toBe(false);
+    expect(result.current.data).toBeNull();
+    expect(result.current.error).not.toBe('');
+  });
+
   it('after a refresh, reload() shows the loading state again', async () => {
     const loader = vi.fn().mockResolvedValue('data');
     const { result } = await loaded(loader);
