@@ -60,4 +60,10 @@ An old Vietnamese coin, round outside and square inside, made of four glass L.
 | C | **Little ledger** | A tiny notebook with a face | `concept-c-*.svg` |
 
 Every concept has a mark (`-mark.svg`), a mark + wordmark (`-full.svg`) and a version for dark backgrounds
-(`-full-on-dark.svg`). `preview.html` is the comparison sheet.
+(`-full-on-dark.svg`). `preview.html` is the comparison sheet:
+
+![The three concepts side by side, each at four sizes and with the wordmark, on a light and on a dark background](comparison.png)
+
+At the size of a favicon, 16 px, enlarged here:
+
+![The three marks at 16 px, enlarged: the lines of A and the face of C blur, the L of B stays readable](comparison-16px.png)

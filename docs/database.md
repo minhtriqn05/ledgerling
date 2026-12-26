@@ -1,6 +1,6 @@
 # Database
 
-MongoDB Atlas with Mongoose 9. Eleven collections; every document except a user carries the `userId` of its owner, and
+MongoDB Atlas with Mongoose 9. <!-- facts:collections -->11<!-- /facts --> collections; every document except a user carries the `userId` of its owner, and
 every query of the API filters by the `userId` taken from the token. The complete ER diagram with every field is
 [erd.md](erd.md) (a test compares it with the schemas); this page explains the model and the choices behind it.
 
@@ -45,7 +45,7 @@ Every model has `_id`, `createdAt` and `updatedAt` (Mongoose `timestamps`). Amou
 | `status` | `"active"` \| `"disabled"` | default `active`; a disabled user cannot log in |
 | `tokenVersion` | Number | default 0; copied into each JWT as `tv`, raising it logs out every device |
 | `dataVersion` | Number | default 0; how far the account was brought up to date, a new account starts at the current version; never sent to the client |
-| `preferences` | Object | `theme` (`light` \| `dark` \| `system`), `weekStartsOn` (`monday` \| `sunday`), `language` (one of 8), `notifications { budget, goals, recurring, weekly }` |
+| `preferences` | Object | `theme` (`light` \| `dark` \| `system`), `weekStartsOn` (`monday` \| `sunday`), `language` (one of <!-- facts:languages -->8<!-- /facts -->), `notifications { budget, goals, recurring, weekly }` |
 | `avatar` | Object, optional | `{ type: "preset", value: <id of 32 drawings> }` or `{ type: "upload", value: <256×256 WebP data URL, ≤ 120 kB> }` |
 
 ### Category (`categories`)
@@ -243,6 +243,6 @@ The full list, with the single-field indexes, is in [erd.md](erd.md#indexes).
 - **Deletes.** Deleting a category is refused (409) while transactions or recurring rules use it, and always for a
   system category; it also deletes its budgets and templates. A wallet with history cannot be deleted, only archived.
   Deleting a goal deletes its savings lines, and deleting a debt deletes its transactions. Deleting an account deletes
-  every document with its `userId` in all ten other collections.
+  every document with its `userId` in all the other collections.
 - **404 for someone else's data.** Asking for an id that belongs to another user answers the same 404 as an id that does
   not exist, so ids reveal nothing.

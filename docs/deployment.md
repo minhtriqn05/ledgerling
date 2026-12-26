@@ -96,7 +96,21 @@ Running the seed again moves the sample dates up to today and only rebuilds the 
 | Roll back | Render: **Events → an older deploy → Rollback**. Vercel: **Deployments → an older one → Promote to Production** |
 | See which commit is live | `curl https://ledgerling-api.onrender.com/api/health` shows `data.version` |
 
-## 6. After a deploy
+## 6. Changing an address
+
+The public addresses of the app, the API and the repository belong to two files that have to agree:
+`client/src/config/links.js` and `server/src/config/links.js` (Vercel and Render each get only their own folder). After a
+change there:
+
+1. `npm run docs:sync` writes the new addresses into the documents and the three `package.json` files.
+2. `npm run docs:check` names every other place that still has an old one: the example of `GET /api` in
+   `server/src/routes/index.js`, `live-smoke.yml`, the issue forms and the `.env.example` files.
+3. `npm run docs:links` opens every address once.
+
+The picture and the link of a shared page use the production address Vercel gives each build, or `VITE_SITE_URL` when it
+is set.
+
+## 7. After a deploy
 
 The live smoke workflow does this automatically; by hand it is:
 
@@ -105,5 +119,8 @@ curl -s https://ledgerling-api.onrender.com/api/health          # 200, version =
 curl -s -o /dev/null -w "%{http_code}\n" https://ledgerling-ten.vercel.app/   # 200
 cd client && npm run test:e2e:live                                # the full live check
 ```
+
+It opens the public pages, the picture of a shared link, the front page of the API, its health and its documentation, and
+then plays the main flow of the app.
 
 `test:e2e:live` makes one temporary account through the public API and deletes it at the end.

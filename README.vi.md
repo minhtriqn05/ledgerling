@@ -12,11 +12,13 @@
 [![CI](https://github.com/minhtriqn05/ledgerling/actions/workflows/ci.yml/badge.svg)](https://github.com/minhtriqn05/ledgerling/actions/workflows/ci.yml)
 [![Live smoke](https://github.com/minhtriqn05/ledgerling/actions/workflows/live-smoke.yml/badge.svg)](https://github.com/minhtriqn05/ledgerling/actions/workflows/live-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2fc79c.svg)](LICENSE)
+<!-- facts:versions -->
 [![Node.js 24](https://img.shields.io/badge/node-24.x-5fa04e?logo=nodedotjs&logoColor=white)](.nvmrc)
 [![React 19](https://img.shields.io/badge/react-19-61dafb?logo=react&logoColor=black)](client/package.json)
 [![Express 5](https://img.shields.io/badge/express-5-000000?logo=express&logoColor=white)](server/package.json)
 [![MongoDB](https://img.shields.io/badge/mongodb-atlas-47a248?logo=mongodb&logoColor=white)](docs/database.md)
 [![Languages: 8](https://img.shields.io/badge/languages-8-4f9ff0)](#đa-ngôn-ngữ)
+<!-- /facts -->
 
 **[Dùng thử](https://ledgerling-ten.vercel.app)** ·
 **[Tài liệu API (Swagger)](https://ledgerling-api.onrender.com/api-docs)** ·
@@ -64,7 +66,7 @@ Tài liệu chi tiết (tiếng Anh) nằm trong [docs/](docs/README.md): kiến
 > tiên sau đó có thể mất khoảng **30–60 giây** để server thức dậy; ứng dụng sẽ báo trong lúc chờ. Sau đó mọi thứ chạy nhanh.
 
 Tài khoản demo là tài khoản chung và thỉnh thoảng được làm mới, nên đừng ghi gì riêng tư vào đó. Muốn giữ dữ liệu của
-riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần email và mật khẩu).
+riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên, email và mật khẩu).
 
 ## Điểm nổi bật
 
@@ -72,12 +74,12 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
   người dùng một phòng riêng; sự kiện không chứa dữ liệu, client gọi lại API có bảo vệ).
 - **Dùng được khi mất mạng.** Ledgerling là PWA cài được: các trang và dữ liệu đã mở vẫn xem được khi không có mạng,
   còn việc ghi bị khoá đến khi có mạng lại, nên không mất dữ liệu và không lưu trùng.
-- **8 ngôn ngữ.** English, Tiếng Việt, Français, Deutsch, Español, 简体中文, 日本語 và 한국어. Ngày và số hiển thị theo
+- **<!-- facts:languages -->8<!-- /facts --> ngôn ngữ.** <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Ngày và số hiển thị theo
   ngôn ngữ qua `Intl`; API trả về mã lỗi cố định và ứng dụng tự dịch.
 - **Ngân sách và gợi ý.** Ngân sách theo tháng cho từng danh mục chi, nhắc từ mức 80% và cảnh báo khi vượt 100%, báo cáo
-  tháng và năm, lịch chi tiêu theo ngày và các gợi ý dựa trên luật đơn giản (không phải hộp đen).
-- **Giao dịch định kỳ.** Luật hằng tuần hoặc hằng tháng tự tạo giao dịch thật khi đến hạn, và một partial unique index
-  bảo đảm một luật không bao giờ tạo hai giao dịch cho cùng một ngày, kể cả khi hai request chạy cùng lúc.
+  tháng và năm, lịch chi tiêu theo ngày và các gợi ý theo quy tắc đơn giản (không phải hộp đen).
+- **Giao dịch định kỳ.** Quy tắc hằng tuần hoặc hằng tháng tự tạo giao dịch thật khi đến hạn, và một partial unique
+  index bảo đảm một quy tắc không bao giờ tạo hai giao dịch cho cùng một ngày, kể cả khi hai request chạy cùng lúc.
 - **Ví và chuyển tiền.** Số dư của ví tiền mặt, ngân hàng, ví điện tử được tính lại từ giao dịch và lần chuyển tiền mỗi
   khi đọc, nên không bao giờ lệch với lịch sử.
 - **Tiết kiệm và vay nợ.** Tiền để dành cho một khoản tiết kiệm vẫn nằm trong ví nhưng không còn tính là tiêu được, nên
@@ -85,9 +87,9 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
   không bao giờ tính là thu nhập hay chi tiêu.
 - **Quản trị và phiên đăng nhập.** Trang Admin theo vai trò, khoá tài khoản, và "đăng xuất mọi thiết bị" nhờ số phiên
   bản token lưu trong mỗi JWT.
-- **Kiểm thử đầu cuối.** 2.327 test đơn vị và API, 410 test Playwright trên Chrome (máy tính và điện thoại), các luồng
+- **Kiểm thử đầu cuối.** <!-- facts:unit.tests -->2.327<!-- /facts --> test đơn vị và API, <!-- facts:chrome.tests -->410<!-- /facts --> test Playwright trên Chrome (máy tính và điện thoại), các luồng
   chính chạy lại trên Firefox và Safari của iPhone, kiểm tra khả năng truy cập bằng axe ở cả hai giao diện, CI cho mỗi
-  lần push và test trên site thật sau mỗi lần deploy.
+  pull request và mỗi lần push lên `main`, test trên site thật sau mỗi lần deploy.
 
 ## Tính năng
 
@@ -100,10 +102,10 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
 
 - Giao dịch thu và chi có danh mục, ví, ghi chú, tối đa 5 thẻ (tag) và ngày. Cũng form này dùng để trả nợ hoặc thu nợ.
   "Tháng" tính theo giờ Việt Nam (UTC+7); số tiền là VND nguyên.
-- Tìm kiếm, sắp xếp, lọc (tháng, khoảng ngày, loại, danh mục, ví, thẻ) và phân trang; bộ lọc được giữ trên URL.
+- Tìm kiếm, sắp xếp, lọc (tháng, khoảng ngày, danh mục, ví, thẻ) và phân trang; bộ lọc được giữ trên URL.
 - Danh mục chia thành ba nhóm (chi tiêu, thu nhập và vay nợ), mỗi danh mục có màu và biểu tượng. Tài khoản mới có sẵn
-  19 danh mục, đặt tên theo ngôn ngữ của ứng dụng. Danh mục còn giao dịch hoặc luật định kỳ thì không xoá được; bốn danh
-  mục vay nợ mặc định đổi tên được nhưng không xoá được.
+  19 danh mục, đặt tên theo ngôn ngữ của ứng dụng. Danh mục còn giao dịch hoặc quy tắc định kỳ thì không xoá được; bốn
+  danh mục vay nợ mặc định đổi tên được nhưng không xoá được.
 - Ví (tiền mặt, ngân hàng, ví điện tử) có số dư trực tiếp, chuyển tiền giữa các ví và lưu trữ ví. Mỗi ví cho thấy số có
   thể sử dụng, số dư thực tế và số đã để dành.
 - Xuất và nhập CSV (tối đa 500 dòng: dòng đúng được lưu, dòng sai được liệt kê kèm lý do).
@@ -133,13 +135,13 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
 
 - Ngân sách theo danh mục chi và theo tháng, nhắc từ 80% hạn mức và cảnh báo khi vượt 100%; chép ngân sách tháng trước
   chỉ với một cú bấm.
-- Khoản tiết kiệm có trích vào, rút ra và lịch sử. Tiền vẫn nằm trong ví nhưng không còn dùng được ở đó: nhiều nhất chỉ
+- Khoản tiết kiệm: thêm tiền, rút tiền và xem lịch sử. Tiền vẫn nằm trong ví nhưng không còn dùng được ở đó: nhiều nhất chỉ
   trích được số có thể sử dụng, và khoản tiết kiệm không bao giờ âm. Mỗi lần trích cũng là một dòng tiết kiệm trong chi
   tiêu, tách riêng với phần chi thực tế. Vẫn chi được quá số có thể sử dụng, nhưng form cảnh báo trước.
 - Vay nợ: tiền đi vay hoặc cho vay, kèm tên người, hạn trả và số còn phải trả hay còn phải thu. Khoản nợ làm số dư của ví
   thay đổi nhưng không phải thu nhập hay chi tiêu; tiền lãi là một giao dịch riêng.
-- Luật định kỳ (hằng tuần hoặc hằng tháng) tự tạo giao dịch thật khi đến hạn; tắt hoặc xoá luật vẫn giữ các giao dịch
-  nó đã tạo.
+- Quy tắc định kỳ (hằng tuần hoặc hằng tháng) tự tạo giao dịch thật khi đến hạn; tắt hoặc xoá quy tắc vẫn giữ các giao
+  dịch nó đã tạo.
 
 <details>
 <summary>Thêm ảnh: giao dịch định kỳ, tiết kiệm, vay nợ</summary>
@@ -164,11 +166,11 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark-1440.jpg">
-  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the money available in all wallets with the actual balance and what is set aside, the total income and total expense of the month, what is still to pay and to collect, the expense chart, the wallets and the budget alerts">
+  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the money available in all wallets with the actual balance and what is set aside, the total income and total expense of the month, what is still to pay and to collect, the expense chart and the wallets">
 </picture>
 
 - Dashboard: số tiền có thể sử dụng ngay lúc này, thu nhập và chi tiêu của tháng, số còn phải trả và còn phải thu, các ví,
-  tình trạng của mọi ngân sách, các khoản tiết kiệm gần nhất và gợi ý theo luật.
+  tình trạng của mọi ngân sách, các khoản tiết kiệm sắp đến hạn và gợi ý theo quy tắc đơn giản.
 - Biểu đồ chi tiêu theo tháng hoặc theo ngày: biểu đồ theo ngày tách phần chi thực tế và phần tiết kiệm, bấm vào một ngày
   để xem các giao dịch của ngày đó.
 - Báo cáo: báo cáo tháng so với tháng trước, báo cáo năm và lịch chi tiêu theo ngày; in được.
@@ -181,7 +183,7 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reports-monthly-dark-1440.jpg">
-  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and net compared with last month, and the spending of each category">
+  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and balance compared with last month, the average per day, the days without an expense, the largest expense, the chart by day and the insights">
 </picture>
 
 ![Yearly report: income and expense of the twelve months of the year](docs/screenshots/reports-yearly-1440.jpg)
@@ -198,7 +200,8 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
 ### Thao tác nhanh
 
 - Nhập nhanh hiểu được câu như `coffee 35k #work` hay `salary 15tr yesterday`, và mẫu giao dịch (template).
-- Chọn nhiều dòng để chuyển sang danh mục khác hoặc xoá, có nút **Undo** sau khi xoá.
+- Chọn nhiều dòng để chuyển sang danh mục khác hoặc xoá (ứng dụng hỏi lại trước). Xoá riêng một giao dịch thì có nút
+  **Undo** trong 5 giây.
 - Bảng lệnh (`Ctrl+K`), phím tắt (`N` thêm giao dịch, `/` tìm kiếm, `?` danh sách phím tắt) và breadcrumb.
 
 <details>
@@ -206,7 +209,7 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
 
 <br>
 
-![Command palette opened with Ctrl+K over the Dashboard: a search field and the list of pages and actions](docs/screenshots/command-palette-1440.jpg)
+![Command palette opened with Ctrl+K over the Dashboard: a search field and the list of pages](docs/screenshots/command-palette-1440.jpg)
 
 </details>
 
@@ -247,6 +250,8 @@ tối.
 
 ## Công nghệ
 
+<!-- facts:versions -->
+
 | Phần | Công nghệ |
 |------|-----------|
 | **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![Axios](https://img.shields.io/badge/Axios-5a29e4?logo=axios&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules với design token, i18next, lucide-react, motion, vite-plugin-pwa |
@@ -254,8 +259,10 @@ tối.
 | **Cơ sở dữ liệu** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Thời gian thực** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) chạy chung server với API |
 | **Kiểm thử** | ![Vitest](https://img.shields.io/badge/Vitest_5-6e9f18?logo=vitest&logoColor=white) ![Testing Library](https://img.shields.io/badge/Testing_Library-e33332?logo=testinglibrary&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2ead33?logo=playwright&logoColor=white) <br> Supertest, mongodb-memory-server, axe-core, ESLint |
-| **CI/CD** | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088ff?logo=githubactions&logoColor=white) `ci.yml` cho mỗi push và pull request, `live-smoke.yml` sau mỗi lần deploy `main` |
+| **CI/CD** | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088ff?logo=githubactions&logoColor=white) `ci.yml` cho mỗi pull request và mỗi lần push lên `main`, `live-smoke.yml` sau mỗi lần deploy `main` |
 | **Hosting** | ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white) ứng dụng · ![Render](https://img.shields.io/badge/Render-46e3b7?logo=render&logoColor=black) API · ![MongoDB Atlas](https://img.shields.io/badge/Atlas-47a248?logo=mongodb&logoColor=white) cơ sở dữ liệu |
+
+<!-- /facts -->
 
 ## Kiến trúc
 
@@ -285,13 +292,15 @@ flowchart LR
 
 Mỗi lớp của server làm đúng một việc: **route** khai báo đường dẫn, chú thích Swagger và middleware kiểm tra dữ liệu;
 **controller** đọc request và trả response; **service** chứa nghiệp vụ; **model** là schema Mongoose. Client chỉ gọi API
-qua `client/src/api` (một instance Axios gắn token và chuyển lỗi thành mã). Đường đi đầy đủ của một request, luồng thời
+qua `client/src/api` (một instance Axios gắn token và đổi mã lỗi của API thành thông báo đã dịch). Đường đi đầy đủ của một request, luồng thời
 gian thực, chế độ offline và i18n được giải thích trong [docs/architecture.md](docs/architecture.md).
 
 ### Mô hình dữ liệu
 
-Mười một collection; mọi document (trừ user) thuộc về một người dùng qua `userId`. Field, index và lý do thiết kế:
+Cơ sở dữ liệu có <!-- facts:collections -->11<!-- /facts --> collection; mọi document (trừ user) thuộc về một người dùng qua `userId`. Field, index và lý do thiết kế:
 [docs/database.md](docs/database.md).
+
+<!-- facts:erd-short -->
 
 ```mermaid
 erDiagram
@@ -317,64 +326,50 @@ erDiagram
     GOAL ||--o{ CONTRIBUTION : "holds (embedded)"
     WALLET |o--o{ CONTRIBUTION : "sets money aside"
 
-    USER {
-        ObjectId _id PK
-        string name
-        string email UK
-        string passwordHash
-        string role "user | admin"
-        string status "active | disabled"
-        number tokenVersion
-        number dataVersion
-        object preferences
-        object avatar
-    }
-    CATEGORY {
-        ObjectId userId FK
-        string name "unique per user and type"
-        string type "income | expense | debt | saving"
-        string debtKind "borrow | repay | lend | collect"
-        boolean system "cannot be deleted"
-        string color
-        string icon
-    }
-    TRANSACTION {
-        ObjectId userId FK
-        ObjectId categoryId FK
-        ObjectId walletId FK
-        ObjectId recurringRuleId FK
-        ObjectId debtId FK
-        ObjectId goalId FK
-        string type "income | expense | debt"
-        string debtKind
-        number amount "whole VND"
-        string currency
-        string note
-        string_array tags
-        date date
-    }
-    WALLET {
-        ObjectId userId FK
-        string name
-        string type "cash | bank | ewallet"
-        string color
-        number initialBalance
-        boolean archived
-        boolean isDefault
-    }
-    TRANSFER {
-        ObjectId userId FK
-        ObjectId fromWalletId FK
-        ObjectId toWalletId FK
-        number amount
-        string note
-        date date
-    }
     BUDGET {
         ObjectId userId FK
         ObjectId categoryId FK
         string month "YYYY-MM"
         number amount
+    }
+    CATEGORY {
+        ObjectId userId FK
+        string name "unique per user and type"
+        string type "income | expense | debt | saving"
+        string debtKind "lend | borrow | collect | repay"
+        boolean system "cannot be deleted"
+        string color
+        string icon
+    }
+    DEBT {
+        ObjectId userId FK
+        string kind "borrow | lend"
+        string person
+        date dueDate
+    }
+    GOAL {
+        ObjectId userId FK
+        string name
+        number targetAmount
+        number savedAmount
+        date deadline
+        string color
+    }
+    CONTRIBUTION {
+        number amount "+ deposit, - withdrawal"
+        string note
+        date date
+        ObjectId walletId FK
+    }
+    NOTIFICATION {
+        ObjectId userId FK
+        string type "budget_warning | budget_over | goal_completed | recurring_created | weekly_summary"
+        string title
+        string message
+        string link
+        object params
+        boolean read
+        string dedupeKey "unique per user"
     }
     RECURRING_RULE {
         ObjectId userId FK
@@ -387,55 +382,72 @@ erDiagram
         date endDate
         boolean active
     }
-    GOAL {
+    TRANSACTION {
         ObjectId userId FK
-        string name
-        number targetAmount
-        number savedAmount
-        date deadline
-        string color
-    }
-    CONTRIBUTION {
+        ObjectId categoryId FK
         ObjectId walletId FK
-        number amount "+ deposit, - withdrawal"
+        string type "income | expense | debt"
+        number amount "whole VND"
+        string currency
         string note
         date date
-    }
-    DEBT {
-        ObjectId userId FK
-        string kind "borrow | lend"
-        string person
-        date dueDate
+        string_array tags
+        ObjectId recurringRuleId FK
+        string debtKind "lend | borrow | collect | repay"
+        ObjectId debtId FK
+        ObjectId goalId FK
     }
     TRANSACTION_TEMPLATE {
         ObjectId userId FK
-        ObjectId categoryId FK
         string name
+        ObjectId categoryId FK
         number amount
         string note
     }
-    NOTIFICATION {
+    TRANSFER {
         ObjectId userId FK
-        string type
-        string title
-        string message
-        string link
-        object params
-        boolean read
-        string dedupeKey "unique per user"
+        ObjectId fromWalletId FK
+        ObjectId toWalletId FK
+        number amount
+        string note
+        date date
+    }
+    USER {
+        string name
+        string email UK
+        string passwordHash
+        object avatar
+        number tokenVersion
+        string role "user | admin"
+        string status "active | disabled"
+        number dataVersion
+        object preferences
+    }
+    WALLET {
+        ObjectId userId FK
+        string name
+        string type "cash | bank | ewallet"
+        string color
+        number initialBalance
+        boolean archived
+        boolean isDefault
     }
 ```
+
+<!-- /facts -->
 
 ## Tổng quan API
 
 Base URL **[https://ledgerling-api.onrender.com/api](https://ledgerling-api.onrender.com/api)** (mở bằng trình duyệt sẽ thấy link tới tài liệu và health check). Mọi response có dạng `{ success: true, data }` hoặc
-`{ success: false, message, code }`. **JWT** nghĩa là cần header `Authorization: Bearer <token>`; **Admin** là JWT của
+`{ success: false, message, code }`; riêng xuất CSV trả về một file. **JWT** nghĩa là cần header `Authorization: Bearer <token>`; **Admin** là JWT của
 tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https://ledgerling-api.onrender.com/api-docs)**; quy
 ước, mã lỗi, phân trang và ví dụ `curl` nằm ở [docs/api.md](docs/api.md), từng request và response ở
 [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>Toàn bộ 77 endpoint</b> (bấm để mở)</summary>
+<summary><b>Toàn bộ <!-- facts:endpoints.count -->77<!-- /facts --> endpoint</b> (bấm để mở)</summary>
+
+<!-- facts:endpoints -->
 
 | Method | Path | Auth | Mô tả |
 |--------|------|------|-------|
@@ -450,7 +462,7 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | POST | `/categories` | JWT | Tạo danh mục |
 | GET | `/categories/:id` | JWT | Một danh mục |
 | PATCH | `/categories/:id` | JWT | Đổi tên, màu hoặc biểu tượng |
-| DELETE | `/categories/:id` | JWT | Xoá (409 khi còn giao dịch hoặc luật định kỳ dùng nó, hoặc với danh mục vay nợ mặc định) |
+| DELETE | `/categories/:id` | JWT | Xoá (409 khi còn giao dịch hoặc quy tắc định kỳ dùng nó, hoặc với danh mục vay nợ mặc định) |
 | GET | `/transactions` | JWT | Danh sách có tìm kiếm, lọc, sắp xếp và phân trang |
 | POST | `/transactions` | JWT | Tạo giao dịch hoặc một lần trả nợ, thu nợ (loại lấy theo danh mục) |
 | GET | `/transactions/export` | JWT | Tải về CSV (cùng bộ lọc, không phân trang) |
@@ -476,11 +488,11 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | POST | `/budgets/copy` | JWT | Chép ngân sách từ tháng này sang tháng khác |
 | PATCH | `/budgets/:id` | JWT | Đổi số tiền |
 | DELETE | `/budgets/:id` | JWT | Xoá ngân sách |
-| GET | `/recurring` | JWT | Danh sách luật định kỳ |
-| POST | `/recurring` | JWT | Tạo luật |
-| PUT | `/recurring/:id` | JWT | Thay toàn bộ một luật |
-| PATCH | `/recurring/:id/toggle` | JWT | Bật hoặc tắt luật |
-| DELETE | `/recurring/:id` | JWT | Xoá luật (giữ các giao dịch đã tạo) |
+| GET | `/recurring` | JWT | Danh sách quy tắc định kỳ |
+| POST | `/recurring` | JWT | Tạo quy tắc |
+| PUT | `/recurring/:id` | JWT | Thay toàn bộ một quy tắc |
+| PATCH | `/recurring/:id/toggle` | JWT | Bật hoặc tắt quy tắc |
+| DELETE | `/recurring/:id` | JWT | Xoá quy tắc (giữ các giao dịch đã tạo) |
 | GET | `/goals` | JWT | Danh sách khoản tiết kiệm |
 | POST | `/goals` | JWT | Tạo khoản tiết kiệm |
 | GET | `/goals/:id` | JWT | Một khoản tiết kiệm kèm lịch sử |
@@ -495,7 +507,7 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | DELETE | `/debts/:id` | JWT | Xoá khoản nợ và mọi giao dịch của nó |
 | GET | `/reports/monthly` | JWT | Một tháng so với tháng trước |
 | GET | `/reports/yearly` | JWT | Thu và chi của 12 tháng |
-| GET | `/insights` | JWT | Tối đa 6 gợi ý theo luật về một tháng |
+| GET | `/insights` | JWT | Tối đa 6 gợi ý về một tháng, theo quy tắc đơn giản |
 | GET | `/templates` | JWT | Danh sách mẫu giao dịch |
 | POST | `/templates` | JWT | Tạo mẫu |
 | GET | `/templates/:id` | JWT | Một mẫu |
@@ -517,17 +529,34 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | GET | `/admin/users` | Admin | Danh sách tài khoản, mới nhất trước |
 | PATCH | `/admin/users/:id/status` | Admin | Khoá hoặc mở khoá tài khoản |
 
+<!-- /facts -->
+
 </details>
 
 ## Cài đặt và chạy
 
-### Yêu cầu
+### Cách nhanh nhất
 
-- **Node.js 24** (trường `engines` của cả hai package và file [.nvmrc](.nvmrc); dùng nvm thì chạy `nvm use`)
-- **MongoDB**: một cluster [MongoDB Atlas](https://www.mongodb.com/atlas) miễn phí hoặc MongoDB server cài trên máy
+Hai lệnh là chạy được cả Ledgerling với dữ liệu mẫu. Chỉ cần **Node.js 24**, không cần cơ sở dữ liệu, tài khoản hay file
+`.env` nào.
+
+```bash
+git clone https://github.com/minhtriqn05/ledgerling.git
+cd ledgerling
+npm run setup     # cài package cho API và ứng dụng
+npm run demo      # chạy cả hai và mở http://localhost:5174
+```
+
+Bấm **Try the demo** ở đó. Cơ sở dữ liệu nằm trong bộ nhớ, nên mọi thứ mất đi khi bạn dừng bằng `Ctrl+C`. Lần đầu tiên
+máy sẽ tải chính MongoDB về: khoảng 100 MB trên macOS và Linux, 800 MB trên Windows.
+
+### Yêu cầu khi cài đầy đủ
+
+- **Node.js 24** (trường `engines` của cả hai package và file [.nvmrc](.nvmrc); dùng nvm thì chạy `nvm use 24`)
+- **MongoDB**: một cluster [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) miễn phí hoặc MongoDB server cài trên máy
 - Git, và mỗi phía một cửa sổ terminal
 
-### Chạy trên máy
+### Chạy với cơ sở dữ liệu của bạn
 
 ```bash
 git clone https://github.com/minhtriqn05/ledgerling.git
@@ -555,81 +584,111 @@ npm run dev
 
 **server/.env** (chép từ [server/.env.example](server/.env.example))
 
+<!-- facts:env-server -->
+
 | Tên | Bắt buộc | Ví dụ (giả) | Tác dụng |
 |-----|----------|-------------|----------|
 | `MONGODB_URI` | có | `mongodb+srv://user:password@cluster0.example.mongodb.net/ledgerling` | Chuỗi kết nối cơ sở dữ liệu |
 | `JWT_SECRET` | có | `change-me-to-a-long-random-string` | Khoá ký token |
 | `CLIENT_URL` | có | `http://localhost:5173` | Địa chỉ ứng dụng được CORS và Socket.IO cho phép, cách nhau bằng dấu phẩy |
-| `JWT_EXPIRES_IN` | không | `7d` (mặc định) | Thời hạn token: `12h`, `7d`, `3600`... |
+| `JWT_EXPIRES_IN` | không | `7d` (mặc định) | Thời hạn token: `12h`, `7d`, `60m`... |
 | `PORT` | không | `4000` | Cổng của API (Render tự đặt) |
 | `NODE_ENV` | không | `production` | Dùng trên Render; ẩn chi tiết lỗi validation của cơ sở dữ liệu |
 | `DEMO_PASSWORD` | khi chạy `npm run seed` | `demo-password-123` | Mật khẩu tài khoản demo, ít nhất 6 ký tự |
 | `RATE_LIMIT_OFF` | không | `true` | Tắt rate limit; chỉ dành cho API của test end-to-end |
 | `RENDER_GIT_COMMIT` | Render tự đặt | – | `/api/health` hiển thị nó trong `version` |
 
+<!-- /facts -->
+
 Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONGODB_URI`, `JWT_SECRET` hoặc `CLIENT_URL`, hoặc khi
 `JWT_EXPIRES_IN` không phải một khoảng thời gian hợp lệ.
 
 **client/.env** (chép từ [client/.env.example](client/.env.example))
+
+<!-- facts:env-client -->
 
 | Tên | Bắt buộc | Ví dụ (giả) | Tác dụng |
 |-----|----------|-------------|----------|
 | `VITE_API_URL` | có | `http://localhost:4000/api` | Base URL của API, kết thúc bằng `/api` |
 | `VITE_SITE_URL` | không | `https://ledgerling.example.com` | Địa chỉ công khai cho link canonical và ảnh chia sẻ; mặc định là địa chỉ Vercel cấp cho bản build |
 
+<!-- /facts -->
+
 ### npm scripts
+
+<!-- facts:scripts -->
 
 | Thư mục | Script | Tác dụng |
 |---------|--------|----------|
-| server | `npm run dev` | API chạy bằng nodemon (tự khởi động lại khi lưu file) |
+| root | `npm run setup` | Cài package cho API và ứng dụng |
+| root | `npm run demo` | Cả ứng dụng với dữ liệu mẫu và MongoDB trong bộ nhớ, mở luôn trên trình duyệt |
+| root | `npm run ci:local` | Mọi bước của CI trong một bản sao sạch; `-- --quick` chạy ngay trong thư mục đang làm, bỏ trình duyệt và các ngày đặc biệt |
+| root | `npm run docs:sync` | Ghi những gì code đang có vào tài liệu: bảng, sơ đồ và con số |
+| root | `npm run docs:check` | Báo lỗi khi tài liệu khác với code, hoặc có link hỏng |
+| root | `npm run docs:links` | Mở thử mọi địa chỉ có trong tài liệu và ứng dụng |
+| root | `npm run repo:check` | Kiểm tra import, lock file, workflow và thông tin riêng tư |
+| root | `npm run test:scripts` | Test cho chính các script này |
 | server | `npm start` | API chạy bằng Node (Render dùng lệnh này) |
-| server | `npm run seed` | Tạo hoặc làm mới tài khoản demo |
+| server | `npm run dev` | API chạy bằng nodemon (tự khởi động lại khi lưu file) |
+| server | `npm run start:e2e` | API ở cổng 4100 với MongoDB trong bộ nhớ, cho Playwright và lệnh demo |
 | server | `npm run make-admin -- <email>` | Cấp vai trò admin cho một tài khoản |
-| server | `npm run start:e2e` | API ở cổng 4100 với MongoDB trong bộ nhớ, cho Playwright |
-| server | `npm test` / `npm run test:coverage` | Vitest + Supertest, có ngưỡng coverage |
+| server | `npm run seed` | Tạo hoặc làm mới tài khoản demo |
+| server | `npm test` | Vitest + Supertest |
+| server | `npm run test:coverage` | Các test đó, có ngưỡng coverage |
+| server | `npm run test:dates` | Các test đó vào đêm giao thừa, ngày nhuận và các ngày dễ sai khác |
 | server | `npm run lint` | ESLint, không cho phép cảnh báo nào |
 | client | `npm run dev` | Vite dev server ở cổng 5173 |
-| client | `npm run build` / `npm run preview` | Build production vào `dist/` và chạy thử bản build |
-| client | `npm test` / `npm run test:coverage` | Vitest + React Testing Library, có ngưỡng coverage |
-| client | `npm run test:e2e` | Playwright: Chrome máy tính và điện thoại, rồi `@smoke` trên Firefox và WebKit |
-| client | `npm run test:e2e:chromium` / `test:e2e:smoke` | Chạy riêng một trong hai phần trên |
+| client | `npm run build` | Build production vào `dist/` |
+| client | `npm run size` | So dung lượng JavaScript của lần tải đầu với mức cho phép |
+| client | `npm run preview` | Chạy thử bản build production |
+| client | `npm run lint` | ESLint, không cho phép cảnh báo nào |
+| client | `npm test` | Vitest + React Testing Library |
+| client | `npm run test:coverage` | Các test đó, có ngưỡng coverage |
+| client | `npm run test:dates` | Các test đó vào đêm giao thừa, ngày nhuận và các ngày dễ sai khác |
+| client | `npm run test:e2e` | Playwright: lần lượt cả hai phần dưới đây |
+| client | `npm run test:e2e:chromium` | Mọi test trình duyệt trên Chrome, máy tính và điện thoại |
+| client | `npm run test:e2e:smoke` | Các test `@smoke` trên Firefox và WebKit |
 | client | `npm run test:e2e:live` | Kiểm tra site đã deploy bằng một tài khoản tạm |
-| client | `npm run lint` / `npm run i18n:check` | ESLint; mọi key có đủ ở 8 ngôn ngữ |
+| client | `npm run generate-pwa-assets` | Tạo icon cho ứng dụng cài trên máy |
+| client | `npm run i18n:check` | Mọi key có đủ ở mọi ngôn ngữ |
+| client | `npm run og-image` | Tạo ảnh hiện khi chia sẻ link |
+| client | `npm run screenshots` | Chụp lại các ảnh của trang giới thiệu |
 | client | `npm run screenshots:docs` | Chụp lại các ảnh trong `docs/screenshots` |
-| client | `npm run og-image` / `generate-pwa-assets` | Ảnh chia sẻ và icon PWA |
+
+<!-- /facts -->
 
 ## Kiểm thử
 
-| Loại | Công cụ | Kết quả (25/12/2026) |
+| Loại | Công cụ | Kết quả (<!-- facts:measured.date -->25/12/2026<!-- /facts -->) |
 |------|---------|---------------------|
-| Test API | Vitest, Supertest, mongodb-memory-server | **794 test** trong 43 file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
-| Coverage API | @vitest/coverage-v8 | **95,7% dòng, 91,3% nhánh** (dưới 80% là fail) |
-| Test đơn vị client | Vitest, React Testing Library, jsdom | **1.533 test** trong 131 file |
-| Coverage client | @vitest/coverage-v8 | **78,4% dòng**; `src/utils` 95%, `src/hooks` 100% (dưới 60% / 80% là fail) |
-| End-to-end | Playwright trên bản build production | **395 pass, 15 bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **65 pass** test `@smoke` trên Firefox + Safari iPhone 14 |
-| Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang, cả sáng và tối, kèm hộp thoại, drawer, tour và bảng lệnh |
+| Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> test** trong <!-- facts:server.files -->43<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
+| Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->95,7%<!-- /facts --> dòng, <!-- facts:server.branches -->91,1%<!-- /facts --> nhánh** (dưới 80% là fail) |
+| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1.533<!-- /facts --> test** trong <!-- facts:client.files -->131<!-- /facts --> file |
+| Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->78,7%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (dưới 60% / 80% là fail) |
+| End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->395<!-- /facts --> pass, <!-- facts:chrome.skipped -->15<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
+| Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang (các trang sau đăng nhập ở cả hai giao diện), menu người dùng, form giao dịch, drawer, tour và bảng lệnh |
 | Site thật | Playwright trên bản đã deploy | health, Swagger, ứng dụng và header của nó, demo, rate limit và luồng chính với một tài khoản tạm bị xoá khi xong |
-| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; 8 ngôn ngữ × 1.153 key |
+| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.153<!-- /facts --> key |
 
 Test end-to-end tự khởi động API riêng với cơ sở dữ liệu trong bộ nhớ, nên không bao giờ đụng tới Atlas. Cách tổ chức
 từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/testing.md).
 
 ## Hiệu năng
 
-- Mỗi trang là một chunk riêng (`React.lazy`), và bảy ngôn ngữ ngoài tiếng Anh chỉ tải khi được chọn: trang đầu tiên chỉ
-  cần khoảng **275 kB JavaScript đã gzip** (trước đây 370 kB).
+- Mỗi trang là một chunk riêng (`React.lazy`), và mọi ngôn ngữ trừ tiếng Anh chỉ tải khi được chọn: trang đầu tiên chỉ
+  cần khoảng **<!-- facts:build.firstLoad -->271 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
 - API nén response (gzip), và mọi danh sách, mọi phép kiểm tra đều đi qua index (`server/tests/indexes.test.js` kiểm tra
   các truy vấn chính bằng `explain()`).
-- Lighthouse, lần truy cập đầu trên site thật (19/11/2026, mỗi trang 2–4 lần): hiệu năng trên máy tính **97** cho
-  `/welcome` và **87–93** cho Dashboard; trên điện thoại giả lập chậm là **77–78** (`/welcome`) và **49–68**
-  (Dashboard), vì trang được vẽ bằng JavaScript. Accessibility, Best Practices và SEO đều **100** (SEO của các trang
-  công khai từ khi mỗi trang tự ghi địa chỉ canonical của mình).
+- Lighthouse, lần truy cập đầu trên bản build production (<!-- facts:lighthouse.date -->25/12/2026<!-- /facts -->): hiệu năng trên máy tính là **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** cho `/welcome` và
+  **<!-- facts:lighthouse.dashboard.desktop -->97<!-- /facts -->** cho Dashboard; trên điện thoại giả lập chậm là **<!-- facts:lighthouse.welcome.phone -->75–78<!-- /facts -->** và **<!-- facts:lighthouse.dashboard.phone -->53–57<!-- /facts -->**, vì trang được vẽ bằng
+  JavaScript. Accessibility, Best Practices và SEO đều **100**.
 
 ## Khả năng truy cập
 
-- axe-core chạy trên mọi trang ở cả hai giao diện trong bộ test end-to-end: không cho phép lỗi mức serious hay critical.
+- axe-core chạy trên mọi trang trong bộ test end-to-end, các trang sau đăng nhập ở cả hai giao diện: không cho phép
+  lỗi mức serious hay critical.
 - Mọi màu chữ đạt tương phản WCAG AA (4.5:1) trên nền của nó; màu không bao giờ là tín hiệu duy nhất (số tiền có `+` /
-  `−`, trạng thái có biểu tượng hoặc chữ, phần tiết kiệm trong biểu đồ theo ngày có sọc).
+  `−`, ngân sách có phần trăm, trạng thái khác có biểu tượng hoặc chữ, phần tiết kiệm trong biểu đồ theo ngày có sọc).
 - Dùng được hoàn toàn bằng bàn phím: link bỏ qua menu, focus nhìn thấy được, focus quay về nút đã mở hộp thoại, phím tắt.
 - Mọi chuyển động tuân theo `prefers-reduced-motion`.
 
@@ -648,9 +707,9 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 
 ## Đa ngôn ngữ
 
-- 8 ngôn ngữ: English (mặc định và là bản gốc), Tiếng Việt, Français, Deutsch, Español, 简体中文, 日本語, 한국어.
-- i18next có tự nhận diện ngôn ngữ; lựa chọn được lưu trong `localStorage` và trong tuỳ chọn của người dùng, `<html lang>`
-  đổi theo. Tiếng Trung, Nhật, Hàn chuyển sang font hệ thống của chữ viết đó.
+- Ứng dụng có <!-- facts:languages -->8<!-- /facts --> ngôn ngữ: <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Tiếng Anh là mặc định và là bản gốc của các bản khác.
+- i18next; lần đầu mở ứng dụng là tiếng Anh. Lựa chọn được lưu trong `localStorage` và trong tuỳ chọn của người dùng,
+  `<html lang>` đổi theo. Tiếng Trung, Nhật, Hàn chuyển sang font hệ thống của chữ viết đó.
 - Ngày và số đi qua `Intl` (`client/src/utils/format.js`); số tiền luôn là VND, viết `2.000.000đ` trong tiếng Việt và
   `2,000,000 ₫` trong tiếng Anh.
 - Danh mục mặc định và ví đầu tiên của tài khoản mới được đặt tên theo ngôn ngữ của ứng dụng.
@@ -664,7 +723,7 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 |------|----------|-----------|
 | API | Web service trên [Render](https://render.com) | root `server`, build `npm ci`, start `npm start`, Node 24 theo `engines`, biến môi trường như bảng trên |
 | Ứng dụng | [Vercel](https://vercel.com) | root `client`, framework Vite, build `npm run build`, output `dist`, `VITE_API_URL` |
-| Cơ sở dữ liệu | [MongoDB Atlas](https://www.mongodb.com/atlas) | cluster M0 miễn phí, một database user cho API, mở network access cho Render |
+| Cơ sở dữ liệu | [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) | cluster M0 miễn phí, một database user cho API, mở network access cho Render |
 
 Push lên `main` là cả hai phía tự deploy. Từng bước, kể cả cách deploy lại và quay về bản cũ:
 [docs/deployment.md](docs/deployment.md).
@@ -673,12 +732,15 @@ Push lên `main` là cả hai phía tự deploy. Từng bước, kể cả cách
 
 | Workflow | Khi nào | Làm gì |
 |----------|---------|--------|
-| [ci.yml](.github/workflows/ci.yml) | mỗi push và pull request | server: lint + test có coverage; client: lint, kiểm tra i18n, test có coverage và build; Playwright trên Chrome (mọi test) và trên Firefox + WebKit (`@smoke`) ở các job song song |
-| [live-smoke.yml](.github/workflows/live-smoke.yml) | sau mỗi push lên `main`, hoặc chạy tay | chờ đến khi Render chạy commit mới (`/api/health` hiển thị nó), kiểm tra Vercel có trả lời, rồi chạy `npm run test:e2e:live` |
+| [ci.yml](.github/workflows/ci.yml) | mỗi pull request vào `main`, mỗi push lên `main`, hoặc chạy tay | kiểm tra tài liệu và repo; lint và test có coverage ở cả hai phía; build ứng dụng và kiểm tra dung lượng; chạy lại test đơn vị vào các ngày dễ sai ở hai múi giờ; Playwright trên Chrome chia bốn phần (mọi test) và trên Firefox + WebKit (`@smoke`); cuối cùng là **CI passed**, chỉ xanh khi mọi job đều xanh |
+| [live-smoke.yml](.github/workflows/live-smoke.yml) | sau mỗi push lên `main`, hoặc chạy tay | chờ đến khi Render chạy commit mới (`/api/health` hiển thị nó) và Vercel deploy xong commit đó, rồi chạy `npm run test:e2e:live` |
 
-Không cần secret nào: test dùng MongoDB trong bộ nhớ, còn test site thật tự tạo tài khoản tạm.
+`npm run ci:local` chạy đúng các bước đó trên máy bạn trước khi push. Không cần secret nào: test dùng MongoDB trong bộ
+nhớ, còn test site thật tự tạo tài khoản tạm.
 
 ## Cấu trúc thư mục
+
+<!-- facts:tree -->
 
 ```text
 ledgerling/
@@ -694,10 +756,12 @@ ledgerling/
 │       ├── context/    đăng nhập, giao diện, toast, thông báo, socket thời gian thực
 │       ├── hooks/      React hook dùng lại
 │       ├── i18n/       cấu hình i18next
-│       ├── locales/    en.json (bản gốc) + 7 bản dịch
+│       ├── locales/    en.json (bản gốc) và các bản dịch
 │       ├── pages/      mỗi trang một file hoặc một thư mục
 │       ├── styles/     tokens.css: mọi màu, font và khoảng cách
-│       └── utils/      định dạng, ngày giờ Việt Nam, CSV, bộ phân tích nhập nhanh...
+│       ├── utils/      định dạng, ngày giờ Việt Nam, CSV, bộ phân tích nhập nhanh...
+│       ├── assets/     avatar và ảnh của trang giới thiệu
+│       └── test/       thiết lập cho test đơn vị
 ├── server/             API Express
 │   ├── src/
 │   │   ├── config/     kiểm tra biến môi trường, database, CORS, Swagger
@@ -709,8 +773,11 @@ ledgerling/
 │   │   ├── utils/      hàm tiện ích dùng chung
 │   │   └── scripts/    make-admin
 │   └── tests/          Vitest + Supertest
-└── docs/               kiến trúc, cơ sở dữ liệu, API, kiểm thử, triển khai, ảnh chụp, tài sản hình ảnh
+├── docs/               kiến trúc, cơ sở dữ liệu, API, kiểm thử, triển khai, ảnh chụp, tài sản hình ảnh
+└── scripts/            chạy cả CI trên máy bạn, ghi tài liệu từ code
 ```
+
+<!-- /facts -->
 
 ## Hướng phát triển
 
@@ -731,16 +798,16 @@ Câu hỏi và ý tưởng xin gửi vào [Issues](https://github.com/minhtriqn0
 ## Ghi nhận
 
 - [React](https://react.dev), [Vite](https://vite.dev), [React Router](https://reactrouter.com),
-  [Axios](https://axios-http.com), [Recharts](https://recharts.org), [i18next](https://www.i18next.com),
+  [Axios](https://axios.rest), [Recharts](https://recharts.org), [i18next](https://www.i18next.com),
   [motion](https://motion.dev), [vite-plugin-pwa](https://vite-pwa-org.netlify.app) và
   [PapaParse](https://www.papaparse.com) ở phía client.
 - [Express](https://expressjs.com), [Mongoose](https://mongoosejs.com), [Socket.IO](https://socket.io),
-  [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [helmet](https://helmetjs.github.io) và
+  [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [helmet](https://helmet.js.org) và
   [bcrypt.js](https://github.com/dcodeIO/bcrypt.js) ở phía server.
 - [Vitest](https://vitest.dev), [Testing Library](https://testing-library.com), [Playwright](https://playwright.dev),
   [axe-core](https://github.com/dequelabs/axe-core) và
   [mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server) cho phần kiểm thử.
-- [React Bits](https://reactbits.dev), [GSAP](https://gsap.com) và [Lenis](https://lenis.darkroom.engineering): các
+- [React Bits](https://reactbits.dev), [GSAP](https://gsap.com) và [Lenis](https://lenis.dev): các
   demo của họ là nguồn cảm hứng cho chuyển động của trang giới thiệu. Bản thân ứng dụng dùng `motion` và CSS; không thư
   viện nào trong ba cái này được đóng gói vào app.
 - Icon: [Lucide](https://lucide.dev) (giấy phép ISC). Font: [Manrope](https://fonts.google.com/specimen/Manrope) và

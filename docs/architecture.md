@@ -179,7 +179,7 @@ requests at the same moment are safe: the unique indexes refuse a second copy.
 - `client/src/i18n/index.js` sets up i18next with `react-i18next` and the browser language detector, reading only
   `localStorage` (`ledgerling.language`). The signed-in user's preference is applied when the app opens, so the choice
   follows the account across devices.
-- `en.json` is part of the main bundle; the seven other languages are separate files loaded the first time they are
+- `en.json` is part of the main bundle; the other languages are separate files loaded the first time they are
   chosen, which keeps the first page small.
 - `<html lang>` follows the language, and `:lang(zh-CN)`, `:lang(ja)`, `:lang(ko)` switch to a system font of that script.
 - Dates, months and numbers go through `Intl` in `client/src/utils/format.js`. Money is always VND, written `2.000.000đ`
@@ -203,6 +203,39 @@ requests at the same moment are safe: the unique indexes refuse a second copy.
 | `src/config/` | `navItems.js` (menu), breadcrumbs, the sections of Settings |
 | `src/styles/tokens.css` | Every color, font, radius, shadow and spacing as CSS variables; components never hardcode them |
 | `src/utils/` | Formatting, Vietnam dates, CSV, the quick-add parser, the API cache cleanup |
+
+## Pages
+
+The routes of `client/src/App.jsx`. The pages from the Dashboard to the Admin pages need an account. Without one, `/`
+leads to `/welcome` and every other page to `/login`.
+
+<!-- facts:pages -->
+
+| Path | Component | What it is |
+|------|-----------|------------|
+| `/welcome` | `WelcomePage` | The landing page: what the app does, with **Try the demo** and **Get started** |
+| `/about` | `StaticPage` | About the project |
+| `/privacy` | `StaticPage` | What is stored and who can read it |
+| `/terms` | `StaticPage` | The rules of use |
+| `/login` | `LoginPage` | Sign in |
+| `/register` | `RegisterPage` | Create an account |
+| `/` | `DashboardPage` | The month at a glance: totals, wallets, the chart by day, budgets, savings and debts |
+| `/transactions` | `TransactionsPage` | The list with search, filters, sorting, bulk actions and CSV |
+| `/categories` | `CategoriesPage` | The three groups of categories: expenses, income, debts |
+| `/budgets` | `BudgetsPage` | A limit per category and month |
+| `/recurring` | `RecurringPage` | Weekly and monthly rules, and what they will do next |
+| `/savings` | `GoalsPage` | Savings goals and the history of each one |
+| `/goals` | `GoalsRedirect` | The old address of the Savings page, kept for old links |
+| `/debts` | `DebtsPage` | What you owe and what others owe you |
+| `/wallets` | `WalletsPage` | Wallets with their three numbers, and transfers |
+| `/reports` | `ReportsPage` | A month or a year in charts, and a calendar of the spending |
+| `/notifications` | `NotificationsPage` | Alerts about budgets, savings and recurring rules |
+| `/settings/:section?` | `SettingsPage` | Profile, security, appearance, the first day of the week, notifications, the app, data and deleting the account |
+| `/admin` | `AdminPage` | Statistics of the whole app, for the admin role only |
+| `/admin/users` | `AdminUsersPage` | The accounts, for the admin role only |
+| `*` | `NotFoundPage` | Any other address |
+
+<!-- /facts -->
 
 ## Security in one place
 

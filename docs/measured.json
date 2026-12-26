@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-25",
+  "node": "24.22.3",
+  "server": {
+    "tests": 794,
+    "lines": 95.65,
+    "branches": 91.05
+  },
+  "client": {
+    "tests": 1533,
+    "lines": 78.66,
+    "utils": 94.96,
+    "hooks": 100
+  },
+  "chrome": {
+    "passed": 395,
+    "skipped": 15
+  },
+  "smoke": {
+    "passed": 65,
+    "skipped": 1
+  },
+  "build": {
+    "firstLoadKb": 270.8,
+    "precache": 102
+  },
+  "lighthouse": {
+    "date": "2026-12-25",
+    "welcome": {
+      "desktop": 98,
+      "phone": [
+        75,
+        78
+      ],
+      "lcp": 4.6
+    },
+    "dashboard": {
+      "desktop": 97,
+      "phone": [
+        53,
+        57
+      ]
+    }
+  }
+}

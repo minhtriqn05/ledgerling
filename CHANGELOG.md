@@ -22,6 +22,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Expense chart by day: every day of a month as a column, spent and set aside in two colors, and the transactions of a day
   after a click on it.
 - API: `/api/debts` (list, create, read, change, delete) and `GET /api/stats/daily`.
+- `npm run setup` and `npm run demo` in the root folder: the whole app with sample data on your own computer, without a
+  database, an account or a `.env` file.
+- `npm run ci:local`: every step of the CI on your own computer, in a clean copy of the project.
+- `npm run docs:sync` writes the tables, diagrams and numbers of the documents from the code; `docs:check` and
+  `docs:links` find what no longer matches or opens.
 - `GET /api`: a public front page of the API with links to Swagger UI, the health check, the app and the code, so
   the base URL no longer answers 404. The bare server address now opens Swagger UI.
 
@@ -36,6 +41,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   categories of existing accounts stay as they are; missing default ones are added once.
 - Amounts are written `2.000.000đ` in Vietnamese.
 - The demo account has debts and savings set aside from its wallets.
+- The CI runs once per change instead of twice, tests Chrome in four parts at the same time, and repeats the unit tests on
+  New Year's Eve, a leap day and other difficult days in two time zones. Packages with known vulnerabilities are updated.
 
 ### Fixed
 
@@ -76,10 +83,10 @@ The first complete version, an individual final project by Nguyễn Minh Trí. B
 **Money**
 - Categories (income or expense) with a color and an icon; default categories for a new account.
 - Transactions with category, wallet, note, up to 5 tags and a date; months follow Vietnam time (UTC+7).
-- Search, filters (month, date range, type, category, wallet, tag), sort and pagination, kept in the URL.
+- Search, filters (month, date range, category, wallet, tag), sort and pagination, kept in the URL.
 - CSV export and import (up to 500 rows, with a list of the rows that could not be saved).
 - Wallets (cash, bank, e-wallet) with computed balances, transfers between wallets and archiving.
-- Quick add that reads text like `coffee 35k #work`, transaction templates, bulk move and bulk delete, undo after delete.
+- Quick add that reads text like `coffee 35k #work`, transaction templates, bulk move and bulk delete, undo after deleting a transaction.
 
 **Planning and reports**
 - Monthly budgets per expense category with warnings at 80% and 100%, and copying last month's budgets.

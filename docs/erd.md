@@ -1,6 +1,9 @@
 # Ledgerling – ERD
 
-Paste the code block below into https://mermaid.live to render the diagram.
+GitHub draws the diagram below. `npm run docs:sync` takes the entities, the fields and their types from the Mongoose
+schemas; the words in quotes are written by hand.
+
+<!-- facts:erd -->
 
 ```mermaid
 erDiagram
@@ -27,17 +30,12 @@ erDiagram
     GOAL |o--o{ TRANSACTION : "savings lines"
     WALLET |o--o{ CONTRIBUTION : "sets aside (none = default wallet)"
 
-    USER {
+    BUDGET {
         ObjectId _id PK
-        string name
-        string email UK "unique, lowercase"
-        string passwordHash
-        object avatar "optional { type: preset | upload, value }: a preset id or a small data URL; none = the first letter of the name"
-        string role "user | admin, default user; set only by npm run make-admin"
-        string status "active | disabled, default active"
-        number tokenVersion "default 0, stored in the JWT as tv; +1 logs out every device"
-        number dataVersion "default 0; how far the account was upgraded, a new account starts up to date"
-        object preferences "theme, weekStartsOn, language, notifications { budget, goals, recurring, weekly }"
+        ObjectId userId FK
+        ObjectId categoryId FK "expense categories only"
+        string month "YYYY-MM, Vietnam time"
+        number amount "whole VND, 1 to 999,999,999,999"
         date createdAt
         date updatedAt
     }
@@ -55,31 +53,46 @@ erDiagram
         date updatedAt
     }
 
-    TRANSACTION {
+    DEBT {
         ObjectId _id PK
         ObjectId userId FK
-        ObjectId categoryId FK
-        ObjectId walletId FK "set on every new transaction; older ones have none and count in the default wallet"
-        string type "income | expense | debt, copied from category (expense for a savings line)"
-        number amount "whole VND, 1 to 999,999,999,999; negative only on a savings line that takes money back"
-        string currency "ISO code, default VND"
-        string note
-        string_array tags "up to 5, lowercase, each 1-20 of a-z 0-9 -"
-        ObjectId recurringRuleId FK "optional, only on transactions created by a rule"
-        string debtKind "only on a debt transaction, copied from its category"
-        ObjectId debtId FK "only on a debt transaction: the debt it opens or pays back"
-        ObjectId goalId FK "only on a savings line, which has the _id of its contribution"
-        date date "a real day of the years 1970-2100"
+        string kind "borrow | lend, locked"
+        string person "1-60 characters"
+        date dueDate "optional, noon Vietnam time, not before the day of the debt"
         date createdAt
         date updatedAt
     }
 
-    BUDGET {
+    GOAL {
         ObjectId _id PK
         ObjectId userId FK
-        ObjectId categoryId FK "expense categories only"
-        string month "YYYY-MM, Vietnam time"
-        number amount "whole VND, 1 to 999,999,999,999"
+        string name "1-60 characters"
+        number targetAmount "whole VND, 1 to 999,999,999,999"
+        number savedAmount "default 0, never below 0"
+        date deadline "optional, noon Vietnam time"
+        string color "hex, e.g. #4A9FE3"
+        date createdAt
+        date updatedAt
+    }
+
+    CONTRIBUTION {
+        ObjectId _id PK
+        number amount "whole VND, not 0: positive = deposit, negative = withdrawal"
+        string note "up to 200 characters"
+        date date "noon Vietnam time"
+        ObjectId walletId FK "the wallet the money is set aside in; none = the default wallet (older goals)"
+    }
+
+    NOTIFICATION {
+        ObjectId _id PK
+        ObjectId userId FK
+        string type "budget_warning, budget_over, goal_completed, recurring_created, weekly_summary"
+        string title "English text, up to 100 characters"
+        string message "English text, up to 300 characters"
+        string link "path inside the app"
+        object params "numbers and names the text was built from"
+        boolean read "default false"
+        string dedupeKey "unique per user"
         date createdAt
         date updatedAt
     }
@@ -99,14 +112,21 @@ erDiagram
         date updatedAt
     }
 
-    GOAL {
+    TRANSACTION {
         ObjectId _id PK
         ObjectId userId FK
-        string name "1-60 characters"
-        number targetAmount "whole VND, 1 to 999,999,999,999"
-        number savedAmount "default 0, never below 0"
-        date deadline "optional, noon Vietnam time"
-        string color "hex, e.g. #4A9FE3"
+        ObjectId categoryId FK
+        ObjectId walletId FK "set on every new transaction; older ones have none and count in the default wallet"
+        string type "income | expense | debt, copied from category (expense for a savings line)"
+        number amount "whole VND, 1 to 999,999,999,999; negative only on a savings line that takes money back"
+        string currency "ISO code, default VND"
+        string note
+        date date "a real day of the years 1970-2100"
+        string_array tags "up to 5, lowercase, each 1-20 of a-z 0-9 -"
+        ObjectId recurringRuleId FK "optional, only on transactions created by a rule"
+        string debtKind "only on a debt transaction, copied from its category"
+        ObjectId debtId FK "only on a debt transaction: the debt it opens or pays back"
+        ObjectId goalId FK "only on a savings line, which has the _id of its contribution"
         date createdAt
         date updatedAt
     }
@@ -114,37 +134,10 @@ erDiagram
     TRANSACTION_TEMPLATE {
         ObjectId _id PK
         ObjectId userId FK
-        ObjectId categoryId FK
         string name "1-40 characters"
+        ObjectId categoryId FK
         number amount "whole VND, 1 to 999,999,999,999"
         string note "up to 200 characters"
-        date createdAt
-        date updatedAt
-    }
-
-    NOTIFICATION {
-        ObjectId _id PK
-        ObjectId userId FK
-        string type "budget_warning, budget_over, goal_completed, recurring_created, weekly_summary"
-        string title "English text, up to 100 characters"
-        string message "English text, up to 300 characters"
-        string link "path inside the app"
-        object params "numbers and names the text was built from"
-        boolean read "default false"
-        string dedupeKey "unique per user"
-        date createdAt
-        date updatedAt
-    }
-
-    WALLET {
-        ObjectId _id PK
-        ObjectId userId FK
-        string name "1-30 characters, unique per user, ignores case"
-        string type "cash | bank | ewallet"
-        string color "hex, e.g. #4A9FE3"
-        number initialBalance "whole VND, 0 to 999,999,999,999, default 0"
-        boolean archived "default false"
-        boolean isDefault "the Cash wallet, one per user; only the server sets it"
         date createdAt
         date updatedAt
     }
@@ -161,24 +154,36 @@ erDiagram
         date updatedAt
     }
 
-    CONTRIBUTION {
+    USER {
         ObjectId _id PK
-        number amount "whole VND, not 0: positive = deposit, negative = withdrawal"
-        string note "up to 200 characters"
-        date date "noon Vietnam time"
-        ObjectId walletId FK "the wallet the money is set aside in; none = the default wallet (older goals)"
+        string name
+        string email UK "unique, lowercase"
+        string passwordHash
+        object avatar "optional { type: preset | upload, value }: a preset id or a small data URL; none = the first letter of the name"
+        number tokenVersion "default 0, stored in the JWT as tv; +1 logs out every device"
+        string role "user | admin, default user; set only by npm run make-admin"
+        string status "active | disabled, default active"
+        number dataVersion "default 0; how far the account was upgraded, a new account starts up to date"
+        object preferences "theme, weekStartsOn, language, notifications { budget, goals, recurring, weekly }"
+        date createdAt
+        date updatedAt
     }
 
-    DEBT {
+    WALLET {
         ObjectId _id PK
         ObjectId userId FK
-        string kind "borrow | lend, locked"
-        string person "1-60 characters"
-        date dueDate "optional, noon Vietnam time, not before the day of the debt"
+        string name "1-30 characters, unique per user, ignores case"
+        string type "cash | bank | ewallet"
+        string color "hex, e.g. #4A9FE3"
+        number initialBalance "whole VND, 0 to 999,999,999,999, default 0"
+        boolean archived "default false"
+        boolean isDefault "the Cash wallet, one per user; only the server sets it"
         date createdAt
         date updatedAt
     }
 ```
+
+<!-- /facts -->
 
 ## Relationships
 
@@ -190,7 +195,7 @@ erDiagram
 - One Recurring Rule creates many Transactions (`Transaction.recurringRuleId`). Deleting a rule keeps its transactions, so the id can point to a rule that no longer exists.
 - A rule never creates two transactions for the same date: partial unique index on `(recurringRuleId, date)`, only for transactions that have a `recurringRuleId`.
 - Indexes on RecurringRule: `(userId, active, nextRunDate)` to find due rules and `(userId, categoryId)` for the check before a category is deleted.
-- Category name is unique per user and type: compound unique index on `(userId, name, type)`.
+- Category name is unique per user and type: compound unique index on `(userId, type, name)`.
 - One User has many Budgets (`Budget.userId`); one Category has many Budgets (`Budget.categoryId`), one per month.
 - A Budget is unique per user + category + month: compound unique index on `(userId, categoryId, month)` (API returns 409).
 - `spent`, `remaining`, `percent` and `status` of a budget are not stored: they are computed from the month's VND expense transactions.
@@ -205,7 +210,7 @@ erDiagram
 - One User has many Transaction Templates (`TransactionTemplate.userId`); one Category has many Templates (`TransactionTemplate.categoryId`). A template has no `type`: the type of a transaction made from it comes from the category.
 - Deleting a Category also deletes its Templates (after the 409 checks for transactions and recurring rules).
 - One User has many Notifications (`Notification.userId`). A notification is unique per user + event: compound unique index on `(userId, dedupeKey)`, so the same event (a budget level, a goal, a week) can never notify twice even when two requests race.
-- Index on Notification: `(userId, read, createdAt -1)` for the list and the unread count.
+- Indexes on Notification: `(userId, createdAt -1)` for the list, and `(userId, read, createdAt -1)` for the unread ones and their count.
 - `Notification.params` is an extra field next to the ones in the data model: it keeps the numbers and names, so the app can write the text in the user's language.
 - `User.preferences.notifications` has one boolean per kind (`budget`, `goals`, `recurring`, `weekly`). A user without the field counts as all on. A kind that is off is not created at all.
 - `User.tokenVersion` (Number, default 0) is copied into every JWT as `tv`. `requireAuth` compares the two on each request, so raising it (new password, "log out of all devices") makes every older token invalid. It is never sent to the client.

@@ -149,7 +149,7 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | 7 | GET | `/api/categories/:id` | Yes | Get one category |
 | 8 | PATCH | `/api/categories/:id` | Yes | Update name / color |
 | 9 | DELETE | `/api/categories/:id` | Yes | Delete (409 if it has transactions or recurring rules) |
-| 10 | GET | `/api/transactions` | Yes | List my transactions, paginated (`?month=&from=&to=&type=&categoryId=&tag=&q=&sort=&page=&limit=`) |
+| 10 | GET | `/api/transactions` | Yes | List my transactions, paginated (`?month=&from=&to=&type=&categoryId=&walletId=&tag=&q=&sort=&page=&limit=`) |
 | 11 | POST | `/api/transactions` | Yes | Create a transaction |
 | 12 | GET | `/api/transactions/:id` | Yes | Get one transaction |
 | 13 | PATCH | `/api/transactions/:id` | Yes | Update a transaction |
@@ -662,7 +662,7 @@ transaction of a debt is deleted together with its debt, only when the debt has 
 ### 21. GET /api/transactions/export
 Auth: yes. Declared **before** `/api/transactions/:id`, so `export` is never read as an id.
 
-**Query**: the same filters as endpoint 10 (`month`, `from`, `to`, `type`, `categoryId`, `tag`, `q`, `sort`), with the same rules.
+**Query**: the same filters as endpoint 10 (`month`, `from`, `to`, `type`, `categoryId`, `walletId`, `tag`, `q`, `sort`), with the same rules.
 `page` and `limit` are ignored (even if invalid). At most **5000 rows**; if more match, only the first 5000 of the chosen sort are in the file.
 
 **200** – a file, not JSON
