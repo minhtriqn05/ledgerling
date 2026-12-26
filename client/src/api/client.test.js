@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isLanguage } from '../../../server/src/core/languages.ts';
-import i18n from '../i18n/index.js';
-import { LANGUAGES } from '../i18n/languages.js';
-import { didAnswer, getActiveRequests } from '../utils/requestTracker.js';
-import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.js';
-import { forgetEtags } from './unchanged.js';
-import { seenVersion } from './versions.js';
-import api, { DATA_CHANGED_EVENT, getErrorMessage, RequestError, setSocketId, translateApiError } from './client.js';
+import i18n from '../i18n/index.ts';
+import { LANGUAGES } from '../i18n/languages.ts';
+import { didAnswer, getActiveRequests } from '../utils/requestTracker.ts';
+import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.ts';
+import { forgetEtags } from './unchanged.ts';
+import { seenVersion } from './versions.ts';
+import api, { DATA_CHANGED_EVENT, getErrorMessage, RequestError, setSocketId, translateApiError } from './client.ts';
 
 const ADDRESS = 'http://api.test/api';
 const answer = (status, body = '{"success":true}', headers = {}) => new Response(body, { status, headers });
@@ -318,7 +318,7 @@ describe('an edit of something that was changed on another device', () => {
   });
 });
 
-// The bar at the top of the page (hooks/useTopProgress.js)
+// The bar at the top of the page (hooks/useTopProgress.ts)
 describe('the count of requests somebody waits for', () => {
   async function countedDuring(call) {
     let during = null;

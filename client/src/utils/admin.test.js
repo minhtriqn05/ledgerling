@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canChangeStatus, nextStatus, toChartData } from './admin.js';
+import { canChangeStatus, nextStatus, toChartData } from './admin.ts';
 
 describe('toChartData', () => {
   it('keeps the count and adds a short and a long label', () => {

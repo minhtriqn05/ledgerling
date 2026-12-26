@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ToastProvider, useToast } from './ToastContext.jsx';
+import { ToastProvider, useToast } from './ToastContext.tsx';
 
 const undo = vi.fn();
 

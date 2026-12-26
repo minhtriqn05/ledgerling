@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTransaction } from '../api/transactions.js';
-import { stableKey } from './patch.js';
-import { queryClient } from './queryClient.js';
-import { newTransaction, savedTransaction, takeTransactions } from './transactions.js';
+import { createTransaction } from '../api/transactions.ts';
+import { stableKey } from './patch.ts';
+import { queryClient } from './queryClient.ts';
+import { newTransaction, savedTransaction, takeTransactions } from './transactions.ts';
 
-vi.mock('../api/transactions.js', () => ({ createTransaction: vi.fn() }));
+vi.mock('../api/transactions.ts', () => ({ createTransaction: vi.fn() }));
 
 const food = { _id: 'c1', name: 'Food', type: 'expense' };
 const salary = { _id: 'c2', name: 'Salary', type: 'income' };

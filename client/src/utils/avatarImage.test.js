@@ -7,7 +7,7 @@ import {
   isAcceptedImage,
   photoScale,
   zoomAround,
-} from './avatarImage.js';
+} from './avatarImage.ts';
 
 // A 400 x 200 photo in a 240 px box: the short side (200) must cover the box, so the base scale is 1.2
 

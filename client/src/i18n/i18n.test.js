@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import i18n, { languageBackend, languageChoice } from './index.js';
-import { LANGUAGES, LANGUAGE_STORAGE_KEY } from './languages.js';
+import i18n, { languageBackend, languageChoice } from './index.ts';
+import { LANGUAGES, LANGUAGE_STORAGE_KEY } from './languages.ts';
 
 // English is in the main file of the build; every other language is its own file, downloaded the first time it is used.
 

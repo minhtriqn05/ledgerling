@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeWallets, defaultWalletId, overAvailable, selectableWallets, walletIcon, walletTotals } from './wallets.js';
+import { activeWallets, defaultWalletId, overAvailable, selectableWallets, walletIcon, walletTotals } from './wallets.ts';
 
 const cash = { _id: 'cash', name: 'Cash', type: 'cash', isDefault: true, archived: false, balance: 300 };
 const bank = { _id: 'bank', name: 'Bank', type: 'bank', isDefault: false, archived: false, balance: 700 };

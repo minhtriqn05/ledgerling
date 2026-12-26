@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import i18n from '../i18n/index.js';
-import { NOTIFICATION_STYLE, NOTIFICATION_SWITCHES, ageOf, formatAge, notificationText, styleOf } from './notifications.js';
+import i18n from '../i18n/index.ts';
+import { NOTIFICATION_STYLE, NOTIFICATION_SWITCHES, ageOf, formatAge, notificationText, styleOf } from './notifications.ts';
 
 const NOW = new Date('2026-10-31T10:00:00.000Z').getTime();
 const ago = (ms) => new Date(NOW - ms).toISOString();

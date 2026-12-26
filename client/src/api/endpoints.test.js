@@ -1,26 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import api from './client.js';
-import * as admin from './admin.js';
-import * as auth from './auth.js';
-import * as budgets from './budgets.js';
-import * as categories from './categories.js';
-import * as debts from './debts.js';
-import * as goals from './goals.js';
-import * as health from './health.js';
-import * as notifications from './notifications.js';
-import * as recurring from './recurring.js';
-import * as reports from './reports.js';
-import * as stats from './stats.js';
-import * as tags from './tags.js';
-import * as templates from './templates.js';
-import * as transactions from './transactions.js';
-import * as users from './users.js';
-import * as wallets from './wallets.js';
+import api, { RequestError } from './client.ts';
+import * as admin from './admin.ts';
+import * as auth from './auth.ts';
+import * as budgets from './budgets.ts';
+import * as categories from './categories.ts';
+import * as debts from './debts.ts';
+import * as goals from './goals.ts';
+import * as health from './health.ts';
+import * as notifications from './notifications.ts';
+import * as recurring from './recurring.ts';
+import * as reports from './reports.ts';
+import * as stats from './stats.ts';
+import * as tags from './tags.ts';
+import * as templates from './templates.ts';
+import * as transactions from './transactions.ts';
+import * as users from './users.ts';
+import * as wallets from './wallets.ts';
 
 // The contract between the pages and the API (docs/api-plan.md): every function of src/api calls the right method
 // and address with the right body or query, and hands back the part of the answer the pages use.
 
-vi.mock('./client.js', () => ({
+vi.mock('./client.ts', async (importOriginal) => ({
+  ...(await importOriginal()),
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
@@ -174,16 +175,16 @@ describe('src/api', () => {
 
     it('turns an error that came as a file back into the usual { message, code }', async () => {
       const body = new Blob([JSON.stringify({ success: false, message: 'Month must be in YYYY-MM format', code: 'MONTH_INVALID' })]);
-      api.get.mockRejectedValueOnce({ response: { status: 400, data: body } });
+      api.get.mockRejectedValueOnce(new RequestError('refused', { response: { status: 400, data: body } }));
       await expect(transactions.exportTransactions({ month: 'x' })).rejects.toMatchObject({
         response: { data: { code: 'MONTH_INVALID' } },
       });
     });
 
-    it('keeps an error that is not JSON as it is', async () => {
+    it('leaves nothing to read of an error that is not JSON, so the usual message is shown', async () => {
       const body = new Blob(['<html>bad gateway</html>']);
-      api.get.mockRejectedValueOnce({ response: { status: 502, data: body } });
-      await expect(transactions.exportTransactions()).rejects.toMatchObject({ response: { data: body } });
+      api.get.mockRejectedValueOnce(new RequestError('failed', { response: { status: 502, data: body } }));
+      await expect(transactions.exportTransactions()).rejects.toMatchObject({ response: { status: 502, data: undefined } });
     });
   });
 });

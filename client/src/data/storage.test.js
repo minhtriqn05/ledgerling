@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { breakDb, closeDb, emptyDb, store, stored } from '../test/memoryDb.js';
-import { KEEP_MS, queryClient } from './queryClient.js';
-import { adminStats, allGoals, allWallets, transactionsWith } from './queries.js';
-import { answersOwner, forgetAnswers, forgetCopy, keepAnswers, keepAnswersOf, restoreAnswers } from './storage.js';
-import { preload } from './useAnswer.js';
+import { KEEP_MS, queryClient } from './queryClient.ts';
+import { adminStats, allGoals, allWallets, transactionsWith } from './queries.ts';
+import { answersOwner, forgetAnswers, forgetCopy, keepAnswers, keepAnswersOf, restoreAnswers } from './storage.ts';
+import { preload } from './useAnswer.ts';
 
 vi.mock('idb', () => import('../test/memoryDb.js'));
 // The browser has a moment right after what it is doing now
-vi.mock('../utils/whenIdle.js', () => ({ whenIdle: (run) => queueMicrotask(run) }));
+vi.mock('../utils/whenIdle.ts', () => ({ whenIdle: (run) => queueMicrotask(run) }));
 
 const settled = () => vi.waitFor(() => expect(queryClient.isFetching()).toBe(0)).then(() => new Promise((done) => setTimeout(done)));
 const kept = () => stored().map(({ key, data }) => [key, data]);

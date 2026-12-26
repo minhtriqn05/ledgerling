@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { REST_MS, useGetReady } from './useGetReady.js';
+import { REST_MS, useGetReady } from './useGetReady.ts';
 
 const getReady = vi.fn();
 const Link = () => <a href="/budgets" {...useGetReady(getReady)}>Budgets</a>;

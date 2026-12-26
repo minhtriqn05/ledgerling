@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import i18n from '../i18n/index.js';
+import i18n from '../i18n/index.ts';
 import {
   currentMonth,
   formatMonth,
@@ -14,7 +14,7 @@ import {
   toDateInput,
   vietnamHour,
   todayInput,
-} from './vnDate.js';
+} from './vnDate.ts';
 
 afterEach(() => {
   vi.useRealTimers();

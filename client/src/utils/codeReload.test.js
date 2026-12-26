@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reloadWhenCodeFails } from './codeReload.js';
+import { reloadWhenCodeFails } from './codeReload.ts';
 
 const codeFails = () => window.dispatchEvent(new Event('vite:preloadError'));
 const leavePage = () => window.dispatchEvent(new Event('beforeunload'));

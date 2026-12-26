@@ -10,7 +10,6 @@
     "vite",
     "pwa",
     "i18next",
-    "recharts",
     "socket-io-client",
     "playwright"
   ],
@@ -34,7 +33,8 @@
     "build": "vite build",
     "size": "node scripts/size-check.js",
     "preview": "vite preview",
-    "lint": "eslint . --max-warnings=0",
+    "lint": "eslint . --max-warnings=0 && node scripts/design-check.js",
+    "typecheck": "tsc -p .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:dates": "node ../scripts/test-dates.mjs",
@@ -62,7 +62,6 @@
     "react-dom": "^19.3.1",
     "react-i18next": "^17.1.9",
     "react-router-dom": "^7.18.4",
-    "recharts": "^3.10.1",
     "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
@@ -74,6 +73,10 @@
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",
+    "@types/node": "^24.19.5",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.0.5",
@@ -81,6 +84,8 @@
     "eslint": "^10.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^30.1.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
     "vite": "^8.3.5",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.0.5"

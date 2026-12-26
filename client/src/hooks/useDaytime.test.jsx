@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { formatDaysLeft, daysUntil } from '../utils/goals.js';
-import { useDaytime } from './useDaytime.js';
+import { formatDaysLeft, daysUntil } from '../utils/goals.ts';
+import { useDaytime } from './useDaytime.ts';
 
 // Like a card of a goal: nothing it is given changes when the day does
 const Deadline = () => <p>{formatDaysLeft(daysUntil('2026-12-28T05:00:00.000Z'))}</p>;

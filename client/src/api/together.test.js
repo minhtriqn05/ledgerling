@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import api from './client.js';
-import { askTogether } from './together.js';
+import api from './client.ts';
+import { askTogether } from './together.ts';
 
-vi.mock('./client.js', () => ({ default: { get: vi.fn() } }));
+vi.mock('./client.ts', () => ({ default: { get: vi.fn() } }));
 
 const MONTH = { month: '2026-12' };
 const summary = (params = MONTH) => askTogether('summary', '/stats/summary', params);

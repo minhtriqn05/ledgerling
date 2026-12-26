@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avatarTone, initialOf } from './avatar.js';
+import { avatarTone, initialOf } from './avatar.ts';
 
 describe('initialOf', () => {
   it('is the first letter in upper case', () => {

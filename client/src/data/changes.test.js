@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { markAllChanged, markChanged } from './changes.js';
-import { queryClient, setLive } from './queryClient.js';
-import * as questions from './queries.js';
+import { markAllChanged, markChanged } from './changes.ts';
+import { queryClient, setLive } from './queryClient.ts';
+import * as questions from './queries.ts';
 
 const MONTH = '2026-12';
 // One question of every kind the pages ask

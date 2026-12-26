@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as serverKinds from '../../../server/src/modules/debts/debtKinds.ts';
 import { DEFAULT_CATEGORIES } from '../../../server/src/modules/categories/defaultCategories.ts';
-import { LANGUAGES } from '../i18n/languages.js';
+import { LANGUAGES } from '../i18n/languages.ts';
 import {
   DEBT_KIND_OF_PAYMENT,
   DEBT_KINDS,
@@ -11,7 +11,7 @@ import {
   daysToDue,
   debtTotals,
   paidShare,
-} from './debts.js';
+} from './debts.ts';
 
 // A debt as GET /api/debts answers it: the server works out what is left and the status from what was paid
 function makeDebt(kind, principal, paid = 0, overrides = {}) {

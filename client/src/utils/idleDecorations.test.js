@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IDLE_AFTER_MS, pauseDecorationsWhenIdle } from './idleDecorations.js';
+import { IDLE_AFTER_MS, pauseDecorationsWhenIdle } from './idleDecorations.ts';
 
 let stop;
 const root = () => document.documentElement;

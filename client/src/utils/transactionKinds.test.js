@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import i18n from '../i18n/index.js';
+import i18n from '../i18n/index.ts';
 import {
   amountTone,
   categoryName,
@@ -9,7 +9,7 @@ import {
   isSavingLine,
   moneyDirection,
   transactionTitle,
-} from './transactionKinds.js';
+} from './transactionKinds.ts';
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫
 const NBSP = String.fromCharCode(0xa0);

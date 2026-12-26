@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useWiderThan } from './useWiderThan.js';
+import { useWiderThan } from './useWiderThan.ts';
 
 const seen = [];
 function Box() {

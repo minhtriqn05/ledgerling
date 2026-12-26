@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATEGORIES } from '../../../server/src/modules/categories/defaultCategories.ts';
-import { LANGUAGES } from '../i18n/languages.js';
-import { KEYWORD_CATEGORIES, parseQuickAdd } from './quickAdd.js';
+import { LANGUAGES } from '../i18n/languages.ts';
+import { KEYWORD_CATEGORIES, parseQuickAdd } from './quickAdd.ts';
 
 // The default categories of an account made before the list of the server had names in 8 languages: they were all in
 // English, and such an account still has them (only the fields the parser uses)

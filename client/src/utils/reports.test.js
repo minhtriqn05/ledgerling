@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import i18n from '../i18n/index.js';
+import i18n from '../i18n/index.ts';
 import {
   buildCalendar,
   daySpending,
@@ -9,7 +9,7 @@ import {
   intensityLevel,
   isAhead,
   weekdayLabels,
-} from './reports.js';
+} from './reports.ts';
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫
 const NBSP = ' ';

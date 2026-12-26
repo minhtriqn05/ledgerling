@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useMediaQuery } from './useMediaQuery.js';
+import { useMediaQuery } from './useMediaQuery.ts';
 
 const original = window.matchMedia;
 afterEach(() => {

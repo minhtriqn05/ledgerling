@@ -1,8 +1,8 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { keepAnswersOf } from '../data/storage.js';
-import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.js';
-import { useTokenChanges } from './useTokenChanges.js';
+import { keepAnswersOf } from '../data/storage.ts';
+import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.ts';
+import { useTokenChanges } from './useTokenChanges.ts';
 
 vi.mock('idb', () => import('../test/memoryDb.js'));
 

@@ -2,9 +2,9 @@ import { fileURLToPath } from 'node:url';
 import babel from '@rolldown/plugin-babel';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 
-const MEMORY = fileURLToPath(new URL('../src/utils/compilerMemory.js', import.meta.url)).replaceAll('\\', '/');
+const MEMORY = fileURLToPath(new URL('../src/utils/compilerMemory.ts', import.meta.url)).replaceAll('\\', '/');
 
-// The compiled components import their memory from react/compiler-runtime. They get the one of src/utils/compilerMemory.js,
+// The compiled components import their memory from react/compiler-runtime. They get the one of src/utils/compilerMemory.ts,
 // which can be emptied; only that file gets React's own.
 const compilerMemory = {
   name: 'ledgerling-compiler-memory',

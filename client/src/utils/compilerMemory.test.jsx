@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { useState } from 'react';
-import { forgetDrawn } from './compilerMemory.js';
+import { forgetDrawn } from './compilerMemory.ts';
 
 const read = vi.fn();
 

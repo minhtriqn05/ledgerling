@@ -1,11 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UNDO_MS, deleteLater, deleteWaiting, finishDeletions, leaveDeletions, undoDeletion, useDeletedIds } from './deletions.js';
-import { queryClient } from './queryClient.js';
-import { useTransactionList } from './useTransactionList.js';
+import { UNDO_MS, deleteLater, deleteWaiting, finishDeletions, leaveDeletions, undoDeletion, useDeletedIds } from './deletions.ts';
+import { queryClient } from './queryClient.ts';
+import { useTransactionList } from './useTransactionList.ts';
 
 const deleteTransaction = vi.hoisted(() => vi.fn());
-vi.mock('../api/transactions.js', () => ({ deleteTransaction }));
+vi.mock('../api/transactions.ts', () => ({ deleteTransaction }));
 
 const onError = vi.fn();
 const remove = (id) => act(() => deleteLater(id, onError));
@@ -216,7 +216,7 @@ describe('a page that ended before the API heard of a deletion (a phone closes i
   // The same device, and nothing in memory
   async function startAgain() {
     vi.resetModules();
-    const next = await import('./deletions.js');
+    const next = await import('./deletions.ts');
     const { result: ids } = renderHook(() => next.useDeletedIds());
     const finish = async () => {
       act(() => next.finishDeletions(onError));

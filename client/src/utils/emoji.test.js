@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMOJI_CHOICES, categoryLabel } from './emoji.js';
+import { EMOJI_CHOICES, categoryLabel } from './emoji.ts';
 
 describe('EMOJI_CHOICES', () => {
   it('has about 40 emoji, none twice', () => {

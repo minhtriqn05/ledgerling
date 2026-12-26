@@ -4,10 +4,12 @@
 //  - {{placeholders}} that differ from the English text
 //  - <tags> (a link inside a sentence, for <Trans>) that differ from the English text, or that HTML closes by itself
 //  - keys used in the code as t('some.key') that are not in en.json
+//  - pages that use a text of a part they do not load (text-parts.js)
 //  - Vietnamese syllables with the tone mark on the other vowel: "xoá" and "xóa" are both right, but not in one app
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { wrongPartsIn } from './text-parts.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const localesDir = join(root, 'locales');
@@ -40,7 +42,7 @@ function sourceFiles(dir, out = []) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) {
       if (name !== 'locales') sourceFiles(path, out);
-    } else if (/\.jsx?$/.test(name) && !/\.test\.jsx?$/.test(name)) {
+    } else if (/\.[jt]sx?$/.test(name) && !/\.(test|d)\.[jt]sx?$/.test(name)) {
       out.push(path);
     }
   }
@@ -86,6 +88,8 @@ for (const path of sourceFiles(root)) {
     if (!usedKeyExists(match[1])) problems.push(`${path.slice(root.length + 1)}: uses "${match[1]}", which is not in ${SOURCE}`);
   }
 }
+
+problems.push(...wrongPartsIn(root));
 
 if (problems.length > 0) {
   console.error(problems.join('\n'));

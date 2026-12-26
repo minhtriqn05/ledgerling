@@ -1,10 +1,10 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setSocketId } from '../api/client.js';
-import { whenIdle } from '../utils/whenIdle.js';
-import { useAuth } from './AuthContext.jsx';
-import { RETRY_AFTER_CLOSED_MS } from './openSocket.js';
-import { SocketProvider, useLiveStatus, useSocketEvent } from './SocketContext.jsx';
+import { setSocketId } from '../api/client.ts';
+import { whenIdle } from '../utils/whenIdle.ts';
+import { useAuth } from './AuthContext.tsx';
+import { RETRY_AFTER_CLOSED_MS } from './openSocket.ts';
+import { SocketProvider, useLiveStatus, useSocketEvent } from './SocketContext.tsx';
 
 // A stand-in for the socket: the test plays the server by calling fire()
 const sockets = [];
@@ -27,9 +27,9 @@ vi.mock('socket.io-client', () => ({
     return socket;
   }),
 }));
-vi.mock('./AuthContext.jsx', () => ({ useAuth: vi.fn() }));
-vi.mock('../api/client.js', () => ({ setSocketId: vi.fn() }));
-vi.mock('../utils/whenIdle.js', () => ({ whenIdle: vi.fn() }));
+vi.mock('./AuthContext.tsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../api/client.ts', () => ({ setSocketId: vi.fn() }));
+vi.mock('../utils/whenIdle.ts', () => ({ whenIdle: vi.fn() }));
 
 const expireSession = vi.fn();
 

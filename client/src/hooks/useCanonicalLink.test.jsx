@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
-import { useCanonicalLink } from './useCanonicalLink.js';
+import { useCanonicalLink } from './useCanonicalLink.ts';
 
 function Page() {
   useCanonicalLink();

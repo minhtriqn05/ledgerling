@@ -1,19 +1,19 @@
 import { act, render } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import api from '../api/client.js';
-import { keepUnread } from '../data/notifications.js';
-import { navItems } from './navItems.js';
-import { getAppReady, getPageReady, layouts, loadFirstPage, pages, publicPages } from './pages.js';
+import api from '../api/client.ts';
+import { keepUnread } from '../data/notifications.ts';
+import { navItems } from './navItems.ts';
+import { getAppReady, getPageReady, layouts, loadFirstPage, pages, publicPages } from './pages.ts';
 
 // Every request of the app goes through this one, so it tells what a page asks
-vi.mock('../api/client.js', async (importOriginal) => ({ ...(await importOriginal()), default: { get: vi.fn() } }));
-vi.mock('../context/AuthContext.jsx', () => ({
+vi.mock('../api/client.ts', async (importOriginal) => ({ ...(await importOriginal()), default: { get: vi.fn() } }));
+vi.mock('../context/AuthContext.tsx', () => ({
   useAuth: () => ({ user: { _id: 'me', name: 'Boss', role: 'admin', email: 'boss@example.com' }, updateUser: () => {} }),
   useWeekStart: () => 'monday',
 }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
-vi.mock('../context/ThemeContext.jsx', () => ({ useTheme: () => ({ theme: 'dark', setTheme: vi.fn() }) }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
+vi.mock('../context/ThemeContext.tsx', () => ({ useTheme: () => ({ theme: 'dark', setTheme: vi.fn() }) }));
 
 const asked = () => api.get.mock.calls.map(([url, options]) => [url, options?.params]);
 
@@ -43,7 +43,7 @@ describe('the pages of the menu', () => {
     expect(before.length).toBeLessThanOrEqual(2);
 
     const { default: Page } = await pages[path].load();
-    // A data router, like the one of the app (main.jsx)
+    // A data router, like the one of the app (main.tsx)
     render(<RouterProvider router={createMemoryRouter([{ path: '*', element: <Page /> }], { initialEntries: [path] })} />);
     await act(async () => {});
     expect(asked()).toEqual(before);

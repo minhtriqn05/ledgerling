@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { keepUnread, showAllRead, showDeleted, showRead, showUnread } from './notifications.js';
-import { queryClient } from './queryClient.js';
+import { keepUnread, showAllRead, showDeleted, showRead, showUnread } from './notifications.ts';
+import { queryClient } from './queryClient.ts';
 
 const budget = { _id: 'n1', read: false };
 const weekly = { _id: 'n2', read: false };
