@@ -32,10 +32,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "size": "node scripts/size-check.js",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:dates": "node ../scripts/test-dates.mjs",
     "test:e2e": "npm run test:e2e:chromium && npm run test:e2e:smoke",
     "test:e2e:chromium": "playwright test --project=desktop --project=mobile",
     "test:e2e:smoke": "playwright test --project=firefox --project=webkit",

@@ -36,6 +36,7 @@
     "seed": "node src/seed.js",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:dates": "node ../scripts/test-dates.mjs",
     "lint": "eslint . --max-warnings=0"
   },
   "engines": {
