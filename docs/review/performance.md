@@ -182,7 +182,7 @@ light is blurred inside a box that only moves, that the slow moves go in steps, 
 out of the window); `@smoke` on Firefox + iPhone Safari: 52 passed. One full run had the WebKit browser fail to start
 for one test (before any page was opened); the test passed alone and the whole `@smoke` run passed again.
 
-## Full audit before the presentation (19 November 2026)
+## Full audit (19 November 2026)
 
 Measured on branch `fix/full-audit`, same laptop, with the fixes of [ui-audit.md](ui-audit.md). "Local" is the
 production build (`vite build` + `vite preview`) with the end-to-end API and its in-memory database; "live" is the

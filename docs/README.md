@@ -5,7 +5,7 @@ read, run or change the code.
 
 | File | What is in it |
 |------|---------------|
-| [architecture.md](architecture.md) | The layers, the walk of one request from React to MongoDB, real-time sync, offline mode, i18n |
+| [architecture.md](architecture.md) | The layers, the walk of one request from React to MongoDB, how money is counted, real-time sync, offline mode, i18n |
 | [database.md](database.md) | Every model, field and index, the relations and the reasons behind the design |
 | [api.md](api.md) | Conventions, auth, error codes, pagination, rate limits and `curl` examples |
 | [api-plan.md](api-plan.md) | The full reference: every endpoint with its query, body, answers and errors |
@@ -16,8 +16,8 @@ read, run or change the code.
 | [brand/](brand/README.md) | The logo, what it means and how it moves |
 | [review/](review/final-review.md) | The final review before submission: findings, fixes and measurements |
 | [review/performance.md](review/performance.md) | What an open page costs on a wide screen: the lag of the redesign, its causes, the fix and the numbers before and after; then the full audit: four browsers, phones to wide screens, Lighthouse |
-| [review/ui-audit.md](review/ui-audit.md) | The full audit before the presentation: every page on phones, tablets and laptops, four browsers, eight languages; the bugs found and how they were fixed |
-| [screenshots/](screenshots/README.md) | Every page at 1440 px and 390 px, in the light and the dark theme |
+| [review/ui-audit.md](review/ui-audit.md) | The full audit: every page on phones, tablets and laptops, four browsers, eight languages; the bugs found and how they were fixed |
+| [screenshots/](screenshots/README.md) | Pictures of the pages at 1440 px and 390 px, in the light and the dark theme |
 | [assets/](assets/README.md) | Logo files and the social preview image of the repository |
 | [postman/](postman/ledgerling.postman_collection.json) | A Postman collection of the API |
 

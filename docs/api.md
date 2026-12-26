@@ -8,7 +8,7 @@
 | Full reference | [api-plan.md](api-plan.md): every endpoint with its query, body, answers and errors |
 | Postman | [postman/ledgerling.postman_collection.json](postman/ledgerling.postman_collection.json) |
 
-The 71 endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
+The 77 endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
 
 ## Conventions
 
@@ -21,7 +21,8 @@ The 71 endpoints are listed in the [README](../README.md#api-overview). This pag
 - **Dates** are ISO 8601 and stored in UTC. A `month=YYYY-MM` filter covers Vietnam time (UTC+7): `2026-10` means
   `2026-09-30T17:00:00.000Z` ≤ date < `2026-10-31T17:00:00.000Z`.
 - **Money** is a JSON number of whole VND from 1 to 999,999,999,999. A string, a decimal or 13 digits is refused with
-  `AMOUNT_INVALID`.
+  `AMOUNT_INVALID`. An `amount` is below 0 only when money is taken back from a savings goal: in the contribution and in
+  its savings line among the transactions.
 - **Ownership**: the user always comes from the token, never from the body. Another user's item answers 404, exactly like
   an item that does not exist.
 
@@ -73,7 +74,7 @@ Some common ones:
 | `RATE_LIMITED` | 429 | too many requests from this visitor |
 | `DEMO_UNAVAILABLE` | 503 | the demo account has not been seeded |
 
-The complete table (76 codes, grouped by status) is in
+The complete table, grouped by status, is in
 [api-plan.md → Error codes](api-plan.md#error-codes). A server test checks that the table, the code and the client
 translations list the same codes.
 

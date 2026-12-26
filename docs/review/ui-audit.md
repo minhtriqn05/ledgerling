@@ -1,4 +1,4 @@
-# Full audit before the presentation – UI, UX, devices, fault tolerance
+# Full audit: UI, UX, devices, fault tolerance
 
 Audit of 19 November 2026 on branch `fix/full-audit`: every page and main state, on phones, tablets and laptops,
 in Chromium, Firefox, WebKit and Microsoft Edge, in the 8 languages, light and dark. Only bugs were fixed: the look

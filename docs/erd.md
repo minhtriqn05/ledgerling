@@ -22,6 +22,10 @@ erDiagram
     WALLET |o--o{ TRANSACTION : "keeps (none = default wallet)"
     WALLET ||--o{ TRANSFER : "sends"
     WALLET ||--o{ TRANSFER : "receives"
+    USER ||--o{ DEBT : owes
+    DEBT |o--o{ TRANSACTION : "is opened and paid back by"
+    GOAL |o--o{ TRANSACTION : "savings lines"
+    WALLET |o--o{ CONTRIBUTION : "sets aside (none = default wallet)"
 
     USER {
         ObjectId _id PK
@@ -32,6 +36,7 @@ erDiagram
         string role "user | admin, default user; set only by npm run make-admin"
         string status "active | disabled, default active"
         number tokenVersion "default 0, stored in the JWT as tv; +1 logs out every device"
+        number dataVersion "default 0; how far the account was upgraded, a new account starts up to date"
         object preferences "theme, weekStartsOn, language, notifications { budget, goals, recurring, weekly }"
         date createdAt
         date updatedAt
@@ -41,7 +46,9 @@ erDiagram
         ObjectId _id PK
         ObjectId userId FK
         string name "unique per user and type"
-        string type "income | expense"
+        string type "income | expense | debt | saving (the one hidden savings category)"
+        string debtKind "lend | borrow | collect | repay for a debt category, else null; locked"
+        boolean system "the 4 default debt categories and the savings one: never deleted"
         string color "hex, e.g. #FF7043"
         string icon "optional, icon name or one emoji, null = none"
         date createdAt
@@ -53,12 +60,15 @@ erDiagram
         ObjectId userId FK
         ObjectId categoryId FK
         ObjectId walletId FK "set on every new transaction; older ones have none and count in the default wallet"
-        string type "income | expense, copied from category"
-        number amount "whole VND, 1 to 999,999,999,999"
+        string type "income | expense | debt, copied from category (expense for a savings line)"
+        number amount "whole VND, 1 to 999,999,999,999; negative only on a savings line that takes money back"
         string currency "ISO code, default VND"
         string note
         string_array tags "up to 5, lowercase, each 1-20 of a-z 0-9 -"
         ObjectId recurringRuleId FK "optional, only on transactions created by a rule"
+        string debtKind "only on a debt transaction, copied from its category"
+        ObjectId debtId FK "only on a debt transaction: the debt it opens or pays back"
+        ObjectId goalId FK "only on a savings line, which has the _id of its contribution"
         date date "a real day of the years 1970-2100"
         date createdAt
         date updatedAt
@@ -156,6 +166,17 @@ erDiagram
         number amount "whole VND, not 0: positive = deposit, negative = withdrawal"
         string note "up to 200 characters"
         date date "noon Vietnam time"
+        ObjectId walletId FK "the wallet the money is set aside in; none = the default wallet (older goals)"
+    }
+
+    DEBT {
+        ObjectId _id PK
+        ObjectId userId FK
+        string kind "borrow | lend, locked"
+        string person "1-60 characters"
+        date dueDate "optional, noon Vietnam time, not before the day of the debt"
+        date createdAt
+        date updatedAt
     }
 ```
 
@@ -192,12 +213,18 @@ erDiagram
 - `User.avatar` (optional) is `{ type, value }`: `preset` + the id of one of the 32 ready-made avatars (`server/src/utils/avatars.js`, drawings in `client/src/assets/avatars`), or `upload` + a data URL of a 256x256 WebP made in the browser (at most 120 kB). A new account gets a random preset; the demo account has the fixed preset `panda`. No separate collection: a photo is small enough to live in the user document.
 - `User.role` (`user` | `admin`, default `user`) and `User.status` (`active` | `disabled`, default `active`). Only `server/src/scripts/make-admin.js` sets a role; no API route can. `requireAuth` reads both from the database on every request. Disabling an account (`PATCH /admin/users/:id/status`) also raises `tokenVersion`, so its tokens stop working; a disabled user cannot log in (403).
 - One User has many Wallets (`Wallet.userId`). The name is unique per user, ignoring case: compound unique index with a collation on `(userId, name)`. One default wallet per user: partial unique index on `(userId, isDefault)`, only for `isDefault: true`, so two requests at the same time can never make two.
-- `balance` of a wallet is not stored: it is `initialBalance + income − expense + transfersIn − transfersOut`, added up on every read from the VND transactions and the transfers.
+- `balance` of a wallet is not stored: it is `initialBalance + income − expense + debtIn − debtOut + transfersIn − transfersOut`, added up on every read from the VND transactions and the transfers (the savings lines are not in `expense`). `saved` (the contributions of the goals in this wallet) and `available` (`balance − saved`) are added up the same way.
 - `Transaction.walletId` is not "required" in the schema: a transaction saved before wallets existed has none and must still save when it is edited. The service sets it on every new transaction (the chosen wallet, or the default one). Without it a transaction counts in the default wallet (`$ifNull` in the balance, `$in: [id, null]` in the filter). Nothing is migrated.
 - A wallet with transactions or transfers cannot be deleted (409), because the balances would change: it can be archived. The default wallet can be neither.
 - One User has many Transfers (`Transfer.userId`). A transfer is a separate collection and not a transaction, so stats, budgets, reports and insights can never count it.
 - Indexes: on Transaction `(userId, walletId, date -1)` for the wallet filter; on Transfer `(userId, date -1)` for the history, `(userId, fromWalletId)` and `(userId, toWalletId)` for the balances and the check before a wallet is deleted.
-- Deleting a User deletes every document with that `userId`: Category, Transaction, Budget, RecurringRule, Goal, TransactionTemplate, Notification, Wallet and Transfer.
+- Deleting a User deletes every document with that `userId`: Category, Transaction, Budget, RecurringRule, Goal, TransactionTemplate, Notification, Wallet, Transfer and Debt.
+- `Category.type` has two more values: `debt` (Cho vay, Đi vay, Thu nợ, Trả nợ and the user's own debt categories) and `saving` (one hidden category per user that only labels the savings lines; never listed, never chosen by hand). A debt category has a `debtKind` (`lend`, `borrow`, `collect`, `repay`) that says which way its money goes; like `type`, it is copied into each transaction and cannot change. The four default debt categories and the savings one are `system`: they cannot be deleted (409 `CATEGORY_LOCKED`), the debt ones can be renamed. One system category per kind: partial unique index on `(userId, type, debtKind)`, only for `system: true`.
+- The default categories are named in the language the account was made in (`utils/defaultCategories.js`). `User.dataVersion` says whether an older account was brought up to date: on its first request that says its language `requireAuth` adds the default categories it does not have yet, and keeps every older one with its transactions.
+- One User has many Debts (`Debt.userId`). The money of a debt is in Transactions of `type: debt`: one that opens it (`debtKind` borrow or lend, with the amount, the wallet, the day and the note) and the payments that pay it back (repay or collect), all with `debtId`. `principal`, `paid`, `remaining` and `status` are not stored: they are added up from these transactions on every read, like a wallet balance. Deleting a Debt deletes its transactions; the opening transaction alone can only be deleted together with every payment of its debt (409 `DEBT_HAS_PAYMENTS`).
+- A debt transaction moves money in its wallet (`debtIn`: borrow, collect; `debtOut`: lend, repay) but is neither income nor expense, so no total, budget, report or insight counts it.
+- Each Contribution of a Goal names the Wallet the money is set aside in (`walletId`; one made before this has none and counts in the default wallet) and has a savings line: a Transaction of type `expense` with `goalId`, in the savings category, with the same `_id`. The line counts in the expenses of its month (the savings part) but not in the wallet balance; the contributions give the `saved` and `available` numbers of each wallet. The rules are checked on the Goal with one atomic update (a withdrawal at most what the goal holds in that wallet), so the line is created and deleted together with its contribution. A withdrawal that takes back older money (without `walletId`, never counted as an expense) has a smaller line, or none.
+- Indexes on Transaction for these: `(userId, debtId)` only when `debtId` is set, `(userId, goalId)` only when `goalId` is set.
 - Every amount is a whole number of VND (the API refuses decimals and more than 12 digits, `AMOUNT_INVALID`), so sums stay exact.
 
 ## Indexes
@@ -212,6 +239,7 @@ queries with `explain()`). Mongoose builds them when the server connects; one th
 | users | `(createdAt -1, _id -1)` | the account list of the Admin page, newest first |
 | categories | `(userId, type, name)` unique, ignoring case | the name check of a new category |
 | categories | `userId` | the list |
+| categories | `(userId, type, debtKind)` unique, only when `system` is true | one system category of each kind |
 | transactions | `(userId, date -1)` | the list, the month filter, stats, reports, insights |
 | transactions | `(userId, categoryId, date -1)` | the category filter, budgets, the check before a category is deleted |
 | transactions | `(userId, walletId, date -1)` | the wallet filter and the balances |
@@ -219,6 +247,8 @@ queries with `explain()`). Mongoose builds them when the server connects; one th
 | transactions | `userId`, `categoryId` | counting and deleting the transactions of a user or a category |
 | transactions | `createdAt` | the Admin statistics (transactions per day) |
 | transactions | `(recurringRuleId, date)` unique, only when `recurringRuleId` is set | one transaction per rule and date |
+| transactions | `(userId, debtId)`, only when `debtId` is set | the amounts of each debt |
+| transactions | `(userId, goalId)`, only when `goalId` is set | the savings lines of a goal |
 | budgets | `(userId, categoryId, month)` unique | one budget per category and month |
 | budgets | `(userId, month)` | the budgets of a month |
 | budgets | `userId` | deleting the budgets of a user |
@@ -234,3 +264,4 @@ queries with `explain()`). Mongoose builds them when the server connects; one th
 | wallets | `(userId, isDefault)` unique, only when `isDefault` is true | one default wallet per user |
 | transfers | `(userId, date -1)` | the history |
 | transfers | `(userId, fromWalletId)` and `(userId, toWalletId)` | the balances, the check before a wallet is deleted |
+| debts | `(userId, createdAt -1)` | the list |

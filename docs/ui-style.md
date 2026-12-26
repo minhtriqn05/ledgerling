@@ -3,9 +3,7 @@
 This file records the visual decisions for the Ledgerling client.
 All values are implemented once as CSS variables in `client/src/styles/tokens.css`.
 Components must use those variables and never hardcode colors, fonts, radii or shadows.
-
-A dev-only page lives at `http://localhost:5173/style-guide` (registered only when `import.meta.env.DEV` is true). Its mocks
-were made for the earlier look: they follow the tokens, but their layouts are older than this guide. The real pages are the reference.
+The real pages are the reference.
 
 ## 1. Mood – "Noir"
 
@@ -65,7 +63,6 @@ The block is inside `@media screen`, so paper always gets the ink colors of Porc
 | `--aurora-emerald` / `--aurora-ice` / `--aurora-warm` | `#2fc79c` / `#4f9ff0` / `#e0c483` | The three lights of `components/Aurora`: blurred, top left, top right, a little warmth at the bottom. They drift slowly; they stand still with reduced motion. |
 | `--color-hero-base` | `#0b1012` | What the lights fall on |
 | `--color-hero-text` / `-soft` | white / white 78% | Text on the hero |
-| `--color-hero-from` → `-to` | `#1f9e86` → `#1e6fa8` | Only the old mocks of the dev style guide |
 | `--logo-gold-*`, `--logo-jade-*` | tip → mid → base, plus `-edge` | The glass coin of the logo: two gold L and two jade L |
 | `--logo-light`, `--logo-halo`, `--logo-glow` | white, gold 30%, `#ffd979` | The light on the glass, around the coin and inside its hole |
 | `--gradient-progress` | `#6fe3bd` → `#7cc4f5` | The thin bar along the top, the 404 |
@@ -97,6 +94,8 @@ The block is inside `@media screen`, so paper always gets the ink colors of Porc
 | `--color-expense-soft` | `#2e1714` | `#fceae6` | Badge background |
 | `--color-danger` / `--color-on-danger` | `#c23f2d` / white | the same | Delete buttons (5.2:1) |
 | `--color-danger-text` | `#ff9d8c` | `#b5381f` | Validation errors written as text |
+| `--color-warning` | `#f19a52` | the same | Bars, icons and 12% tints: a budget that is almost used, more money than what is available |
+| `--color-warning-text` | `#f3cdac` | `#755132` | The same written as text or drawn as a small icon (45% of the tone + text color, 6.4:1 or more) |
 
 ### Accents and tones
 
@@ -127,7 +126,11 @@ from the name, so a tile never shows a letter. Emoji saved by an earlier picker 
 ### Chart helpers
 
 `--chart-bar` `#33424b` (quiet capsules), `--chart-bar-track` `#171d21`, `--chart-highlight-from` → `-to` `#8ff0cd` → `#7cc4f5` (the capsule that is lit),
-`--chart-grid` `#1d2428`, `--chart-axis` `#949fa1`. `--pattern-track` (diagonal stripes) is the free part of budget and goal progress bars.
+`--chart-grid` `#1d2428`, `--chart-axis` `#949fa1`. `--pattern-track` (diagonal stripes) is the free part of budget, savings and debt progress bars.
+
+The total expense has two parts, each with its own color, the same in both themes: `--chart-spent` (periwinkle, `--chart-5`) is what was really spent,
+`--chart-saved` (mint, `--chart-6`) is what was set aside for savings. In a chart the second part is drawn with `--pattern-saved`, diagonal stripes of the
+mint, so the two never differ by color alone.
 
 ## 3b. Porcelain, the light theme
 
@@ -155,15 +158,15 @@ The person picks **Light**, **Dark** or **System** in Settings > Appearance or t
 - **Headlines of the landing page, the login, the static pages and the 404: [Newsreader](https://fonts.google.com/specimen/Newsreader)** (`--font-display`), weight 400. Never on a number that matters: the hero figure stays in Manrope.
 - Chinese, Japanese and Korean letters come from the system: `:lang(zh-CN)`, `:lang(ja)` and `:lang(ko)` switch both fonts to a stack with the system font of that script; `<html lang>` follows the chosen language.
 - Sizes: `--font-size-xs` 12 · `sm` 14 (body) · `md` 16 (card titles) · `lg` 20 · `xl` 26 (stat numbers) · `2xl` 34 (page titles) · `3xl` 44 · `hero` 40–60 (the one number) · `display` 48–96 (the landing page).
-- Big numbers: weight 300–500, `--letter-spacing-display` (-0.03em), proportional figures; the `₫` is about half the size and softer.
+- Big numbers: weight 300–500, `--letter-spacing-display` (-0.03em), proportional figures; the unit (`₫`, in Vietnamese `đ`) is about half the size and softer.
 - Amounts in lists and tables use `font-variant-numeric: tabular-nums`, so they line up.
 - `.eyebrow` (global.css): the small capitals above a number (11px, semibold, +0.09em). Chinese, Japanese and Korean get 12px without the spacing.
-- Formatting helpers (`client/src/utils/format.js`) use `Intl` with the locale of the chosen language; the unit stays VND and dates stay in Vietnam time.
+- Formatting helpers (`client/src/utils/format.js`) use `Intl` with the locale of the chosen language; the unit stays VND and dates stay in Vietnam time. Vietnamese writes `2.000.000đ` without a space; the other languages put a no-break space before `₫`, as in `2,000,000 ₫`.
 
 ## 5. Spacing, radius and shadows
 
 - 4px scale: `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 24 · `6` 32 · `7` 48 · `8` 80 (px).
-- Radius: `--radius-sm` 10 · `md` 14 (inputs, nav items) · `lg` 24 (cards, tiles of the hero) · `xl` 32 (sidebar, hero, dialogs, drawer) · `full` (buttons, pills, chips).
+- Radius: `--radius-xs` 4 (the columns of a chart with many of them, legend swatches) · `sm` 10 · `md` 14 (inputs, nav items) · `lg` 24 (cards, tiles of the hero) · `xl` 32 (sidebar, hero, dialogs, drawer) · `full` (buttons, pills, chips).
 - Rows are 18px pills. `--control-height` 42px for buttons and fields; `Button size="sm"` is 32px, in the header of a card.
 - Shadows have a negative spread, so they stay tight under the element; on Noir they also carry a 1px lit top edge (`inset 0 1px 0`): `--shadow-sm` cards · `--shadow-md` hover, FAB · `--shadow-lg` dialogs, drawer, tooltips · `--shadow-primary` / `--shadow-danger` buttons.
 
@@ -202,13 +205,15 @@ Library: `motion` (`motion/react`). One main curve, `--ease-out` `cubic-bezier(0
 
 ## 7. Screens
 
-- **Dashboard:** the hero with a greeting, the balance as the one big number, "saved X% of income", and income and expense on glass with six small capsules (the last months, this month lit). Below it two columns: Expense by month, Spending by category (ring + rows with bars) and Recent transactions; the rail has Your wallets, Budget alerts, Savings goals and Insights.
-- **Transactions:** the hero with the month picker, Import, Export, Add, and the three totals. A card with the search pill, the filters (category, wallet, sort, from, to), rounded rows (category mark + note, category chip, date, tags, signed amount; edit and delete wait for the mouse), the pager. On phones a list of pills. A click opens the details drawer.
-- **Wallets:** the hero with the total and a thin bar of how it is split. Each wallet is a dark metal card lit in its own color: a glass chip with the type icon, the name, the balance, where it started, money in and out. Below them the transfers; archived wallets last.
-- **Budgets:** the hero with total, spent and left. Cards with the amount, a 10px bar on a striped track, what is left and the percent.
-- **Goals:** the hero with saved and target. Cards with a bar, "to go", the deadline and how much per month, Add money and Withdraw.
+- **Dashboard:** the hero with a greeting and the money that can be used now, "Available", as the one big number; the actual balance and what is set aside stand under it. Next to it income and expense on glass, each with six small capsules (the last months, this month lit); the expense also says how much was actually spent and how much went into savings. A second row has income minus expense ("X% of income not spent"), still to pay and still to collect; the last two are buttons that open the list of their debts. Below the hero two columns: the expense chart with a By day / By month switch (§9), Spending by category (ring + rows with bars) and Recent transactions; the rail has Your wallets, Budget alerts, Savings and Insights.
+- **Budget alerts** (in the rail of the Dashboard): every budget of the month, the fullest first. The state is written in a small pill (Under control, Close to the limit, Over budget); under it an 8px bar on a striped track, "spent / limit (percent)" and what is left. Green below 80%, yellow from 80% to 100%, red above 100%.
+- **Transactions:** the hero with the month picker, Import, Export, Add, and the three totals. A card with the search pill, the filters (category, wallet, sort, from, to), rounded rows (category mark + note, category chip, date, tags, signed amount; edit and delete wait for the mouse), the pager. On phones a list of pills. A click opens the details drawer. A debt transaction has a small Debt label next to its category, because no total counts it. A savings line shows Savings as its category and has no edit button: its details say what deleting it does with the money.
+- **Wallets:** the hero with the money available in all wallets, the actual balance and what is set aside, and a thin bar of how the balance is split. Each wallet is a dark metal card lit in its own color: a glass chip with the type icon, the name, the available money as the large number, the actual balance and what is set aside, where it started, money in and out. Below them the transfers; archived wallets last.
+- **Budgets:** the hero with total, spent and left. Cards with the amount, a 10px bar on a striped track, what is left and the percent, in the same three colors as the budget alerts.
+- **Savings** (`/savings`; the old address `/goals` leads here): the hero with what is saved so far and all targets together. Cards with a bar in the color of the goal (green when it is completed), "to go", the deadline, the wallets that hold the money and how much per month, Add money and Withdraw.
+- **Debts** (`/debts`): the hero with what is still to pay and still to collect, and the buttons Lend and Borrow. A switch (Open, Settled, All, each with its number) above the cards. A card has a pill with the kind (Borrowed in the expense color, Lent in the income color), the person, what is left of the amount, a bar of what was paid back, the state in words, the dates, the wallet and the note, and one button: Pay back or Collect. A settled debt goes quiet and has no button.
 - **Recurring:** a list of pills: category mark, note, amount, frequency, next run, a switch, edit and delete.
-- **Categories:** Expense/Income switch, cards with a soft light in the category color from the corner, the form in a column on the right.
+- **Categories:** Expense/Income/Debt switch with the number of each, cards with a soft light in the category color from the corner, the form in a column on the right. A debt category says which of the four kinds it works as; the four default ones have a small Default pill with a lock and no delete button.
 - **Reports:** tabs in a pill. Monthly: number cards, the daily expense as a line with a fading fill, insights, top categories and tags. Yearly: pairs of capsules. Calendar: a heat map.
 - **Notifications, Settings, Admin:** the hero, then their lists and forms in cards. Settings keeps one section at a time, each with its own address; Danger zone stands apart, with a red border.
 - **Landing page** (`/welcome`, Noir in both themes): a floating glass header; the aurora falling from the top of the page; the headline in Newsreader; Get started (pearl) and Try the demo (glass); the picture of the app in a frame that stands up on scroll; four small facts; a bento grid of six features, each with a small live drawing; the screenshots; three numbered steps; a last invitation on the aurora.
@@ -217,7 +222,7 @@ Library: `motion` (`motion/react`). One main curve, `--ease-out` `cubic-bezier(0
 
 ## 8. Components
 
-The real pages use React components in `client/src/components/`: `Button` (primary / secondary / danger, optional left icon, `size="sm"`), `IconButton`, `TextField`, `Alert`, `Card` + `CardHeader`, `CollapsibleCard`, `PageHeader` + `HeroStats` / `HeroStat`, `Aurora`, `ThemeToggle`, `SegmentedControl`, `EmptyState` (soft lights behind an icon), `MonthPicker` and `Modal` (a native `<dialog>` over the blurred page; Escape, the X and a click outside close it; an element with `data-autofocus` gets the focus).
+The real pages use React components in `client/src/components/`: `Button` (primary / secondary / danger, optional left icon, `size="sm"`), `IconButton`, `TextField`, `Alert`, `OverAvailableNote` (an amber note under an amount that is more than what is available in the wallet; it warns, it never blocks), `Card` + `CardHeader`, `CollapsibleCard`, `PageHeader` + `HeroStats` / `HeroStat`, `Aurora`, `ThemeToggle`, `SegmentedControl`, `EmptyState` (soft lights behind an icon), `MonthPicker` and `Modal` (a native `<dialog>` over the blurred page; Escape, the X and a click outside close it; an element with `data-autofocus` gets the focus).
 
 **Form controls – no browser defaults.** Every list, date, file field and checkbox is drawn by Ledgerling, so it looks the same in every browser and follows the chosen language:
 
@@ -226,15 +231,17 @@ The real pages use React components in `client/src/components/`: `Button` (prima
 - `DatePicker` (`components/DatePicker/`): the field shows the day in the user's language; the calendar has month arrows, weekdays from Monday, today with a dot, the chosen day as a pearl circle, and Today / Clear. Full keyboard support.
 - **CSV drop zone** (Import dialog), **checkboxes** (global style in `global.css`: an 18px rounded box that fills with `--color-primary`, a bar for "some selected"), and a search box with its own round ×.
 
-**Toasts** (`components/Toast/` + `context/ToastContext.jsx`): small raised cards in the top-right corner with a tinted icon tile, the message and a close button. Any component calls `const toast = useToast(); toast.success('Transaction added')` or `toast.error(getErrorMessage(err))`. The stack is a popover, so it also shows above an open dialog.
+**Toasts** (`components/Toast/` + `context/ToastContext.jsx`): small raised cards in the top-right corner with a tinted icon tile, the message and a close button. Any component calls `const toast = useToast(); toast.success('Transaction added')` or `toast.error(getErrorMessage(err))`; `toast.warning` is for something that was saved but is worth a look. The stack is a popover, so it also shows above an open dialog.
 
 ## 9. Charts (Recharts)
 
 Colors are read from the tokens with `cssVar()` because SVG needs real color values. Code: `pages/dashboard/DashboardCharts.jsx`, `pages/reports/ReportCharts.jsx`, `pages/admin/AdminCharts.jsx`.
+The expense by day (`pages/dashboard/DailyExpenseChart.jsx`) is plain HTML and CSS instead, because every day in it is a button. `pages/dashboard/SpendingChart.jsx` holds the switch between day and month, and the device remembers the choice.
 
 - **Expense by month:** tall capsules (up to 64px wide, 16px corners) on a track, with a small bright dash near the top (`Capsule`). The chosen month is lit in `--chart-highlight-from` → `-to`, the others are quiet. No axis or grid: the amount stands above each capsule.
+- **Expense by day:** one column per day, at most 22px wide, on a solid hairline grid. Two series: what was actually spent in `--chart-spent` at the bottom, what was set aside in the stripes of `--pattern-saved` on top, with a 2px gap between them. A column stands on the baseline and is rounded only at the top (`--radius-xs`). The legend above the chart has the total of each series. A day without spending says `0₫`, today is bold. One Tab stop for the chart, then the arrows, Home and End; a click or Enter opens the day under the chart with its totals and its transactions (`DayDetails.jsx`). On a phone a column keeps 30px, so the chart scrolls sideways and starts at today.
 - **Spending by category:** a ring (inner radius 74%) of rounded segments with 4° gaps, starting at 12 o'clock; the total in the middle; a ranked list with bars next to it.
-- **Daily expense:** a smooth 2px line with a fading fill (28% → 0%), a solid hairline grid, round ticks (0 / 6M / 12M…) from `niceTicks()`.
+- **Daily expense (Reports):** a smooth 2px line with a fading fill (28% → 0%), a solid hairline grid, round ticks (0 / 6M / 12M…) from `niceTicks()`.
 - **Yearly:** pairs of 12px capsules, income and expense, with a legend in the card header.
 - **The small capsules in the hero:** plain HTML, six months, this month lit. Decoration next to the real number.
 - **Hover:** a raised tooltip card with colored dots and full amounts; lines show a 5px dot with a ring in the surface color. The card stands just above the chart, centred on the column (or the day) under the pointer and held inside the width of the chart; the donut's card stands above the ring, centred. So it never covers a bar, the line or the total in the middle. It moves at once (no glide) and a touch outside the chart hides it (`TOOLTIP_PROPS`, `useTapAway` in `pages/dashboard/DashboardCharts.jsx`).
@@ -249,6 +256,7 @@ Colors are read from the tokens with `cssVar()` because SVG needs real color val
 | `client/src/components/` | Shared React components used by the real pages (§8) |
 | `client/src/components/AppLayout/` | The frame: sidebar, top bar, the phone bar |
 | `client/src/components/Aurora/` | The light of the hero |
+| `client/src/pages/dashboard/` | The numbers in the hero of the Dashboard (`DashboardHero`), its charts (§9) and the cards of the rail |
 | `client/src/hooks/useSpotlight.js` | The light that follows the mouse |
 | `client/src/utils/format.js` | Money, number and date formatting (follows the language) |
 | `client/src/utils/categoryIcons.js` | Category icon registry, emoji mapping and the guess from the name |
@@ -259,4 +267,3 @@ Colors are read from the tokens with `cssVar()` because SVG needs real color val
 | `client/e2e/screenshots.capture.js` | Takes the pictures of the landing page: `npm run screenshots` after a change in the look |
 | `client/scripts/og-image.html` | The picture of a shared link: `npm run og-image` |
 | `docs/brand/` | Logo concepts, comparison, decision and inspiration notes |
-| `client/src/pages/StyleGuidePage.jsx`, `pages/styleGuide/` | The dev-only page with the older mocks |
