@@ -30,7 +30,7 @@
 
 <br>
 
-[![The Ledgerling landing page: the headline "Know where your money goes." above a preview of the Dashboard](docs/screenshots/welcome-1440.jpg)](https://ledgerling-ten.vercel.app/welcome)
+[![The Ledgerling landing page at night: the headline "Where did all the money go?" over rice terraces, with a glass coin in the place of the moon](docs/screenshots/welcome-1440.jpg)](https://ledgerling-ten.vercel.app/welcome)
 
 Ledgerling là đồ án cuối kỳ cá nhân của Nguyễn Minh Trí. Tên gọi ghép từ *ledger* (cuốn sổ ghi thu chi) và *-ling* (nhỏ
 nhắn, như trong *duckling*): một cuốn sổ nhỏ giúp giữ tiền bạc gọn gàng. REST API, thiết kế cơ sở dữ liệu và ứng dụng
@@ -67,7 +67,7 @@ Tài liệu chi tiết (tiếng Anh) nằm trong [docs/](docs/README.md): kiến
 > thì các con số lần trước hiện sẵn ngay. Sau đó mọi thứ chạy nhanh.
 
 Tài khoản demo là tài khoản chung và thỉnh thoảng được làm mới, nên đừng ghi gì riêng tư vào đó. Muốn giữ dữ liệu của
-riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên, email và mật khẩu).
+riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoản (chỉ cần tên, email và mật khẩu).
 
 ## Điểm nổi bật
 
@@ -77,7 +77,8 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
   tức thì, giao dịch mới có trong danh sách trước khi server trả lời (server từ chối thì dòng đó được rút lại và có báo lý
   do), và mỗi trang chỉ hỏi API nhiều nhất hai lần.
 - **Dùng được khi mất mạng.** Ledgerling là PWA cài được: những gì đã mở trong bảy ngày gần nhất vẫn xem được khi không có
-  mạng, còn việc ghi bị khoá đến khi có mạng lại, nên không mất dữ liệu và không lưu trùng.
+  mạng. Giao dịch vẫn thêm, sửa, xoá được: số liệu tính ngay, thay đổi nằm chờ trên máy và được gửi khi server trả lời, mỗi
+  thay đổi đúng một lần.
 - **<!-- facts:languages -->8<!-- /facts --> ngôn ngữ.** <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Ngày và số hiển thị theo
   ngôn ngữ qua `Intl`; API trả về mã lỗi cố định và ứng dụng tự dịch.
 - **Ngân sách và gợi ý.** Ngân sách theo tháng cho từng danh mục chi, nhắc từ mức 80% và cảnh báo khi vượt 100%, báo cáo
@@ -91,7 +92,7 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
   không bao giờ tính là thu nhập hay chi tiêu.
 - **Quản trị và phiên đăng nhập.** Trang Admin theo vai trò, khoá tài khoản, và "đăng xuất mọi thiết bị" nhờ số phiên
   bản token lưu trong mỗi JWT.
-- **Kiểm thử đầu cuối.** <!-- facts:unit.tests -->3.266<!-- /facts --> test đơn vị và API, <!-- facts:chrome.tests -->564<!-- /facts --> test Playwright trên Chrome (máy tính và điện thoại), các luồng
+- **Kiểm thử đầu cuối.** <!-- facts:unit.tests -->3.348<!-- /facts --> test đơn vị và API, <!-- facts:chrome.tests -->592<!-- /facts --> test Playwright trên Chrome (máy tính và điện thoại), các luồng
   chính chạy lại trên Firefox và Safari của iPhone, kiểm tra khả năng truy cập bằng axe ở cả hai giao diện, CI cho mỗi
   pull request và mỗi lần push lên `main`, test trên site thật sau mỗi lần deploy.
 
@@ -226,8 +227,9 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
 
 - Hồ sơ với avatar có sẵn hoặc ảnh của bạn (cắt ngay trên trình duyệt), đổi mật khẩu, đăng xuất mọi thiết bị, giao diện
   (sáng, tối, theo hệ thống), ngày đầu tuần, ngôn ngữ, xuất dữ liệu (JSON) và xoá tài khoản.
-- Đồng bộ thời gian thực giữa các thiết bị và xem offline khi cài như ứng dụng.
-- Trang giới thiệu công khai `/welcome` có nút demo một chạm, thẻ SEO và ảnh chia sẻ.
+- Đồng bộ thời gian thực giữa các thiết bị; cài như ứng dụng thì mở được và ghi giao dịch được khi không có mạng.
+- Trang giới thiệu công khai `/welcome` kể một ngày của đồng tiền, từ đêm đến đêm, trên thung lũng ruộng bậc thang. Nút **Dùng thử bản demo** mở ứng dụng
+  ngay với số liệu mẫu, kể cả khi máy chủ miễn phí còn đang ngủ.
 - Trang Admin (vai trò `admin`): thống kê toàn site, danh sách tài khoản, khoá và mở khoá tài khoản.
 
 <details>
@@ -680,6 +682,7 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 | server | `npm run lint` | ESLint, không cho phép cảnh báo nào |
 | server | `npm run migrate` | Cho xem các migration đang chờ sẽ thay đổi gì; `-- --apply` để làm thật |
 | server | `npm run typecheck` | Tìm chỗ sai kiểu dữ liệu (TypeScript) |
+| server | `npm run demo:pack` | Đóng gói dữ liệu mẫu thành file để client hiện được khi chưa có server |
 | client | `npm run dev` | Vite dev server ở cổng 5173 |
 | client | `npm run build` | Build production vào `dist/` |
 | client | `npm run size` | So dung lượng JavaScript của lần tải đầu với mức cho phép |
@@ -695,7 +698,7 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 | client | `npm run generate-pwa-assets` | Tạo icon cho ứng dụng cài trên máy |
 | client | `npm run i18n:check` | Mọi key có đủ ở mọi ngôn ngữ |
 | client | `npm run og-image` | Tạo ảnh hiện khi chia sẻ link |
-| client | `npm run screenshots` | Chụp lại các ảnh của trang giới thiệu |
+| client | `npm run terraces` | Vẽ lại ruộng bậc thang của trang giới thiệu |
 | client | `npm run screenshots:docs` | Chụp lại các ảnh trong `docs/screenshots` |
 | client | `npm run typecheck` | Tìm chỗ sai kiểu dữ liệu (TypeScript) |
 
@@ -706,13 +709,13 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 | Loại | Công cụ | Kết quả (<!-- facts:measured.date -->26/12/2026<!-- /facts -->) |
 |------|---------|---------------------|
 | Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1.044<!-- /facts --> test** trong <!-- facts:server.files -->62<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
-| Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->95,5%<!-- /facts --> dòng, <!-- facts:server.branches -->91,7%<!-- /facts --> nhánh** (dưới 80% là fail) |
-| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2.222<!-- /facts --> test** trong <!-- facts:client.files -->204<!-- /facts --> file |
-| Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->89,4%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->94,9%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99,3%<!-- /facts --> (dưới 60% / 80% là fail) |
-| End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->531<!-- /facts --> pass, <!-- facts:chrome.skipped -->33<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->71<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
+| Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->93,9%<!-- /facts --> dòng, <!-- facts:server.branches -->91,2%<!-- /facts --> nhánh** (dưới 80% là fail) |
+| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2.304<!-- /facts --> test** trong <!-- facts:client.files -->217<!-- /facts --> file |
+| Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->88%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99,4%<!-- /facts --> (dưới 60% / 80% là fail) |
+| End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->559<!-- /facts --> pass, <!-- facts:chrome.skipped -->33<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->75<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
 | Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang (các trang sau đăng nhập ở cả hai giao diện), menu người dùng, form giao dịch, drawer, tour và bảng lệnh |
 | Site thật | Playwright trên bản đã deploy | health, Swagger, ứng dụng và header của nó, demo, rate limit và luồng chính với một tài khoản tạm bị xoá khi xong |
-| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.232<!-- /facts --> key |
+| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.297<!-- /facts --> key |
 
 Test end-to-end tự khởi động API riêng với cơ sở dữ liệu trong bộ nhớ, nên không bao giờ đụng tới Atlas. Cách tổ chức
 từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/testing.md).
@@ -720,7 +723,7 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 ## Hiệu năng
 
 - Mỗi trang là một file riêng; hộp thoại, biểu đồ, chuyển động, kết nối thời gian thực và mọi ngôn ngữ trừ tiếng Anh cũng
-  vậy. Chúng chỉ tải khi cần hoặc khi trình duyệt đang rảnh: trang đầu tiên chỉ cần khoảng **<!-- facts:build.firstLoad -->184 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
+  vậy. Chúng chỉ tải khi cần hoặc khi trình duyệt đang rảnh: trang đầu tiên chỉ cần khoảng **<!-- facts:build.firstLoad -->190 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
 - Các câu trả lời của API được giữ lại, trong bộ nhớ và trên máy (TanStack Query, IndexedDB; kết quả tìm kiếm và trang Admin
   chỉ trong bộ nhớ). Chúng được hỏi lại khi có thứ vừa làm chúng thay đổi, hoặc sau mười phút (30 giây khi không có kết nối
   thời gian thực). Trang Tổng quan là một request thay vì sáu, và nhiều nhất 15 lệnh MongoDB thay vì 50.
@@ -729,9 +732,10 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 - `npm run perf` đo tất cả những điều này trong trình duyệt thật với 5.000 giao dịch: [docs/testing.md](docs/testing.md).
 - API nén response (gzip), và mọi danh sách, mọi phép kiểm tra đều đi qua index (`server/src/core/db/indexes.test.js` kiểm tra
   các truy vấn chính bằng `explain()`).
-- Lighthouse, lần truy cập đầu trên bản build production (<!-- facts:lighthouse.date -->25/12/2026<!-- /facts -->): hiệu năng trên máy tính là **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** cho `/welcome` và
-  **<!-- facts:lighthouse.dashboard.desktop -->97<!-- /facts -->** cho Dashboard; trên điện thoại giả lập chậm là **<!-- facts:lighthouse.welcome.phone -->75–78<!-- /facts -->** và **<!-- facts:lighthouse.dashboard.phone -->53–57<!-- /facts -->**, vì trang được vẽ bằng
-  JavaScript. Accessibility, Best Practices và SEO đều **100**.
+- Lighthouse, lần truy cập đầu trên bản build production (<!-- facts:lighthouse.date -->26/12/2026<!-- /facts -->): hiệu năng trên máy tính là **<!-- facts:lighthouse.welcome.desktop -->99<!-- /facts -->** cho `/welcome` và
+  **<!-- facts:lighthouse.dashboard.desktop -->91<!-- /facts -->** cho Dashboard; trên điện thoại giả lập chậm là **<!-- facts:lighthouse.welcome.phone -->92–98<!-- /facts -->** và **<!-- facts:lighthouse.dashboard.phone -->61–81<!-- /facts -->**.
+  `/welcome` là HTML có sẵn từ máy chủ, còn Dashboard được vẽ bằng JavaScript. Đây là số thấp nhất của ba lần đo, riêng
+  điện thoại là thấp nhất và cao nhất. Accessibility, Best Practices và SEO đều **100**.
 
 ## Khả năng truy cập
 
@@ -813,7 +817,9 @@ ledgerling/
 │       ├── styles/     palette, tokens, parts: mọi màu, font và khoảng cách
 │       ├── utils/      định dạng, ngày giờ Việt Nam, CSV, bộ phân tích nhập nhanh...
 │       ├── assets/     avatar, font và ảnh của trang giới thiệu
-│       └── test/       thiết lập cho test đơn vị
+│       ├── test/       thiết lập cho test đơn vị
+│       ├── demo/       bản dùng thử của trang giới thiệu, chạy được khi server chưa thức
+│       └── outbox/     những gì nhập khi mất mạng, giữ tới khi server nhận
 ├── server/             API Express
 │   ├── src/
 │   │   ├── scripts/    make-admin
@@ -829,7 +835,6 @@ ledgerling/
 
 ## Hướng phát triển
 
-- Prerender trang giới thiệu để điểm Lighthouse trên điện thoại vượt 90.
 - Hỗ trợ nhiều loại tiền kèm tỷ giá (hiện mọi số tiền là VND).
 - Rate limit dùng chung giữa nhiều instance server (hiện đếm trong bộ nhớ).
 - Xoá một danh mục đúng lúc thiết bị khác tạo giao dịch cho danh mục đó có thể để lại một giao dịch mồ côi; dùng

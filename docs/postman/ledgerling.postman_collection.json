@@ -503,6 +503,42 @@
             },
             "description": "Same endpoint without a token: expect 401."
           }
+        },
+        {
+          "name": "Sign in to the demo account",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/demo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "demo"
+              ]
+            },
+            "description": "One click for the \"Try the demo\" button. Returns a token for the shared demo account (demo@example.com, full of sample data made by `npm run seed`). No body is needed. The demo account cannot change its password, log out of all devices or be deleted (403 DEMO_READ_ONLY). Each visitor keeps the theme and the language of their own device."
+          }
+        },
+        {
+          "name": "Log out of all devices",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout-all"
+              ]
+            },
+            "description": "Raises the token version, so every token made before (on every device, this one included) stops working. The answer holds a new token for the device that asked, which stays signed in. The app uses it for \"Log out of all other devices\"."
+          }
         }
       ]
     },
@@ -9575,6 +9611,38 @@
             },
             "description": "No transactions use it any more: expect 200."
           }
+        },
+        {
+          "name": "Copy my budgets from one month to another",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/budgets/copy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "budgets",
+                "copy"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromMonth\": \"2026-09\",\n  \"toMonth\": \"2026-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creates, in toMonth, a budget with the same category and amount for every budget of fromMonth. A category that already has a budget in toMonth is skipped. copied is 0 when there was nothing to copy."
+          }
         }
       ]
     },
@@ -16069,6 +16137,389 @@
                 "{{debtId}}"
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Check that the API is running, and which build answers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "`version` is the Git commit Render deployed (`RENDER_GIT_COMMIT`), or the time this server started when it runs outside Render. Never rate-limited."
+          }
+        },
+        {
+          "name": "Check that the database answers too",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "description": "503 while the server runs but cannot reach its database."
+          }
+        },
+        {
+          "name": "The front page of the API, with links to the docs, the health check and the code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "description": "What a browser shows at the base URL. No token needed. `version` is the same as in `/health`; `app` is the first address of `CLIENT_URL`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Change my name",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Minh Tri\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete my account and everything in it",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"secret123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Deletes the user and every category, transaction, budget, recurring rule, goal, template and notification that belongs to the user. It cannot be undone. The password is sent again to confirm; a wrong password is a 400 (not a 401, because the client logs out on every 401)."
+          }
+        },
+        {
+          "name": "Change my password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"secret123\",\n  \"newPassword\": \"a-better-secret\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Every other device is logged out (the token version goes up) and this device gets a new token in the answer, so it stays signed in. A wrong current password is a 400 (not a 401, because the client logs out on every 401)."
+          }
+        },
+        {
+          "name": "Choose my avatar (a ready-made one or my own photo)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "avatar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"preset\",\n  \"value\": \"panda\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Either { type: \"preset\", value: \"<id>\" } with one of the 32 ready-made avatar ids, or { type: \"upload\", value: \"<data URL>\" } with a JPEG, PNG or WebP photo (the app sends a 256x256 WebP of about 100 kB). The photo is checked by its first bytes, not only by its data URL, and may be at most 120 kB. This route accepts a JSON body of up to 200 kB (every other route 100 kB). It always changes the avatar of the signed-in user."
+          }
+        },
+        {
+          "name": "Remove my avatar",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "avatar"
+              ]
+            },
+            "description": "The app shows the first letter of the name on a color again. Removing an avatar that is not there is not an error."
+          }
+        },
+        {
+          "name": "Download all my data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "export"
+              ]
+            },
+            "description": "One JSON document with the profile (never the password hash) and everything the user owns. The app saves `data` as a .json file."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Numbers for the Admin page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "stats"
+              ]
+            },
+            "description": "Totals and the last 30 days (Vietnam time, today included, one entry per day). It holds counts only, never data of a user. An \"active\" user added at least one transaction in the last 7 days."
+          }
+        },
+        {
+          "name": "List the accounts, newest first",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "tri",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Name, email, role, status, creation date and how many transactions each user has. It never returns a password hash or the content of a transaction."
+          }
+        },
+        {
+          "name": "Disable or enable an account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "6720b1b2c3d4e5f601234568"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"disabled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Disabling raises the token version of the user, so every token the user already has stops working (401), and the user cannot log in (403 \"Account disabled\") until the account is enabled again. You cannot disable yourself or another admin."
           }
         }
       ]
