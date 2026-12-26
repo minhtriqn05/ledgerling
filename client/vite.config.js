@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
-import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { API_CACHE } from './src/utils/apiCache.js';
+import { hoverOnly } from './scripts/hoverOnly.js';
+import { reactPlugins } from './scripts/reactPlugins.js';
+import { sharedParts } from './scripts/sharedParts.js';
 import { siteAddress } from './scripts/siteAddress.js';
 
 // index.html holds its address-dependent tags (Open Graph, Twitter card, canonical link) with __SITE_URL__ in them,
@@ -19,9 +20,11 @@ export default defineConfig(({ mode }) => {
   const address = siteAddress({ ...process.env, ...env });
 
   return {
+    css: { postcss: { plugins: [hoverOnly()] } },
+    build: { rolldownOptions: { output: { codeSplitting: sharedParts() } } },
     plugins: [
       siteUrl(address),
-      react(),
+      ...reactPlugins(),
       VitePWA({
         // New deploys are downloaded in the background and activated automatically
         registerType: 'autoUpdate',
@@ -53,29 +56,15 @@ export default defineConfig(({ mode }) => {
             },
           ],
         },
-        // The built app files are precached. Reads from the API try the network first; with no answer within
-        // 5 seconds (offline, or the free server is still waking up) the saved copy is used.
-        // The copies are deleted on logout and when another account signs in (utils/apiCache.js).
+        // The built app files are precached. The answers of the API are not: the app keeps them itself (src/data/storage.js).
         workbox: {
           // A new deploy takes over at once (autoUpdate). Written here because the plugin only sets them by itself
           // when injectRegister is left on 'auto'.
           skipWaiting: true,
           clientsClaim: true,
           navigateFallbackDenylist: [/^\/api/],
-          runtimeCaching: [
-            {
-              // Not the health check (it must tell the truth) and not the exports (files, and they should be fresh)
-              urlPattern: ({ url }) => url.pathname.startsWith('/api/') && !/\/(health|export)$/.test(url.pathname),
-              method: 'GET',
-              handler: 'NetworkFirst',
-              options: {
-                cacheName: API_CACHE,
-                networkTimeoutSeconds: 5,
-                cacheableResponse: { statuses: [200] },
-                expiration: { maxEntries: 200, maxAgeSeconds: 7 * 24 * 60 * 60 },
-              },
-            },
-          ],
+          // The fonts and the drawings of the avatars too, so the app looks the same without internet
+          globPatterns: ['**/*.{js,css,html}', 'assets/*.{woff2,svg}'],
         },
       }),
     ],

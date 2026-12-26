@@ -4,6 +4,7 @@
 //  - {{placeholders}} that differ from the English text
 //  - <tags> (a link inside a sentence, for <Trans>) that differ from the English text, or that HTML closes by itself
 //  - keys used in the code as t('some.key') that are not in en.json
+//  - Vietnamese syllables with the tone mark on the other vowel: "xoá" and "xóa" are both right, but not in one app
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,8 @@ const placeholders = (text) => [...String(text).matchAll(/\{\{\s*([\w.]+)\s*\}\}
 const tags = (text) => [...String(text).matchAll(/<\/?(\w+)>/g)].map((match) => match[0]).sort();
 // An HTML element without content: <Trans> would put the words of <link>this</link> behind an empty link
 const EMPTY_ELEMENTS = /<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)>/;
+
+const OLD_TONE_MARK = /\p{L}*(?:[òóỏõọ][ae]|(?<!q)[ùúủũụ]y)(?!\p{L})/iu;
 
 function read(file) {
   return flatten(JSON.parse(readFileSync(join(localesDir, file), 'utf8')));
@@ -68,6 +71,11 @@ for (const file of readdirSync(localesDir).filter((name) => name.endsWith('.json
   for (const key of Object.keys(language)) {
     if (!(key in english)) problems.push(`${file}: extra "${key}"`);
   }
+}
+
+for (const [key, text] of Object.entries(read('vi.json'))) {
+  const word = OLD_TONE_MARK.exec(text)?.[0];
+  if (word) problems.push(`vi.json: "${key}" writes "${word}" with the tone mark on the first vowel, the other texts on the second one`);
 }
 
 // Plural keys are written as key_one / key_other, and used in the code as t('key', { count }).
