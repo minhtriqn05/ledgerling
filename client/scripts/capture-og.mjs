@@ -18,7 +18,7 @@ try {
   for (const { source, output, width, height } of PICTURES) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     await page.goto(pathToFileURL(join(here, source)).href, { waitUntil: 'load' });
-    // The web font is requested from Google Fonts; offline, the page falls back to the system font
+    // Without this the picture could be taken before the fonts have replaced their stand-ins
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: output, clip: { x: 0, y: 0, width, height } });
     await page.close();

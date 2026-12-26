@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { posix, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const BUDGET_KB = 280;
+const BUDGET_KB = 200;
 const DIST = resolve(import.meta.dirname, '../dist');
 
 if (!existsSync(`${DIST}/index.html`)) {

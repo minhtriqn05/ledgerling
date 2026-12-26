@@ -3,8 +3,10 @@ import reactHooks from 'eslint-plugin-react-hooks';
 
 // npm run lint. The recommended rules of ESLint for the React app (src/), its tests, the Playwright tests (e2e/),
 // the scripts and the config files. JSX is parsed by ESLint itself (ESLint 10 counts a component used in JSX as used).
-// The app also follows the rules of React hooks, prints nothing to the console, and has no function (or component) longer
-// than a screen. A test may be as long as the story it tells.
+// The app also follows the rules of React hooks and those of the React Compiler (vite.config.js). The compiler leaves a
+// component as it is, without a word, when it breaks one or uses something the compiler does not know yet: here that is an
+// error too. It prints nothing to the console, and has no function (or component) longer than a screen. A test may be as long
+// as the story it tells.
 
 const names = (list) => Object.fromEntries(list.map((name) => [name, 'readonly']));
 
@@ -12,7 +14,8 @@ const names = (list) => Object.fromEntries(list.map((name) => [name, 'readonly']
 const browserGlobals = names([
   'window', 'document', 'navigator', 'location', 'history', 'localStorage', 'sessionStorage', 'console', 'fetch',
   'URL', 'URLSearchParams', 'Blob', 'File', 'FileReader', 'FormData', 'Image', 'ImageData', 'Event', 'CustomEvent',
-  'KeyboardEvent', 'MouseEvent', 'HTMLElement', 'HTMLInputElement', 'HTMLDialogElement', 'Node', 'Storage', 'DOMParser',
+  'KeyboardEvent', 'MouseEvent', 'StorageEvent', 'Element', 'HTMLElement', 'HTMLInputElement', 'HTMLDialogElement', 'Node', 'Storage',
+  'Response', 'DOMException', 'DOMParser',
   'DOMRect', 'DOMMatrix', 'getComputedStyle',
   'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval',
   'queueMicrotask', 'structuredClone', 'matchMedia', 'performance', 'crypto', 'caches', 'AbortController',
@@ -43,6 +46,16 @@ export default [
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
       'no-console': ['error', { allow: ['error'] }],
+    },
+  },
+  {
+    files: ['src/**'],
+    ignores: ['**/*.test.{js,jsx}', 'src/test/**'],
+    rules: {
+      ...reactHooks.configs.flat['recommended-latest'].rules,
+      'react-hooks/todo': 'error',
+      'react-hooks/invariant': 'error',
+      'react-hooks/syntax': 'error',
     },
   },
   {

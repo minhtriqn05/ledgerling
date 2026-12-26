@@ -3,7 +3,6 @@
  * Every color, font, radius, shadow and spacing value lives here.
  * Components use var(--token-name) and never hardcode these values.
  * The decisions behind each value are documented in docs/ui-style.md.
- *
  * :root holds the sizes and Porcelain. Noir (the block further down) replaces only the colors.
  */
 :root {
@@ -11,7 +10,6 @@
 
   /* ---------- Brand: controls are ink on Porcelain, pearl on Noir. Color belongs to the data and the hero. ---------- */
   --color-primary: #111618;       /* primary buttons, checked boxes, the chosen day */
-  --color-primary-hover: #262d30;
   --color-primary-text: #0b6a63;  /* links, the active item: deep teal */
   --color-primary-soft: #e3f1ee;  /* selected items */
   --color-on-primary: #ffffff;
@@ -70,8 +68,8 @@
   --color-surface-muted: #f6f6f2; /* rows, hover states */
   --color-surface-hover: #eeeee9; /* a row under the mouse */
   --color-input: #ffffff;         /* the inside of a field */
-  --color-skeleton: #e9e9e3;      /* loading placeholders */
-  --color-overlay: rgba(16, 21, 23, 0.5); /* behind dialogs */
+  --color-skeleton: color-mix(in srgb, var(--color-text) 9%, transparent); /* loading placeholders, on any surface */
+  --color-overlay: rgba(16, 21, 23, 0.58); /* behind dialogs */
   --sheen-card: none;             /* the light that falls on a card from above */
   --spotlight: rgba(16, 21, 23, 0.035); /* the soft light that follows the mouse over a card */
 
@@ -134,18 +132,18 @@
   --pattern-saved: repeating-linear-gradient(135deg, var(--chart-saved) 0 4px, color-mix(in srgb, var(--chart-saved) 60%, transparent) 4px 6px);
   /* The free part of a progress bar: pale diagonal stripes */
   --pattern-track: repeating-linear-gradient(135deg, #e6e6e0 0 4px, #f3f3ef 4px 8px);
-  --chart-highlight: #0b6a63;
   --chart-grid: #e7e7e1;
   --chart-axis: #5c6664;
 
   /* ---------- Typography ---------- */
-  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The files of the fonts, and what a "Stand-in" is: fonts.css */
+  --font-sans: 'Manrope', 'Manrope Stand-in', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Only the big headlines of the landing page and the login */
-  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-display: 'Newsreader', 'Newsreader Stand-in', 'Iowan Old Style', Georgia, serif;
   /* These fonts have no Chinese, Japanese or Korean letters: those come from the system, picked by <html lang>. */
-  --font-sans-zh: 'Manrope', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif;
-  --font-sans-ja: 'Manrope', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', system-ui, sans-serif;
-  --font-sans-ko: 'Manrope', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  --font-sans-zh: 'Manrope', 'Manrope Stand-in', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif;
+  --font-sans-ja: 'Manrope', 'Manrope Stand-in', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', system-ui, sans-serif;
+  --font-sans-ko: 'Manrope', 'Manrope Stand-in', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
 
   --font-size-xs: 0.75rem;   /* 12px: captions, table header, axis labels */
   --font-size-sm: 0.875rem;  /* 14px: body text, inputs, table rows */
@@ -180,7 +178,7 @@
   --space-8: 5rem;    /* 80px: between the sections of the landing page */
 
   /* ---------- Radius ---------- */
-  --radius-xs: 4px;     /* the columns of a chart with many of them, legend swatches */
+  --radius-xs: 4px;     /* checkboxes, the columns of a chart with many of them, legend swatches */
   --radius-sm: 10px;    /* swatches, small badges */
   --radius-md: 14px;    /* inputs, nav items, tiles, tooltips */
   --radius-lg: 24px;    /* cards, chart panels, dialogs */
@@ -201,7 +199,7 @@
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* a small overshoot: check marks, a chosen day */
   --duration-fast: 160ms;  /* hover, press */
   --duration-base: 240ms;  /* the sliding menu pill, cards */
-  --duration-slow: 380ms;  /* the drawer */
+  --duration-slow: 380ms;  /* the light of the logo */
 
   /* ---------- Layout ---------- */
   --sidebar-width: 264px;
@@ -210,6 +208,7 @@
   --topbar-height: 60px;  /* the bar at the top of the page */
   --content-max-width: 1520px;
   --control-height: 42px; /* buttons and inputs share one height */
+  --fab-size: 56px;       /* the round + button in the corner */
 }
 
 /*
@@ -224,7 +223,6 @@
     color-scheme: dark;
 
     --color-primary: #f2f5f4;
-    --color-primary-hover: #ffffff;
     --color-primary-text: #a4dcf7;  /* ice */
     --color-primary-soft: #16282f;
     --color-on-primary: #0a0e10;
@@ -242,8 +240,8 @@
     --color-surface-muted: #171c20;
     --color-surface-hover: #1e252a;
     --color-input: #0b0e11;
-    --color-skeleton: #1b2125;
-    --color-overlay: rgba(3, 5, 6, 0.72);
+    --color-skeleton: color-mix(in srgb, var(--color-text) 8%, transparent);
+    --color-overlay: rgba(3, 5, 6, 0.8);
     --sheen-card: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0) 42%);
     --spotlight: rgba(255, 255, 255, 0.055);
 
@@ -271,7 +269,6 @@
     --chart-highlight-from: #8ff0cd;
     --chart-highlight-to: #7cc4f5;
     --pattern-track: repeating-linear-gradient(135deg, #1f272c 0 4px, #161b1f 4px 8px);
-    --chart-highlight: #a4dcf7;
     --chart-grid: #1d2428;
     --chart-axis: #949fa1;
 
@@ -281,6 +278,10 @@
     --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px -12px rgba(190, 240, 225, 0.42);
     --shadow-danger: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 26px -12px rgba(194, 63, 45, 0.7);
   }
+}
+
+:lang(vi) {
+  --font-display: 'Newsreader', 'Newsreader Stand-in Vietnamese', 'Iowan Old Style', Georgia, serif;
 }
 
 :lang(zh-CN) {
