@@ -6,7 +6,7 @@
       "ignoreDependencies": ["jscpd"]
     },
     "client": {
-      "entry": ["src/config/links.ts", "e2e/**/*.{spec,live,capture}.js", "scripts/*.{js,mjs}"],
+      "entry": ["src/config/links.ts", "src/prerender.tsx", "e2e/**/*.{spec,live,capture}.js", "scripts/*.{js,mjs}"],
       "project": ["src/**/*.{ts,tsx,js,jsx}", "e2e/**/*.js", "scripts/**/*.{js,mjs}", "*.js"]
     },
     "server": {
