@@ -1,7 +1,4 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { LazyMotion, MotionConfig } from 'motion/react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { loadSavedLanguage } from './i18n/index.ts';
 import { loadFirstPage } from './config/pages.ts';
 import './utils/installPrompt.ts';
@@ -11,33 +8,15 @@ import { reloadWhenCodeFails } from './utils/codeReload.ts';
 import { watchKeyboard } from './utils/keyboardRoom.ts';
 import { ignoreStrayClicks } from './utils/strayClicks.ts';
 import { within } from './utils/within.ts';
-import App from './App.tsx';
-import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary.tsx';
-import { getMotionFeatures, loadMotion } from './components/Motion/motionCode.ts';
-import { AuthProvider } from './context/AuthContext.tsx';
+import Root from './Root.tsx';
 import { keepAnswers, restoreAnswers } from './data/storage.ts';
-import { ThemeProvider } from './context/ThemeContext.tsx';
-import { ToastProvider } from './context/ToastContext.tsx';
+import { openOutbox } from './outbox/outbox.ts';
 import './styles/fonts.css';
 import './styles/palette.css';
 import './styles/tokens.css';
 import './styles/parts.css';
 import './styles/global.css';
 import './styles/modes.css';
-
-// A "data router" around the whole app: useBlocker (ask before leaving a form with unsaved changes) only works in one.
-// The routes themselves stay in App.tsx, below this one catch-all route.
-// ErrorBoundary is inside the route, because a data router would otherwise catch the error with its own page.
-const router = createBrowserRouter([
-  {
-    path: '*',
-    element: (
-      <ErrorBoundary>
-        <App />
-      </ErrorBoundary>
-    ),
-  },
-]);
 
 // A new deploy shows after one reload, also in the installed app (utils/swUpdate.ts)
 watchServiceWorkerUpdates();
@@ -59,23 +38,12 @@ const LONGEST_WAIT_MS = 500;
 
 // A language other than English is downloaded first (see i18n/index.ts), so the first screen is already in it. The numbers of
 // the last visit are read at the same time (data/storage.ts): the first screen has them, also while the server still sleeps.
-Promise.all([loadSavedLanguage(), restoreAnswers(), within(LONGEST_WAIT_MS, loadFirstPage())]).then(() => {
+Promise.all([loadSavedLanguage(), restoreAnswers(), within(LONGEST_WAIT_MS, openOutbox()), within(LONGEST_WAIT_MS, loadFirstPage())]).then(() => {
   keepAnswers();
-  createRoot(document.getElementById('root')!).render( // index.html has it
-    <StrictMode>
-      {/* The small build of the library: components move with m.div (motion/react-m). `strict` refuses the large motion.div.
-          reducedMotion="user": they follow the prefers-reduced-motion setting of the system */}
-      <LazyMotion features={getMotionFeatures() ?? loadMotion} strict>
-        <MotionConfig reducedMotion="user">
-          <ThemeProvider>
-            <AuthProvider>
-              <ToastProvider>
-                <RouterProvider router={router} />
-              </ToastProvider>
-            </AuthProvider>
-          </ThemeProvider>
-        </MotionConfig>
-      </LazyMotion>
-    </StrictMode>
-  );
+  const root = document.getElementById('root')!; // index.html has it
+  // The build has drawn the landing page and the pages of text already (scripts/pagesInAdvance.js). React takes them over as they are.
+  // The mark is gone when this visitor sees something else: another language, or the app.
+  root.removeAttribute('data-waiting');
+  if (root.hasAttribute('data-drawn')) hydrateRoot(root, <Root />);
+  else createRoot(root).render(<Root />);
 });

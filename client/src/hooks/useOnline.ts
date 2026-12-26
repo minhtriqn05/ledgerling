@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useHeld } from '../api/hold.ts';
 
 // A browser can change navigator.onLine without firing the event (Firefox does it for a page that was loaded while
 // offline), so the value is also looked at every 2 seconds. One watcher serves every component that uses the hook.
@@ -33,16 +34,17 @@ function subscribe(onChange: () => void) {
 
 // True while the browser has a network. The value stays right everywhere, with no provider around the app.
 export function useOnline() {
-  return useSyncExternalStore(subscribe, () => navigator.onLine);
+  return useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
 }
 
-// For a control that writes to the API: it is locked while offline, with a note saying why.
+// For a control that writes to the API: it is locked while offline, and in the demo until the server is awake, with a note saying why.
 //   const { locked, note } = useOfflineLock();
 //   <button disabled={saving || locked} title={note}>
 // Button and IconButton do this by themselves with the prop needsNetwork.
 export function useOfflineLock(needed = true) {
   const { t } = useTranslation();
   const online = useOnline();
-  const locked = needed && !online;
-  return { locked, note: locked ? t('offline.locked') : undefined };
+  const isAsleep = useHeld();
+  const locked = needed && (!online || isAsleep);
+  return { locked, note: locked ? t(online ? 'offline.asleep' : 'offline.locked') : undefined };
 }

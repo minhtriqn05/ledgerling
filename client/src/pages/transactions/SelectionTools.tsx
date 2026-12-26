@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import type { Transaction } from '../../api/types.ts';
-import type { Shown } from '../../data/patch.ts';
+import type { Row } from '../../outbox/entry.ts';
+import { isSettled } from '../../utils/locked.ts';
 import Button from '../../components/Button/Button.tsx';
 import SelectionBox from './SelectionBox.tsx';
 import styles from './TransactionList.module.css';
 
 interface SelectionToolsProps {
-  rows: Shown<Transaction>[];
+  rows: Row[];
   selectedIds: Set<string>;
   selecting: boolean;
   onSelecting?: (on: boolean) => void;
@@ -18,7 +18,7 @@ interface SelectionToolsProps {
 export default function SelectionTools({ rows, selectedIds, selecting, onSelecting, onToggleAll }: SelectionToolsProps) {
   const { t } = useTranslation();
   const count = rows.filter((row) => selectedIds.has(row._id)).length;
-  const all = count > 0 && count === rows.filter((row) => !row.saving).length;
+  const all = count > 0 && count === rows.filter(isSettled).length;
 
   return (
     <div className={styles.tools}>

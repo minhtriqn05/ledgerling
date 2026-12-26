@@ -6,14 +6,11 @@
 import type { TFunction } from 'i18next';
 import type { Transaction } from '../api/types.ts';
 import { formatForeign, formatSignedVnd } from './format.ts';
+import { moneyDirection, type Money } from './moneyDirection.ts';
 
-// The debt kinds that bring money into the wallet; the two others (lend, repay) take it out
 // What these look at. A transaction in the history of a debt has the rest in another shape.
 type Kind = Pick<Transaction, 'type' | 'debtKind'>;
-type Money = Kind & Pick<Transaction, 'amount'>;
 type Named = { category: { name: string }; goal?: unknown };
-
-const MONEY_IN_KINDS: (string | undefined)[] = ['borrow', 'collect'];
 
 export const isDebtTransaction = (transaction: Kind) => transaction.type === 'debt';
 
@@ -21,14 +18,6 @@ export const isSavingLine = (transaction: { goal?: unknown }) => Boolean(transac
 
 // The opening of a debt (borrow, lend), as opposed to a payment of it (repay, collect)
 export const isDebtOpening = ({ type, debtKind }: Kind) => type === 'debt' && (debtKind === 'borrow' || debtKind === 'lend');
-
-// Which way the money of a transaction goes for its wallet: 'in' or 'out'
-export function moneyDirection(transaction: Money) {
-  if (transaction.type === 'debt') return MONEY_IN_KINDS.includes(transaction.debtKind) ? 'in' : 'out';
-  if (transaction.type === 'income') return 'in';
-  // An expense. A savings line that took money back (negative) gives it back to the money that can be used.
-  return transaction.amount < 0 ? 'in' : 'out';
-}
 
 // The color of an amount: 'income' (money in) or 'expense' (money out)
 export const amountTone = (transaction: Money): 'income' | 'expense' => (moneyDirection(transaction) === 'in' ? 'income' : 'expense');

@@ -2,6 +2,8 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.tsx';
+import { waitingEntries } from '../../outbox/outbox.ts';
+import { isUnsent } from '../../outbox/queue.ts';
 import Icon from '../Icon.tsx';
 import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher.tsx';
 import LiveStatus from '../LiveStatus/LiveStatus.tsx';
@@ -67,12 +69,13 @@ interface SidebarProps {
   onSearch: () => void;
   onShortcuts: () => void;
   onTour: () => void;
+  onLogout: (leave: () => void) => void; // asks first
 }
 
 // The logo, the links, the language and the account: a dark floating column on a wide screen; on a phone a
 // bar at the top and one at the bottom, with a menu that opens above it.
 export default function Sidebar(props: SidebarProps) {
-  const { narrow, collapsed, onFold, menuOpen, touring, onMenuChange, onQuickAdd, onSearch, onShortcuts, onTour } = props;
+  const { narrow, collapsed, onFold, menuOpen, touring, onMenuChange, onQuickAdd, onSearch, onShortcuts, onTour, onLogout } = props;
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -81,10 +84,11 @@ export default function Sidebar(props: SidebarProps) {
   useCloseFromOutside(ref, menuOpen, closeMenu);
 
   // logout() removes the token from localStorage and clears the user in AuthContext.
-  function handleLogout() {
+  function leave() {
     logout();
     navigate('/login', { replace: true });
   }
+  const handleLogout = () => (waitingEntries().some(isUnsent) ? onLogout(leave) : leave());
 
   return (
     <aside className={styles.sidebar} ref={ref} data-tone="noir">

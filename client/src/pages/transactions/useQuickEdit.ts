@@ -1,8 +1,6 @@
-import { updateTransaction } from '../../api/transactions.ts';
 import type { Category, Transaction } from '../../api/types.ts';
-import { seenVersion } from '../../api/versions.ts';
-import { savedTransaction } from '../../data/transactions.ts';
 import { useSave } from '../../hooks/useSave.ts';
+import { edited } from '../../outbox/actions.ts';
 import { isSavingLine } from '../../utils/transactionKinds.ts';
 
 export type QuickField = 'note' | 'amount' | 'category';
@@ -22,8 +20,7 @@ export function useQuickEdit(): QuickEdit {
 
   return function quickEdit(transaction, changes) {
     const { category, ...values } = changes;
-    const body = { ...values, ...(category && { categoryId: category._id }), version: seenVersion(transaction) };
-    const { send, show } = savedTransaction({ ...transaction, ...changes }, () => updateTransaction(transaction._id, body));
+    const { send, show } = edited(transaction, changes, { ...values, ...(category && { categoryId: category._id }) });
     save(send, show);
   };
 }

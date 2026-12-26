@@ -59,7 +59,7 @@ export default function TransactionsHeader({ list, onImport, onAdd }: Transactio
         {t('import.title')}
       </Button>
       <ExportButton filters={filters} disabled={!ready || meta.total === 0} />
-      <Button needsNetwork icon="plus" onClick={onAdd}>
+      <Button icon="plus" onClick={onAdd}>
         {t('transactions.add')}
       </Button>
     </PageHeader>

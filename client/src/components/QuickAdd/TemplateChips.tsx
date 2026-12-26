@@ -27,11 +27,10 @@ function TemplateChip({ template, saving, onUse, onDelete }: TemplateChipProps) 
   const { t } = useTranslation();
   const { locked, note } = useOfflineLock();
   const { name, amount, category } = template;
-  const disabled = saving || locked;
 
   return (
     <li className={styles.chip} style={{ '--tone': category.color }}>
-      <button type="button" className={styles.use} disabled={disabled} title={note} onClick={onUse}>
+      <button type="button" className={styles.use} disabled={saving} onClick={onUse}>
         <CategoryMark category={category} />
         <span className={styles.name}>{name}</span>
         <span className={styles.amount}>{formatVnd(amount)}</span>
@@ -40,7 +39,7 @@ function TemplateChip({ template, saving, onUse, onDelete }: TemplateChipProps) 
         type="button"
         className={styles.delete}
         aria-label={t('quickAdd.deleteTemplate', { name })}
-        disabled={disabled}
+        disabled={saving || locked}
         title={note}
         onClick={onDelete}
       >

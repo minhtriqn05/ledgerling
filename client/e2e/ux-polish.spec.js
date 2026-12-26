@@ -152,7 +152,7 @@ test.describe('the way back', () => {
 
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByRole('link', { name: 'Log in' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Get started' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Create a free account' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Open app' }).first()).toBeVisible();
 
     await page.getByRole('link', { name: 'Open app' }).first().click();

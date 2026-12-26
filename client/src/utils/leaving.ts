@@ -1,6 +1,6 @@
 // What would be lost if the page went away right now: a form with changes (context/UnsavedChangesContext.tsx), a change the
 // API has not answered yet (api/client.ts). As long as there is something, the browser asks before the page is closed or
-// loaded again, and the app waits with its own reloads (swUpdate.ts, codeReload.ts).
+// loaded again, and the app does not load itself again (swUpdate.ts, codeReload.ts).
 let held = 0;
 const waiting = new Set<() => void>();
 
@@ -28,5 +28,6 @@ export function whenFree(run: () => void) {
   else waiting.add(run);
 }
 
+export const isPageFree = () => held === 0;
 export const reloadPage = () => window.location.reload();
 export const reloadWhenFree = () => whenFree(reloadPage);

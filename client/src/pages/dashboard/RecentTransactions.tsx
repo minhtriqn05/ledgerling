@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { recentOf } from '../../data/queries.ts';
-import { useTransactionList } from '../../data/useTransactionList.ts';
+import { useAnswer } from '../../data/useAnswer.ts';
 import { formatMonth, formatMonthTitle } from '../../utils/vnDate.ts';
 import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.tsx';
 import LoadingState from '../../components/LoadingState/LoadingState.tsx';
@@ -11,7 +11,7 @@ import ViewAllButton from './ViewAllButton.tsx';
 // "Recent transactions" card: the newest transactions of the month, as rows like on a bank statement.
 export default function RecentTransactions({ month }: { month: string }) {
   const { t } = useTranslation();
-  const { data, loading, error, reload } = useTransactionList(recentOf(month));
+  const { data, loading, error, reload } = useAnswer(recentOf(month));
 
   function renderBody() {
     if (loading) return <LoadingState skeleton="rows" count={5}>{t('transactions.loading')}</LoadingState>;

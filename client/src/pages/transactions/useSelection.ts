@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
-import type { Transaction } from '../../api/types.ts';
-import type { Shown } from '../../data/patch.ts';
+import type { Row } from '../../outbox/entry.ts';
+import { isSettled } from '../../utils/locked.ts';
 
 const NONE = new Set<string>();
 export type Selection = ReturnType<typeof useSelection>;
 
 // The ticked rows (bulk actions). ids: a Set of transaction ids; rows: the transactions on screen; view: the filters that
 // gave them, page and search included. active: the boxes show on a phone too, also before the first row is ticked.
-export function useSelection(rows: Shown<Pick<Transaction, '_id'>>[], view: unknown) {
+export function useSelection(rows: Pick<Row, '_id' | 'saving' | 'waiting'>[], view: unknown) {
   const [ticked, setIds] = useState(NONE);
   const [seenView, setSeenView] = useState(view);
   const [started, setStarted] = useState(false);
@@ -35,7 +35,7 @@ export function useSelection(rows: Shown<Pick<Transaction, '_id'>>[], view: unkn
   }
 
   function toggleRange(from: number, to: number) {
-    const between = rows.slice(Math.min(from, to), Math.max(from, to) + 1).filter((row) => !row.saving);
+    const between = rows.slice(Math.min(from, to), Math.max(from, to) + 1).filter(isSettled);
     setIds((current) => {
       const next = new Set(current);
       const tick = !current.has(rows[to]!._id);
@@ -53,7 +53,7 @@ export function useSelection(rows: Shown<Pick<Transaction, '_id'>>[], view: unkn
   // The "select all" box ticks every row shown on this page, or clears them. Not one that is being saved: a new one has no
   // id yet that the API knows.
   function toggleAll(checked: boolean) {
-    setIds(new Set(checked ? rows.filter((row) => !row.saving).map((row) => row._id) : []));
+    setIds(new Set(checked ? rows.filter(isSettled).map((row) => row._id) : []));
   }
 
   return { ids, active: started || ids.size > 0, start: () => setStarted(true), toggle, toggleAll, clear };

@@ -2,7 +2,8 @@
  * The third of three layers of design tokens: the values of single parts of the app. Everything else uses the meanings of
  * tokens.css.
  */
-:root {
+:root,
+[data-tone='porcelain'] {
   /* The buttons */
   --gradient-button: linear-gradient(180deg, #2a3235 0%, #0e1315 100%);
   --gradient-button-hover: linear-gradient(180deg, #363f42 0%, #171d1f 100%);
@@ -54,6 +55,33 @@
   --content-max-width: 1520px;
   --control-height: 42px; /* buttons and inputs share one height */
   --touch-size: 44px; /* what a finger can press, however small it is drawn (global.css) */
+
+  /* The landing page (pages/welcome): what stands over its film. The film itself brings the colors of its pictures. */
+  --film-night: #0b1820;                       /* before the first picture is there */
+  --film-pearl: #ffffff;
+  --film-ink: #0d2a2c;                         /* words on the mist */
+  --film-shade: rgba(4, 14, 18, 0.72);         /* behind the words over the night */
+  --film-glass: rgba(255, 255, 255, 0.14);
+  --film-glass-edge: rgba(255, 255, 255, 0.24);
+  --film-gold: rgba(255, 206, 110, 0.34);      /* the light around the coin */
+  --film-jade: rgba(90, 220, 205, 0.2);
+  --film-water-1: #a9cfe6;                     /* the bands of the chart while they are fields */
+  --film-water-2: #bfe0ee;
+  --film-water-3: #cfe8f1;
+  --film-rice-1: #6da65a;
+  --film-rice-2: #83b765;
+  --film-rice-3: #97c777;
+  --font-size-poster: clamp(3rem, 9.4vw, 9.25rem);
+  --font-size-headline: clamp(2.25rem, 6vw, 5.5rem);
+  --font-size-thought: clamp(1.9rem, 5vw, 4.75rem);
+  --font-size-chapter: clamp(1.9rem, 4vw, 3.5rem);
+  --film-text: clamp(1.05rem, 1.4vw, 1.3rem);
+  --film-space: clamp(5.5rem, 16vh, 11rem);    /* over and under a scene */
+  --film-space-part: clamp(5rem, 13vh, 9rem);  /* between two parts of one scene */
+  --film-space-foot: clamp(2rem, 9vh, 6rem);
+  --film-edge: clamp(1rem, 5vw, 5.5rem);       /* beside a scene */
+  --film-side: max(1rem, (100% - 1120px) / 2); /* beside what is as wide as the app's own pages */
+  --film-gap: clamp(0.5rem, 1.6vw, 1.625rem);
 }
 
 @media (max-width: 767px) {

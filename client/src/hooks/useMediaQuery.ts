@@ -19,5 +19,6 @@ export function useMediaQuery(query: string) {
     },
     [query]
   );
-  return useSyncExternalStore(follow, () => Boolean(window.matchMedia?.(query)?.matches));
+  // Nobody knows the screen while the build draws a page (prerender.tsx)
+  return useSyncExternalStore(follow, () => Boolean(window.matchMedia?.(query)?.matches), () => false);
 }

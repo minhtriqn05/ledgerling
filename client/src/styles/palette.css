@@ -5,17 +5,15 @@
  * Every color, font, corner and space of the app comes from these three files: scripts/design-check.js (npm run lint).
  */
 :root {
-  /* The light and the shade of the glass panels on dark parts (the hero, the sidebar, the landing page). Components mix them
+  /* The light and the shade of the glass panels on dark parts (the hero, the sidebar). Components mix them
      with transparent for each effect: color-mix(in srgb, var(--glass-light) 10%, transparent) is white at 10%. */
   --glass-light: #ffffff;
   --glass-shade: #000000;
   --glass-ink: #040e10;     /* the deep green-black under the hero */
-  --glass-night: #0f1316;   /* the frosted bar of the landing page */
 
   /* The aurora: emerald, ice and a little warmth */
   --aurora-emerald: #2fc79c;
   --aurora-ice: #4f9ff0;
-  --aurora-warm: #e0c483;
 
   /* The shade over the rice terraces, one for each light of the day (components/Scene): white text is readable on it */
   --scene-night: #07171c;

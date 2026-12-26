@@ -10,9 +10,13 @@
 
 /* The two ways in, as wide as each other; below each other where their words need it */
 .ways {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+.ways > * {
+  flex: 1 1 calc(50% - var(--space-3));
 }
 
 /* "New to Ledgerling? Create an account" */

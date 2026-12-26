@@ -1,7 +1,6 @@
 import { memo, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Transaction } from '../../api/types.ts';
-import type { Shown } from '../../data/patch.ts';
+import type { Row } from '../../outbox/entry.ts';
 import { useJustAdded } from '../../hooks/useJustAdded.ts';
 import { formatDayMonth } from '../../utils/format.ts';
 import { lockedWhile } from '../../utils/locked.ts';
@@ -15,12 +14,13 @@ import SelectionBox from './SelectionBox.tsx';
 import SwipeBack from './SwipeBack.tsx';
 import TagChips from './TagChips.tsx';
 import TransactionLabels from './TransactionLabels.tsx';
+import WaitingLabel from './WaitingLabel.tsx';
 import type { QuickField } from './useQuickEdit.ts';
 import { useRowGestures } from './useRowGestures.ts';
 import styles from './TransactionRow.module.css';
 
 interface TransactionRowProps extends RowActions {
-  transaction: Shown<Transaction>;
+  transaction: Row;
   selected: boolean;
   open: boolean; // its details stand beside the list
   showDate: boolean;
@@ -32,12 +32,13 @@ type ButtonsProps = Pick<TransactionRowProps, 'transaction' | 'onEdit' | 'onDele
 // A savings line has no edit button: it is deleted and added again
 function RowButtons({ transaction, title, onEdit, onDelete, onMenu }: ButtonsProps) {
   const { t } = useTranslation();
+  const isPayment = transaction.type === 'debt';
   return (
     <span className={styles.buttons}>
       {!isSavingLine(transaction) && (
-        <IconButton needsNetwork icon="edit" label={t('common.editName', { name: title })} onClick={() => onEdit(transaction)} />
+        <IconButton needsNetwork={isPayment} icon="edit" label={t('common.editName', { name: title })} onClick={() => onEdit(transaction)} />
       )}
-      <IconButton needsNetwork icon="trash" danger label={t('common.deleteName', { name: title })} onClick={() => onDelete(transaction)} />
+      <IconButton needsNetwork={isPayment} icon="trash" danger label={t('common.deleteName', { name: title })} onClick={() => onDelete(transaction)} />
       <IconButton
         icon="more"
         aria-haspopup="menu"
@@ -53,7 +54,7 @@ function TransactionRow(props: TransactionRowProps) {
   const { transaction, selected, open, showDate, field, onOpen, onEdit, onDelete, onTagClick, onToggle, onMenu, onQuickField, onQuickEdit } = props;
   const { t } = useTranslation();
   const justAdded = useJustAdded(transaction);
-  const { _id, category, date, tags, saving } = transaction;
+  const { _id, category, date, tags, saving, waiting } = transaction;
   const title = transactionTitle(t, transaction);
   const cell = { transaction, title, onQuickField, onQuickEdit };
   const { swiping, handlers } = useRowGestures({
@@ -85,7 +86,7 @@ function TransactionRow(props: TransactionRowProps) {
         onClick={handleClick}
         onContextMenu={handleContextMenu}
       >
-        {onToggle && (
+        {onToggle && !waiting && (
           <span className={styles.check}>
             <SelectionBox label={t('common.selectName', { name: title })} checked={selected} onChange={(_, range) => onToggle(_id, range)} />
           </span>
@@ -98,6 +99,7 @@ function TransactionRow(props: TransactionRowProps) {
             {showDate && ` · ${formatDayMonth(date)}`}
           </span>
           <TransactionLabels transaction={transaction} />
+          <WaitingLabel waiting={waiting} />
         </span>
         {tags?.length > 0 && <TagChips tags={tags} onTagClick={onTagClick} className={styles.tags} />}
         <RowAmount {...cell} editing={field === 'amount'} />

@@ -7,12 +7,15 @@ import { seenVersion } from '../../api/versions.ts';
 import { useToast } from '../../context/ToastContext.tsx';
 import { joined } from '../../data/patch.ts';
 import { allTags } from '../../data/queries.ts';
-import { savedTransaction } from '../../data/transactions.ts';
+import { savedPayment } from '../../data/transactions.ts';
 import { useAnswer, type useChoices } from '../../data/useAnswer.ts';
 import { useDraftFields } from '../../hooks/useDraft.ts';
 import { useSave } from '../../hooks/useSave.ts';
+import { added, edited } from '../../outbox/actions.ts';
+import type { Row } from '../../outbox/entry.ts';
 import { chosenIn } from '../../utils/chosen.ts';
-import { amountTone, moneyDirection } from '../../utils/transactionKinds.ts';
+import { moneyDirection } from '../../utils/moneyDirection.ts';
+import { amountTone } from '../../utils/transactionKinds.ts';
 import { fromDateInput, toDateInput, todayInput } from '../../utils/vnDate.ts';
 import { defaultWalletId } from '../../utils/wallets.ts';
 import type { Place } from './transactionFilters.ts';
@@ -59,6 +62,14 @@ function toRequest(
   return data;
 }
 
+// A debt payment asks the API; anything else can wait on the device
+function savingOf(transaction: Transaction | null, row: Parameters<typeof added>[0], data: NewTransaction, isPayment: boolean) {
+  if (!isPayment) return transaction ? edited(transaction, row, data) : added(row, data);
+  return savedPayment(row as Partial<Transaction>, () =>
+    transaction ? updateTransaction(transaction._id, { ...data, version: seenVersion(transaction) }) : createTransaction(data)
+  );
+}
+
 // Keeps a saved transaction as a chip of Quick add. When that fails it must not look like the transaction failed.
 function useAddTemplate() {
   const { t } = useTranslation();
@@ -85,7 +96,7 @@ export interface TransactionFormOptions {
   categories: ReturnType<typeof useChoices<Category>>;
   wallets: Wallet[];
   onShow: (row: Place) => () => void;
-  onSaved: (saved: Transaction) => void;
+  onSaved: (saved: Row) => void;
 }
 
 export function useTransactionForm({ transaction, categories, wallets, onShow, onSaved }: TransactionFormOptions) {
@@ -103,6 +114,7 @@ export function useTransactionForm({ transaction, categories, wallets, onShow, o
   // The tags used before, offered as suggestions. If they cannot be loaded the box simply has none.
   const knownTags = useAnswer(allTags).data ?? [];
   // A template makes an income or an expense with one click: a debt payment needs its debt, so it has none
+  const needsNetwork = Boolean(payment.kind) || transaction?.type === 'debt';
   const canBeTemplate = transaction?.type !== 'debt' && category?.type !== 'debt';
 
   // The categories shown depend on the type, so changing the type clears the chosen category and debt.
@@ -129,10 +141,8 @@ export function useTransactionForm({ transaction, categories, wallets, onShow, o
     const type = category!.type ?? transaction?.type;
     // A usual category has null for its debt kind, which the lists read like none
     const kind = (category!.debtKind === undefined ? transaction?.debtKind : category!.debtKind) as Transaction['debtKind'];
-    const row = { ...transaction, ...data, type, debtKind: kind, category: category!, wallet: wallet ?? undefined, debt: payment.debt ?? transaction?.debt };
-    const request = () =>
-      transaction ? updateTransaction(transaction._id, { ...data, version: seenVersion(transaction) }) : createTransaction(data);
-    const { send, show } = savedTransaction(row, request);
+    const row = { ...transaction, ...data, type: type as Transaction['type'], debtKind: kind, category: category!, wallet: wallet ?? undefined, debt: payment.debt ?? transaction?.debt };
+    const { send, show } = savingOf(transaction, row, data, needsNetwork);
 
     async function sendAll() {
       const saved = await send();
@@ -148,6 +158,6 @@ export function useTransactionForm({ transaction, categories, wallets, onShow, o
 
   const takenBefore = takenOutOf(fields.walletId, transaction);
   return {
-    fields, change, changeType, chooseCategory, wallet, takenBefore, payment, knownTags, canBeTemplate, problems, submit, saving, away,
+    fields, change, changeType, chooseCategory, wallet, takenBefore, payment, knownTags, canBeTemplate, problems, submit, saving, away, needsNetwork,
   };
 }

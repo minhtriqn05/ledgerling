@@ -7,9 +7,9 @@ import {
   isDebtOpening,
   isDebtTransaction,
   isSavingLine,
-  moneyDirection,
   transactionTitle,
 } from './transactionKinds.ts';
+import { moneyDirection } from './moneyDirection.ts';
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫
 const NBSP = String.fromCharCode(0xa0);

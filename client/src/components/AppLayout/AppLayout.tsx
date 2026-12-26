@@ -13,12 +13,13 @@ import Breadcrumbs from '../Breadcrumbs/Breadcrumbs.tsx';
 import { lazyDialogs } from '../Dialog/lazyDialogs.tsx';
 import { lazyPart } from '../LazyPart/lazyPart.tsx';
 import PullToRefresh from '../PullToRefresh/PullToRefresh.tsx';
-import OfflineBanner from '../OfflineBanner/OfflineBanner.tsx';
+import OutboxNotice from '../Outbox/OutboxNotice.tsx';
 import UpdatingPill from '../UpdatingPill/UpdatingPill.tsx';
 import PageArea from './PageArea.tsx';
 import Sidebar from './Sidebar.tsx';
 import TopBar from './TopBar.tsx';
-import { useLeftDeletions } from './useLeftDeletions.ts';
+import { useOutboxSender } from './useOutboxSender.ts';
+import { useAppBadge } from './useAppBadge.ts';
 import { useSharedDialogs } from './useSharedDialogs.ts';
 import { useSidebar } from './useSidebar.ts';
 import styles from './AppLayout.module.css';
@@ -33,7 +34,7 @@ const Tour = lazyPart(() => import('../Tour/Tour.tsx'));
 
 // SocketProvider opens the real-time connection; this layout is only on screen for a signed-in user.
 export default function AppLayout() {
-  useLeftDeletions();
+  useOutboxSender();
   return (
     <SocketProvider>
       <BreadcrumbProvider>
@@ -91,6 +92,7 @@ function Layout() {
   const openShortcuts = () => open('shortcuts');
   const tour = useTour();
   useLiveAnswers();
+  useAppBadge();
   useSpotlight();
 
   // "/" jumps to the search box of the Transactions page (and opens that page first if it is not the one shown)
@@ -121,12 +123,13 @@ function Layout() {
         onSearch={openPalette}
         onShortcuts={openShortcuts}
         onTour={tour.start}
+        onLogout={(leave) => open('logout', { leave })}
       />
 
       <div className={styles.body}>
         {!narrow && <TopBar showCrumbs={!crumbsInPage} onQuickAdd={openQuickAdd} onSearch={openPalette} />}
         <main id="main" className={styles.main}>
-          <OfflineBanner />
+          <OutboxNotice onDecide={() => open('problems')} />
           {crumbsInPage && <Breadcrumbs />}
           <PageArea openQuickAdd={openQuickAdd} />
         </main>

@@ -30,29 +30,48 @@ beforeEach(() => {
 });
 
 describe('WelcomePage', () => {
-  it('shows the hero: one h1, and the Get started, Try the demo and Log in actions', () => {
+  it('opens with one h1 and the ways in: the demo, one day, Log in, and an account at the end', () => {
     renderPage();
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Know where your money goes.');
-    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Where did all the money go?');
     expect(screen.getByRole('button', { name: 'Try the demo' })).toBeEnabled();
-    // The header and the hero both have a Log in link
-    for (const link of screen.getAllByRole('link', { name: 'Log in' })) expect(link).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'See one day' })).toHaveAttribute('href', '#one-day');
+    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Create a free account' })).toHaveAttribute('href', '/register');
   });
 
-  it('lists six features, each with its own heading', () => {
+  it('says the amount of the day once to a screen reader, and it is the sum of the four of the evening', async () => {
+    const user = userEvent.setup();
     renderPage();
+    expect(screen.getByText(/You spent/)).toHaveTextContent(/185,000/);
 
-    const features = screen.getByRole('region', { name: 'Everything you need to stay on top of your money' });
-    expect(features.querySelectorAll('li')).toHaveLength(6);
-    expect(screen.getByRole('heading', { name: 'Budgets that warn you', level: 3 })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /23:00/ }));
+    const evening = screen.getByRole('tabpanel');
+    for (const amount of ['185,000', '35,000', '45,000', '60,000']) expect(evening).toHaveTextContent(amount);
   });
 
-  it('explains how it works in three steps', () => {
+  it('reads a typed line like the app does', async () => {
+    const user = userEvent.setup();
     renderPage();
+    const part = screen.getByRole('region', { name: 'Write it like a message' });
+    const line = within(part).getByRole('textbox', { name: 'Your line' });
+    expect(line).toHaveValue('milk tea 45k yesterday');
+    expect(part).toHaveTextContent(/45,000/);
 
-    const steps = screen.getByRole('region', { name: 'How it works' });
-    expect(steps.querySelectorAll('ol > li')).toHaveLength(3);
+    await user.clear(line);
+    expect(part).toHaveTextContent('Add an amount, for example 35k');
+    await user.click(within(part).getByRole('button', { name: 'rent 1.5tr' }));
+    expect(part).toHaveTextContent(/1,500,000/);
+    expect(part).toHaveTextContent('Home');
+  });
+
+  it('has the chart for the keyboard too', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const chart = screen.getByRole('slider', { name: /Spending added up through December/ });
+    chart.focus();
+    await user.keyboard('{End}');
+    expect(chart).toHaveAttribute('aria-valuetext', expect.stringContaining('5,420,000'));
   });
 
   it('has a footer with a link to GitHub that opens in a new tab', () => {
@@ -107,17 +126,17 @@ describe('WelcomePage', () => {
     expect(screen.queryByText('Dashboard page')).not.toBeInTheDocument();
   });
 
-  it('shows a signed-in user the page with Open app instead of Log in, Get started and the demo', () => {
+  it('shows a signed-in user the page with Open app instead of Log in, a new account and the demo', () => {
     useAuth.mockReturnValue({ user: { name: 'Tri' }, loading: false, loginAsDemo });
     renderPage();
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Know where your money goes.');
-    // The header and the hero both have it
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Where did all the money go?');
+    // The header, the first scene and the last one have it
     const openApp = screen.getAllByRole('link', { name: 'Open app' });
-    expect(openApp).toHaveLength(2);
+    expect(openApp).toHaveLength(3);
     for (const link of openApp) expect(link).toHaveAttribute('href', '/');
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create a free account' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Try the demo' })).not.toBeInTheDocument();
     expect(screen.queryByText('Dashboard page')).not.toBeInTheDocument();
   });

@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import type { MetaOf, Transaction } from '../../api/types.ts';
 import type { Shown } from '../../data/patch.ts';
 import { allCategories, allWallets } from '../../data/queries.ts';
-import { useChoices, useShown } from '../../data/useAnswer.ts';
-import { useTransactionList } from '../../data/useTransactionList.ts';
+import { useAnswer, useChoices, useShown } from '../../data/useAnswer.ts';
 import { changesToShow, questionOf, type Place } from './transactionFilters.ts';
 import { useTransactionFilters } from './useTransactionFilters.ts';
 
@@ -20,7 +19,7 @@ export type TransactionsList = ReturnType<typeof useTransactions>;
 export function useTransactions() {
   const { filters, change, follow } = useTransactionFilters();
   const { page } = filters;
-  const { data, loading, error, reload, changing } = useTransactionList(questionOf(filters), { keepPrevious: true });
+  const { data, loading, error, reload, changing } = useAnswer(questionOf(filters), { keepPrevious: true });
   const shown = useShown(filters, changing);
   const categories = useChoices(allCategories);
   const wallets = useChoices(allWallets);

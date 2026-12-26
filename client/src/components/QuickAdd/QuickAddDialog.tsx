@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../context/ToastContext.tsx';
-import { newTransaction } from '../../data/transactions.ts';
 import { useSave } from '../../hooks/useSave.ts';
+import { addedQuickly } from '../../outbox/actions.ts';
 import { fromDateInput } from '../../utils/vnDate.ts';
 import FormDialog from '../Form/FormDialog.tsx';
 import TextField from '../TextField/TextField.tsx';
@@ -34,12 +34,12 @@ export default function QuickAddDialog({ line = '', onClose }: { line?: string; 
   function handleSubmit() {
     const { amount, note, tags, date } = fields;
     // The form is not sent while a category is missing (problems above)
-    const { send, show } = newTransaction({
+    const { send, show } = addedQuickly({
       category: category!, wallet, amount: Number(amount), note: note.trim(), tags, date: fromDateInput(date),
     });
     save(async () => {
-      await send();
-      toast.success(t('transactions.added'));
+      const { waiting } = await send();
+      toast.success(t(waiting ? 'outbox.kept' : 'transactions.added'));
     }, show);
   }
 
@@ -48,6 +48,7 @@ export default function QuickAddDialog({ line = '', onClose }: { line?: string; 
       title={t('quickAdd.title')}
       saving={saving}
       away={away}
+      needsNetwork={false}
       problems={problems}
       submitLabel={t('transactions.save')}
       canSubmit={!data.loading}
