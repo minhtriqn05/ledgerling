@@ -8,8 +8,8 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
 |----|----------|-------|--------|
 | F-001 | High | `server/src/app.js` (trust proxy) | Fixed |
 | F-002 | High | `client/vite.config.js` (site address) | Fixed |
-| F-003 | Medium | `server/src/services/transactionService.js` (bulk) | Fixed |
-| F-004 | Medium | `server/src/services/transactionService.js` (category filter) | Fixed |
+| F-003 | Medium | `server/src/services/transactionBulkService.js` | Fixed |
+| F-004 | Medium | `server/src/services/transactionListService.js` (category filter) | Fixed |
 | F-005 | Medium | `server/src/middlewares/validate*.js` (money) | Fixed |
 | F-006 | Medium | `server/src/middlewares/validateTransaction.js`, `validateWallet.js` (dates) | Fixed |
 | F-007 | Low | `server/src/middlewares/validate*.js` (years) | Fixed |
@@ -81,7 +81,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   be set on Vercel.
 
 ### F-003 – Medium – Bulk actions accepted another user's ids
-- **Where**: `server/src/services/transactionService.js` (`bulkDeleteTransactions`, `bulkChangeCategory`).
+- **Where**: `server/src/services/transactionBulkService.js` (`bulkDeleteTransactions`, `bulkChangeCategory`).
 - **What**: ids of other users were skipped with `200 { deleted: 0 }`, and a list mixing the caller's ids with someone
   else's still deleted / moved the caller's rows. The rule of the project is 404 for any id of another user.
 - **Reproduce**: `tests/ownership.test.js` ("bulk-delete B's transaction", "bulk-delete mine and B's together",
@@ -92,7 +92,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   also check that the caller's own rows were not touched (stricter, not weaker). Swagger and `docs/api-plan.md` updated.
 
 ### F-004 – Medium – Filtering by another user's category answered 200
-- **Where**: `server/src/services/transactionService.js` (`buildFilter`), used by `GET /transactions` and `GET /transactions/export`.
+- **Where**: `server/src/services/transactionListService.js` (`buildFilter`), used by `GET /transactions` and `GET /transactions/export`.
 - **What**: `?categoryId=<id of another user>` gave an empty list / empty file with 200, while `?walletId=` of another
   user already gave 404. Fixed to 404 `CATEGORY_NOT_FOUND`, like every other reference to someone else's data.
 - **Reproduce**: `tests/ownership.test.js` ("filter my list by B's category", "export with B's category").
@@ -208,9 +208,9 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
 
 ### F-020 – Low – Dead code and a temporary page
 - **What**: `components/EmojiPicker` (replaced by `IconPicker`, only its own test imported it), `pages/HomePage.jsx`
-  + CSS (no route), `pages/transactions/DeleteTransactionDialog.jsx` (replaced by Undo; its CSS is shared by five
-  other dialogs and moved to `components/Modal/ConfirmDelete.module.css`), `ProtectedRoute.module.css` (never
-  imported), the dev-only `/style-guide` page with `pages/styleGuide/*`, three tokens only that page used, and six
+  + CSS (no route), `pages/transactions/DeleteTransactionDialog.jsx` (replaced by Undo; the look it
+  shared with the other questions before a delete is in `components/ConfirmDialog` now), `ProtectedRoute.module.css`
+  (never imported), the dev-only `/style-guide` page with `pages/styleGuide/*`, three tokens only that page used, and six
   `.gitkeep` files in folders that have code. Found with an import-graph script from `main.jsx`; `npx depcheck`
   found no unused package in either folder. The EmojiPicker test went with the component it tested.
   `docs/brand` stays: it is the logo's design note (`Logo.jsx` points to it); the app has no `/brand` route.

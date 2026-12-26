@@ -87,7 +87,7 @@ data, click **Get started** and make an account (a name, an email and a password
   counts as income or expense.
 - **Admin and sessions.** Role-based Admin page, disabling an account, and "log out of all devices" through a token
   version stored in every JWT.
-- **Tested end to end.** <!-- facts:unit.tests -->2,327<!-- /facts --> unit and API tests, <!-- facts:chrome.tests -->410<!-- /facts --> Playwright tests on Chrome (desktop and phone), the main flows
+- **Tested end to end.** <!-- facts:unit.tests -->2,351<!-- /facts --> unit and API tests, <!-- facts:chrome.tests -->412<!-- /facts --> Playwright tests on Chrome (desktop and phone), the main flows
   again on Firefox and iPhone Safari, axe accessibility checks in both themes, CI on every pull request and every push
   to `main`, and a live smoke test after every deploy.
 
@@ -546,7 +546,7 @@ account and no `.env` file.
 ```bash
 git clone https://github.com/minhtriqn05/ledgerling.git
 cd ledgerling
-npm run setup     # installs the packages of the API and of the app
+npm run setup     # installs all packages
 npm run demo      # starts both and opens http://localhost:5174
 ```
 
@@ -623,13 +623,15 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 
 | Folder | Script | What it does |
 |--------|--------|--------------|
-| root | `npm run setup` | Installs the packages of the API and of the app |
+| root | `npm run setup` | Installs the packages of the API, of the app and of the checks |
 | root | `npm run demo` | The whole app with sample data and a MongoDB in memory, opened in your browser |
 | root | `npm run ci:local` | Every step of the CI in a clean copy; `-- --quick` stays in the working folder and leaves out the browsers and the special days |
 | root | `npm run docs:sync` | Writes what the code says into the documents: tables, diagrams and numbers |
 | root | `npm run docs:check` | Fails when a document and the code disagree, or a link leads nowhere |
 | root | `npm run docs:links` | Opens every address the documents and the app show |
 | root | `npm run repo:check` | Imports, lock files, workflow files and private data |
+| root | `npm run lint` | ESLint for the scripts of the root folder |
+| root | `npm run quality` | Copied code, import cycles, code nothing uses, files that are too long |
 | root | `npm run test:scripts` | Tests of these scripts |
 | server | `npm start` | API with Node (Render uses this) |
 | server | `npm run dev` | API with nodemon (restarts on save) |
@@ -665,13 +667,13 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 | Kind | Tools | Result (<!-- facts:measured.date -->25 December 2026<!-- /facts -->) |
 |------|-------|--------------------------|
 | API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> tests** in <!-- facts:server.files -->43<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
-| API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->95.7%<!-- /facts --> lines, <!-- facts:server.branches -->91.1%<!-- /facts --> branches** (the run fails below 80%) |
-| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1,533<!-- /facts --> tests** in <!-- facts:client.files -->131<!-- /facts --> files |
-| Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->78.7%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60% / 80%) |
-| End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->395<!-- /facts --> passed, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
+| API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->95.2%<!-- /facts --> lines, <!-- facts:server.branches -->90.9%<!-- /facts --> branches** (the run fails below 80%) |
+| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1,557<!-- /facts --> tests** in <!-- facts:client.files -->133<!-- /facts --> files |
+| Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->82%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60% / 80%) |
+| End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->397<!-- /facts --> passed, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
 | Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page (the signed-in ones in both themes), the user menu, the form of a transaction, the drawer, the tour and the command palette |
 | Live | Playwright against the deployed site | health, Swagger, the app and its headers, the demo, the rate limit and the main flow with one temporary account that is deleted at the end |
-| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,153<!-- /facts --> keys |
+| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,148<!-- /facts --> keys |
 
 The end-to-end tests start their own API with an in-memory database, so they never touch Atlas. How each suite is
 organised and how to run one file: [docs/testing.md](docs/testing.md).
@@ -679,7 +681,7 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 ## Performance
 
 - Every page is its own chunk (`React.lazy`), and every language but English is loaded only when chosen: the first page
-  needs about **<!-- facts:build.firstLoad -->271 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
+  needs about **<!-- facts:build.firstLoad -->274 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
 - The API compresses its answers (gzip), and every list and check reads through an index
   (`server/tests/indexes.test.js` checks the main queries with `explain()`).
 - Lighthouse, first visit of the production build (<!-- facts:lighthouse.date -->25 December 2026<!-- /facts -->): performance on desktop is **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** for `/welcome` and
@@ -736,7 +738,7 @@ A push to `main` deploys both sides. Step by step, including how to redeploy and
 
 | Workflow | When | What it does |
 |----------|------|--------------|
-| [ci.yml](.github/workflows/ci.yml) | every pull request into `main`, every push to `main`, or by hand | documents and repository checks; lint and tests with coverage on both sides; the build of the app and its size; the unit tests on difficult days in two time zones; Playwright on Chrome in four parts (every test) and on Firefox + WebKit (`@smoke`); **CI passed** at the end, green only when every job is |
+| [ci.yml](.github/workflows/ci.yml) | every pull request into `main`, every push to `main`, or by hand | documents, repository and clean code checks; lint and tests with coverage on both sides; the build of the app and its size; the unit tests on difficult days in two time zones; Playwright on Chrome in four parts (every test) and on Firefox + WebKit (`@smoke`); **CI passed** at the end, green only when every job is |
 | [live-smoke.yml](.github/workflows/live-smoke.yml) | after every push to `main`, or by hand | waits until Render serves the new commit (`/api/health` shows it) and Vercel has deployed it, then runs `npm run test:e2e:live` |
 
 `npm run ci:local` runs the same steps on your computer before a push. No secrets are needed: the tests use an in-memory

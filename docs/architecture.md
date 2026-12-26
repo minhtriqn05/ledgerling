@@ -117,7 +117,7 @@ own way:
   aside for goals, and `available` is the first minus the second. The app records what really happened, so money can
   leave a wallet beyond what is available, even beyond its balance: the numbers then go below zero, and the form warns
   before saving (`overAvailable` in `client/src/utils/wallets.js`).
-- **Savings** (`goalService.js`): a contribution and its savings line have the same `_id`, so one is always found from
+- **Savings** (`contributionService.js`): a contribution and its savings line have the same `_id`, so one is always found from
   the other. At most the available money of the wallet can be set aside, and at most what the goal holds in that wallet
   can be taken back. The line cannot be edited on the Transactions page, and deleting it there takes the contribution
   back. `utils/savingLines.js` says how much each line counts, and `matchLines` makes the stored lines agree with it

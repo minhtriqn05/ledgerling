@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `npm run setup` and `npm run demo` in the root folder: the whole app with sample data on your own computer, without a
   database, an account or a `.env` file.
 - `npm run ci:local`: every step of the CI on your own computer, in a clean copy of the project.
+- `npm run quality`: copied code, import cycles, code nothing uses and files that are too long fail the CI.
 - `npm run docs:sync` writes the tables, diagrams and numbers of the documents from the code; `docs:check` and
   `docs:links` find what no longer matches or opens.
 - `GET /api`: a public front page of the API with links to Swagger UI, the health check, the app and the code, so
@@ -43,6 +44,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The demo account has debts and savings set aside from its wallets.
 - The CI runs once per change instead of twice, tests Chrome in four parts at the same time, and repeats the unit tests on
   New Year's Eve, a leap day and other difficult days in two time zones. Packages with known vulnerabilities are updated.
+- Forms, dialogs, cards, lists and charts are built from one set of shared parts, and the keyboard focus looks the same
+  everywhere.
 
 ### Fixed
 
@@ -50,7 +53,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Quick add did not understand "hôm qua" and "hôm nay", and took the interest of a loan for income.
 - The command palette showed some rows twice while typing.
 - A page could stay on "Loading…" for ever when the connection was lost during its first load.
-- A click on the type that was already chosen in the transaction form cleared the category.
+- A click on the type that was already chosen cleared the category, in the form of a transaction and of a recurring rule.
+- A click on the tag the transactions are already filtered by left "Loading transactions…" on the screen for ever.
+- Quick add took days before 1970 and texts too long for a note, which the API then refused.
+- The label of a debt transaction had the wrong color in the list on phones.
+- The CSV import forgot its file when a piece of text was dropped on it, and could show the rows of an earlier file.
+- The form of a new budget said that every category already had one while the categories were still loading.
+- The amounts of the wallets were white on white on paper, and the number cards of the yearly report did not fit in one row.
+- A failed "Mark all as read" emptied the list of notifications without a word.
+- Enter and Space, which choose a word in a Japanese, Korean or Chinese input method, already added the half-typed tag or
+  ran the first command.
+- On a phone, the card with the numbers of an Admin chart stayed on the screen after a touch outside the chart.
+- A long list in a small window opened at its first option instead of the chosen one.
+- A folded card of the Dashboard became narrower than its column.
 - In Firefox, going to another address while the code of a page was still being downloaded led back to the page that was
   being left.
 - Swagger UI stayed blank: a `$` followed by a backtick in the API description was read as a replacement pattern

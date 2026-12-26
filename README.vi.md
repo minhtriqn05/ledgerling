@@ -87,7 +87,7 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
   không bao giờ tính là thu nhập hay chi tiêu.
 - **Quản trị và phiên đăng nhập.** Trang Admin theo vai trò, khoá tài khoản, và "đăng xuất mọi thiết bị" nhờ số phiên
   bản token lưu trong mỗi JWT.
-- **Kiểm thử đầu cuối.** <!-- facts:unit.tests -->2.327<!-- /facts --> test đơn vị và API, <!-- facts:chrome.tests -->410<!-- /facts --> test Playwright trên Chrome (máy tính và điện thoại), các luồng
+- **Kiểm thử đầu cuối.** <!-- facts:unit.tests -->2.351<!-- /facts --> test đơn vị và API, <!-- facts:chrome.tests -->412<!-- /facts --> test Playwright trên Chrome (máy tính và điện thoại), các luồng
   chính chạy lại trên Firefox và Safari của iPhone, kiểm tra khả năng truy cập bằng axe ở cả hai giao diện, CI cho mỗi
   pull request và mỗi lần push lên `main`, test trên site thật sau mỗi lần deploy.
 
@@ -543,7 +543,7 @@ Hai lệnh là chạy được cả Ledgerling với dữ liệu mẫu. Chỉ c�
 ```bash
 git clone https://github.com/minhtriqn05/ledgerling.git
 cd ledgerling
-npm run setup     # cài package cho API và ứng dụng
+npm run setup     # cài mọi package
 npm run demo      # chạy cả hai và mở http://localhost:5174
 ```
 
@@ -620,13 +620,15 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 
 | Thư mục | Script | Tác dụng |
 |---------|--------|----------|
-| root | `npm run setup` | Cài package cho API và ứng dụng |
+| root | `npm run setup` | Cài package cho API, ứng dụng và các bộ kiểm tra |
 | root | `npm run demo` | Cả ứng dụng với dữ liệu mẫu và MongoDB trong bộ nhớ, mở luôn trên trình duyệt |
 | root | `npm run ci:local` | Mọi bước của CI trong một bản sao sạch; `-- --quick` chạy ngay trong thư mục đang làm, bỏ trình duyệt và các ngày đặc biệt |
 | root | `npm run docs:sync` | Ghi những gì code đang có vào tài liệu: bảng, sơ đồ và con số |
 | root | `npm run docs:check` | Báo lỗi khi tài liệu khác với code, hoặc có link hỏng |
 | root | `npm run docs:links` | Mở thử mọi địa chỉ có trong tài liệu và ứng dụng |
 | root | `npm run repo:check` | Kiểm tra import, lock file, workflow và thông tin riêng tư |
+| root | `npm run lint` | ESLint cho các script ở thư mục gốc |
+| root | `npm run quality` | Code chép lại, import vòng, code không ai dùng, file quá dài |
 | root | `npm run test:scripts` | Test cho chính các script này |
 | server | `npm start` | API chạy bằng Node (Render dùng lệnh này) |
 | server | `npm run dev` | API chạy bằng nodemon (tự khởi động lại khi lưu file) |
@@ -662,13 +664,13 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 | Loại | Công cụ | Kết quả (<!-- facts:measured.date -->25/12/2026<!-- /facts -->) |
 |------|---------|---------------------|
 | Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> test** trong <!-- facts:server.files -->43<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
-| Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->95,7%<!-- /facts --> dòng, <!-- facts:server.branches -->91,1%<!-- /facts --> nhánh** (dưới 80% là fail) |
-| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1.533<!-- /facts --> test** trong <!-- facts:client.files -->131<!-- /facts --> file |
-| Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->78,7%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (dưới 60% / 80% là fail) |
-| End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->395<!-- /facts --> pass, <!-- facts:chrome.skipped -->15<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
+| Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->95,2%<!-- /facts --> dòng, <!-- facts:server.branches -->90,9%<!-- /facts --> nhánh** (dưới 80% là fail) |
+| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1.557<!-- /facts --> test** trong <!-- facts:client.files -->133<!-- /facts --> file |
+| Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->82%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (dưới 60% / 80% là fail) |
+| End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->397<!-- /facts --> pass, <!-- facts:chrome.skipped -->15<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
 | Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang (các trang sau đăng nhập ở cả hai giao diện), menu người dùng, form giao dịch, drawer, tour và bảng lệnh |
 | Site thật | Playwright trên bản đã deploy | health, Swagger, ứng dụng và header của nó, demo, rate limit và luồng chính với một tài khoản tạm bị xoá khi xong |
-| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.153<!-- /facts --> key |
+| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.148<!-- /facts --> key |
 
 Test end-to-end tự khởi động API riêng với cơ sở dữ liệu trong bộ nhớ, nên không bao giờ đụng tới Atlas. Cách tổ chức
 từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/testing.md).
@@ -676,7 +678,7 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 ## Hiệu năng
 
 - Mỗi trang là một chunk riêng (`React.lazy`), và mọi ngôn ngữ trừ tiếng Anh chỉ tải khi được chọn: trang đầu tiên chỉ
-  cần khoảng **<!-- facts:build.firstLoad -->271 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
+  cần khoảng **<!-- facts:build.firstLoad -->274 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
 - API nén response (gzip), và mọi danh sách, mọi phép kiểm tra đều đi qua index (`server/tests/indexes.test.js` kiểm tra
   các truy vấn chính bằng `explain()`).
 - Lighthouse, lần truy cập đầu trên bản build production (<!-- facts:lighthouse.date -->25/12/2026<!-- /facts -->): hiệu năng trên máy tính là **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** cho `/welcome` và
@@ -732,7 +734,7 @@ Push lên `main` là cả hai phía tự deploy. Từng bước, kể cả cách
 
 | Workflow | Khi nào | Làm gì |
 |----------|---------|--------|
-| [ci.yml](.github/workflows/ci.yml) | mỗi pull request vào `main`, mỗi push lên `main`, hoặc chạy tay | kiểm tra tài liệu và repo; lint và test có coverage ở cả hai phía; build ứng dụng và kiểm tra dung lượng; chạy lại test đơn vị vào các ngày dễ sai ở hai múi giờ; Playwright trên Chrome chia bốn phần (mọi test) và trên Firefox + WebKit (`@smoke`); cuối cùng là **CI passed**, chỉ xanh khi mọi job đều xanh |
+| [ci.yml](.github/workflows/ci.yml) | mỗi pull request vào `main`, mỗi push lên `main`, hoặc chạy tay | kiểm tra tài liệu, repo và code sạch; lint và test có coverage ở cả hai phía; build ứng dụng và kiểm tra dung lượng; chạy lại test đơn vị vào các ngày dễ sai ở hai múi giờ; Playwright trên Chrome chia bốn phần (mọi test) và trên Firefox + WebKit (`@smoke`); cuối cùng là **CI passed**, chỉ xanh khi mọi job đều xanh |
 | [live-smoke.yml](.github/workflows/live-smoke.yml) | sau mỗi push lên `main`, hoặc chạy tay | chờ đến khi Render chạy commit mới (`/api/health` hiển thị nó) và Vercel deploy xong commit đó, rồi chạy `npm run test:e2e:live` |
 
 `npm run ci:local` chạy đúng các bước đó trên máy bạn trước khi push. Không cần secret nào: test dùng MongoDB trong bộ

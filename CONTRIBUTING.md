@@ -15,7 +15,7 @@ follow [SECURITY.md](SECURITY.md) instead.
 
 ```bash
 nvm use 24         # the version in .nvmrc
-npm run setup      # the packages of the API and of the app
+npm run setup      # installs all packages
 npm run demo       # both with sample data and a MongoDB in memory, on http://localhost:5174
 ```
 
@@ -50,12 +50,14 @@ Example: `fix: keep the month filter when a transaction is deleted`.
 - Every interface text goes through `t()`, with its key in `client/src/locales/en.json` and a translation in every other
   language file. New API error codes get a translation too.
 - Colors, fonts and spacing come from `client/src/styles/tokens.css`, following [docs/ui-style.md](docs/ui-style.md).
+- No code twice: what a second place needs becomes a shared part. A file has at most 300 lines and a function 60, and
+  comments say why, not what. `npm run quality` and the lint check it ([Clean code](docs/testing.md#clean-code)).
 - No new library without asking first in an issue.
 
 ## Checks before opening a pull request
 
 ```bash
-npm run ci:local -- --quick     # while you work: lint, unit tests, build and the checks of the documents
+npm run ci:local -- --quick     # while you work: lint, unit tests, build, documents and clean code
 npm run ci:local                # before the pull request: every step of the CI, in a clean copy
 ```
 

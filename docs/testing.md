@@ -12,9 +12,10 @@ smoke test writes there, with one temporary account that it deletes at the end.
 holds only the files GitHub would see, so green here means green there. A test compares its list of steps with the
 workflow file: a step added to only one of them makes it fail.
 
-`npm run ci:local -- --quick` stays in the working folder, leaves out the browsers and the special days and needs a few minutes. `--only=e2e` runs one
-job, and `--from=<folder>` tests a copy that was put aside before the work went on. The logs go to `study/logs/`, which
-git ignores.
+`npm run ci:local -- --quick` stays in the working folder, leaves out the browsers and the special days and needs a few
+minutes. `--only=e2e` runs one job, and `--from=<folder>` tests a copy that was put aside before the work went on. The logs
+go to `study/logs/`, which git ignores; the pictures and traces of a browser test that failed are kept next to its log.
+Run nothing heavy at the same time: a browser that has to wait for the processor or the disk fails tests that are fine.
 
 ## Latest results
 
@@ -24,17 +25,18 @@ commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](m
 | Check | Command | Result |
 |-------|---------|--------|
 | Documents and repository | `npm run docs:check`, `npm run repo:check`, `npm run test:scripts` | no problem found |
+| Clean code | `npm run lint`, `npm run quality` | no problem found |
 | Server lint | `cd server && npm run lint` | 0 warnings |
 | Server tests | `cd server && npm test` | <!-- facts:server.files -->43<!-- /facts --> files, **<!-- facts:server.tests -->794<!-- /facts --> passed** |
-| Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->95.7%<!-- /facts --> lines**, <!-- facts:server.branches -->91.1%<!-- /facts --> branches (fails below 80% lines or branches) |
+| Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->95.2%<!-- /facts --> lines**, <!-- facts:server.branches -->90.9%<!-- /facts --> branches (fails below 80% lines or branches) |
 | Client lint | `cd client && npm run lint` | 0 warnings |
-| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->131<!-- /facts --> files, **<!-- facts:client.tests -->1,533<!-- /facts --> passed** |
-| Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->78.7%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
-| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,153<!-- /facts --> keys each |
-| Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->102<!-- /facts --> entries |
-| Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->271 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
+| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->133<!-- /facts --> files, **<!-- facts:client.tests -->1,557<!-- /facts --> passed** |
+| Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->82%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
+| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,148<!-- /facts --> keys each |
+| Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->113<!-- /facts --> entries |
+| Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->274 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
 | Special days | `npm run test:dates` in both folders, in two time zones | every unit test green on 5 difficult days |
-| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **<!-- facts:chrome.passed -->395<!-- /facts --> passed**, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped (tests written for a phone only or a wide screen only) |
+| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **<!-- facts:chrome.passed -->397<!-- /facts --> passed**, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped (tests written for a phone only or a wide screen only) |
 | End-to-end, Firefox + WebKit | `cd client && npm run test:e2e:smoke` | **<!-- facts:smoke.passed -->65<!-- /facts --> passed**, <!-- facts:smoke.skipped -->1<!-- /facts --> skipped (<!-- facts:smoke.flows -->33<!-- /facts --> `@smoke` flows × 2 browsers) |
 
 ## Server: Vitest + Supertest
@@ -67,7 +69,7 @@ Run one file: `npx vitest run tests/budgets.test.js` (in `server/`).
 
 ## Client: Vitest + React Testing Library
 
-The <!-- facts:client.files -->131<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.jsx`). jsdom stands in for the browser;
+The <!-- facts:client.files -->133<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.jsx`). jsdom stands in for the browser;
 `src/test/setup.js` adds the `jest-dom` matchers. The helpers in `src/utils` (formatting, Vietnam dates, CSV, the
 quick-add parser) and the hooks in `src/hooks` have the strictest threshold, because they hold the logic.
 
@@ -91,12 +93,32 @@ The CI does this in UTC, where its machines and the API live, and in the time zo
 |-----------------------|---------------|
 | `npm run docs:check` | tables, diagrams and numbers older than the code, wrong numbers typed by hand, a `README.vi.md` that no longer matches `README.md`, old names of a feature, dead links and anchors, pictures nobody uses, Mermaid mistakes, lines GitHub would show without their formatting |
 | `npm run repo:check` | imports with the wrong letter case (Windows forgives them, Linux does not), lock files without the Linux packages, mistakes in the workflow files, private data such as an e-mail address |
+| `npm run lint` | mistakes in the scripts of the root folder; `server/` and `client/` have a lint of their own |
+| `npm run quality` | see [Clean code](#clean-code) |
 | `npm run test:scripts` | the checks themselves: each one gets a document or a file with a mistake and has to find it |
 | `npm run docs:links` | addresses that do not open any more. It needs the internet, so it is run by hand and never by the CI |
 
 `npm run docs:sync` writes what the code says between the marks `<!-- facts:name -->` and `<!-- /facts -->` of a document:
 the number of endpoints, the list of pages, the ER diagram, the npm scripts. The words around them, and the last column of
 a table, are written by a person; a new row starts with `…`, and the check stays red until somebody has explained it.
+
+## Clean code
+
+The rules for the code are checked by machines, in every pull request:
+
+| Rule | Limit | Checked by |
+|------|-------|------------|
+| Copied code | at most 1.5% of the lines | `npm run quality` ([jscpd](https://github.com/kucherenko/jscpd), `.jscpd.json`) |
+| Files that import each other in a circle | none | `npm run quality` |
+| Files, exports and packages nothing uses | none | `npm run quality` ([Knip](https://knip.dev), `knip.json`) |
+| Translations and CSS classes nothing uses | none | `npm run quality` |
+| Length of a file | 300 lines; translations, sample data and tests may be longer | `npm run quality` |
+| Length of a function or component | 60 lines without blank lines and comments; tests may be longer | `npm run lint` |
+| `console.log` in the app | none | `npm run lint` in `server/` and `client/` |
+| The rules of React hooks | no exception without a reason next to it | `npm run lint` in `client/` |
+
+The files that describe the API for Swagger are longer than 300 lines. `scripts/lib/length.mjs` lists each of them with the
+length it has today, so it cannot grow.
 
 ## End-to-end: Playwright
 
