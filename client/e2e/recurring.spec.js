@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { register } from './helpers/account.js';
 import { dateField, pickDate } from './helpers/controls.js';
+import { openMenuIfNeeded } from './helpers/device.js';
 
 // Playwright runs in Node, and the app's date helpers now need the browser (they follow the chosen language).
 // So the few this test needs are written here: dates as the app shows them in English, in Vietnam time.
@@ -12,23 +14,6 @@ const fromDateInput = (day) => `${day}T12:00:00+07:00`;
 function shiftMonth(month, delta) {
   const [year, number] = month.split('-').map(Number);
   return new Date(Date.UTC(year, number - 1 + delta, 1)).toISOString().slice(0, 7);
-}
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Recurring Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 }
 
 // The label inside the page content (the menu also has a "Recurring" link). A table on desktop and a list

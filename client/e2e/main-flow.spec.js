@@ -1,10 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
+import { openMenuIfNeeded } from './helpers/device.js';
 
 test('register → add a transaction → see it everywhere → log out', { tag: '@smoke' }, async ({ page }, testInfo) => {
   // A new account for every run and every project (desktop / mobile)

@@ -11,15 +11,20 @@ export function walletIcon(type) {
   return WALLET_TYPES.find((option) => option.value === type)?.icon ?? 'wallet';
 }
 
+// What can be spent from a wallet: the server works it out (balance − saved). In an answer from before savings had a
+// wallet the number is missing, and then the whole balance can be spent.
+export function availableIn(wallet) {
+  return wallet.available ?? wallet.balance;
+}
+
 // The three numbers of all the wallets together: balance (Số dư thực tế), saved (Đã để dành) and available (Có thể sử
-// dụng = balance − saved). An archived wallet still holds its money, so it counts. A wallet from an older answer without
-// saved and available counts its whole balance as available.
+// dụng = balance − saved). An archived wallet still holds its money, so it counts.
 export function walletTotals(wallets) {
   const sum = (pick) => wallets.reduce((total, wallet) => total + pick(wallet), 0);
   return {
     balance: sum((wallet) => wallet.balance),
     saved: sum((wallet) => wallet.saved ?? 0),
-    available: sum((wallet) => wallet.available ?? wallet.balance),
+    available: sum(availableIn),
   };
 }
 
@@ -29,7 +34,7 @@ export function walletTotals(wallets) {
 // in): the numbers of the wallet include it. An edit that takes no more than before makes nothing worse, so it is null.
 export function overAvailable(wallet, amount, takenBefore = 0) {
   if (!wallet || amount <= Math.max(takenBefore, 0)) return null;
-  const available = (wallet.available ?? wallet.balance) + takenBefore;
+  const available = availableIn(wallet) + takenBefore;
   const over = amount - available;
   // Not `over <= 0`: a wallet without its numbers gives NaN, which must not warn
   if (!(over > 0)) return null;

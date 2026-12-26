@@ -37,11 +37,6 @@
   color: var(--color-text);
 }
 
-.option:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
 .option:disabled {
   cursor: not-allowed;
 }

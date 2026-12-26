@@ -13,6 +13,8 @@ vi.mock('../../api/notifications.js', () => ({
   markRead: vi.fn(),
   markAllRead: vi.fn(),
 }));
+const toastError = vi.fn();
+vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ error: toastError }) }));
 
 function makeNotification(id, overrides = {}) {
   return {
@@ -125,6 +127,21 @@ describe('NotificationBell', () => {
     expect(markAllRead).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Notifications' })).not.toHaveTextContent(/\d/));
     expect(screen.getByRole('button', { name: 'Mark all as read' })).toBeDisabled();
+  });
+
+  it('keeps the list when marking everything as read fails, and says so in a message', async () => {
+    getUnreadCount.mockResolvedValue(1);
+    getNotifications.mockResolvedValue({ items: [makeNotification('a')], meta: {} });
+    markAllRead.mockRejectedValue({});
+    renderBell();
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Notifications, 1 unread/ }));
+    await screen.findByText('Budget warning: Food');
+    await userEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringContaining('Cannot reach the server')));
+    expect(screen.getByText('Budget warning: Food')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument();
   });
 
   it('shows a friendly text when there are no notifications', async () => {

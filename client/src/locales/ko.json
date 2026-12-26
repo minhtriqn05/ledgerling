@@ -104,8 +104,7 @@
     "noCategories": {
       "expense": "지출 카테고리가 아직 없습니다. 먼저 <a>만들어 주세요</a>.",
       "income": "수입 카테고리가 아직 없습니다. 먼저 <a>만들어 주세요</a>."
-    },
-    "pickDate": "날짜를 선택하세요."
+    }
   },
   "colors": {
     "apricot": "살구색",
@@ -119,7 +118,6 @@
   },
   "icons": {
     "auto": "자동",
-    "none": "없음",
     "groups": {
       "bills": "공과금",
       "education": "교육",
@@ -264,7 +262,6 @@
     "clearSelection": "선택 해제",
     "count_one": "거래 {{count}}건",
     "count_other": "거래 {{count}}건",
-    "deleteQuestion": "이 거래를 삭제할까요?",
     "deleteSelected": "선택 항목 삭제",
     "deleted": "거래를 삭제했습니다",
     "details": "거래 상세",
@@ -500,7 +497,6 @@
     "monthly": "매월",
     "nextRun": "다음 실행",
     "paused": "일시 중지됨",
-    "pickStart": "시작일을 선택하세요.",
     "save": "규칙 저장",
     "startDate": "시작일",
     "turnedOff": "규칙을 껐습니다",
@@ -564,7 +560,6 @@
     "addMoneyAny": "저축하기",
     "chooseGoal": "돈을 받을 저축 목표를 선택하세요.",
     "chooseGoalOption": "저축 목표 선택",
-    "chooseWallet": "지갑을 선택하세요.",
     "receivingGoal": "돈을 받을 저축 목표",
     "fromWallet": "출금할 지갑",
     "backToWallet": "돌려놓을 지갑",

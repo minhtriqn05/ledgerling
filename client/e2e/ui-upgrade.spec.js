@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
 import { isPhone } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
@@ -8,18 +9,6 @@ import { API_URL } from './helpers/servers.js';
 // Opens the menu on a phone (it is a dropdown there); on a desktop the sidebar is always open.
 async function openMenu(page, testInfo, label = 'Open menu') {
   if (isPhone(testInfo)) await page.getByRole('button', { name: label }).click();
-}
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `ui-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('UI Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-  return email;
 }
 
 test('a first visit is in English, whatever the browser language', async ({ browser }) => {

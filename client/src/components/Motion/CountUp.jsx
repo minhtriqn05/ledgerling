@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, useReducedMotion } from 'motion/react';
+import { EASE_OUT } from './ease.js';
 
 // A number that counts from its last value to the new one in 400ms (the Dashboard amounts).
 //   <CountUp value={1250000} format={formatVnd} />   format turns the number into the text to show.
@@ -16,7 +17,7 @@ export default function CountUp({ value, format }) {
     }
     const controls = animate(from.current, value, {
       duration: 0.4,
-      ease: [0.22, 0.61, 0.36, 1],
+      ease: EASE_OUT,
       onUpdate: (latest) => {
         from.current = latest;
         setShown(Math.round(latest));

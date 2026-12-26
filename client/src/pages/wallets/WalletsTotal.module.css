@@ -1,0 +1,89 @@
+/* In the hero of the page: the numbers on the left, how the balance is split on the right */
+.total {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-4) var(--space-7);
+}
+
+/* ---------- The numbers ---------- */
+.numbers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-hero-text-soft);
+}
+
+.numbers strong {
+  color: var(--color-hero-text);
+  font-size: var(--font-size-hero);
+  font-weight: var(--font-weight-light);
+  line-height: 1.04;
+  letter-spacing: var(--letter-spacing-display);
+  white-space: nowrap;
+}
+
+.numbers small {
+  color: var(--color-hero-text-soft);
+  font-size: 0.5em;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0;
+}
+
+/* "Balance 12.000.000đ  Set aside 2.000.000đ" under the money that can be used */
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.details b {
+  color: var(--color-hero-text);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ---------- The split ---------- */
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-bottom: var(--space-2);
+
+  --legend-text: var(--color-hero-text-soft);
+  --legend-value: var(--color-hero-text);
+}
+
+/* The pieces stand apart by a small gap; a piece is as wide as its share */
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+
+.bar i {
+  min-width: 6px;
+  border-radius: var(--radius-full);
+}
+
+@media (max-width: 960px) {
+  .total {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .numbers,
+  .numbers strong,
+  .numbers small,
+  .details b {
+    color: var(--color-text);
+  }
+
+  .split {
+    --legend-text: var(--color-text);
+    --legend-value: var(--color-text);
+  }
+}

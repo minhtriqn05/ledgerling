@@ -10,10 +10,11 @@ export function HeroStats({ label, children }) {
   );
 }
 
-// One pane of glass: a small icon, a label and the number. tone: 'income' | 'expense' colors the icon, nothing colors the number's meaning alone.
-export function HeroStat({ tone = 'neutral', icon, label, value, testId }) {
+// One pane of glass: a small icon, a label and the number. tone: 'income' | 'expense' colors the icon and the number; the
+// label says the same in words.
+export function HeroStat({ tone, icon, label, value, testId }) {
   return (
-    <div className={`${styles.stat} ${styles[tone]}`}>
+    <div className={styles.stat} data-hue={tone}>
       <span className={styles.head}>
         {icon && (
           <span className={styles.icon}>

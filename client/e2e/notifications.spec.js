@@ -1,28 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { API_URL } from './helpers/servers.js';
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Notification Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
-
-// Calls the API as the signed-in user, for the setup that is not what the test is about
-async function apiCall(page, method, path, data) {
-  const token = await page.evaluate(() => localStorage.getItem('token'));
-  const response = await page.request.fetch(`${API_URL}${path}`, {
-    method,
-    data,
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(response.ok()).toBe(true);
-  return (await response.json()).data;
-}
+import { apiCall, register } from './helpers/account.js';
 
 // Adds an expense in the Food category (today, so it falls in the month the budget is in).
 async function addFoodExpense(page, amount) {

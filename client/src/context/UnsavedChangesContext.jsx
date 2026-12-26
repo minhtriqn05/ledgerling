@@ -3,8 +3,7 @@ import { useBlocker } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button/Button.jsx';
-import Modal from '../components/Modal/Modal.jsx';
-import styles from './UnsavedChanges.module.css';
+import MessageDialog from '../components/MessageDialog/MessageDialog.jsx';
 
 // "You have unsaved changes": a form tells this guard it is dirty with useUnsavedChanges(dirty). While one is:
 //  - leaving for another page inside the app asks first, in a dialog (useBlocker of React Router, it needs a data router: see main.jsx)
@@ -41,17 +40,14 @@ export function UnsavedChangesGuard({ children }) {
       {children}
       <AnimatePresence>
         {blocker.state === 'blocked' && (
-          <Modal key="unsaved" title={t('unsaved.title')} onClose={() => blocker.reset()}>
-            <p className={styles.text}>{t('unsaved.text')}</p>
-            <div className={styles.actions}>
-              <Button variant="secondary" onClick={() => blocker.reset()} data-autofocus>
-                {t('unsaved.stay')}
-              </Button>
-              <Button variant="danger" onClick={() => blocker.proceed()}>
-                {t('unsaved.leave')}
-              </Button>
-            </div>
-          </Modal>
+          <MessageDialog key="unsaved" title={t('unsaved.title')} text={t('unsaved.text')} onClose={() => blocker.reset()}>
+            <Button variant="secondary" onClick={() => blocker.reset()} data-autofocus>
+              {t('unsaved.stay')}
+            </Button>
+            <Button variant="danger" onClick={() => blocker.proceed()}>
+              {t('unsaved.leave')}
+            </Button>
+          </MessageDialog>
         )}
       </AnimatePresence>
     </UnsavedChangesContext.Provider>

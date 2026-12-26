@@ -1,10 +1,7 @@
 /* A borrowed debt (money the user owes) is drawn in the expense color, a loan (money owed to the user) in the income
    color; a settled one goes quiet. The words "Còn nợ" / "Đã tất toán" say the same without color. */
 .card {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-3);
-  height: 100%;
 }
 
 .borrow {
@@ -23,13 +20,6 @@
   --tone: var(--color-border-strong);
 }
 
-.top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
 /* "Đi vay" / "Cho vay" */
 .kind {
   display: inline-flex;
@@ -43,63 +33,10 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* Pulled into the corner so the icons line up with the top of the card. */
-.actions {
-  display: flex;
-  flex-shrink: 0;
-  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
-}
-
-.person {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  overflow-wrap: anywhere;
-}
-
-.amounts {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.amounts strong {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-display);
-}
-
-.amounts span,
-.caption {
-  color: var(--color-text-secondary);
-}
-
-.caption {
-  margin: calc(var(--space-2) * -1) 0 0;
-  font-size: var(--font-size-sm);
-}
-
-.track {
-  height: 10px;
-  overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--pattern-track);
-}
-
-.bar {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-full);
-  background: var(--tone);
-}
-
-.footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-sm);
-  font-variant-numeric: tabular-nums;
+/* The two texts below the bar: the pill on the right is a little higher than the text beside it */
+.paid,
+.status {
+  align-self: center;
 }
 
 .status {
@@ -154,11 +91,7 @@
   font-weight: var(--font-weight-medium);
 }
 
-.buttons {
-  display: flex;
+/* At the bottom, so the buttons of cards of different heights line up */
+.payButton {
   margin-top: auto;
-}
-
-.buttons > button {
-  flex: 1 1 auto;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { updatePreferences } from '../../api/users.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -19,17 +19,16 @@ export default function PreferencesSync() {
   const savedLanguage = useRef(null);
   const userId = user?._id;
 
-  useEffect(() => {
-    if (!user) {
-      savedLanguage.current = null;
-      return;
-    }
-    const { theme, language } = user.preferences ?? {};
+  const applySaved = useEffectEvent(() => {
+    const { theme, language } = user?.preferences ?? {};
     savedLanguage.current = language ?? null;
     if (isTheme(theme)) setTheme(theme);
     if (language && language !== i18n.resolvedLanguage) i18n.changeLanguage(language);
-    // Only when another person (or nobody) becomes the user: a new copy of the same user changes nothing here,
-    // so userId is the only dependency on purpose
+  });
+
+  // Only when another person (or nobody) becomes the user: a new copy of the same user changes nothing here
+  useEffect(() => {
+    applySaved();
   }, [userId]);
 
   useEffect(() => {

@@ -5,8 +5,44 @@ import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.js
 import Icon from '../../components/Icon.jsx';
 import IconButton from '../../components/IconButton/IconButton.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
-import Pager from '../transactions/Pager.jsx';
+import Pager from '../../components/Pager/Pager.jsx';
 import styles from './TransferHistory.module.css';
+
+function WalletName({ wallet }) {
+  return (
+    <span className={styles.wallet} style={{ '--tone': wallet.color }}>
+      <i aria-hidden="true" />
+      {wallet.name}
+    </span>
+  );
+}
+
+// From which wallet to which, the day with the note, the amount, and the button that takes the transfer back
+function TransferRow({ transfer, onDelete }) {
+  const { t } = useTranslation();
+  const { from, to, note } = transfer;
+  return (
+    <li className={styles.row}>
+      <span className={styles.route}>
+        <WalletName wallet={from} />
+        <Icon name="arrowRight" size={14} />
+        <WalletName wallet={to} />
+      </span>
+      <span className={styles.meta}>
+        {formatDate(transfer.date)}
+        {note && ` · ${note}`}
+      </span>
+      <strong className={styles.amount}>{formatVnd(transfer.amount)}</strong>
+      <IconButton
+        needsNetwork
+        icon="trash"
+        danger
+        label={t('wallets.transfer.deleteName', { from: from.name, to: to.name })}
+        onClick={onDelete}
+      />
+    </li>
+  );
+}
 
 // The transfers, newest first. state: what useLoad(getTransfers) gives. Its own states: loading, error, none yet, the rows.
 // canTransfer: there are two wallets to move money between; without them the empty card says so.
@@ -34,31 +70,7 @@ export default function TransferHistory({ state, canTransfer, onPage, onDelete }
       <>
         <ul className={styles.list}>
           {data.items.map((transfer) => (
-            <li key={transfer._id} className={styles.row}>
-              <span className={styles.route}>
-                <span className={styles.wallet} style={{ '--tone': transfer.from.color }}>
-                  <i aria-hidden="true" />
-                  {transfer.from.name}
-                </span>
-                <Icon name="arrowRight" size={14} />
-                <span className={styles.wallet} style={{ '--tone': transfer.to.color }}>
-                  <i aria-hidden="true" />
-                  {transfer.to.name}
-                </span>
-              </span>
-              <span className={styles.meta}>
-                {formatDate(transfer.date)}
-                {transfer.note && ` · ${transfer.note}`}
-              </span>
-              <strong className={styles.amount}>{formatVnd(transfer.amount)}</strong>
-              <IconButton
-                needsNetwork
-                icon="trash"
-                danger
-                label={t('wallets.transfer.deleteName', { from: transfer.from.name, to: transfer.to.name })}
-                onClick={() => onDelete(transfer)}
-              />
-            </li>
+            <TransferRow key={transfer._id} transfer={transfer} onDelete={() => onDelete(transfer)} />
           ))}
         </ul>
         {data.meta.totalPages > 1 && <Pager meta={data.meta} onPage={onPage} countKey="wallets.transfer.count" />}
@@ -67,7 +79,13 @@ export default function TransferHistory({ state, canTransfer, onPage, onDelete }
   }
 
   return (
-    <CollapsibleCard id="wallets.transfers" icon="transfer" tone="teal" title={t('wallets.transfer.history')} subtitle={t('wallets.transfer.historySubtitle')}>
+    <CollapsibleCard
+      id="wallets.transfers"
+      icon="transfer"
+      tone="teal"
+      title={t('wallets.transfer.history')}
+      subtitle={t('wallets.transfer.historySubtitle')}
+    >
       <p className={styles.explain}>{t('wallets.transfer.notCounted')}</p>
       {renderBody()}
     </CollapsibleCard>

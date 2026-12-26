@@ -1,16 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
 
-// Phase 19: the Admin page and who may open it.
+// The Admin page and who may open it.
 // The API started by playwright.config.js (in-memory database) already holds one admin account (server/src/e2e.js).
 const ADMIN = { email: 'admin@e2e.test', password: 'secret123' };
 const PASSWORD = 'secret123';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
 
 async function logIn(page, { email, password }) {
   await page.goto('/login');

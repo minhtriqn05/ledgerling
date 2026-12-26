@@ -1,0 +1,51 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+/* The Select and DatePicker controls of the filter bar share one width, a little wider when the words of a language
+   need it ("Tất cả danh mục", "Toutes les catégories" were cut with an ellipsis) */
+.control {
+  width: auto;
+  min-width: 150px;
+  max-width: 220px;
+}
+
+/* Phones: every filter gets a row of its own. */
+@media (max-width: 480px) {
+  .field {
+    flex: 1 1 100%;
+  }
+
+  .control {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .label {
+    min-width: 56px;
+  }
+}
+
+/* Under the filter bar while a date range is set */
+.rangeNote {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

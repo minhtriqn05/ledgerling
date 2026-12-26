@@ -5,6 +5,7 @@ import {
   formatMonthShort,
   fromDateInput,
   isAppDay,
+  isAppMonth,
   shiftMonth,
   toDateInput,
   vietnamHour,
@@ -80,5 +81,12 @@ describe('isAppDay', () => {
     for (const text of ['2026-02-30', '2025-02-29', '2026-04-31', '1969-12-31', '2101-01-01', '2026-1-5', '', null, undefined]) {
       expect(isAppDay(text)).toBe(false);
     }
+  });
+});
+
+describe('isAppMonth', () => {
+  it('accepts the months of those years, and nothing else', () => {
+    for (const text of ['2026-10', '1970-01', '2100-12']) expect(isAppMonth(text)).toBe(true);
+    for (const text of ['2026-13', '2026-00', '1969-12', '2026-1', '2026-10-05', 'banana', '', null]) expect(isAppMonth(text)).toBe(false);
   });
 });

@@ -1,18 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { register } from './helpers/account.js';
 import { dateField } from './helpers/controls.js';
-import { isPhone } from './helpers/device.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Quick Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
 
 const authHeaders = async (page) => ({ Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('token'))}` });
 
@@ -44,12 +34,6 @@ async function transactionCount(page) {
   const headers = await authHeaders(page);
   const res = await page.request.get(`${API_URL}/transactions?limit=100`, { headers });
   return (await res.json()).meta.total;
-}
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
 }
 
 // Only the notes of the rows that are on screen (a table on desktop, a list on phones: one of them is hidden)

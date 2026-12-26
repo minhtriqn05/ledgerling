@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useThemeChoice } from '../../hooks/useThemeChoice.js';
+import { THEME_OPTIONS } from '../../utils/theme.js';
 import Icon from '../Icon.jsx';
 import styles from './ThemeToggle.module.css';
 
-const OPTIONS = [
-  { value: 'light', icon: 'sun' },
-  { value: 'dark', icon: 'moon' },
-];
+const OPTIONS = THEME_OPTIONS.filter((option) => option.value !== 'system');
 
 // The two small round buttons in the top bar: Porcelain and Noir. A thumb slides behind the one in use.
 // "System" stays a choice in Settings and in the user menu; here the thumb shows what is on screen right now.

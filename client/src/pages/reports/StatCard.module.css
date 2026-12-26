@@ -1,5 +1,6 @@
-/* Same look as the number cards of the Dashboard: income and expense are tinted with --tone, balance is the one hero card. */
+/* A light tint of the --tone; only the balance is a vivid card. */
 .card {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
@@ -19,10 +20,6 @@
 
 /* The card rises by 2px; this strip under it keeps the mouse on the card meanwhile, so a mouse resting on its bottom
    edge does not make it bounce (it would leave the card, the card would come down under it again, and so on) */
-.card {
-  position: relative;
-}
-
 .card::after {
   content: '';
   position: absolute;
@@ -32,19 +29,9 @@
   height: 3px;
 }
 
-.income {
-  --tone: var(--color-income);
-  --money: var(--color-income-text);
-}
-
-.expense {
-  --tone: var(--color-expense);
-  --money: var(--color-expense-text);
-}
-
 .neutral {
   --tone: var(--accent-sky);
-  --money: var(--color-text);
+  --tone-text: var(--color-text);
 }
 
 .balance {
@@ -52,7 +39,7 @@
   background: var(--gradient-hero);
   box-shadow: var(--shadow-md);
   color: var(--color-hero-text);
-  --money: var(--color-hero-text);
+  --tone-text: var(--color-hero-text);
 }
 
 .tile {
@@ -69,7 +56,6 @@
 .balance .tile {
   background: var(--color-hero-decor);
   color: var(--color-hero-text);
-  box-shadow: none;
 }
 
 .text {
@@ -92,7 +78,7 @@
 }
 
 .value {
-  color: var(--money);
+  color: var(--tone-text);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
@@ -123,7 +109,7 @@
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
-    --money: var(--color-text);
+    --tone-text: var(--color-text);
   }
 
   .balance .label,

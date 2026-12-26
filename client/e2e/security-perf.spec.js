@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { API_URL } from './helpers/servers.js';
 
-// Phase 20: pages are loaded when they are opened, and the API sends security headers.
+// Pages are loaded when they are opened, and the API sends security headers.
 
 // The charts library (Recharts) is large. The build puts it in a file whose name it chooses itself, so a script is
 // recognised by its text: Recharts holds the class names it gives the charts, like "recharts-wrapper".

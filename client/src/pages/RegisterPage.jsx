@@ -1,15 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getErrorMessage } from '../api/axios.js';
-import { isValidEmail } from '../utils/validators.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
-import PageTitle from '../components/PageTitle/PageTitle.jsx';
+import { useRequest } from '../hooks/useRequest.js';
+import { isValidEmail } from '../utils/validators.js';
 import TextField from '../components/TextField/TextField.jsx';
-import Button from '../components/Button/Button.jsx';
-import Alert from '../components/Alert/Alert.jsx';
-import styles from './AuthForm.module.css';
+import AuthForm from './auth/AuthForm.jsx';
+import EmailField from './auth/EmailField.jsx';
 
 export default function RegisterPage() {
   const { t } = useTranslation();
@@ -17,37 +14,30 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const { busy, error, setError, run } = useRequest({ leaves: true });
   useDocumentTitle(t('auth.createAccount'));
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-
+  function handleSubmit() {
     // Basic checks first; the server validates again.
     if (!name.trim()) return setError(t('auth.enterName'));
     if (!isValidEmail(email)) return setError(t('auth.enterValidEmail'));
     if (password.length < 6) return setError(t('auth.passwordShort'));
 
-    setError('');
-    setSubmitting(true);
-    try {
-      // The API signs the new user in right away, so AuthLayout moves us to the Dashboard.
-      await register(name.trim(), email.trim(), password);
-    } catch (err) {
-      setError(getErrorMessage(err));
-      setSubmitting(false);
-    }
+    // The API signs the new user in right away, so AuthLayout moves us to the Dashboard.
+    run(() => register(name.trim(), email.trim(), password));
   }
 
   return (
-    // noValidate: the browser's own messages follow the browser language, so the checks above show their own.
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div>
-        <PageTitle>{t('auth.createYourAccount')}</PageTitle>
-        <p className={styles.subtitle}>{t('auth.registerSubtitle')}</p>
-      </div>
-
+    <AuthForm
+      title={t('auth.createYourAccount')}
+      subtitle={t('auth.registerSubtitle')}
+      busy={busy}
+      error={error}
+      submitLabel={t('auth.createAccount')}
+      busyLabel={t('auth.creatingAccount')}
+      onSubmit={handleSubmit}
+      otherPage={{ question: t('auth.haveAccount'), to: '/login', label: t('auth.logIn') }}
+    >
       <TextField
         label={t('common.name')}
         icon="user"
@@ -57,15 +47,7 @@ export default function RegisterPage() {
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <TextField
-        label={t('auth.email')}
-        icon="mail"
-        type="email"
-        autoComplete="email"
-        required
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-      />
+      <EmailField value={email} onChange={setEmail} />
       <TextField
         label={t('auth.password')}
         icon="lock"
@@ -77,19 +59,6 @@ export default function RegisterPage() {
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
-
-      {error && <Alert>{error}</Alert>}
-
-      <Button type="submit" block disabled={submitting}>
-        {submitting ? t('auth.creatingAccount') : t('auth.createAccount')}
-      </Button>
-
-      <p className={styles.switch}>
-        {t('auth.haveAccount')}{' '}
-        <Link to="/login" className={styles.link}>
-          {t('auth.logIn')}
-        </Link>
-      </p>
-    </form>
+    </AuthForm>
   );
 }

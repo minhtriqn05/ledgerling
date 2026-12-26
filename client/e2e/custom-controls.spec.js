@@ -1,19 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { register } from './helpers/account.js';
 import { chooseOption, dateField, pickDate } from './helpers/controls.js';
 
 // The form controls Ledgerling draws itself: the Select lists, the calendar of the DatePicker,
 // the CSV drop zone and the checkboxes. None of them is a browser default any more.
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `controls-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Controls Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
 
 // Today in Vietnam, "YYYY-MM-DD"
 function today() {
@@ -48,6 +38,18 @@ test('the transaction filters use the custom list and calendar', async ({ page }
   await page.getByRole('dialog', { name: 'Choose a date' }).getByRole('button', { name: 'Clear' }).click();
   await expect(page).not.toHaveURL(/from=/);
   await expect(dateField(page, 'From')).toHaveText('Pick a date');
+});
+
+test('a long list opens at its chosen option, also in a window that is too short for the list', async ({ page }, testInfo) => {
+  await register(page, testInfo, 'long-list');
+  await page.goto('/transactions');
+  const category = page.getByLabel('Category', { exact: true });
+  await chooseOption(category, 'Repay debt'); // the last one
+
+  await page.setViewportSize({ ...page.viewportSize(), height: 460 });
+  await category.scrollIntoViewIfNeeded();
+  await category.click();
+  await expect(page.getByRole('listbox').getByRole('option', { name: 'Repay debt' })).toBeInViewport({ ratio: 0.9 });
 });
 
 test('Escape closes the calendar inside a dialog, and not the dialog', async ({ page }, testInfo) => {

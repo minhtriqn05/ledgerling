@@ -1,0 +1,62 @@
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The first ring comes with the press, the second one with the landing. */
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--logo-gold-tip);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ring 700ms var(--ease-out);
+}
+
+.ring + .ring {
+  border-color: var(--logo-jade-tip);
+  animation-delay: 730ms;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+/* Small squares, like the hole of the coin, in the eight directions of its mirror lines. */
+.shard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--logo-size) * 0.1);
+  height: calc(var(--logo-size) * 0.1);
+  margin: calc(var(--logo-size) * -0.05);
+  border-radius: 22%;
+  background: var(--logo-gold-mid);
+  opacity: 0;
+  animation: shard 640ms var(--ease-out) 730ms;
+}
+
+.shard:nth-child(even) {
+  background: var(--logo-jade-mid);
+}
+
+@keyframes shard {
+  from {
+    opacity: 1;
+    transform: rotate(var(--shard)) translateY(calc(var(--logo-size) * -0.46)) rotate(0deg) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: rotate(var(--shard)) translateY(calc(var(--logo-size) * -1.02)) rotate(135deg) scale(0.35);
+  }
+}

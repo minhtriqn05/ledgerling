@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TagInput, { cleanTag } from './TagInput.jsx';
 
@@ -35,6 +35,17 @@ describe('cleanTag', () => {
 });
 
 describe('TagInput', () => {
+  it('leaves Enter to an input method that is still choosing a word', () => {
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
+    fireEvent.change(box(), { target: { value: 'work' } });
+
+    fireEvent.keyDown(box(), { key: 'Enter', isComposing: true });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith(['work']);
+  });
+
   it('adds a cleaned tag on Enter, comma or space', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

@@ -3,12 +3,17 @@
 // The choice is kept in localStorage, so it can be applied before React loads (the script in index.html does the
 // same steps with the same key), and it is also saved on the account (preferences.theme) to follow the person.
 export const THEME_STORAGE_KEY = 'ledgerling.theme';
-export const THEMES = ['light', 'dark', 'system'];
+// What a person can choose, each with its icon
+export const THEME_OPTIONS = [
+  { value: 'light', icon: 'sun' },
+  { value: 'dark', icon: 'moon' },
+  { value: 'system', icon: 'monitor' },
+];
 // Noir is the look of the app, so somebody who never chose a theme gets it, whatever the device says
-export const DEFAULT_THEME = 'dark';
+const DEFAULT_THEME = 'dark';
 
 export function isTheme(value) {
-  return THEMES.includes(value);
+  return THEME_OPTIONS.some((option) => option.value === value);
 }
 
 // The stored choice; the default when nothing (or something unknown) is stored or localStorage is not available.

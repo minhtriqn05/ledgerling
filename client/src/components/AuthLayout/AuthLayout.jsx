@@ -10,11 +10,10 @@ import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher.jsx';
 import Logo from '../Logo/Logo.jsx';
 import styles from './AuthLayout.module.css';
 
+const WEEK_BARS = [30, 62, 22, 44, 100, 54, 34]; // bar heights in % of the tallest day
+
 // Layout for the Login and Register pages: the softly lit story on the left, the page's form on the right.
 // The form itself is rendered by <Outlet />. It is Noir in both themes (data-tone), like the landing page it comes from.
-
-const weekBars = [30, 62, 22, 44, 100, 54, 34]; // bar heights in % of the tallest day
-
 export default function AuthLayout() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -55,7 +54,7 @@ export default function AuthLayout() {
             <span className={styles.floatLabel}>{t('auth.thisWeek')}</span>
             <strong>{formatVnd(1855000)}</strong>
             <div className={styles.miniBars}>
-              {weekBars.map((height, index) => (
+              {WEEK_BARS.map((height, index) => (
                 <span key={index} className={height === 100 ? styles.miniPeak : ''} style={{ height: `${height}%` }} />
               ))}
             </div>

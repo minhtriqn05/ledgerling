@@ -9,10 +9,36 @@ import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.js
 import Button from '../../components/Button/Button.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
 import Icon from '../../components/Icon.jsx';
+import CardNote from './CardNote.jsx';
+import ProgressItem from './ProgressItem.jsx';
+import ViewAllButton from './ViewAllButton.jsx';
 import styles from './SavingsGoals.module.css';
 
 // How many goals the card shows
 const MAX_GOALS = 2;
+
+// What is set aside of the target, a progress bar in the color of the goal, and its deadline with the days left
+function GoalItem({ goal }) {
+  const { t } = useTranslation();
+  const { name, progress, deadline } = goal;
+
+  return (
+    <ProgressItem
+      className={styles.goal}
+      style={{ '--tone': goal.color }}
+      mark={<i className={styles.dot} aria-hidden="true" />}
+      name={name}
+      aside={<span className={styles.percent}>{formatPercent(progress)}</span>}
+      percent={progress}
+      percentText={t('goals.percentSaved', { percent: progress })}
+    >
+      <span>
+        {formatVnd(goal.savedAmount)} / {formatVnd(goal.targetAmount)}
+      </span>
+      <span>{deadline ? `${formatDate(deadline)} · ${formatDaysLeft(daysUntil(deadline))}` : t('dashboard.noDeadline')}</span>
+    </ProgressItem>
+  );
+}
 
 // "Savings" card: the 2 savings goals that are not completed yet and are due first.
 // The API already sorts the goals that way (not completed first, nearest deadline first, goals without a deadline after them).
@@ -21,29 +47,25 @@ const MAX_GOALS = 2;
 export default function SavingsGoals() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  // null while loading, then the list of goals
-  const { data: goals, error, refresh } = useLoad(getGoals, []);
-  const failed = Boolean(error);
+  const { data: goals, loading, error, refresh } = useLoad(getGoals, []);
   // "transactions" too: deleting a savings line there takes its money back from the goal
   useLiveRefresh(['goals', 'transactions'], refresh);
 
-  const openGoals = (goals ?? []).filter((g) => !g.completed).slice(0, MAX_GOALS);
-
   function renderBody() {
-    if (failed) return <p className={styles.note}>{t('dashboard.goalsFailed')}</p>;
-    if (goals === null) return <LoadingState skeleton="rows" count={2}>{t('goals.loading')}</LoadingState>;
+    if (loading) return <LoadingState skeleton="rows" count={2}>{t('goals.loading')}</LoadingState>;
+    if (error) return <CardNote text={t('dashboard.goalsFailed')} />;
 
     if (goals.length === 0) {
       return (
-        <div className={styles.invite}>
-          <p className={styles.note}>{t('dashboard.goalsInvite')}</p>
+        <CardNote text={t('dashboard.goalsInvite')}>
           <Button needsNetwork icon="plus" onClick={() => navigate('/savings')}>
             {t('dashboard.createGoal')}
           </Button>
-        </div>
+        </CardNote>
       );
     }
 
+    const openGoals = goals.filter((goal) => !goal.completed).slice(0, MAX_GOALS);
     if (openGoals.length === 0) {
       return (
         <p className={styles.allDone}>
@@ -56,36 +78,7 @@ export default function SavingsGoals() {
     return (
       <ul className={styles.list}>
         {openGoals.map((goal) => (
-          <li key={goal._id} className={styles.item} style={{ '--goal-color': goal.color }}>
-            <div className={styles.line}>
-              <span className={styles.name}>
-                <i className={styles.dot} aria-hidden="true" />
-                <span>{goal.name}</span>
-              </span>
-              <span className={styles.percent}>{formatPercent(goal.progress)}</span>
-            </div>
-            <div
-              className={styles.track}
-              role="progressbar"
-              aria-label={goal.name}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={goal.progress}
-              aria-valuetext={t('goals.percentSaved', { percent: goal.progress })}
-            >
-              <span className={styles.bar} style={{ width: `${goal.progress}%` }} />
-            </div>
-            <div className={styles.line}>
-              <span className={styles.meta}>
-                {formatVnd(goal.savedAmount)} / {formatVnd(goal.targetAmount)}
-              </span>
-              <span className={styles.meta}>
-                {goal.deadline
-                  ? `${formatDate(goal.deadline)} · ${formatDaysLeft(daysUntil(goal.deadline))}`
-                  : t('dashboard.noDeadline')}
-              </span>
-            </div>
-          </li>
+          <GoalItem key={goal._id} goal={goal} />
         ))}
       </ul>
     );
@@ -98,11 +91,7 @@ export default function SavingsGoals() {
       tone="mint"
       title={t('dashboard.savingsGoals')}
       subtitle={t('dashboard.dueFirst')}
-      actions={
-        <Button variant="secondary" size="sm" onClick={() => navigate('/savings')}>
-          {t('common.viewAll')}
-        </Button>
-      }
+      actions={<ViewAllButton to="/savings" />}
     >
       {renderBody()}
     </CollapsibleCard>

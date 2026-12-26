@@ -330,6 +330,23 @@ describe('QuickAddDialog: templates', () => {
     expect(createTransaction).not.toHaveBeenCalled();
   });
 
+  it('cannot delete a template twice while the first request is on its way', async () => {
+    deleteTemplate.mockReturnValue(new Promise(() => {}));
+    renderDialog();
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'Delete template Morning coffee' }));
+    expect(deleteTemplate).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the message of the form after a click on a template that fails', async () => {
+    createTransaction.mockRejectedValue(new Error('offline'));
+    renderDialog();
+    const template = await screen.findByRole('button', { name: /^Morning coffee/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
+    await userEvent.click(template);
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(screen.getByText('Please enter an amount greater than 0.')).toBeInTheDocument();
+  });
+
   it('keeps the chip when deleting the template fails', async () => {
     deleteTemplate.mockRejectedValue({ response: { data: { message: 'Template not found' } } });
     renderDialog();

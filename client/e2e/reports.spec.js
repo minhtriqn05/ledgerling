@@ -1,39 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { isPhone } from './helpers/device.js';
-import { API_URL } from './helpers/servers.js';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Report Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
+import { apiCall, register } from './helpers/account.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
 
 // A day in Vietnam time: 0 = today
 function today() {
   return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-
-// Calls the API as the signed-in user, for the setup that is not what the test is about
-async function apiCall(page, method, path, data) {
-  const token = await page.evaluate(() => localStorage.getItem('token'));
-  const response = await page.request.fetch(`${API_URL}${path}`, {
-    method,
-    data,
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(response.ok()).toBe(true);
-  return (await response.json()).data;
 }
 
 // Adds transactions through the API: [{ category: 'Food', amount, date: ISO text, note }]

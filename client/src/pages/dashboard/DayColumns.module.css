@@ -1,0 +1,99 @@
+/* In front of the lines of the chart */
+.columns {
+  position: relative;
+  display: flex;
+}
+
+/* The whole height of a day can be pointed at, not only its bar */
+.column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 0 var(--space-1);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.column:hover {
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+
+.column:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-primary-text);
+}
+
+/* --plot, the height of the drawing, is set by the chart.
+   A 2px gap keeps the two parts apart; the bars stand on the baseline and are rounded at the top only */
+.bars {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 100%;
+  height: var(--plot);
+}
+
+.spent,
+.saved {
+  flex-shrink: 1;
+  width: min(100% - 4px, 22px);
+  min-height: 3px; /* a small amount next to a large one still shows */
+  transition: height var(--duration-base) var(--ease-out);
+}
+
+.spent {
+  background: var(--chart-spent);
+}
+
+.saved {
+  background: var(--pattern-saved);
+}
+
+.spent:first-child,
+.saved {
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+}
+
+.zero {
+  padding-bottom: 2px;
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-display);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.day {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 20px;
+  margin-top: var(--space-1);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.today .day {
+  color: var(--color-primary-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.selected {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.selected .day {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-semibold);
+}

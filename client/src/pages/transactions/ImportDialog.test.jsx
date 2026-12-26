@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ImportDialog from './ImportDialog.jsx';
 import { importTransactions } from '../../api/transactions.js';
@@ -105,6 +105,30 @@ describe('ImportDialog', () => {
     expect(await screen.findByText('ledgerling-2026-10.csv')).toBeInTheDocument();
     expect(screen.getByText('Choose another file')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Import 1 row' })).toBeEnabled();
+  });
+
+  it('takes a file dropped beside the zone, and keeps it when a piece of text is dropped later', async () => {
+    renderDialog();
+    const beside = document.getElementById('import-hint');
+
+    fireEvent.drop(beside, { dataTransfer: { files: [csvFile(HEADER, GOOD)] } });
+    expect(await screen.findByText(/1 row found\./)).toBeInTheDocument();
+    fireEvent.drop(beside, { dataTransfer: { files: [] } });
+    expect(screen.getByText(/1 row found\./)).toBeInTheDocument();
+  });
+
+  it('shows the last chosen file, also when an earlier one takes longer to read', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    const slow = csvFile(HEADER, GOOD, GOOD_INCOME);
+    let finishSlow;
+    slow.text = () => new Promise((resolve) => (finishSlow = () => resolve([HEADER, GOOD, GOOD_INCOME].join('\r\n'))));
+
+    await user.upload(screen.getByLabelText('CSV file'), slow);
+    await user.upload(screen.getByLabelText('CSV file'), csvFile(HEADER, GOOD));
+    expect(await screen.findByText(/1 row found\./)).toBeInTheDocument();
+    await act(async () => finishSlow());
+    expect(screen.getByText(/1 row found\./)).toBeInTheDocument();
   });
 
   it('refuses a file without the needed columns', async () => {

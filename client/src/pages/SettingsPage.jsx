@@ -6,6 +6,8 @@ import { UnsavedChangesGuard } from '../context/UnsavedChangesContext.jsx';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { settingsLabelKey, settingsPath, visibleSections } from '../config/settingsSections.js';
 import BackButton from '../components/BackButton/BackButton.jsx';
+import { EASE_OUT } from '../components/Motion/ease.js';
+import Page from '../components/Page/Page.jsx';
 import PageHeader from '../components/PageHeader/PageHeader.jsx';
 import Icon from '../components/Icon.jsx';
 import ProfileSection from './settings/ProfileSection.jsx';
@@ -60,7 +62,7 @@ export default function SettingsPage() {
   const backTo = oneColumn || section?.id !== sections[0].id ? '/settings' : '/';
 
   return (
-    <div className={styles.page}>
+    <Page>
       <PageHeader
         icon="settings"
         title={t('nav.settings')}
@@ -88,7 +90,7 @@ export default function SettingsPage() {
                 className={styles.section}
                 initial={reduced ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
+                transition={{ duration: 0.2, ease: EASE_OUT }}
               >
                 {CONTENT[section.id]}
               </motion.div>
@@ -96,6 +98,6 @@ export default function SettingsPage() {
           </UnsavedChangesGuard>
         )}
       </div>
-    </div>
+    </Page>
   );
 }

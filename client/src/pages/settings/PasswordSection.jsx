@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { changePassword } from '../../api/users.js';
-import { getErrorMessage } from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext.jsx';
+import { useRequest } from '../../hooks/useRequest.js';
 import { passwordChangeProblem } from '../../utils/validators.js';
-import Alert from '../../components/Alert/Alert.jsx';
-import Button from '../../components/Button/Button.jsx';
 import Card, { CardHeader } from '../../components/Card/Card.jsx';
 import TextField from '../../components/TextField/TextField.jsx';
+import SettingsForm from './SettingsForm.jsx';
 import StrengthMeter from './StrengthMeter.jsx';
 import styles from './Settings.module.css';
 
@@ -22,36 +21,33 @@ export default function PasswordSection() {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
+  const { busy, error, setError, run } = useRequest();
   useUnsavedChanges(Boolean(current || next || confirm));
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-
+  function handleSubmit() {
     // Basic checks first; the server validates again.
     const problem = passwordChangeProblem({ current, next, confirm });
     if (problem) return setError(t(problem));
 
-    setError('');
-    setSaving(true);
-    try {
+    run(async () => {
       saveSession(await changePassword(current, next));
       setCurrent('');
       setNext('');
       setConfirm('');
       toast.success(t('settings.password.changed'));
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
+    });
   }
 
   return (
     <Card>
       <CardHeader icon="lock" tone="periwinkle" title={t('settings.password.title')} subtitle={t('settings.password.text')} />
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <SettingsForm
+        busy={busy}
+        error={error}
+        submitLabel={t('settings.password.submit')}
+        busyLabel={t('settings.password.changing')}
+        onSubmit={handleSubmit}
+      >
         <TextField
           label={t('settings.password.current')}
           icon="lock"
@@ -78,14 +74,7 @@ export default function PasswordSection() {
           value={confirm}
           onChange={(event) => setConfirm(event.target.value)}
         />
-
-        {error && <Alert>{error}</Alert>}
-        <div className={styles.actions}>
-          <Button needsNetwork type="submit" disabled={saving}>
-            {saving ? t('settings.password.changing') : t('settings.password.submit')}
-          </Button>
-        </div>
-      </form>
+      </SettingsForm>
     </Card>
   );
 }

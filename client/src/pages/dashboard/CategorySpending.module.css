@@ -1,0 +1,94 @@
+/* The ring next to the list */
+.spending {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/* "No expenses in October 2026." */
+.none {
+  margin: 0;
+  padding: var(--space-6) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ---------- The rows: name, a bar in the category color, amount, share ---------- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The name gets room for its icon tile and a word like "Entertainment"; the bar takes what is left. */
+.list li {
+  display: grid;
+  grid-template-columns: minmax(136px, 1.2fr) minmax(32px, 1.6fr) auto 42px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+/* A flex box cannot end its text with "…" itself, so the name sits in its own span. */
+.name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--chart-bar-track);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--tone);
+}
+
+.amount {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.share {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .spending {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+@media (max-width: 480px) {
+  .list li {
+    grid-template-columns: minmax(0, 1fr) auto 42px;
+  }
+
+  .bar {
+    display: none;
+  }
+}

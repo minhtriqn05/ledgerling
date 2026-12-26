@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import CommandPalette from './CommandPalette.jsx';
@@ -70,6 +70,14 @@ describe('CommandPalette', () => {
 
     await user.keyboard('{Enter}');
     expect(screen.getByTestId('where')).toHaveTextContent('/budgets');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves Enter to an input method that is still choosing a word', () => {
+    renderPalette();
+    fireEvent.keyDown(input(), { key: 'Enter', isComposing: true });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(input(), { key: 'Enter' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

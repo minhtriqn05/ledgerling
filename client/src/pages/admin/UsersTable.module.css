@@ -4,7 +4,7 @@
 }
 
 /* A table wider than the room next to the sidebar (a tablet) scrolls inside its card, not the whole page.
-   position: the hidden column names (.srOnly) are placed in it, so they scroll and are cut with the table too. */
+   position: the words for screen readers (SrOnly) are placed in it, so they scroll and are cut with the table too. */
 .tableWrap {
   position: relative;
   overflow-x: auto;
@@ -129,15 +129,6 @@
   color: var(--color-text-muted);
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ---------- Phone: every account becomes a small card, the column names move next to the values ---------- */
 @media (max-width: 760px) {
   .table,
@@ -180,7 +171,8 @@
     text-align: left;
   }
 
-  .table td.action {
+  /* As strong as the rule for the last row above, which would put its button on the left */
+  .table tbody tr td.action {
     justify-content: flex-end;
     padding-top: var(--space-2);
   }

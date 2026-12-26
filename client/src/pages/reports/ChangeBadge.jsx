@@ -1,5 +1,6 @@
-import Icon from '../../components/Icon.jsx';
 import { describeChange } from '../../utils/reports.js';
+import Icon from '../../components/Icon.jsx';
+import SrOnly from '../../components/SrOnly/SrOnly.jsx';
 import styles from './ChangeBadge.module.css';
 
 // "↑ 13.6%" / "↓ 8%" / "0%" / "No data last month": the change from last month as a small pill.
@@ -10,9 +11,7 @@ export default function ChangeBadge({ percent, kind }) {
 
   return (
     <span className={`${styles.badge} ${styles[change.tone]}`}>
-      <span className={styles.visually} data-testid="change-description">
-        {change.description}
-      </span>
+      <SrOnly data-testid="change-description">{change.description}</SrOnly>
       <span aria-hidden="true" className={styles.content}>
         {change.direction === 'up' && <Icon name="arrowUp" size={14} />}
         {change.direction === 'down' && <Icon name="arrowDown" size={14} />}

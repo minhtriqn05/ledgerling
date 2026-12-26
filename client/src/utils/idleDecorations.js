@@ -2,7 +2,7 @@
 // caret of the landing page) keep the screen changing many times a second, also when nobody uses the page. After a
 // while without any input they stop where they are, and the next input (mouse, touch, key, wheel, scroll, focus) lets
 // them go on from the same place. The picture stays the same; a page left open then costs almost no processor time.
-// The pause itself is CSS: html[data-idle] (Aurora.module.css, Logo.module.css, WelcomePage.module.css).
+// The pause itself is CSS, next to each of them: html[data-idle].
 export const IDLE_AFTER_MS = 8000;
 
 const INPUTS = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart', 'focusin'];

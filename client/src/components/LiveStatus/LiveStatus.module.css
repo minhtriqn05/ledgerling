@@ -7,16 +7,3 @@
   color: var(--color-text-muted);
   white-space: nowrap;
 }
-
-/* The dot only repeats what the text already says, so color is never the only signal. */
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-text-muted);
-}
-
-.live .dot {
-  background: var(--color-income);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-income) 22%, transparent), 0 0 12px var(--color-income);
-}

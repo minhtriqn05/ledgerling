@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStoredBoolean } from '../../hooks/useStoredBoolean.js';
 import Card, { CardHeader } from '../Card/Card.jsx';
-import Icon from '../Icon.jsx';
+import IconButton from '../IconButton/IconButton.jsx';
 import styles from './CollapsibleCard.module.css';
 
 // A large card that folds up to its title. A chevron in the corner folds and opens it, and this device remembers it per card.
@@ -14,6 +14,7 @@ export default function CollapsibleCard({ id, icon, tone, title, subtitle, actio
   const { t } = useTranslation();
   const bodyId = useId();
   const [collapsed, setCollapsed] = useStoredBoolean(`ledgerling.card.${id}`);
+  const toggleLabel = t(collapsed ? 'card.expand' : 'card.collapse', { title });
 
   return (
     <Card className={`${styles.card} ${collapsed ? styles.collapsed : ''} ${className}`} data-collapsed={collapsed} data-card={id} {...rest}>
@@ -22,17 +23,16 @@ export default function CollapsibleCard({ id, icon, tone, title, subtitle, actio
           {actions}
         </CardHeader>
       </div>
-      <button
-        type="button"
-        className={styles.toggle}
-        aria-expanded={!collapsed}
-        aria-controls={bodyId}
-        aria-label={t(collapsed ? 'card.expand' : 'card.collapse', { title })}
-        title={t(collapsed ? 'card.expand' : 'card.collapse', { title })}
-        onClick={() => setCollapsed((value) => !value)}
-      >
-        <Icon name="chevronDown" size={18} />
-      </button>
+      <div className={styles.toggle}>
+        <IconButton
+          icon="chevronDown"
+          label={toggleLabel}
+          title={toggleLabel}
+          aria-expanded={!collapsed}
+          aria-controls={bodyId}
+          onClick={() => setCollapsed((value) => !value)}
+        />
+      </div>
       <div id={bodyId} className={styles.body}>
         <div className={styles.inner} inert={collapsed}>
           {children}

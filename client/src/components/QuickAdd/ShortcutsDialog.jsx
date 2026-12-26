@@ -4,8 +4,8 @@ import Button from '../Button/Button.jsx';
 import styles from './ShortcutsDialog.module.css';
 
 // The list of keyboard shortcuts (opened with the ? key or the link in the footer).
-// Keep it in step with the handlers in AppLayout.
-export const SHORTCUTS = [
+// Keep it in step with the keys in components/AppLayout (AppLayout.jsx and useSharedDialogs.js).
+const SHORTCUTS = [
   { keys: 'N', actionKey: 'shortcuts.quickAdd' },
   { keys: '/', actionKey: 'shortcuts.search' },
   { keys: '?', actionKey: 'shortcuts.help' },

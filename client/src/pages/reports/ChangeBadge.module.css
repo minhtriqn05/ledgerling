@@ -30,15 +30,3 @@
   background: var(--color-surface-muted);
   color: var(--color-text-secondary);
 }
-
-/* Read by screen readers only (the visible text is the short version) */
-.visually {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}

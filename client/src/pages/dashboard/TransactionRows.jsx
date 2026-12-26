@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { formatDayMonth } from '../../utils/format.js';
-import { amountTone, categoryName, formatTransactionAmount, transactionTitle } from '../../utils/transactionKinds.js';
+import { categoryName, transactionTitle } from '../../utils/transactionKinds.js';
 import CategoryMark from '../../components/CategoryMark/CategoryMark.jsx';
 import KindLabel from '../transactions/KindLabel.jsx';
+import TransactionAmount from '../transactions/TransactionAmount.jsx';
 import styles from './TransactionRows.module.css';
 
 // Transactions as rows like on a bank statement: the note (else the category), the category with the day, the amount.
@@ -24,7 +25,7 @@ export default function TransactionRows({ transactions, showDate = true }) {
               <KindLabel transaction={transaction} />
             </span>
           </span>
-          <strong className={`${styles.amount} ${styles[amountTone(transaction)]}`}>{formatTransactionAmount(transaction)}</strong>
+          <TransactionAmount as="strong" transaction={transaction} className={styles.amount} />
         </li>
       ))}
     </ul>

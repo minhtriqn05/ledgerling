@@ -26,7 +26,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
+  padding: var(--space-3);
   border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--color-border));
   border-radius: var(--radius-lg);
   background: var(--sheen-card), var(--color-surface-raised);
@@ -42,7 +42,7 @@
   --tone: var(--color-expense);
 }
 
-/* Same recipe as the icon tiles: 15% tone, icon in 62% tone + ink. */
+/* Same recipe as the icon tiles: a light tint of the tone behind a darker icon */
 .tile {
   display: grid;
   place-items: center;
@@ -79,11 +79,6 @@
 
 .action:hover {
   background: var(--color-primary-soft);
-}
-
-.action:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 /* Phones: a full-width stack with the 16px page padding. */

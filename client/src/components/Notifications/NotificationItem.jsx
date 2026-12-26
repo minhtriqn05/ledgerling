@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import Icon from '../Icon.jsx';
 import IconButton from '../IconButton/IconButton.jsx';
+import IconTile from '../IconTile/IconTile.jsx';
+import SrOnly from '../SrOnly/SrOnly.jsx';
 import { formatAge, notificationText, styleOf } from '../../utils/notifications.js';
 import styles from './NotificationItem.module.css';
 
@@ -15,9 +16,7 @@ export default function NotificationItem({ notification, onOpen, onDelete }) {
   return (
     <li className={`${styles.item} ${notification.read ? '' : styles.unread}`}>
       <button type="button" className={styles.main} onClick={() => onOpen(notification)}>
-        <span className={styles.tile} style={{ '--tone': `var(--accent-${tone})` }}>
-          <Icon name={icon} size={18} />
-        </span>
+        <IconTile icon={icon} tone={tone} />
         <span className={styles.text}>
           <span className={styles.title}>{title}</span>
           <span className={styles.message}>{message}</span>
@@ -28,12 +27,13 @@ export default function NotificationItem({ notification, onOpen, onDelete }) {
         {!notification.read && (
           <>
             <span className={styles.dot} aria-hidden="true" />
-            <span className={styles.srOnly}>{t('notifications.unread')}</span>
+            <SrOnly>{t('notifications.unread')}</SrOnly>
           </>
         )}
       </button>
       {onDelete && (
-        <IconButton needsNetwork
+        <IconButton
+          needsNetwork
           icon="trash"
           danger
           label={t('notifications.delete', { title })}

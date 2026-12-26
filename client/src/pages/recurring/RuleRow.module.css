@@ -29,13 +29,6 @@
   overflow-wrap: anywhere;
 }
 
-.dot {
-  flex-shrink: 0;
-  width: 12px;
-  height: 12px;
-  border-radius: var(--radius-full);
-}
-
 /* Lined up with the category name: icon tile 32px + gap */
 .note {
   overflow: hidden;
@@ -46,20 +39,8 @@
   white-space: nowrap;
 }
 
-/* Money: always carries + / − too, so color is never the only signal */
 .amount {
-  font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
   text-align: right;
-  white-space: nowrap;
-}
-
-.income {
-  color: var(--color-income-text);
-}
-
-.expense {
-  color: var(--color-text);
 }
 
 .frequency {
@@ -99,11 +80,6 @@
 
 .switch[aria-checked='true'] {
   background: var(--color-income);
-}
-
-.switch:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .switch:disabled {

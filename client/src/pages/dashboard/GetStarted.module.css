@@ -78,16 +78,6 @@
   text-decoration-color: var(--color-text-muted);
 }
 
-/* "Done" / "To do" in words, so the tick is not the only signal (read by screen readers only) */
-.state {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 @media (max-width: 900px) {
   .steps {
     grid-template-columns: minmax(0, 1fr);

@@ -86,6 +86,13 @@ describe('RuleFormDialog', () => {
     expect(screen.queryByRole('button', { name: 'Bills' })).not.toBeInTheDocument();
   });
 
+  it('keeps the chosen category after a click on the type that is already chosen', async () => {
+    renderDialog();
+    await userEvent.click(screen.getByRole('button', { name: 'Bills' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Expense' }));
+    expect(screen.getByRole('button', { name: 'Bills' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('links to Categories when the type has none yet', async () => {
     renderDialog(null, { categories: categories.filter((category) => category.type === 'expense') });
     await userEvent.click(screen.getByRole('button', { name: 'Income' }));

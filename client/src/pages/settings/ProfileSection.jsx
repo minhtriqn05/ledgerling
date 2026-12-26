@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { updateProfile } from '../../api/users.js';
-import { getErrorMessage } from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext.jsx';
-import Alert from '../../components/Alert/Alert.jsx';
-import Button from '../../components/Button/Button.jsx';
+import { useRequest } from '../../hooks/useRequest.js';
 import Card, { CardHeader } from '../../components/Card/Card.jsx';
 import TextField from '../../components/TextField/TextField.jsx';
 import AvatarPicker from './AvatarPicker.jsx';
+import SettingsForm from './SettingsForm.jsx';
 import styles from './Settings.module.css';
 
 // The avatar (AvatarPicker) and the name (the email is the login, so it cannot change). Without an avatar the menu shows
@@ -19,33 +18,33 @@ export default function ProfileSection() {
   const { user, updateUser } = useAuth();
   const toast = useToast();
   const [name, setName] = useState(user.name);
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
+  const { busy, error, setError, run } = useRequest();
   const trimmed = name.trim();
-  useUnsavedChanges(trimmed !== user.name);
+  const changed = trimmed !== user.name;
+  useUnsavedChanges(changed);
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  function handleSubmit() {
     if (!trimmed) return setError(t('auth.enterName'));
 
-    setError('');
-    setSaving(true);
-    try {
+    run(async () => {
       updateUser(await updateProfile(trimmed));
       setName(trimmed);
       toast.success(t('settings.profile.saved'));
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
+    });
   }
 
   return (
     <Card>
       <CardHeader icon="user" tone="sky" title={t('settings.profile.title')} subtitle={t('settings.profile.text')} />
       <AvatarPicker />
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <SettingsForm
+        busy={busy}
+        error={error}
+        submitLabel={t('common.saveChanges')}
+        busyLabel={t('common.saving')}
+        canSubmit={changed}
+        onSubmit={handleSubmit}
+      >
         <TextField
           label={t('common.name')}
           icon="user"
@@ -56,14 +55,7 @@ export default function ProfileSection() {
         />
         <TextField label={t('auth.email')} icon="mail" type="email" value={user.email} readOnly />
         <p className={styles.hint}>{t('settings.profile.emailHint')}</p>
-
-        {error && <Alert>{error}</Alert>}
-        <div className={styles.actions}>
-          <Button needsNetwork type="submit" disabled={saving || trimmed === user.name}>
-            {saving ? t('common.saving') : t('common.saveChanges')}
-          </Button>
-        </div>
-      </form>
+      </SettingsForm>
     </Card>
   );
 }

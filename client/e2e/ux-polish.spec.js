@@ -1,33 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { isPhone } from './helpers/device.js';
+import { PASSWORD, register } from './helpers/account.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
 import { waitUntilStill } from './helpers/still.js';
 
 // The UX polish phase: Settings in sections, the way back, collapsing, the language picker, the user menu, the command
 // palette, the tour, the Session expired dialog and the small helpers. Every test runs on a desktop and on a phone screen.
-const PASSWORD = 'secret123';
 const SECTIONS = ['Profile', 'Security', 'Appearance', 'Preferences', 'Notifications', 'App', 'Data', 'Danger zone'];
-
-async function register(page, testInfo, label) {
-  const email = `ux-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Polish Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-  return email;
-}
 
 async function tryTheDemo(page) {
   await page.goto('/welcome');
   await page.getByRole('button', { name: 'Try the demo' }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
-
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
 }
 
 const settingsMenu = (page) => page.getByRole('navigation', { name: 'Settings sections' });

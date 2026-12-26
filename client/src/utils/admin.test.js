@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canChangeStatus, countTicks, nextStatus, toChartData } from './admin.js';
+import { canChangeStatus, nextStatus, toChartData } from './admin.js';
 
 describe('toChartData', () => {
   it('keeps the count and adds a short and a long label', () => {
@@ -16,23 +16,6 @@ describe('toChartData', () => {
 
   it('answers an empty list for an empty series', () => {
     expect(toChartData([])).toEqual([]);
-  });
-});
-
-describe('countTicks', () => {
-  it('uses whole steps, also for a tiny maximum', () => {
-    expect(countTicks(0)).toEqual([0, 1, 2, 3, 4]);
-    expect(countTicks(3)).toEqual([0, 1, 2, 3, 4]);
-  });
-
-  it('rounds the step to 1, 2, 5 or 10 times a power of ten and covers the maximum', () => {
-    expect(countTicks(10)).toEqual([0, 5, 10]);
-    expect(countTicks(230)).toEqual([0, 100, 200, 300]);
-    for (const max of [7, 13, 99, 1234]) {
-      const ticks = countTicks(max);
-      expect(ticks[ticks.length - 1]).toBeGreaterThanOrEqual(max);
-      expect(ticks.every(Number.isInteger)).toBe(true);
-    }
   });
 });
 

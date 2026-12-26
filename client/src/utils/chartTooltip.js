@@ -1,4 +1,4 @@
-// Where the tooltip card of a chart goes, across (pages/dashboard/DashboardCharts.jsx, ChartTooltip).
+// Where the tooltip card of a chart goes, across (components/Chart/ChartTooltip.jsx).
 // frameWidth: the width of the chart. cardWidth: the width of the card. anchorX: the middle of the column (or the day)
 // under the pointer, in pixels from the left of the chart; null for the middle of the chart (the donut).
 // Returns the left edge of the card inside the chart: centred on the anchor, but never past the left or right edge of

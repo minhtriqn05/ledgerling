@@ -36,7 +36,7 @@
   letter-spacing: 0;
 }
 
-/* "Balance 12.200.000đ  Set aside 2.000.000đ": the sum behind the large number */
+/* "Actual balance 12.200.000đ  Set aside 2.500.000đ": the sum behind the large number */
 .moneySplit {
   display: flex;
   flex-wrap: wrap;
@@ -52,8 +52,6 @@
 
 /* ---------- A pane of glass ---------- */
 .tile {
-  --tone: var(--accent-sky);
-  --money: var(--color-hero-text);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -62,7 +60,11 @@
   padding: var(--space-4);
   border: 1px solid color-mix(in srgb, var(--glass-light) 11%, transparent);
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--glass-light) 7.5%, transparent) 0%, color-mix(in srgb, var(--glass-light) 2.5%, transparent) 100%);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--glass-light) 7.5%, transparent) 0%,
+    color-mix(in srgb, var(--glass-light) 2.5%, transparent) 100%
+  );
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 9%, transparent);
   color: var(--color-hero-text-soft);
   font: inherit;
@@ -86,14 +88,10 @@
   height: 3px;
 }
 
-.income {
-  --tone: var(--color-income);
-  --money: var(--color-income-text);
-}
-
-.expense {
-  --tone: var(--color-expense);
-  --money: var(--color-expense-text);
+/* The colors of the month. The other panes have those of their data-hue, and without :not() this rule would win over them. */
+.tile:not([data-hue]) {
+  --tone: var(--accent-sky);
+  --tone-text: var(--color-hero-text);
 }
 
 .tileHead {
@@ -112,7 +110,7 @@
   height: 26px;
   border-radius: 9px;
   background: color-mix(in srgb, var(--tone) 22%, transparent);
-  color: var(--money);
+  color: var(--tone-text);
 }
 
 .tileValue {
@@ -185,7 +183,7 @@
 }
 
 .spark > .sparkNow {
-  background: var(--money);
+  background: var(--tone-text);
   box-shadow: 0 0 14px -2px var(--tone);
 }
 
@@ -208,11 +206,6 @@
 /* ---------- The debts: a pane that opens their list ---------- */
 .link {
   cursor: pointer;
-}
-
-.link:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .more {

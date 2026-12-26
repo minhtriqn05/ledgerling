@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useOfflineLock } from '../../hooks/useOnline.js';
 import { formatDate, formatSignedVnd } from '../../utils/format.js';
+import Amount from '../../components/Amount/Amount.jsx';
 import IconButton from '../../components/IconButton/IconButton.jsx';
 import CategoryMark from '../../components/CategoryMark/CategoryMark.jsx';
 import Reveal from '../../components/Motion/Reveal.jsx';
@@ -31,7 +32,9 @@ export default function RuleRow({ rule, index = 0, toggling, onToggle, onEdit, o
         {rule.note && <span className={styles.note}>{rule.note}</span>}
       </div>
 
-      <span className={`${styles.amount} ${styles[category.type]}`}>{formatSignedVnd(rule.amount, category.type)}</span>
+      <Amount tone={category.type} className={styles.amount}>
+        {formatSignedVnd(rule.amount, category.type)}
+      </Amount>
 
       {/* A wide row has these as its own columns; a narrow one puts them on a second line that wraps when needed */}
       <div className={styles.meta}>

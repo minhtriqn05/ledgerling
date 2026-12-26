@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Button from '../Button/Button.jsx';
-import Modal from '../Modal/Modal.jsx';
-import styles from './SessionExpiredDialog.module.css';
+import MessageDialog from '../MessageDialog/MessageDialog.jsx';
 
 // The token stopped working while the app was open (it expired, or another device ended the session).
 // The page stays behind the dialog. Every way out leads to the login page: endExpiredSession() removes the user,
@@ -12,13 +11,10 @@ export default function SessionExpiredDialog() {
   const { endExpiredSession } = useAuth();
 
   return (
-    <Modal title={t('session.title')} onClose={endExpiredSession}>
-      <p className={styles.text}>{t('session.text')}</p>
-      <div className={styles.actions}>
-        <Button onClick={endExpiredSession} data-autofocus>
-          {t('session.logInAgain')}
-        </Button>
-      </div>
-    </Modal>
+    <MessageDialog title={t('session.title')} text={t('session.text')} onClose={endExpiredSession}>
+      <Button onClick={endExpiredSession} data-autofocus>
+        {t('session.logInAgain')}
+      </Button>
+    </MessageDialog>
   );
 }

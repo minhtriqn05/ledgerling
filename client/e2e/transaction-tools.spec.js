@@ -1,18 +1,8 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
 import { API_URL } from './helpers/servers.js';
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Tools Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
 
 // Creates transactions through the API for the signed-in user. rows: [{ category: 'Food', amount, note, tags }]
 async function seed(page, rows) {
@@ -123,6 +113,9 @@ test('tag a transaction, then click its tag to filter the list', { tag: '@smoke'
   await expect(page.getByText('Tag: #work')).toBeVisible();
   await expect(visibleNotes(page, 'Team lunch')).toBeVisible();
   await expect(visibleNotes(page, 'Plain coffee')).toHaveCount(0);
+  // The same tag once more changes nothing: the list stays where it is
+  await page.getByRole('button', { name: 'Filter by tag work' }).click();
+  await expect(visibleNotes(page, 'Team lunch')).toBeVisible();
 
   // 4. F5 keeps the tag filter
   await page.reload();

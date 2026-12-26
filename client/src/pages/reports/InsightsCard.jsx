@@ -9,6 +9,8 @@ import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.js
 import Button from '../../components/Button/Button.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
 import Icon from '../../components/Icon.jsx';
+import SrOnly from '../../components/SrOnly/SrOnly.jsx';
+import CardNote from '../dashboard/CardNote.jsx';
 import styles from './InsightsCard.module.css';
 
 // Icon and word for each severity. The word is read by screen readers, so color is never the only signal.
@@ -52,17 +54,14 @@ export default function InsightsCard({ month, cardId = 'dashboard.insights' }) {
     if (loading) return <LoadingState skeleton="rows" count={3}>{t('insights.loading')}</LoadingState>;
     if (error) {
       return (
-        <div className={styles.invite}>
-          <p className={styles.note}>{t('insights.failed')}</p>
+        <CardNote text={t('insights.failed')}>
           <Button variant="secondary" onClick={reload}>
             {t('common.tryAgain')}
           </Button>
-        </div>
+        </CardNote>
       );
     }
-    if (data.insights.length === 0) {
-      return <p className={styles.note}>{t('insights.empty', { month: formatMonth(month) })}</p>;
-    }
+    if (data.insights.length === 0) return <CardNote text={t('insights.empty', { month: formatMonth(month) })} />;
 
     return (
       <ul className={styles.list}>
@@ -75,7 +74,7 @@ export default function InsightsCard({ month, cardId = 'dashboard.insights' }) {
                   <Icon name={severity.icon} size={16} />
                 </span>
                 <span className={styles.message}>
-                  <span className={styles.visually}>{t(severity.wordKey)}: </span>
+                  <SrOnly>{t(severity.wordKey)}: </SrOnly>
                   {insightText(insight, t, i18n)}
                 </span>
                 <span className={styles.chevron}>
@@ -90,7 +89,7 @@ export default function InsightsCard({ month, cardId = 'dashboard.insights' }) {
   }
 
   return (
-    <CollapsibleCard id={cardId} icon="bulb" tone="periwinkle" title={t('insights.title')} subtitle={formatMonth(month)} aria-label={t('insights.title')}>
+    <CollapsibleCard id={cardId} icon="bulb" tone="periwinkle" title={t('insights.title')} subtitle={formatMonth(month)}>
       {renderBody()}
     </CollapsibleCard>
   );

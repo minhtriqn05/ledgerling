@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
+import { EASE_OUT } from '../Motion/ease.js';
 import Toast from './Toast.jsx';
 import styles from './Toast.module.css';
 
@@ -37,7 +38,7 @@ export default function ToastViewport({ toasts, onDismiss }) {
   }
 
   return (
-    <div ref={ref} popover="manual" className={styles.viewport} aria-label={t('common.messages')}>
+    <div ref={ref} popover="manual" className={styles.viewport} role="region" aria-label={t('common.messages')}>
       {reduced ? (
         toasts.map((toast) => <Toast key={toast.id} toast={toast} onDismiss={onDismiss} />)
       ) : (
@@ -49,7 +50,7 @@ export default function ToastViewport({ toasts, onDismiss }) {
               initial={{ opacity: 0, y: -12, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 24 }}
-              transition={{ duration: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
             >
               <Toast toast={toast} onDismiss={onDismiss} />
             </motion.div>

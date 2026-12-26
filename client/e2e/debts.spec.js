@@ -1,32 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { apiCall, register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
-import { API_URL } from './helpers/servers.js';
 
 // Debts: money that is borrowed and lent, paid back in the transaction form and on the Debts page. The first test plays
 // the worked example of the requirements: one account that starts with 10,000,000 ₫, together with savings and a budget.
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-debts-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Debt Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
-
-// Calls the API as the signed-in user, for the setup that is not what the test is about
-async function apiCall(page, method, path, data) {
-  const token = await page.evaluate(() => localStorage.getItem('token'));
-  const response = await page.request.fetch(`${API_URL}${path}`, {
-    method,
-    data,
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(response.ok(), `${method} ${path}`).toBe(true);
-  return (await response.json()).data;
-}
 
 // "1,000,000 ₫" and nothing else (the space before ₫ is a non-breaking one)
 const vnd = (amount) => new RegExp(`^${amount.toLocaleString('en-US')}\\s₫$`);

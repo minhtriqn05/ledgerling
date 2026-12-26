@@ -9,39 +9,34 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { cssVar } from '../../utils/cssVar.js';
-import { formatCompact } from '../../utils/format.js';
+import { amountSteps } from '../../utils/axisSteps.js';
 import { daySpending, formatLongDay } from '../../utils/reports.js';
 import { formatMonth, formatMonthShort } from '../../utils/vnDate.js';
-import { ChartTooltip, TOOLTIP_PROPS, niceTicks, useTapAway } from '../dashboard/DashboardCharts.jsx';
+import ChartTooltip from '../../components/Chart/ChartTooltip.jsx';
+import Legend from '../../components/Chart/Legend.jsx';
+import { TOOLTIP_PROPS, axisTick, stepAxis, useChartAnimation } from '../../components/Chart/chartParts.js';
+import { useTapAway } from '../../components/Chart/useTapAway.js';
 import styles from './ReportCharts.module.css';
 
 // The two charts of the Reports page, in the style of docs/ui-style.md §9:
 // a smooth line with a fading fill, a hairline horizontal grid, round axis steps, a tooltip card, capsule bars.
-// Recharts draws SVG, which needs real color values, so colors are read from tokens.css with cssVar().
-
-const axisTick = () => ({ fill: cssVar('--chart-axis'), fontSize: cssVar('--font-size-xs') });
-
-// The tooltip card with the long name of the day or the month as its title
-function FullLabelTooltip(props) {
-  return <ChartTooltip {...props} label={props.payload?.[0]?.payload.fullLabel} />;
-}
+// What they share with the charts of the other pages is in components/Chart/.
 
 // What went out on every day of one month (daySpending) as a smooth line over a soft fill.
 // dailyExpense: [{ date: 'YYYY-MM-DD', total, saving }], one entry per day (the monthly report sends them all).
 export function DailyExpenseChart({ dailyExpense, month }) {
   useTheme(); // the colors below are read from the CSS variables, so draw again when the theme changes
   const { t } = useTranslation();
-  const animate = !useReducedMotion();
+  const animation = useChartAnimation();
   const data = dailyExpense.map((d) => ({
     day: Number(d.date.slice(8, 10)),
     fullLabel: formatLongDay(d.date),
     expense: daySpending(d),
   }));
-  const ticks = niceTicks(Math.max(...data.map((d) => d.expense)));
+  const ticks = amountSteps(Math.max(...data.map((d) => d.expense)));
   const color = cssVar('--color-expense');
   const grid = cssVar('--chart-grid');
   const [chartRef, tooltipActive] = useTapAway();
@@ -58,29 +53,18 @@ export function DailyExpenseChart({ dailyExpense, month }) {
           </defs>
           <CartesianGrid vertical={false} stroke={grid} />
           <XAxis dataKey="day" axisLine={false} tickLine={false} tickMargin={10} interval={4} tick={axisTick()} />
-          <YAxis
-            axisLine={false}
-            tickLine={false}
-            // Wide enough for the longest label in every language ("7,5 Mio." in Deutsch); "auto" measured too narrow
-            width={64}
-            ticks={ticks}
-            domain={[0, ticks[ticks.length - 1]]}
-            tick={axisTick()}
-            tickFormatter={formatCompact}
-          />
-          <Tooltip {...TOOLTIP_PROPS} active={tooltipActive} cursor={{ stroke: grid }} content={<FullLabelTooltip />} />
+          <YAxis {...stepAxis(ticks)} />
+          <Tooltip {...TOOLTIP_PROPS} active={tooltipActive} cursor={{ stroke: grid }} content={<ChartTooltip />} />
           <Area
             type="monotone"
             dataKey="expense"
             name={t('common.expense')}
-            isAnimationActive={animate}
-            animationDuration={500}
-            animationEasing="ease-out"
             stroke={color}
             strokeWidth={2}
             fill="url(#report-daily-fill)"
             dot={false}
             activeDot={{ r: 5, stroke: cssVar('--color-surface'), strokeWidth: 2, fill: color }}
+            {...animation}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -95,9 +79,9 @@ export function DailyExpenseChart({ dailyExpense, month }) {
 export function YearlyChart({ months, year }) {
   useTheme(); // the colors below are read from the CSS variables, so draw again when the theme changes
   const { t } = useTranslation();
-  const animate = !useReducedMotion();
+  const animation = useChartAnimation();
   const data = months.map((m) => ({ ...m, label: formatMonthShort(m.month), fullLabel: formatMonth(m.month) }));
-  const ticks = niceTicks(Math.max(...data.map((d) => Math.max(d.income, d.expense))));
+  const ticks = amountSteps(Math.max(...data.map((d) => Math.max(d.income, d.expense))));
   const [chartRef, tooltipActive] = useTapAway();
 
   return (
@@ -115,37 +99,10 @@ export function YearlyChart({ months, year }) {
             minTickGap={4}
             tick={axisTick()}
           />
-          <YAxis
-            axisLine={false}
-            tickLine={false}
-            width={64}
-            ticks={ticks}
-            domain={[0, ticks[ticks.length - 1]]}
-            allowDataOverflow
-            tick={axisTick()}
-            tickFormatter={formatCompact}
-          />
-          <Tooltip {...TOOLTIP_PROPS} active={tooltipActive} cursor={false} content={<FullLabelTooltip />} />
-          <Bar
-            dataKey="income"
-            name={t('common.income')}
-            fill={cssVar('--color-income')}
-            maxBarSize={12}
-            radius={999}
-            isAnimationActive={animate}
-            animationDuration={500}
-            animationEasing="ease-out"
-          />
-          <Bar
-            dataKey="expense"
-            name={t('common.expense')}
-            fill={cssVar('--color-expense')}
-            maxBarSize={12}
-            radius={999}
-            isAnimationActive={animate}
-            animationDuration={500}
-            animationEasing="ease-out"
-          />
+          <YAxis {...stepAxis(ticks)} allowDataOverflow />
+          <Tooltip {...TOOLTIP_PROPS} active={tooltipActive} cursor={false} content={<ChartTooltip />} />
+          <Bar dataKey="income" name={t('common.income')} fill={cssVar('--color-income')} maxBarSize={12} radius={999} {...animation} />
+          <Bar dataKey="expense" name={t('common.expense')} fill={cssVar('--color-expense')} maxBarSize={12} radius={999} {...animation} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -157,13 +114,12 @@ export function YearlyLegend() {
   const { t } = useTranslation();
 
   return (
-    <ul className={styles.legend} aria-hidden="true">
-      <li>
-        <i className={`${styles.legendDot} ${styles.incomeDot}`} /> {t('common.income')}
-      </li>
-      <li>
-        <i className={`${styles.legendDot} ${styles.expenseDot}`} /> {t('common.expense')}
-      </li>
-    </ul>
+    <Legend
+      aria-hidden="true"
+      items={[
+        { key: 'income', name: t('common.income'), color: 'var(--color-income)' },
+        { key: 'expense', name: t('common.expense'), color: 'var(--color-expense)' },
+      ]}
+    />
   );
 }

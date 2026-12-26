@@ -104,8 +104,7 @@
     "noCategories": {
       "expense": "Aún no hay categorías de gastos. <a>Crea una</a> primero.",
       "income": "Aún no hay categorías de ingresos. <a>Crea una</a> primero."
-    },
-    "pickDate": "Elige una fecha."
+    }
   },
   "colors": {
     "apricot": "Albaricoque",
@@ -119,7 +118,6 @@
   },
   "icons": {
     "auto": "Automático",
-    "none": "Ninguno",
     "groups": {
       "bills": "Facturas",
       "education": "Educación",
@@ -264,7 +262,6 @@
     "clearSelection": "Quitar selección",
     "count_one": "{{count}} movimiento",
     "count_other": "{{count}} movimientos",
-    "deleteQuestion": "¿Eliminar este movimiento?",
     "deleteSelected": "Eliminar seleccionados",
     "deleted": "Movimiento eliminado",
     "details": "Detalles del movimiento",
@@ -500,7 +497,6 @@
     "monthly": "Mensual",
     "nextRun": "Próxima ejecución",
     "paused": "En pausa",
-    "pickStart": "Elige una fecha de inicio.",
     "save": "Guardar regla",
     "startDate": "Fecha de inicio",
     "turnedOff": "Regla desactivada",
@@ -564,7 +560,6 @@
     "addMoneyAny": "Apartar dinero",
     "chooseGoal": "Elige la meta de ahorro que recibe el dinero.",
     "chooseGoalOption": "Elegir una meta de ahorro",
-    "chooseWallet": "Elige una cartera.",
     "receivingGoal": "Meta de ahorro que recibe el dinero",
     "fromWallet": "Desde la cartera",
     "backToWallet": "Vuelve a la cartera",

@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { deleteAccount } from '../../api/users.js';
-import { getErrorMessage } from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import { useRequest } from '../../hooks/useRequest.js';
 import { DELETE_WORD } from '../../utils/validators.js';
-import Alert from '../../components/Alert/Alert.jsx';
-import Button from '../../components/Button/Button.jsx';
 import Card, { CardHeader } from '../../components/Card/Card.jsx';
 import TextField from '../../components/TextField/TextField.jsx';
+import SettingsForm from './SettingsForm.jsx';
 import styles from './Settings.module.css';
 
 // Delete the account and all its data. The button stays off until the word DELETE is typed (exactly, in capitals)
@@ -28,33 +27,35 @@ export default function DangerSection() {
   const toast = useToast();
   const [word, setWord] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useRequest({ leaves: true });
   const ready = word === DELETE_WORD && password.length > 0;
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  function handleSubmit() {
     if (!ready || busy) return;
 
-    setError('');
-    setBusy(true);
-    try {
+    run(async () => {
       await deleteAccount(password);
-    } catch (err) {
-      setError(getErrorMessage(err));
-      setBusy(false);
-      return;
-    }
-    logout();
-    navigate('/login', { replace: true });
-    toast.success(t('settings.danger.deleted'));
+      logout();
+      navigate('/login', { replace: true });
+      toast.success(t('settings.danger.deleted'));
+    });
   }
 
   return (
     <Card className={styles.danger}>
       <CardHeader icon="alert" tone="coral" title={t('settings.danger.title')} />
-      <p className={styles.dangerText}>{t('settings.danger.text')}</p>
-      <form className={styles.form} onSubmit={handleSubmit} autoComplete="off" noValidate>
+      <p className={styles.text}>{t('settings.danger.text')}</p>
+      <SettingsForm
+        busy={busy}
+        error={error}
+        submitLabel={t('settings.danger.submit')}
+        busyLabel={t('settings.danger.deleting')}
+        tone="danger"
+        icon="trash"
+        canSubmit={ready}
+        onSubmit={handleSubmit}
+        autoComplete="off"
+      >
         <TextField
           label={t('settings.danger.typeToConfirm', { word: DELETE_WORD })}
           name="delete-confirmation"
@@ -76,14 +77,7 @@ export default function DangerSection() {
           onChange={(event) => setPassword(event.target.value)}
           {...NO_PASSWORD_MANAGER}
         />
-
-        {error && <Alert>{error}</Alert>}
-        <div className={styles.actions}>
-          <Button needsNetwork type="submit" variant="danger" icon="trash" disabled={!ready || busy}>
-            {busy ? t('settings.danger.deleting') : t('settings.danger.submit')}
-          </Button>
-        </div>
-      </form>
+      </SettingsForm>
     </Card>
   );
 }

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// Phase 22: offline use. The tests run on the build (vite preview), where the service worker exists; the other test files
+// Offline use. The tests run on the build (vite preview), where the service worker exists; the other test files
 // block it (playwright.config.js), these ones let it run.
 
 test.use({ serviceWorkers: 'allow' });

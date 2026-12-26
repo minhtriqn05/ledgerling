@@ -1,0 +1,88 @@
+.panel {
+  max-width: min(360px, calc(100vw - 16px));
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The names of the groups are in capitals, with a line between two groups */
+.group > div {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.group + .group > div {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-border);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* The soft pill that slides behind the highlighted option */
+.highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-hover);
+}
+
+.label,
+.hint,
+.check {
+  position: relative;
+  z-index: 1;
+}
+
+/* The small code on the right of an option (EN, VI...) */
+.hint {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+}
+
+/* A long option takes a second line instead of losing its end: the end is often the amount (a wallet and what is
+   available there, a debt and what is left of it). */
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.active .label {
+  transform: translateX(2px);
+}
+
+.selected {
+  color: var(--color-primary-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.selected .highlight {
+  background: var(--color-primary-soft);
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--color-primary-text);
+}

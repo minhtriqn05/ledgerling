@@ -7,7 +7,7 @@
   list-style: none;
 }
 
-/* A row is a pill on a slightly lighter surface */
+/* A row is a pill, one shade away from the color of its card */
 .row {
   display: flex;
   align-items: center;
@@ -39,23 +39,14 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* The category, the day and the label of a debt or savings line. They wrap: cut off, the label could not be read. */
+/* The category, the day and the label of a debt. They wrap: cut off, the label could not be read. */
 .text > span {
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   white-space: normal;
 }
 
+/* A long title is cut off, the amount never */
 .amount {
   flex-shrink: 0;
-  font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-
-.income {
-  color: var(--color-income-text);
-}
-
-.expense {
-  color: var(--color-text);
 }

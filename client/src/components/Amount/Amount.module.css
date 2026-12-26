@@ -1,0 +1,13 @@
+/* Money always carries + / − too, so color is never the only signal.
+   A list is mostly expenses: they stay in the text color, so income stands out and the page is never a wall of red. */
+.amount {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.amount[data-hue='income'],
+.vivid {
+  color: var(--tone-text);
+}
