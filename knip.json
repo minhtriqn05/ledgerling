@@ -6,8 +6,8 @@
       "ignoreDependencies": ["jscpd"]
     },
     "client": {
-      "entry": ["src/config/links.js", "e2e/**/*.{spec,live,capture}.js", "scripts/*.{js,mjs}"],
-      "project": ["src/**/*.{js,jsx}", "e2e/**/*.js", "scripts/**/*.{js,mjs}", "*.js"]
+      "entry": ["src/config/links.ts", "e2e/**/*.{spec,live,capture}.js", "scripts/*.{js,mjs}"],
+      "project": ["src/**/*.{ts,tsx,js,jsx}", "e2e/**/*.js", "scripts/**/*.{js,mjs}", "*.js"]
     },
     "server": {
       "entry": ["src/core/links.ts", "src/scripts/*.ts", "{src,tests}/**/*.test.js"],

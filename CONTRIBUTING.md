@@ -49,7 +49,7 @@ Example: `fix: keep the month filter when a transaction is deleted`.
   success, 400, 401, 404 for another user's data and 409 where it applies.
 - Every interface text goes through `t()`, with its key in `client/src/locales/en.json` and a translation in every other
   language file. New API error codes get a translation too.
-- Colors, fonts and spacing come from `client/src/styles/tokens.css`, following [docs/ui-style.md](docs/ui-style.md).
+- Colors, fonts and spacing come from the CSS variables in `client/src/styles` (`npm run lint` checks it), following [docs/ui-style.md](docs/ui-style.md).
 - No code twice: what a second place needs becomes a shared part. A file has at most 300 lines and a function 60, and
   comments say why, not what. `npm run quality` and the lint check it ([Clean code](docs/testing.md#clean-code)).
 - No new library without asking first in an issue.
