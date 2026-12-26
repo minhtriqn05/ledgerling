@@ -14,7 +14,7 @@ import { toTable } from './perf/goals.mjs';
 import { openBrake } from './perf/slower.mjs';
 import { watchPage } from './perf/watch.mjs';
 import { inRepo } from './lib/repo.mjs';
-import { isTaken, onStop, start, stopAll } from './lib/run.mjs';
+import { answers, isTaken, onStop, start, stopAll } from './lib/run.mjs';
 
 const { chromium } = createRequire(inRepo('client/package.json'))('@playwright/test');
 
@@ -36,14 +36,6 @@ const runs = Number(option('runs', '5'));
 const screens = option('screens', 'desktop,phone').split(',');
 const only = option('only', '').split(',').filter(Boolean);
 const env = { ...process.env, E2E_API_PORT: String(API_PORT), E2E_APP_PORT: String(APP_PORT), VITE_API_URL: `http://localhost:${GATE_PORT}/api` };
-
-async function answers(url, seconds) {
-  for (let left = seconds; left > 0; left -= 1) {
-    if (await fetch(url).then((response) => response.ok, () => false)) return;
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-  }
-  throw new Error(`${url} does not answer after ${seconds} seconds`);
-}
 
 const ended = (run) => (code) => {
   console.error(`"${run}" ended with code ${code}`);

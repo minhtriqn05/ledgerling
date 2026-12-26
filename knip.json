@@ -1,7 +1,7 @@
 {
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.mjs", "scripts/lib/steps.mjs", "scripts/tests/*.test.mjs"],
+      "entry": ["scripts/*.mjs", "scripts/lib/steps.mjs", "scripts/perf/memory.mjs", "scripts/tests/*.test.mjs"],
       "project": ["scripts/**/*.mjs"],
       "ignoreDependencies": ["jscpd"]
     },
@@ -10,8 +10,8 @@
       "project": ["src/**/*.{js,jsx}", "e2e/**/*.js", "scripts/**/*.{js,mjs}", "*.js"]
     },
     "server": {
-      "entry": ["src/config/links.js", "src/scripts/*.js", "tests/**/*.test.js"],
-      "project": ["src/**/*.js", "tests/**/*.js"]
+      "entry": ["src/core/links.ts", "src/scripts/*.ts", "{src,tests}/**/*.test.js"],
+      "project": ["src/**/*.{ts,js}", "tests/**/*.js"]
     }
   }
 }

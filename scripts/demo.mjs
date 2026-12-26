@@ -1,5 +1,5 @@
 // npm run demo: the whole of Ledgerling on this computer, with sample data and nothing to set up. The API runs with a
-// MongoDB in memory (server/src/e2e.js), so there is no account to make, no .env to fill in and nothing to clean up.
+// MongoDB in memory (server/src/e2e.ts), so there is no account to make, no .env to fill in and nothing to clean up.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { inRepo } from './lib/repo.mjs';

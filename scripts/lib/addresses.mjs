@@ -1,10 +1,10 @@
 import { pathToFileURL } from 'node:url';
 import { inRepo, isText } from './repo.mjs';
 
-// The addresses of Ledgerling itself. The app and the API each keep them in one file (src/config/links.js); every other
+// The addresses of Ledgerling itself. The app and the API each keep them in one file (links.js and links.ts); every other
 // place, from the README to the workflows, has to say the same.
 
-const SOURCES = ['client/src/config/links.js', 'server/src/config/links.js'];
+const SOURCES = ['client/src/config/links.js', 'server/src/core/links.ts'];
 
 // Anything that looks like the app, the API or the repository, whatever the exact name is, with or without https://
 const LOOKS_LIKE = {

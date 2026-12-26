@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { inRepo, readJson, readText, repoFiles } from './repo.mjs';
 
@@ -8,31 +9,29 @@ import { inRepo, readJson, readText, repoFiles } from './repo.mjs';
 const load = (path) => import(pathToFileURL(inRepo(path)));
 
 async function readApi() {
-  // swagger-jsdoc looks for the routes from the current folder
-  const before = process.cwd();
-  process.chdir(inRepo('server'));
-  try {
-    const { default: spec } = await load('server/src/config/swagger.js');
-    return Object.entries(spec.paths).flatMap(([path, methods]) =>
-      Object.entries(methods).map(([method, { summary, security }]) => ({
-        method: method.toUpperCase(),
-        path: path.replace(/\{(\w+)\}/g, ':$1'),
-        auth: path.startsWith('/admin') ? 'Admin' : security?.length ? 'JWT' : '–',
-        summary,
-      }))
-    );
-  } finally {
-    process.chdir(before);
-  }
+  const [{ API, API_INFO }, { describeApi }] = await Promise.all([load('server/src/api.ts'), load('server/src/core/http/openapi.ts')]);
+  return Object.entries(describeApi(API, API_INFO).paths).flatMap(([path, methods]) =>
+    Object.entries(methods).map(([method, { summary, security }]) => ({
+      method: method.toUpperCase(),
+      path: path.replace(/\{(\w+)\}/g, ':$1'),
+      auth: path.startsWith('/admin') ? 'Admin' : security?.length ? 'JWT' : '–',
+      summary,
+    }))
+  );
 }
 
 const TYPES = { ObjectId: 'ObjectId', String: 'string', Number: 'number', Boolean: 'boolean', Date: 'date' };
 const entityName = (model) => model.replace(/(?<=[a-z])(?=[A-Z])/g, '_').toUpperCase();
 
+// A list of documents with ids of their own is drawn as an entity: Goal.contributions → CONTRIBUTION. A list without ids is
+// only a field.
+const isEntity = ({ instance, schema }) => instance === 'Array' && Boolean(schema?.path('_id'));
+
 function fieldsOf(schema) {
   const fields = new Map();
-  for (const [path, { instance, options, embeddedSchemaType, schema: nested }] of Object.entries(schema.paths)) {
-    if (path === '__v' || (instance === 'Array' && nested)) continue;
+  for (const [path, type] of Object.entries(schema.paths)) {
+    if (path === '__v' || isEntity(type)) continue;
+    const { instance, options, embeddedSchemaType } = type;
     const [name, inner] = path.split('.');
     const list = instance === 'Array' && `${TYPES[embeddedSchemaType?.instance] ?? 'object'}_array`;
     fields.set(name, {
@@ -48,16 +47,17 @@ function fieldsOf(schema) {
   return [...fields.values()].sort((a, b) => (b.name === '_id') - (a.name === '_id'));
 }
 
+// A file of the server whose name starts with a capital letter is a model, and nothing else is
+const isModel = (path) => /^server\/src\/(\w+\/)+[A-Z]\w+\.ts$/.test(path);
+const byName = (a, b) => basename(a).localeCompare(basename(b));
+
 async function readModels(files) {
   const models = [];
-  for (const file of files.filter((path) => /^server\/src\/models\/[A-Z]\w+\.js$/.test(path))) {
+  for (const file of files.filter(isModel).sort(byName)) {
     const { default: model } = await load(file);
     models.push({ name: entityName(model.modelName), collection: model.collection.name, fields: fieldsOf(model.schema) });
-    // A list of documents inside another one is drawn as an entity of its own: Goal.contributions → CONTRIBUTION
-    for (const [path, { schema }] of Object.entries(model.schema.paths)) {
-      if (schema && model.schema.paths[path].instance === 'Array') {
-        models.push({ name: entityName(path.replace(/s$/, '')), embedded: true, fields: fieldsOf(schema) });
-      }
+    for (const [path, type] of Object.entries(model.schema.paths)) {
+      if (isEntity(type)) models.push({ name: entityName(path.replace(/s$/, '')), embedded: true, fields: fieldsOf(type.schema) });
     }
   }
   return models;
@@ -68,8 +68,8 @@ const readPages = () =>
 
 function readEnvironment(files, folder) {
   const names = [...readText(`${folder}/.env.example`).matchAll(/^#?\s*([A-Z][A-Z0-9_]+)=/gm)].map(([, name]) => name);
-  // e2e.js is never deployed: docs/testing.md explains its two ports
-  const code = files.filter((path) => path.startsWith(`${folder}/src/`) && /\.jsx?$/.test(path) && !/\.test\.|\/e2e\.js$/.test(path));
+  // e2e.ts is never deployed: docs/testing.md explains its two ports
+  const code = files.filter((path) => path.startsWith(`${folder}/src/`) && /\.[jt]sx?$/.test(path) && !/\.test\.|\/e2e\.ts$/.test(path));
   const used = code.flatMap((path) => [...readText(path).matchAll(/\b(?:process|import\.meta)\.env\.([A-Z][A-Z0-9_]+)/g)].map(([, name]) => name));
   // MODE, DEV and PROD are set by Vite itself
   return [...new Set([...names, ...used])].filter((name) => folder === 'server' || name.startsWith('VITE_'));
@@ -99,7 +99,7 @@ export async function readFacts() {
     scripts: { root: root.scripts, server: server.scripts, client: client.scripts },
     versions: readVersions([root, server, client]),
     testFiles: {
-      server: files.filter((path) => /^server\/tests\/.*\.test\.js$/.test(path)).length,
+      server: files.filter((path) => /^server\/(src|tests)\/.*\.test\.js$/.test(path)).length,
       client: files.filter((path) => /^client\/(src|scripts)\/.*\.test\.jsx?$/.test(path)).length,
     },
     measured: readJson('docs/measured.json'),

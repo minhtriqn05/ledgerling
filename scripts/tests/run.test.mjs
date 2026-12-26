@@ -69,7 +69,7 @@ describe('a port that is taken', () => {
     const files = join(tmpdir(), `ledgerling-e2e-${port}`);
     mkdirSync(files, { recursive: true });
     writeFileSync(join(files, 'data'), '');
-    const { status, stderr } = node(['src/e2e.js'], { cwd: inRepo('server'), env: { ...process.env, E2E_API_PORT: String(port) } });
+    const { status, stderr } = node(['src/e2e.ts'], { cwd: inRepo('server'), env: { ...process.env, E2E_API_PORT: String(port) } });
     assert.equal(status, 1);
     assert.match(stderr, /EADDRINUSE/);
     assert.equal(existsSync(join(files, 'data')), true);

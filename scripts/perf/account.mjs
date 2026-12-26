@@ -1,7 +1,7 @@
-// The account the measurements use: a year of money, with 5,000 transactions, and something on every page.
+// The account the measurements use: 5,000 transactions for every year of money, and something on every page.
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ROWS_PER_IMPORT = 500;
-const TRANSACTIONS = 5000;
+const PER_YEAR = 5000;
 
 // What stands on a page once its data is there, and nowhere else
 export const LANDMARKS = {
@@ -19,10 +19,10 @@ export const LANDMARKS = {
 
 const vietnamDay = (daysAgo) => new Date(Date.now() + 7 * 60 * 60 * 1000 - daysAgo * DAY_MS).toISOString().slice(0, 10);
 
-// Spread over a year, until yesterday. The amounts follow the position, so every run has the same account.
-function rows(categories) {
-  return Array.from({ length: TRANSACTIONS }, (_, index) => {
-    const daysAgo = 1 + Math.floor((index * 365) / TRANSACTIONS);
+// Until yesterday. The amounts follow the position, so every run has the same account.
+function rows(categories, count) {
+  return Array.from({ length: count }, (_, index) => {
+    const daysAgo = 1 + Math.floor((index * 365) / PER_YEAR);
     const income = index % 40 === 39;
     const { name } = income ? categories.income[0] : categories.expense[index % categories.expense.length];
     return {
@@ -37,7 +37,7 @@ function rows(categories) {
 }
 
 // Makes the account through the API, like the app does. Gives its token.
-export async function createAccount(apiUrl) {
+export async function createAccount(apiUrl, transactions = PER_YEAR) {
   let token = '';
   async function send(method, path, body) {
     const response = await fetch(`${apiUrl}${path}`, {
@@ -61,7 +61,7 @@ export async function createAccount(apiUrl) {
   const bank = await send('POST', '/wallets', { name: LANDMARKS['/wallets'], type: 'bank', color: '#3DB383', initialBalance: 50_000_000 });
   await send('PATCH', `/wallets/${cash._id}`, { name: cash.name, type: cash.type, color: cash.color, initialBalance: 900_000_000 });
 
-  const lines = rows(categories);
+  const lines = rows(categories, transactions);
   for (let start = 0; start < lines.length; start += ROWS_PER_IMPORT) {
     const { failed, errors } = await send('POST', '/transactions/import', { rows: lines.slice(start, start + ROWS_PER_IMPORT) });
     if (failed) throw new Error(`The import refused ${failed} rows: ${errors[0].message}`);

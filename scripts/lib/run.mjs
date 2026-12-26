@@ -76,6 +76,15 @@ export function runStep({ run, cwd, env, log, minutes }) {
   });
 }
 
+// Waits until a server that was started gives its first good answer
+export async function answers(url, seconds) {
+  for (let left = seconds; left > 0; left -= 1) {
+    if (await fetch(url).then((response) => response.ok, () => false)) return;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  throw new Error(`${url} does not answer after ${seconds} seconds`);
+}
+
 // Does a program already answer on this port of this computer?
 export const isTaken = (port) =>
   new Promise((resolve) => {
