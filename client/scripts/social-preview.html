@@ -1,0 +1,168 @@
+<!doctype html>
+<!--
+  The picture GitHub shows when the link of the repository is shared: 1280 x 640.
+  scripts/capture-og.mjs opens this page in Playwright and saves docs/assets/social-preview.png. The two screens come from
+  docs/screenshots, so take those first (npm run screenshots:docs), then run npm run og-image.
+-->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ledgerling – repository share image</title>
+    <link rel="stylesheet" href="../src/styles/tokens.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&family=Newsreader:opsz,wght@6..72,300..500&display=swap" rel="stylesheet" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      body {
+        position: relative;
+        width: 1280px;
+        height: 640px;
+        overflow: hidden;
+        font-family: var(--font-sans);
+        color: var(--color-hero-text);
+        background: var(--color-hero-base);
+      }
+
+      /* The aurora of the hero */
+      .light {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+      }
+
+      .emerald {
+        top: -240px;
+        left: -60px;
+        width: 620px;
+        height: 480px;
+        background: var(--aurora-emerald);
+        opacity: 0.5;
+      }
+
+      .ice {
+        top: -260px;
+        right: 60px;
+        width: 640px;
+        height: 500px;
+        background: var(--aurora-ice);
+        opacity: 0.46;
+      }
+
+      .warm {
+        left: 420px;
+        bottom: -240px;
+        width: 480px;
+        height: 340px;
+        background: var(--aurora-warm);
+        opacity: 0.14;
+      }
+
+      .copy {
+        position: absolute;
+        top: 64px;
+        left: 80px;
+        width: 600px;
+      }
+
+      .brand {
+        display: block;
+        height: 52px;
+      }
+
+      h1 {
+        margin: 84px 0 0;
+        font-family: var(--font-display);
+        font-size: 76px;
+        font-weight: 400;
+        line-height: 1.03;
+        letter-spacing: -0.028em;
+      }
+
+      p {
+        margin: 26px 0 0;
+        color: var(--color-hero-text-soft);
+        font-size: 23px;
+        line-height: 1.42;
+      }
+
+      ul {
+        display: flex;
+        gap: 10px;
+        margin: 32px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      li {
+        padding: 9px 15px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      /* The app on a laptop, turned a little towards the reader, and on a phone in front of it */
+      .stage {
+        position: absolute;
+        inset: 0;
+        perspective: 1700px;
+      }
+
+      .screen {
+        position: absolute;
+        display: block;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 60px 110px -30px rgba(0, 0, 0, 0.95);
+      }
+
+      .laptop {
+        top: 92px;
+        left: 796px;
+        width: 1040px;
+        border-radius: 20px;
+        transform: rotateY(-13deg) rotateX(3deg);
+        transform-origin: left center;
+      }
+
+      .phone {
+        top: 236px;
+        left: 700px;
+        width: 196px;
+        border-radius: 26px;
+      }
+    </style>
+  </head>
+  <body>
+    <span class="light emerald"></span>
+    <span class="light ice"></span>
+    <span class="light warm"></span>
+
+    <div class="stage">
+      <img class="screen laptop" src="../../docs/screenshots/dashboard-dark-1440.jpg" alt="" />
+      <img class="screen phone" src="../../docs/screenshots/budgets-dark-390.jpg" alt="" />
+    </div>
+
+    <div class="copy">
+      <img class="brand" src="../../docs/assets/logo-wordmark-dark.svg" alt="Ledgerling" />
+      <h1>Know where your money goes.</h1>
+      <p>Budgets, savings, debts and reports that sync across your devices and keep working offline.</p>
+      <ul>
+        <li>React</li>
+        <li>Express</li>
+        <li>MongoDB</li>
+        <li>PWA</li>
+        <li>8 languages</li>
+      </ul>
+    </div>
+  </body>
+</html>
