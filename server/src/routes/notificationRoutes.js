@@ -63,7 +63,9 @@ router.use(requireAuth);
  *                   items:
  *                     $ref: '#/components/schemas/Notification'
  *                 meta:
- *                   $ref: '#/components/schemas/PaginationMeta'
+ *                   allOf:
+ *                     - $ref: '#/components/schemas/PaginationMeta'
+ *                     - $ref: '#/components/schemas/UnreadMeta'
  *             example:
  *               success: true
  *               data:
@@ -76,7 +78,7 @@ router.use(requireAuth);
  *                   read: false
  *                   createdAt: "2026-10-31T03:00:00.000Z"
  *                   updatedAt: "2026-10-31T03:00:00.000Z"
- *               meta: { page: 1, limit: 5, total: 1, totalPages: 1 }
+ *               meta: { page: 1, limit: 5, total: 1, totalPages: 1, unreadNotifications: 1 }
  *       400:
  *         description: 'Invalid query: "Page must be a whole number from 1", "Limit must be a whole number from 1 to 50", "Unread must be true or false"'
  *         content:

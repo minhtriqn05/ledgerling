@@ -1,9 +1,22 @@
 import { MongoMemoryServer } from "mongodb-memory-server";
+import mongoose from "mongoose";
+
+// Asks the database to end by itself. Ended from outside with the files of every test open, it needed more than 20 seconds on a
+// busy Windows machine, and a run whose tests had all passed was red.
+async function shutDown(uri) {
+  const client = await new mongoose.mongo.MongoClient(uri).connect();
+  // The answer is a closed connection
+  await client.db("admin").command({ shutdown: 1, force: true }).catch(() => {});
+  await client.close();
+}
 
 // One MongoDB in memory for the whole run, started before the first test file and stopped after the last one.
 // tests/setup.js gives every file a database of its own on it, so the files can run at the same time.
 export default async function startDatabase(project) {
   const mongod = await MongoMemoryServer.create();
   project.provide("mongoUri", mongod.getUri());
-  return () => mongod.stop();
+  return async () => {
+    await shutDown(mongod.getUri());
+    await mongod.stop();
+  };
 }

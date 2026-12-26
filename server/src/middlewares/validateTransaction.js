@@ -145,8 +145,11 @@ function readFilters(query) {
 
 // Every filter is optional. On success the cleaned values, with their defaults, are put in req.listQuery
 // (Express 5 does not let us replace req.query).
+// totals=true: the income and the expense of the month come with the list (they belong to a month, not to a from/to range).
 export function validateListTransactions(req, res, next) {
   const listQuery = readFilters(req.query);
+  listQuery.totals = req.query.totals === "true";
+  if (listQuery.totals && (listQuery.from || listQuery.to)) throw httpError(400, "Totals are for a month, not for from/to");
   listQuery.page = readPage(req.query.page);
   listQuery.limit = readLimit(req.query.limit, DEFAULT_LIMIT, MAX_LIMIT);
 

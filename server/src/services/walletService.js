@@ -1,13 +1,10 @@
 import Wallet from "../models/Wallet.js";
 import Transaction from "../models/Transaction.js";
 import Transfer from "../models/Transfer.js";
-import Goal from "../models/Goal.js";
-import { EXPENSE, INCOME, SAVING, sumIf, toObjectId } from "../utils/aggregation.js";
-import { VND } from "../utils/currency.js";
 import { httpError } from "../utils/httpError.js";
-import { MONEY_IN_KINDS, MONEY_OUT_KINDS } from "../utils/debtKinds.js";
-import { DEFAULT_LANGUAGE } from "../utils/languages.js";
-import { DUPLICATE_KEY } from "../utils/mongoErrors.js";
+import { walletOf } from "../utils/savingLines.js";
+import { ensureDefaultWallet } from "./defaultWallet.js";
+import { openBooksOfToday } from "./recurringService.js";
 
 // Same case-insensitive comparison as the unique index on the model
 const NAME_COLLATION = { locale: "en", strength: 2 };
@@ -15,30 +12,12 @@ const NAME_COLLATION = { locale: "en", strength: 2 };
 export const WALLET_FIELDS = "name type color archived";
 const NO_TOTALS = { income: 0, expense: 0, debtIn: 0, debtOut: 0, transfersIn: 0, transfersOut: 0, saved: 0 };
 
-const DEFAULT_WALLET = { type: "cash", color: "#3DB383", isDefault: true };
-// Its name in the language of the app at sign-up (the same words as the wallet type "cash" in the client)
-const DEFAULT_WALLET_NAMES = {
-  en: "Cash", vi: "Tiền mặt", fr: "Espèces", de: "Bargeld", es: "Efectivo", "zh-CN": "现金", ja: "現金", ko: "현금",
-};
-
-// Returns the user's Cash wallet, and creates it the first time: at sign-up, in the language of the app, and on demand
-// for an account from before wallets existed. Safe to call many times at once: the unique index refuses the second one,
-// and that request then reads the wallet the first one made.
-export async function ensureDefaultWallet(userId, language = DEFAULT_LANGUAGE) {
-  const wallet = await Wallet.findOne({ userId, isDefault: true });
-  if (wallet) return wallet;
-  try {
-    return await Wallet.create({ ...DEFAULT_WALLET, name: DEFAULT_WALLET_NAMES[language] ?? DEFAULT_WALLET_NAMES[DEFAULT_LANGUAGE], userId });
-  } catch (err) {
-    if (err.code !== DUPLICATE_KEY) throw err;
-    return Wallet.findOne({ userId, isDefault: true });
-  }
-}
+const walletNotFound = () => httpError(404, "Wallet not found", "WALLET_NOT_FOUND");
 
 // Filtering by userId as well means another user's wallet looks like it does not exist (404)
 export async function findOwnedWallet(userId, id) {
   const wallet = await Wallet.findOne({ _id: id, userId });
-  if (!wallet) throw httpError(404, "Wallet not found", "WALLET_NOT_FOUND");
+  if (!wallet) throw walletNotFound();
   return wallet;
 }
 
@@ -51,52 +30,29 @@ export async function findUsableWallet(userId, id) {
 
 // The totals of every wallet of the user, as a Map from wallet id to
 // { income, expense, debtIn, debtOut, transfersIn, transfersOut, saved }.
-// - expense leaves out the savings lines: money set aside for a goal is still in the wallet. A wallet holds VND, so only
-//   transactions in VND count.
+// - expense leaves out the savings lines: money set aside for a goal is still in the wallet.
 // - saved is the money of the wallet set aside for savings goals: the contributions of the goals from this wallet
-//   (a deposit is positive, a withdrawal negative). A contribution made before savings came from wallets has none and
-//   counts in the default wallet, like a transaction saved before wallets existed ($ifNull).
+//   (a deposit is positive, a withdrawal negative).
 // - debtIn / debtOut: money borrowed or collected comes in, money lent or paid back goes out (utils/debtKinds.js).
-// Nothing is written.
-async function loadTotals(userId, defaultWalletId) {
-  const owner = toObjectId(userId);
-  const sumBy = (field) => [{ $match: { userId: owner } }, { $group: { _id: field, total: { $sum: "$amount" } } }];
-
-  const [transactions, transfersOut, transfersIn, savings] = await Promise.all([
-    Transaction.aggregate([
-      { $match: { userId: owner, currency: VND } },
-      {
-        $group: {
-          _id: { $ifNull: ["$walletId", defaultWalletId] },
-          income: INCOME,
-          expense: EXPENSE,
-          savingLines: SAVING,
-          debtIn: sumIf({ $in: ["$debtKind", MONEY_IN_KINDS] }),
-          debtOut: sumIf({ $in: ["$debtKind", MONEY_OUT_KINDS] }),
-        },
-      },
-    ]),
-    Transfer.aggregate(sumBy("$fromWalletId")),
-    Transfer.aggregate(sumBy("$toWalletId")),
-    Goal.aggregate([
-      { $match: { userId: owner } },
-      { $unwind: "$contributions" },
-      { $group: { _id: { $ifNull: ["$contributions.walletId", defaultWalletId] }, total: { $sum: "$contributions.amount" } } },
-    ]),
+// What has no wallet, because it is older than the wallets, counts in the default one.
+async function loadTotals(books) {
+  const [{ _id: defaultWalletId }, rows, transfers, goals] = await Promise.all([
+    books.defaultWallet(),
+    books.walletRows(),
+    books.transferRows(),
+    books.goals(),
   ]);
-
   const totals = new Map();
-  const totalsOf = (id) => {
-    const key = String(id);
-    if (!totals.has(key)) totals.set(key, { ...NO_TOTALS });
-    return totals.get(key);
-  };
-  for (const { _id, savingLines, ...row } of transactions) {
-    Object.assign(totalsOf(_id), row, { expense: row.expense - savingLines });
+  // Added, not set: the transactions without a wallet and those of the default wallet are two rows of the same wallet
+  function add(walletId, amounts) {
+    const key = String(walletId ?? defaultWalletId);
+    const sums = totals.get(key) ?? { ...NO_TOTALS };
+    for (const [name, amount] of Object.entries(amounts)) sums[name] += amount;
+    totals.set(key, sums);
   }
-  for (const row of transfersOut) totalsOf(row._id).transfersOut = row.total;
-  for (const row of transfersIn) totalsOf(row._id).transfersIn = row.total;
-  for (const row of savings) totalsOf(row._id).saved = row.total;
+  for (const { _id, savingLines, expense, ...row } of rows) add(_id, { ...row, expense: expense - savingLines });
+  for (const { _id, total } of transfers) add(_id.walletId, { [_id.side]: total });
+  for (const entry of goals.flatMap((goal) => goal.contributions)) add(walletOf(entry, defaultWalletId), { saved: entry.amount });
   return totals;
 }
 
@@ -121,25 +77,22 @@ function withBalance(wallet, totals) {
   };
 }
 
-// Wallets in use first, the default wallet at the top, then oldest first
-export async function listWallets(userId) {
-  const defaultWallet = await ensureDefaultWallet(userId);
-  const [wallets, totals] = await Promise.all([
-    Wallet.find({ userId }).sort({ archived: 1, isDefault: -1, createdAt: 1, _id: 1 }),
-    loadTotals(userId, defaultWallet._id),
-  ]);
+// Wallets in use first, the default wallet at the top, then oldest first (books.js)
+export async function listWallets(userId, openedBooks) {
+  const books = openedBooks ?? (await openBooksOfToday(userId));
+  const [wallets, totals] = await Promise.all([books.wallets(), loadTotals(books)]);
   return wallets.map((wallet) => withBalance(wallet, totals));
 }
 
 export async function getWallet(userId, id) {
-  const wallet = await findOwnedWallet(userId, id);
-  const defaultWallet = await ensureDefaultWallet(userId);
-  return withBalance(wallet, await loadTotals(userId, defaultWallet._id));
+  const wallet = (await listWallets(userId)).find(({ _id }) => _id.equals(id));
+  if (!wallet) throw walletNotFound();
+  return wallet;
 }
 
 // The three numbers of all the wallets together (an archived wallet still holds its money), for the dashboard
-export async function walletTotals(userId) {
-  const wallets = await listWallets(userId);
+export async function walletTotals(userId, books) {
+  const wallets = await listWallets(userId, books);
   const sum = (field) => wallets.reduce((total, wallet) => total + wallet[field], 0);
   return { balance: sum("balance"), saved: sum("saved"), available: sum("available") };
 }

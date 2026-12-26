@@ -1,11 +1,14 @@
 import Debt from "../models/Debt.js";
 import Transaction from "../models/Transaction.js";
+import { cardsOf, withCards } from "../utils/cards.js";
 import { VND } from "../utils/currency.js";
 import { httpError } from "../utils/httpError.js";
 import { dayNoon, vietnamDay } from "../utils/month.js";
 import { OPENING_KINDS, PAYMENT_KINDS, PAYMENT_KIND_OF } from "../utils/debtKinds.js";
+import { OLDEST_FIRST, openBooks } from "./books.js";
 import { categoryNotAllowed, findOwnedCategory, findSystemCategory, getCategory } from "./categoryService.js";
-import { WALLET_FIELDS, ensureDefaultWallet, findUsableWallet } from "./walletService.js";
+import { ensureDefaultWallet } from "./defaultWallet.js";
+import { WALLET_FIELDS, findUsableWallet } from "./walletService.js";
 
 // Debts ("Vay nợ"): money borrowed from someone (borrow, Đi vay) or lent to someone (lend, Cho vay).
 // A debt is opened by one transaction of its kind (POST /debts) and paid back by payments (POST /transactions with a
@@ -42,19 +45,7 @@ async function findDebtCategory(userId, categoryId, debtKind) {
   return category;
 }
 
-// The transactions of some debts, oldest first, as a Map: debt id -> list. `except` leaves one transaction out
-// (the payment that is being edited, so its old amount does not count).
-async function transactionsOf(userId, debtIds, except) {
-  const filter = { userId, debtId: { $in: debtIds } };
-  if (except) filter._id = { $ne: except };
-  const transactions = await Transaction.find(filter)
-    .sort({ date: 1, createdAt: 1, _id: 1 })
-    .populate("walletId", WALLET_FIELDS)
-    .populate("categoryId", CATEGORY_FIELDS);
-  const byDebt = new Map(debtIds.map((id) => [String(id), []]));
-  for (const transaction of transactions) byDebt.get(String(transaction.debtId)).push(transaction);
-  return byDebt;
-}
+const transactionsOf = (userId, debtId) => Transaction.find({ userId, debtId }).sort(OLDEST_FIRST);
 
 // The numbers of one debt, from its transactions
 function amountsFrom(transactions) {
@@ -65,15 +56,22 @@ function amountsFrom(transactions) {
   return { opening, payments, principal, paid, remaining: principal - paid };
 }
 
+// `except`: the id of the payment that is being edited, so its old amount does not count
 async function amountsOf(userId, debtId, except) {
-  const byDebt = await transactionsOf(userId, [debtId], except);
-  return amountsFrom(byDebt.get(String(debtId)));
+  const transactions = await transactionsOf(userId, debtId);
+  return amountsFrom(transactions.filter(({ _id }) => !_id.equals(except)));
+}
+
+// The category and the wallet of a debt, and of its transactions, as the API shows them
+async function loadCards(books) {
+  const [categories, wallets] = await Promise.all([books.categories(), books.wallets()]);
+  return { category: cardsOf(categories, CATEGORY_FIELDS), wallet: cardsOf(wallets, WALLET_FIELDS) };
 }
 
 // The debt as the API returns it. date, wallet, note and category are those of its opening transaction.
-function withAmounts(debt, transactions) {
+function withAmounts(debt, transactions, cards) {
   const { opening, payments, principal, paid, remaining } = amountsFrom(transactions);
-  return {
+  const json = {
     ...debt.toJSON(),
     principal,
     paid,
@@ -87,6 +85,7 @@ function withAmounts(debt, transactions) {
     payments: payments.length,
     lastPaymentDate: payments.at(-1)?.date ?? null,
   };
+  return withCards(json, cards);
 }
 
 // Open debts first: the nearest due date first (no due date after them), then the newest. Settled debts last, the most
@@ -102,27 +101,29 @@ function sortDebts(debts) {
 }
 
 // query: { status, kind }, both optional (checked by validateListDebts)
-export async function listDebts(userId, { status, kind } = {}) {
-  const filter = { userId };
-  if (kind) filter.kind = kind;
-  const debts = await Debt.find(filter);
-  const byDebt = await transactionsOf(userId, debts.map((debt) => debt._id));
-  const list = debts.map((debt) => withAmounts(debt, byDebt.get(String(debt._id))));
-  return sortDebts(status ? list.filter((debt) => debt.status === status) : list);
+export async function listDebts(userId, { status, kind } = {}, books = openBooks(userId)) {
+  const [debts, transactions, cards] = await Promise.all([books.debts(), books.debtTransactions(), loadCards(books)]);
+  const byDebt = Map.groupBy(transactions, ({ debtId }) => String(debtId));
+  const list = debts.map((debt) => withAmounts(debt, byDebt.get(String(debt._id)) ?? [], cards));
+  return sortDebts(list.filter((debt) => (!kind || debt.kind === kind) && (!status || debt.status === status)));
 }
 
 // What is still to pay back on the debts the user borrowed (payable) and to collect on the ones the user lent (receivable)
-export async function debtTotals(userId) {
-  const open = await listDebts(userId, { status: "open" });
+export async function debtTotals(userId, books) {
+  const open = await listDebts(userId, { status: "open" }, books);
   const sum = (kind) => open.filter((debt) => debt.kind === kind).reduce((total, debt) => total + debt.remaining, 0);
   return { payable: sum("borrow"), receivable: sum("lend") };
 }
 
 // The debt with its history: every transaction of it, newest first
 export async function getDebt(userId, id) {
-  const debt = await findOwned(userId, id);
-  const transactions = (await transactionsOf(userId, [debt._id])).get(String(debt._id));
-  return { ...withAmounts(debt, transactions), history: [...transactions].reverse() };
+  const [debt, transactions, cards] = await Promise.all([
+    findOwned(userId, id),
+    transactionsOf(userId, id),
+    loadCards(openBooks(userId)),
+  ]);
+  const history = transactions.map((transaction) => withCards(transaction.toJSON(), cards)).reverse();
+  return { ...withAmounts(debt, transactions, cards), history };
 }
 
 // Opens a debt: the Debt and its first transaction (money in for borrow, out for lend). The category is the system one of
@@ -177,7 +178,7 @@ export async function updateDebt(userId, id, changes) {
 
   const openingChanges = {};
   if (changes.amount !== undefined) openingChanges.amount = changes.amount;
-  if (changes.walletId !== undefined && changes.walletId !== String(opening.walletId?._id)) {
+  if (changes.walletId !== undefined && changes.walletId !== String(opening.walletId)) {
     openingChanges.walletId = (await findUsableWallet(userId, changes.walletId))._id;
   }
   if (changes.categoryId !== undefined) openingChanges.categoryId = (await findDebtCategory(userId, changes.categoryId, debt.kind))._id;
@@ -279,11 +280,9 @@ export async function debtsClosedBy(userId, transactions) {
   if (openings.length === 0) return [];
   const leaving = new Set(transactions.map((transaction) => String(transaction._id)));
   const debtIds = openings.map(debtIdOf);
-  const byDebt = await transactionsOf(userId, debtIds);
-  for (const list of byDebt.values()) {
-    if (list.some((transaction) => !leaving.has(String(transaction._id)))) {
-      throw httpError(409, "Delete the payments of this debt first, or delete the whole debt in Debts", "DEBT_HAS_PAYMENTS");
-    }
+  const all = await Transaction.find({ userId, debtId: { $in: debtIds } }).select("_id").lean();
+  if (all.some(({ _id }) => !leaving.has(String(_id)))) {
+    throw httpError(409, "Delete the payments of this debt first, or delete the whole debt in Debts", "DEBT_HAS_PAYMENTS");
   }
   return debtIds;
 }

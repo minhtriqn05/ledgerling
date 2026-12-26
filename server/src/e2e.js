@@ -3,6 +3,7 @@
 // so end-to-end tests can never touch the real database.
 import { once } from "node:events";
 import { mkdirSync, rmSync } from "node:fs";
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -33,7 +34,10 @@ const dbPath = join(tmpdir(), `ledgerling-e2e-${PORT}`);
 rmSync(dbPath, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
 mkdirSync(dbPath);
 const mongod = await MongoMemoryServer.create({ instance: { dbPath } });
-await mongoose.connect(mongod.getUri());
+await mongoose.connect(mongod.getUri(), { monitorCommands: true });
+// How many commands the database has got so far. `npm run perf` reads it before and after a page opens.
+let commands = 0;
+mongoose.connection.getClient().on("commandStarted", () => (commands += 1));
 
 // The one admin of the test database, for e2e/admin.spec.js. It exists only here: no route can create an admin.
 const { default: User } = await import("./models/User.js");
@@ -55,10 +59,8 @@ await seedDemo({ password: "demo-e2e-secret" });
 const { default: app } = await import("./app.js");
 const { attachSocket } = await import("./services/realtimeService.js");
 
-const server = app.listen(PORT, (error) => {
-  if (error) throw error;
-  console.info(`E2E API running on http://localhost:${PORT} (in-memory database)`);
-});
+const server = createHttpServer((req, res) => (req.url === "/e2e/commands" ? res.end(String(commands)) : app(req, res)));
+server.listen(PORT, () => console.info(`E2E API running on http://localhost:${PORT} (in-memory database)`));
 attachSocket(server);
 
 // Playwright stops this process when the tests end; close the database with it

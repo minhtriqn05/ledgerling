@@ -16,9 +16,11 @@ router.use(requireAuth);
  *       First creates the transactions of my recurring rules that are due up to today (see the Recurring tag).
  *       The rules, in English sentences:
  *       - `category-up` (warning) / `category-down` (success): the category whose spending changed the most in money from
- *         last month, when it changed by 20% or more (last month must be above 0).
- *       - `budget-forecast` (warning, current month only, VND only): at the pace of spending so far
- *         (spent / days passed * days in the month) a budget will be passed. At most 2 budgets.
+ *         the same days of last month, when it changed by 20% or more (those days must be above 0).
+ *       - `budget-forecast` (warning, current month only, VND only): at the pace of spending so far a budget will be
+ *         passed. What recurring rules paid and the largest other expense count once, like a rent; only the rest goes on
+ *         (rest / days passed * days in the month). It needs expenses on 3 days or more. The amount is rounded up to
+ *         10,000 (from 10,000,000 on to 100,000). A budget that is used up already is always there. At most 2 budgets.
  *       - `no-spend-days`: finished days without an expense (success from 5 days, otherwise info).
  *       - `savings-rate`: (income - spent) / income, where money set aside for savings goals is not spent. 20% or more is
  *         success, 0-19% info, below 0 or no income warning.
@@ -75,7 +77,7 @@ router.use(requireAuth);
  *                             enum: [category-up, category-down, budget-forecast, no-spend-days, savings-rate, largest-expense]
  *                             example: savings-rate
  *                           severity: { type: string, enum: [info, warning, success], example: success }
- *                           message: { type: string, example: "Great! In October 2026, 94% of your income was not spent." }
+ *                           message: { type: string, example: "Great! In October 2026 you kept 94% of your income, savings included." }
  *                           code:
  *                             type: string
  *                             enum: [CATEGORY_UP, CATEGORY_DOWN, BUDGET_OVER, BUDGET_FORECAST, NO_SPEND_NONE, NO_SPEND_DAYS, SAVINGS_NO_INCOME, SAVINGS_NEGATIVE, SAVINGS_GOOD, SAVINGS_LOW, LARGEST_EXPENSE]

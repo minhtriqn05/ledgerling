@@ -4,15 +4,21 @@ import User from "../models/User.js";
 import { httpError, invalidToken } from "../utils/httpError.js";
 import { isDemoEmail } from "../utils/demo.js";
 import { DEFAULT_LANGUAGE, headerLanguage } from "../utils/languages.js";
+import { accounts } from "../utils/memory.js";
 import { DATA_VERSION, upgradeAccount } from "../services/upgradeService.js";
+
+// What the checks below need to know of an account. It is remembered for a minute, because every request asks for it;
+// models/User.js forgets it as soon as the account changes.
+const findAccount = (id) =>
+  accounts.get(id, () => User.findById(id).select("tokenVersion role status email dataVersion preferences.language").lean());
 
 // Checks a token and returns who it belongs to: { id, role, isDemo, language, dataVersion }. Throws a 401 error when it
 // is not valid. The signature is checked with JWT_SECRET, then the user is read from the database to compare the token
 // version ("tv" in the token vs User.tokenVersion). Changing the password or "log out of all devices" raises the version,
 // so every older token stops working at once. A deleted user is refused the same way.
 // A disabled account is refused too (disabling also raises the version, this is the safety net).
-// The id comes from the token (never from the request body) and the role is read from the database,
-// so making someone an admin (or not) applies at once. language is the one saved on the account, or null.
+// The id comes from the token (never from the request body) and the role from the database: a role that scripts/make-admin.js
+// has changed applies after the next login, or within a minute. language is the one saved on the account, or null.
 // Used by requireAuth below and by the socket handshake (services/realtimeService.js).
 export async function authenticateToken(token) {
   let payload;
@@ -23,19 +29,19 @@ export async function authenticateToken(token) {
     throw invalidToken();
   }
 
-  const user = mongoose.isValidObjectId(payload.sub)
-    ? await User.findById(payload.sub).select("tokenVersion role status email dataVersion preferences.language").lean()
-    : null;
+  const user = mongoose.isValidObjectId(payload.sub) ? await findAccount(payload.sub) : null;
   // A token made before tokenVersion existed has no "tv"; it counts as version 0
   if (!user || user.status === "disabled" || (payload.tv ?? 0) !== (user.tokenVersion ?? 0)) {
     throw invalidToken();
   }
 
+  const isDemo = isDemoEmail(user.email);
   return {
     id: payload.sub,
     role: user.role ?? "user",
-    isDemo: isDemoEmail(user.email),
-    language: user.preferences?.language ?? null,
+    isDemo,
+    // The demo account belongs to all its visitors at once: each has the language of their own device
+    language: isDemo ? null : (user.preferences?.language ?? null),
     dataVersion: user.dataVersion ?? 0,
   };
 }

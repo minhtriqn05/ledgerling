@@ -6,7 +6,8 @@ import { api, auth, findCategory, registerUser } from "./helpers.js";
 // Roles, the Admin API and disabled accounts.
 
 // No API route can create an admin (that is the point), so the tests change the role in the database,
-// like `npm run make-admin` does. The token stays valid: the role is read from the database on every request.
+// like `npm run make-admin` does. The token stays valid: it does not hold the role. (make-admin is a process of its own, so
+// a running server learns of the new role within a minute, or at the next login.)
 async function registerAdmin(overrides) {
   const admin = await registerUser(overrides);
   await User.updateOne({ _id: admin.user._id }, { role: "admin" });

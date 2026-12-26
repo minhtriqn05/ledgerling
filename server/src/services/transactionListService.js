@@ -1,10 +1,12 @@
 import Transaction from "../models/Transaction.js";
+import { cardsOf, withCards } from "../utils/cards.js";
 import { buildCsv } from "../utils/csv.js";
 import { currentMonth, dayStart, formatVietnamDateTime, monthRange, nextDayStart } from "../utils/month.js";
 import { findPage } from "../utils/paging.js";
 import { escapeRegex } from "../utils/regex.js";
 import { findOwnedCategory } from "./categoryService.js";
 import { processDueRules } from "./recurringService.js";
+import { getMonthTotals } from "./statsService.js";
 import { RELATIONS, withDefaultWallet } from "./transactionService.js";
 import { findOwnedWallet } from "./walletService.js";
 
@@ -47,12 +49,36 @@ async function buildFilter(userId, { type, categoryId, walletId, q, tag, ...rang
   return filter;
 }
 
-// The recurring transactions that are due are created first, so they are in the list
-export async function listTransactions(userId, query) {
+// The recurring transactions that are due are created first, so they are in the list. meta.totals: the income and the
+// expense of the whole month, whatever the other filters are, only when the query asks for them.
+export async function listTransactions(userId, { totals, ...query }) {
   await processDueRules(userId);
   const filter = await buildFilter(userId, query);
-  const { items, meta } = await findPage(Transaction.find(filter).sort(SORTS[query.sort]).populate(RELATIONS), query);
-  return { items: await withDefaultWallet(userId, items), meta };
+  const [{ items, meta }, monthTotals] = await Promise.all([
+    findPage(Transaction.find(filter).sort(SORTS[query.sort]).populate(RELATIONS), query),
+    totals && getMonthTotals(userId, query),
+  ]);
+  return { items: await withDefaultWallet(userId, items), meta: monthTotals ? { ...meta, totals: monthTotals } : meta };
+}
+
+// The dashboard shows this many of the newest transactions of its month
+const NEWEST = 5;
+
+// The first lines of the list of a month. The names of their categories, wallets, debts and goals come out of the books of
+// the dashboard, which are open anyway, instead of a question for each.
+export async function newestTransactions(userId, month, books) {
+  const [transactions, categoryId, walletId, debtId, goalId, defaultWallet] = await Promise.all([
+    Transaction.find({ userId, date: dateFilter({ month }) }).sort(SORTS["-date"]).limit(NEWEST),
+    books.categories(),
+    books.wallets(),
+    books.debts(),
+    books.goals(),
+    books.defaultWallet(),
+  ]);
+  const lists = { categoryId, walletId, debtId, goalId };
+  const cards = Object.fromEntries(RELATIONS.map(({ path, select }) => [path.replace(/Id$/, ""), cardsOf(lists[path], select)]));
+  // A transaction saved before wallets existed names none: it is in the default wallet
+  return transactions.map((transaction) => withCards({ wallet: defaultWallet._id, ...transaction.toJSON() }, cards));
 }
 
 // A file bigger than this is cut off (the newest / first rows of the chosen sort are kept)

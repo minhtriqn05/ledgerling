@@ -17,13 +17,16 @@ Socket.IO runs on the same server and port as the API (`http://localhost:4000`, 
 
 | Event (server to client) | Payload | When |
 | --- | --- | --- |
-| `data:changed` | `{ resource }` | After any write that succeeded. `resource`: `transactions`, `categories`, `budgets`, `recurring`, `goals`, `templates`, `wallets` (a wallet or a transfer), `debts` or `notifications`. A write to `/goals` also sends `transactions` (its savings line), a write to `/debts` sends `debts` and `transactions`. Also when a recurring rule created transactions during a read (`transactions` and `recurring`), and when a notification was created (`notifications`). |
+| `data:changed` | `{ resource }` | After any write that succeeded. `resource`: `transactions`, `categories`, `budgets`, `recurring`, `goals`, `templates`, `wallets` (a wallet or a transfer), `debts` or `notifications`. A write to `/goals` also sends `transactions` (its savings line), a write to `/debts` sends `debts` and `transactions`. Also when a recurring rule created transactions during a read (`transactions` and `recurring`), and when a notification was created (`notifications`). A socket that has just connected hears again what changed in the last 10 seconds, because the app asks for its first numbers before it connects. |
 | `notification:new` | `{ id, type }` | A new notification was created. |
 
 The events hold no user data: a client that hears one asks the normal API again.
 
-A write may send the header `X-Socket-Id: <socket id>`: that socket does not get the `data:changed` of this write, because
-the device that made the change already updated itself.
+With more than five devices of one account (a class that tries the demo), `data:changed` is collected and sent to all of them
+together, after one second per device. So a change of one visitor never makes all the others ask at the same moment.
+
+A write may send the header `X-Socket-Id: <socket id>`: that socket does not get the `data:changed` of this write. The device
+that made the change reads the same names in the answer instead: `X-Changed: goals,transactions`.
 
 **The server closes every socket of a user** after log out of all devices, a password change, disabling the account (admin)
 or deleting the account. A device with an old token is then refused with `TOKEN_INVALID`, and the client logs out.
@@ -46,15 +49,15 @@ or deleting the account. A device with an old token is then refused with `TOKEN_
 - **Limits** (per IP address of the visitor, counted in the memory of the server, so they start again after a restart;
   on Render the address is the `CF-Connecting-IP` header that Cloudflare writes, which a visitor cannot send himself;
   without it, the third address from the right of `X-Forwarded-For`, `trust proxy` = 3; IPv6 counts per /56 block):
-  300 requests per 15 minutes to `/api` (`/api/health` is free) and 20 requests per 15 minutes to
-  `POST /auth/login`, `POST /auth/register` + `POST /auth/demo` (each has its own counter). More gets 429 `RATE_LIMITED`. A JSON body can be at most 100 kB
-  (300 kB for `POST /transactions/import`, 200 kB for `PATCH /users/me/avatar`); a bigger one gets 413 `PAYLOAD_TOO_LARGE`.
+  in 15 minutes 3,000 requests to `/api` (`/api/health` is free), 20 refused `POST /auth/login` (one that succeeds does not
+  count), 60 `POST /auth/register` and 200 `POST /auth/demo`. Everybody on one Wi-Fi has the same address, so a whole class
+  has room. More gets 429 `RATE_LIMITED`. A JSON body can be at most 100 kB (300 kB for `POST /transactions/import`, 200 kB for `PATCH /users/me/avatar`); a bigger one gets 413 `PAYLOAD_TOO_LARGE`.
 - **Input safety**: a body key that starts with `$` or contains `.`, or a query key that starts with `$` or contains `[`
   (for example `?month[$ne]=x`), gets 400 `INVALID_INPUT`. Besides that, every route turns each field into the type it
   expects (string, number, ObjectId) before it reaches the database; a query value sent twice (`?month=a&month=b`) is refused.
 - **Security headers** (helmet) are on every answer, and answers are gzip-compressed when the client accepts it.
-- **Updates** use PATCH: send only the fields you want to change (at least one). The exception is
-  `PUT /recurring/:id`, which replaces the whole rule.
+- **Updates** use PATCH: send only the fields you want to change (at least one). The exceptions are `PUT /recurring/:id` and
+  `PUT /goals/:id`, which replace the whole rule or goal.
 
 ### Status codes
 
@@ -103,7 +106,7 @@ The tables below list the `message` of each endpoint; the matching code is in th
 |-------|------|
 | `name` (user) | string, trimmed, 1–50 chars |
 | `email` | valid email, at most 254 characters, stored lowercase, unique |
-| `password` (register) | string, 6–72 chars (72 = bcrypt limit) |
+| `password` (register) | string, 8–72 chars (72 = bcrypt limit) |
 | `newPassword` (change password) | string, 8–72 chars, different from `currentPassword` |
 | `name` (category) | string, trimmed, 1–30 chars, unique per user + type (case-insensitive) |
 | `type` (category) | `"income"`, `"expense"` or `"debt"` (the hidden `"saving"` category is made by the app only) |
@@ -149,7 +152,7 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | 7 | GET | `/api/categories/:id` | Yes | Get one category |
 | 8 | PATCH | `/api/categories/:id` | Yes | Update name / color |
 | 9 | DELETE | `/api/categories/:id` | Yes | Delete (409 if it has transactions or recurring rules) |
-| 10 | GET | `/api/transactions` | Yes | List my transactions, paginated (`?month=&from=&to=&type=&categoryId=&walletId=&tag=&q=&sort=&page=&limit=`) |
+| 10 | GET | `/api/transactions` | Yes | List my transactions, paginated (`?month=&from=&to=&type=&categoryId=&walletId=&tag=&q=&sort=&page=&limit=&totals=`) |
 | 11 | POST | `/api/transactions` | Yes | Create a transaction |
 | 12 | GET | `/api/transactions/:id` | Yes | Get one transaction |
 | 13 | PATCH | `/api/transactions/:id` | Yes | Update a transaction |
@@ -175,7 +178,7 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | 33 | DELETE | `/api/goals/:id` | Yes | Delete a goal and its history |
 | 34 | POST | `/api/goals/:id/contributions` | Yes | Add money (amount > 0) or withdraw money (amount < 0) |
 | 35 | DELETE | `/api/goals/:id/contributions/:contributionId` | Yes | Delete a contribution entered by mistake |
-| 36 | GET | `/api/reports/monthly` | Yes | One month with last month's comparison, top categories, daily expense, top tags (`?month=&currency=`) |
+| 36 | GET | `/api/reports/monthly` | Yes | One month compared with the same days of the month before, top categories, daily expense, top tags (`?month=&currency=`) |
 | 37 | GET | `/api/reports/yearly` | Yes | Income and expense of the 12 months of a year (`?year=&currency=`) |
 | 38 | GET | `/api/insights` | Yes | Up to 6 rule-based tips about a month (`?month=&currency=`) |
 | 39 | GET | `/api/templates` | Yes | List my transaction templates |
@@ -216,6 +219,8 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | 75 | PATCH | `/api/debts/:id` | Yes | Change a debt (who, how much, wallet, day, due date, note) |
 | 76 | DELETE | `/api/debts/:id` | Yes | Delete a debt and every transaction of it |
 | 77 | GET | `/api/stats/daily` | Yes | The expense of every day of a month, spent and set aside (`?month=&currency=`) |
+| 78 | GET | `/api/dashboard` | Yes | Everything the Dashboard shows of a month (`?month=`) |
+| 79 | GET | `/api/lookups` | Yes | Several of my lists that fill the choices of a form (`?lists=categories,wallets,templates,tags`) |
 
 Every protected route (Auth = Yes) can also return **401** (`"Not authorized, token missing"` /
 `"Not authorized, invalid token"`) and every route can return **500** (`"Internal server error"`).
@@ -284,16 +289,18 @@ Auth: no.
       "createdAt": "2026-10-27T03:00:00.000Z",
       "updatedAt": "2026-10-27T03:00:00.000Z"
     }
-  }
+  },
+  "meta": { "unreadNotifications": 0, "hasTransactions": false }
 }
 ```
-`passwordHash` is never returned.
+`passwordHash` is never returned. `meta` is what the app shows before anything else is loaded: the number on the bell, and
+whether the Dashboard opens with its charts or with the first steps of an account without a single transaction.
 
 **Errors**
 
 | Code | message |
 |------|---------|
-| 400 | `"Name is required"`, `"Name must be at most 50 characters"`, `"Email is invalid"`, `"Password must be at least 6 characters"`, `"Password must be at most 72 characters"` |
+| 400 | `"Name is required"`, `"Name must be at most 50 characters"`, `"Email is invalid"`, `"Password must be at least 8 characters"`, `"Password must be at most 72 characters"` |
 | 409 | `"Email is already registered"` |
 
 A new account also gets its Cash wallet and 19 default categories: 9 for expenses (Food, Clothing, Weddings & funerals,
@@ -309,7 +316,7 @@ Auth: no.
 { "email": "tri@example.com", "password": "secret123" }
 ```
 
-**200** – same `data` shape as register (`token` + `user`).
+**200** – same shape as register, for example with `"meta": { "unreadNotifications": 2, "hasTransactions": true }`.
 
 **Errors**
 
@@ -321,9 +328,9 @@ Auth: no.
 
 ### 60. POST /api/auth/demo
 Auth: no. No body. Signs in to the shared demo account (`demo@example.com`) without a password: this is the "Try the demo" button of the
-landing page. The account is made by `cd server && npm run seed` (see below). It shares the rate limit of login and register.
+landing page. The account is made by `cd server && npm run seed` (see below). 200 requests per 15 minutes and address.
 
-**200** – same shape as login: `data` is `{ "token": "...", "user": { ..., "isDemo": true } }`.
+**200** – same shape as login: `data` is `{ "token": "...", "user": { ..., "isDemo": true } }`, with `meta`.
 
 **Errors**
 
@@ -336,6 +343,8 @@ The demo account is full of sample data (22 categories with icons, 25-40 transac
 counted back from the day of the seed and never in the future; budgets of the current month with Food over 100% and two over 80%;
 four recurring rules (Salary, Rent and Spotify monthly, tutoring weekly) that make their own transactions; three savings goals at
 different stages, three debts (one of them settled), three wallets with transfers, three templates, tags and a few notifications).
+Its visitors share it, so each keeps the theme and the language of their own device: `PATCH /users/me/preferences` (51) does
+not save these two for it, and the server writes in the language of `X-Language`.
 Everything else works as for any user, except three actions
 that would lock out the next visitor or destroy the account. They answer **403** `"Not available in the demo account"` (`DEMO_READ_ONLY`):
 `PATCH /users/me/password` (53), `POST /auth/logout-all` (54), `DELETE /users/me` (56), and `PATCH` / `DELETE /users/me/avatar` (61, 62): the demo account keeps one fixed avatar (`panda`).
@@ -366,9 +375,11 @@ Auth: yes. No body.
     },
     "createdAt": "2026-10-27T03:00:00.000Z",
     "updatedAt": "2026-10-27T03:00:00.000Z"
-  }
+  },
+  "meta": { "unreadNotifications": 2 }
 }
 ```
+`meta.unreadNotifications` is the number on the bell, the same as endpoint 47, so the app does not have to ask for it.
 
 **Errors**: 401 also if the user in the token no longer exists or the account is disabled.
 
@@ -385,6 +396,9 @@ The token holds `sub` (user id) and `tv` (token version). On every protected req
 reads the user and compares `tv` with `User.tokenVersion`. A different version, or a user that no longer exists, is a
 **401** `TOKEN_INVALID`. Changing the password and `logout-all` raise the version by 1, so every older token is refused at once.
 A token made before this field existed has no `tv` and counts as version 0.
+
+The server remembers who a token belongs to for at most 60 seconds, so a page that sends several requests reads the user once.
+Every change of the account empties that memory (hooks in `server/src/models/User.js`), so all of the above still works at once.
 
 ---
 
@@ -550,6 +564,7 @@ Auth: yes.
 | `sort` | `-amount` | `date`, `-date` (default), `amount`, `-amount` (`-` = descending) |
 | `page` | `2` | whole number ≥ 1, default `1` |
 | `limit` | `20` | whole number 1–100, default `20` |
+| `totals` | `true` | adds `meta.totals`, the numbers of the whole month whatever the other filters are; not with `from` / `to` (400) |
 
 - `month` cannot be sent together with `from` / `to` (400). `from` alone has no end, `to` alone has no start.
 - All the filters are combined (AND).
@@ -566,9 +581,11 @@ Auth: yes.
   "meta": { "page": 1, "limit": 20, "total": 47, "totalPages": 3 }
 }
 ```
+With `totals=true`, `meta` also has `"totals": { "month": "2026-10", "totalIncome": 21500000, "totalExpense": 13600000,
+"actualExpense": 11600000, "savingExpense": 2000000, "balance": 7900000 }`: the same numbers as endpoint 15.
 
 **Errors** (400)
-- `"Use either month or from/to, not both"`, `"Month must be in YYYY-MM format"`
+- `"Use either month or from/to, not both"`, `"Month must be in YYYY-MM format"`, `"Totals are for a month, not for from/to"`
 - `"From must be a date in YYYY-MM-DD format"`, `"To must be a date in YYYY-MM-DD format"` (also for days that do not exist like `2026-02-30`), `"From must be before or equal to to"`
 - `"Type must be income, expense or debt"`, `"Category id is invalid"`
 - `"Each tag must be 1-20 letters, digits or hyphens"` (bad `tag`, e.g. `work!` or an empty `?tag=`)
@@ -816,6 +833,37 @@ errors as endpoint 15. The transactions of one day: `GET /transactions?from=2026
 { "success": true, "data": { "month": "2026-12", "currency": "VND", "days": [ { "date": "2026-12-01", "actual": 0, "saving": 0 }, { "date": "2026-12-02", "actual": 200000, "saving": 2000000 } ] } }
 ```
 
+### 78. GET /api/dashboard
+Auth: yes. Everything the Dashboard shows of a month, with one request. `?month=` as in endpoint 15; all numbers are in VND.
+
+**200** – each part is exactly the `data` of its own endpoint, so the app also shows Wallets, Savings, Debts and Budgets from it:
+
+| Part | Same as |
+|------|---------|
+| `summary` | `GET /stats/summary?month=` (15) |
+| `daily` | `GET /stats/daily?month=` (77) |
+| `insights` | `GET /insights?month=` (38) |
+| `budgets` | `GET /budgets?month=` (16) |
+| `recent` | `GET /transactions?month=&limit=5` (10), the items only |
+| `wallets`, `goals`, `debts` | `GET /wallets` (63), `GET /goals` (29), `GET /debts` (72) |
+
+`server/tests/dashboard.test.js` compares every part with its endpoint. The answer takes 13 MongoDB commands (15 with the
+session check and the look at the recurring rules, which the first request of a day makes): the services share what was read
+(`server/src/services/books.js`).
+
+**Errors**: 400 `"Month must be in YYYY-MM format"` (`MONTH_INVALID`).
+
+### 79. GET /api/lookups
+Auth: yes. The lists that fill the choices of a form or a filter, with one request. `?lists=` is required: one or more of
+`categories`, `wallets`, `templates` and `tags`, with a comma between them.
+
+**200** – only the lists that were asked for, each exactly the `data` of its own endpoint (5, 63, 39, 23):
+```json
+{ "success": true, "data": { "categories": [ { "_id": "...", "name": "Food", "type": "expense" } ], "tags": [ { "tag": "work", "count": 12 } ] } }
+```
+
+**Errors**: 400 `"Lists must be one or more of categories, wallets, templates, tags"`.
+
 ---
 
 ## Budgets
@@ -952,10 +1000,11 @@ Rule object (category populated):
 - `userId` is not returned. Stored as `categoryId`, returned as `category`.
 
 ### How the transactions are created
-There is no cron job, because the free Render server sleeps when nobody is using it. Instead,
-`GET /api/transactions`, `GET /api/stats/summary`, `GET /api/stats/daily`, `GET /api/budgets`, `GET /api/recurring`,
-`GET /api/reports/monthly`, `GET /api/reports/yearly` and `GET /api/insights` first call
-`processDueRules(userId)`, which goes through the user's active rules:
+There is no cron job, because the free Render server sleeps when nobody is using it. Instead, the requests that show
+transactions, or numbers made of them, first call `processDueRules(userId)`: `GET /api/auth/me`, `GET /api/dashboard`,
+`GET /api/transactions`, `GET /api/stats/summary`, `GET /api/stats/daily`, `GET /api/budgets`, `GET /api/wallets`,
+`GET /api/lookups`, `GET /api/recurring`, `GET /api/reports/monthly`, `GET /api/reports/yearly` and `GET /api/insights`. It
+goes through the user's active rules once a day, and again after a rule has changed:
 - It creates a transaction for every date from `nextRunDate` up to today (Vietnam time), at most **60 per rule per request**.
   A rule with more due dates continues on the next request.
 - A created transaction gets `type` from the category, `note` and `amount` from the rule, `date` = the run date and
@@ -964,7 +1013,7 @@ There is no cron job, because the free Render server sleeps when nobody is using
 - A **weekly** rule runs every 7 days.
 - `endDate` is the last day that can run. A rule past its end stops, and moving `endDate` later makes it run again.
 
-**Safe when many requests run at once** (the Dashboard alone sends several):
+**Safe when many requests run at once** (two open tabs, a phone and a computer):
 1. A partial unique index on Transaction (`recurringRuleId + date`, only for transactions that have a `recurringRuleId`)
    refuses a second transaction for the same date. The duplicate error (E11000) is ignored.
 2. `nextRunDate` moves with `findOneAndUpdate({ _id, active: true, nextRunDate: <the date just used> })`, so only one
@@ -997,15 +1046,20 @@ Auth: yes. Same body as POST. It replaces the whole rule: a missing `note` becom
 
 Changing `frequency` or `startDate` recalculates `nextRunDate`: the first date of the new schedule **after the last
 transaction the rule created** (`startDate` if it has created none), so changing monthly to weekly does not create
-every past week. Transactions already created are never changed.
+every past week. When only the day moves, the next run is after the month (weekly: the week, from Monday) of that
+transaction: a salary that came on the 5th and moves to the 10th is not booked twice this month. A `startDate` from today
+on is used as it is. Transactions already created are never changed.
 
 **200** – the updated rule. **Errors**: same 400 as POST; 404 `"Recurring rule not found"` or `"Category not found"`.
 
 ### 27. PATCH /api/recurring/:id/toggle
-Auth: yes. No body. A rule that is off creates nothing. Turning it back on skips the dates that passed while it was off:
+Auth: yes. A rule that is off creates nothing. Turning it back on skips the dates that passed while it was off:
 `nextRunDate` becomes the first date of the schedule from today on.
 
-**200** – the rule with its new `active`. **Errors**: 404 `"Recurring rule not found"`.
+**Body** (optional): `{ "active": false }`, the wanted state. A rule that is like that already stays as it is, so a list
+that is a little old cannot turn the wrong way. Without it the rule changes to the other state.
+
+**200** – the rule with its new `active`. **Errors**: 400 `"Active must be true or false"`; 404 `"Recurring rule not found"`.
 
 ### 28. DELETE /api/recurring/:id
 Auth: yes. The transactions the rule created are kept.
@@ -1379,9 +1433,9 @@ Auth: yes. Query: `month=YYYY-MM` (default: the current month in Vietnam time), 
 
 | Field | How it is calculated |
 |-------|----------------------|
-| `totals`, `previousTotals` | Income, expense and `balance = income - expense` of the month and of the month before |
-| `changes` | `(current - previous) / abs(previous) * 100`, 1 decimal. **`null` when last month is 0.** A positive `expense` change means more spending |
-| `topCategories` | Up to 5 expense categories with an expense this month, biggest first (same total: by name). `percent` = share of all the categories with an expense, 1 decimal: savings taken back lower the total expense, but never push a share above 100. `changePercent` compares with the same category last month (`null` when it was 0). `icon` is the emoji of the category, or `null` when it has none. `type` is `expense`, or `saving` for the money set aside for savings goals |
+| `totals`, `previousTotals` | Income, expense and `balance = income - expense` of the month, and of the days of the month before that it is compared with. A month that is still running is compared with the **same days**: 1-15 October with 1-15 September. From its last day on, it is compared with the whole month before |
+| `changes` | `(current - previous) / abs(previous) * 100`, 1 decimal. **`null` when the previous value is 0.** A positive `expense` change means more spending |
+| `topCategories` | Up to 5 expense categories with an expense this month, biggest first (same total: by name). `percent` = share of all the categories with an expense, 1 decimal: savings taken back lower the total expense, but never push a share above 100. `changePercent` compares with the same category in those days of the month before (`null` when it had 0). `icon` is the emoji of the category, or `null` when it has none. `type` is `expense`, or `saving` for the money set aside for savings goals |
 | `dailyExpense` | **Every** day of the month in order (28-31 entries); a day without expenses has `total` 0. `saving` is the part of `total` set aside for savings goals (below 0 when money was taken back) |
 | `averagePerDay` | Expense / days that have started, rounded to a whole number; 0 when more savings were taken back than was spent. A past month: all its days. The current month: up to and including today. A future month: 0 |
 | `noSpendDays` | Finished days without any expense (a day that only took savings back is one). Today is not counted (it may still get one). A future month: 0 |
@@ -1430,11 +1484,11 @@ Auth: yes. Query: `month=YYYY-MM` (default: the current month), `currency` (defa
     "currency": "VND",
     "insights": [
       { "type": "category-up", "severity": "warning",
-        "message": "You spent 200.000 ₫ (25%) more on Bills than last month.",
+        "message": "You spent 200.000 ₫ (25%) more on Bills than in the same period last month.",
         "code": "CATEGORY_UP", "params": { "amount": 200000, "percent": 25, "category": "Bills" },
         "link": "/transactions?month=2025-10&category=6720b1b2c3d4e5f601234568" },
       { "type": "savings-rate", "severity": "success",
-        "message": "Great! In October 2025, 94% of your income was not spent.",
+        "message": "Great! In October 2025 you kept 94% of your income, savings included.",
         "code": "SAVINGS_GOOD", "params": { "rate": 94, "month": "2025-10", "target": 20 },
         "link": "/reports?tab=monthly&month=2025-10" }
     ]
@@ -1446,8 +1500,8 @@ Built from simple rules (no AI). `severity` is `info`, `warning` or `success`. T
 
 | `type` | Condition | `severity` |
 |--------|-----------|------------|
-| `budget-forecast` | **Current month, VND only.** `spent / days passed * days in month` is above the budget (a budget already used up says so). At most 2 budgets, the biggest overshoot first | warning |
-| `category-up` | The category with the biggest increase in money, when it is **+20% or more** from last month (last month must be above 0) | warning |
+| `budget-forecast` | **Current month, VND only.** `paid once + rest / days passed * days in month` is above the budget, and there were expenses on **3 days or more**. Paid once: what recurring rules paid and the largest other expense of the category (a rent or a bill is not paid again every day). The amount in the sentence is rounded up to 10,000 ₫ (to 100,000 ₫ from 10,000,000 ₫ on). A budget already used up says so in any case. At most 2 budgets, the biggest overshoot first | warning |
+| `category-up` | The category with the biggest increase in money, when it is **+20% or more** from the same days of last month (those days must be above 0) | warning |
 | `category-down` | The category with the biggest decrease in money, when it is **-20% or less** (a category that dropped to 0 counts) | success |
 | `savings-rate` | `(income - spent) / income`, where money set aside for savings goals is not spent: 20% or more | success |
 | | 0% to 19% | info |
@@ -1586,7 +1640,7 @@ In-app notifications. They are created by the server when something happens, nev
   `budget:<budgetId>:2026-10:80` or `weekly:2026-W44` (ISO week, Vietnam time). The database refuses a second one.
 - A kind the user turned off in `PATCH /api/users/me/preferences` is not created at all (nothing is stored for it).
 - Only VND expenses count towards a budget, like on the Budgets page. Income and other currencies never notify.
-- There is no cron job. The weekly summary is created by the list route; `unread-count` is polled by the app every minute and creates nothing.
+- There is no cron job. The weekly summary is created by the list route; `unread-count` creates nothing, and the app asks for it every minute only while it has no live connection.
 - Creating a notification never makes the request that caused it fail.
 - `title` and `message` are English text for people reading the API. The app builds its own text, in the user's language,
   from `type` + `params`.
@@ -1604,7 +1658,8 @@ Auth: yes. Newest first.
 | `page` | Whole number from 1. Default 1 |
 | `limit` | 1-50. Default 20 |
 
-**200** – `data` is an array (one page), `meta` is `{ page, limit, total, totalPages }`.
+**200** – `data` is an array (one page), `meta` is `{ page, limit, total, totalPages, unreadNotifications }`. The last one is
+the number on the bell, with the weekly summary if this request just created it.
 ```json
 {
   "success": true,
@@ -1621,7 +1676,7 @@ Auth: yes. Newest first.
       "updatedAt": "2026-10-31T03:00:00.000Z"
     }
   ],
-  "meta": { "page": 1, "limit": 20, "total": 1, "totalPages": 1 }
+  "meta": { "page": 1, "limit": 20, "total": 1, "totalPages": 1, "unreadNotifications": 1 }
 }
 ```
 
@@ -1655,6 +1710,7 @@ these fields existed counts as theme `dark`, week on `monday`, no language and a
 - `theme`: `light`, `dark` or `system` (follows the device). The app applies it at once and keeps a copy in localStorage.
 - `weekStartsOn`: `monday` or `sunday`. The calendar in Reports starts its weeks on that day.
 - `language`: one of `en`, `vi`, `fr`, `de`, `es`, `zh-CN`, `ja`, `ko`. Signing in on another device opens the app in it.
+- The demo account does not save `theme` and `language`: they stay on the device of the visitor (the answer is 200 as usual).
 - `notifications`: switches `budget`, `goals`, `recurring`, `weekly` (booleans), at least one.
 
 **200** – `data` is the user (same as `GET /api/auth/me`), for example
@@ -1767,7 +1823,8 @@ Auth: yes. Removes the avatar; the app shows the first letter of the name on a c
 ## Admin
 
 Every `/api/admin/*` route needs a token **and** `role: "admin"`: no token = **401**, a normal user = **403** `FORBIDDEN`
-(`"You do not have permission to do this"`). The role is read from the database on every request, so a change applies at once.
+(`"You do not have permission to do this"`). The role is read from the database, never from the token. The server remembers it for at
+most a minute, so a changed role applies after the next login, or within that minute.
 An admin never sees the content of a user's transactions, only how many there are, and never a password hash.
 
 The first admin is made by hand, because no route can change a role:

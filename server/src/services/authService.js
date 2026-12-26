@@ -1,12 +1,13 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import { createDefaultCategories } from "./categoryService.js";
-import { ensureDefaultWallet } from "./walletService.js";
+import { ensureDefaultWallet } from "./defaultWallet.js";
 import { DATA_VERSION } from "./upgradeService.js";
 import { httpError, invalidToken } from "../utils/httpError.js";
 import { DEMO_EMAIL } from "../utils/demo.js";
 import { randomPresetAvatar } from "../utils/avatars.js";
 import { DEFAULT_LANGUAGE } from "../utils/languages.js";
+import { accounts } from "../utils/memory.js";
 import { UNKNOWN_USER_HASH, hashPassword, isPassword } from "../utils/passwords.js";
 
 // The token says who the user is (sub = subject) and which token version it belongs to (tv).
@@ -48,6 +49,8 @@ export async function login({ email, password }) {
   // Checked after the password, so only the owner of the account learns that it was disabled
   if (user.status === "disabled") throw httpError(403, "Account disabled", "ACCOUNT_DISABLED");
 
+  // scripts/make-admin.js changes a role in another process, where nothing empties the memory of this one
+  accounts.forget(String(user._id));
   return { token: signToken(user), user };
 }
 

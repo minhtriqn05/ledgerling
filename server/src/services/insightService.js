@@ -1,13 +1,13 @@
 import { budgetsOfMonth } from "./budgetService.js";
-import { processDueRules } from "./recurringService.js";
-import { loadMonthlyReport } from "./reportService.js";
+import { openBooksOfToday } from "./recurringService.js";
+import { loadMonth } from "./reportService.js";
 import { VND } from "../utils/currency.js";
 import { currentMonth, monthProgress, todayInVietnam, vietnamDay } from "../utils/month.js";
 
 // Insights are plain rules on the numbers of the month (no AI). Each one is { type, severity, message, code, params, link }.
 // message is the English sentence; the client builds the sentence in the user's language from code and params.
 const MAX_INSIGHTS = 6;
-// A category must change by this many percent (up or down) from last month to be mentioned
+// A category must change by this many percent (up or down) from the same days of last month to be mentioned
 const CATEGORY_CHANGE_PERCENT = 20;
 // Savings rate (income - what was really spent) / income: at or above this is "good"
 const GOOD_SAVINGS_PERCENT = 20;
@@ -15,6 +15,8 @@ const GOOD_SAVINGS_PERCENT = 20;
 const GOOD_NO_SPEND_DAYS = 5;
 // At most this many budgets are mentioned
 const MAX_BUDGET_INSIGHTS = 2;
+// Spending has a pace once there were expenses on this many days
+const PACE_DAYS = 3;
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_LONG_NAMES = [
@@ -43,7 +45,7 @@ function dayName(day) {
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-// Categories whose spending changed by 20% or more from last month: the one with the biggest increase
+// Categories whose spending changed by 20% or more from the same days of last month: the one with the biggest increase
 // and the one with the biggest decrease, measured in money (a +400% jump of 1.000 ₫ is not news)
 function categoryInsights(month, categories) {
   const changed = categories.filter(
@@ -58,7 +60,7 @@ function categoryInsights(month, categories) {
     insights.push({
       type: "category-up",
       severity: "warning",
-      message: `You spent ${money(difference(up))} (${up.changePercent}%) more on ${up.name} than last month.`,
+      message: `You spent ${money(difference(up))} (${up.changePercent}%) more on ${up.name} than in the same period last month.`,
       code: "CATEGORY_UP",
       params: { amount: difference(up), percent: up.changePercent, category: up.name },
       link: `/transactions?month=${month}&category=${up.categoryId}`,
@@ -68,7 +70,7 @@ function categoryInsights(month, categories) {
     insights.push({
       type: "category-down",
       severity: "success",
-      message: `Nice! You spent ${money(-difference(down))} (${Math.abs(down.changePercent)}%) less on ${down.name} than last month.`,
+      message: `Nice! You spent ${money(-difference(down))} (${Math.abs(down.changePercent)}%) less on ${down.name} than in the same period last month.`,
       code: "CATEGORY_DOWN",
       params: { amount: -difference(down), percent: Math.abs(down.changePercent), category: down.name },
       link: `/transactions?month=${month}&category=${down.categoryId}`,
@@ -77,17 +79,30 @@ function categoryInsights(month, categories) {
   return insights;
 }
 
-// Current month only: at the pace of spending so far, which budgets will be passed by the end of the month?
-// projected = spent so far / days passed * days in the month
+// What a budget's category will come to by the end of the month, at the pace of spending so far. The rent and the bills are
+// not paid again every day, so `paidOnce` counts as it is and only the rest is carried on. No pace yet: what was spent.
+function projectedSpending({ spent, paidOnce, dayCount }, { elapsedDays, daysInMonth }) {
+  if (dayCount < PACE_DAYS) return spent;
+  return paidOnce + ((spent - paidOnce) / elapsedDays) * daysInMonth;
+}
+
+// A forecast is not exact to the đồng: 3.847.213 -> 3.850.000. Up, so that it never falls back to the budget it passes.
+function roundForecast(amount) {
+  const step = amount < 10_000_000 ? 10_000 : 100_000;
+  return Math.ceil(amount / step) * step;
+}
+
+// Current month only: which budgets will be passed by the end of the month?
 function budgetInsights(month, budgets, progress, today) {
   // A past month is over and a future month has no spending yet: there is nothing to forecast
   if (month !== today.slice(0, 7) || progress.elapsedDays === 0) return [];
 
   return budgets
-    .map((b) => ({ ...b, projected: (b.spent / progress.elapsedDays) * progress.daysInMonth }))
+    .map((b) => ({ ...b, projected: projectedSpending(b, progress) }))
     .filter((b) => b.projected > b.amount)
     .sort((a, b) => b.projected - b.amount - (a.projected - a.amount))
     .slice(0, MAX_BUDGET_INSIGHTS)
+    .map((b) => ({ ...b, projected: roundForecast(b.projected) }))
     .map((b) => ({
       type: "budget-forecast",
       severity: "warning",
@@ -96,7 +111,7 @@ function budgetInsights(month, budgets, progress, today) {
           ? `You are already over your ${b.category.name} budget (${money(b.spent)} of ${money(b.amount)}).`
           : `At this pace you will spend about ${money(b.projected)} on ${b.category.name} by the end of the month, over your ${money(b.amount)} budget.`,
       code: b.spent > b.amount ? "BUDGET_OVER" : "BUDGET_FORECAST",
-      params: { spent: b.spent, budget: b.amount, projected: Math.round(b.projected), category: b.category.name },
+      params: { spent: b.spent, budget: b.amount, projected: b.projected, category: b.category.name },
       link: `/budgets?month=${month}`,
     }));
 }
@@ -125,9 +140,9 @@ function noSpendInsight(month, report, progress) {
   }];
 }
 
-// Savings rate = (income - spent) / income, the part of the income that was not spent. The expense of a month includes the
-// money set aside for savings goals; that money was kept, so it is taken out here. The sentences say "not spent": in the
-// app "savings" is the money set aside for a goal.
+// Savings rate = (income - spent) / income, the part of the income that was kept. The expense of a month includes the money
+// set aside for savings goals; that money was kept, so it is taken out here. The sentences say so, because "income minus
+// expense" on the same page counts it as an expense and can be below 0.
 function savingsInsight(month, report, saving) {
   const { income } = report.totals;
   const spent = report.totals.expense - saving;
@@ -160,8 +175,8 @@ function savingsInsight(month, report, saving) {
     severity: rate >= GOOD_SAVINGS_PERCENT ? "success" : "info",
     message:
       rate >= GOOD_SAVINGS_PERCENT
-        ? `Great! In ${monthName(month)}, ${rate}% of your income was not spent.`
-        : `In ${monthName(month)}, ${rate}% of your income was not spent. Aim for ${GOOD_SAVINGS_PERCENT}% or more.`,
+        ? `Great! In ${monthName(month)} you kept ${rate}% of your income, savings included.`
+        : `In ${monthName(month)} you kept ${rate}% of your income, savings included. Aim for ${GOOD_SAVINGS_PERCENT}% or more.`,
     code: rate >= GOOD_SAVINGS_PERCENT ? "SAVINGS_GOOD" : "SAVINGS_LOW",
     params: { rate, month, target: GOOD_SAVINGS_PERCENT },
     link,
@@ -184,8 +199,9 @@ function largestExpenseInsight(report) {
 
 // The rules, as a pure function of the numbers (so every rule can be tested with made-up numbers).
 // Returns at most 6 insights, warnings first. A month without transactions has none.
-// - report, categories, saving: from loadMonthlyReport()
-// - budgets: the month's budgets with `amount`, `spent` and `category.name` (from budgetsOfMonth), [] when unused
+// - report, categories, saving: from loadMonth()
+// - budgets: the month's budgets with `amount`, `spent`, `dayCount`, `paidOnce` and `category.name` (from loadBudgets), []
+//   when unused
 // - today: "YYYY-MM-DD" in Vietnam time
 export function buildInsights({ month, report, categories, saving = 0, budgets, today }) {
   // Nothing was recorded: "31 days without spending" would only be noise. The totals alone do not say so: savings taken
@@ -204,12 +220,20 @@ export function buildInsights({ month, report, categories, saving = 0, budgets, 
   return found.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]).slice(0, MAX_INSIGHTS);
 }
 
-// The recurring transactions that are due are created first, so the numbers include them
-export async function getInsights(userId, { month = currentMonth(), currency = VND }) {
-  await processDueRules(userId);
+// The budgets of the month, each with what the forecast needs to know of its category (see the spending of the books)
+async function loadBudgets(userId, month, books) {
+  const [budgets, spending] = await Promise.all([budgetsOfMonth(userId, month, books), books.spending(month, VND)]);
+  const byCategory = new Map(spending.map(({ category, dayCount, paidOnce }) => [String(category._id), { dayCount, paidOnce }]));
+  return budgets.map((budget) => ({ ...budget, ...(byCategory.get(String(budget.category._id)) ?? { dayCount: 0, paidOnce: 0 }) }));
+}
+
+export async function getInsights(userId, { month = currentMonth(), currency = VND }, openedBooks) {
+  const books = openedBooks ?? (await openBooksOfToday(userId));
   const today = todayInVietnam();
-  const { report, categories, saving } = await loadMonthlyReport(userId, { month, currency, today });
-  // Budgets are in VND and only matter while the month is running
-  const budgets = month === currentMonth() && currency === VND ? await budgetsOfMonth(userId, month) : [];
+  const [{ report, categories, saving }, budgets] = await Promise.all([
+    loadMonth(userId, { month, currency, today }, books),
+    // Budgets are in VND and only matter while the month is running
+    month === currentMonth() && currency === VND ? loadBudgets(userId, month, books) : [],
+  ]);
   return { month, currency, insights: buildInsights({ month, report, categories, saving, budgets, today }) };
 }

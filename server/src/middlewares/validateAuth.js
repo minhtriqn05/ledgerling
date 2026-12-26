@@ -20,7 +20,8 @@ export function validateRegister(req, res, next) {
   const password = text(body.password); // never trimmed: spaces may be part of a password
 
   if (!isEmail(email)) throw httpError(400, "Email is invalid", "EMAIL_INVALID");
-  if (password.length < 6) throw httpError(400, "Password must be at least 6 characters", "PASSWORD_TOO_SHORT");
+  // Only a new account: an old one with a shorter password still logs in
+  if (password.length < 8) throw httpError(400, "Password must be at least 8 characters", "PASSWORD_TOO_SHORT");
   // bcrypt only uses the first 72 bytes of a password
   if (password.length > 72) throw httpError(400, "Password must be at most 72 characters", "PASSWORD_TOO_LONG");
   // Optional: the language the default categories are named in. Without it, the language the app shows (X-Language).

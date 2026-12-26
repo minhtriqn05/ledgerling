@@ -16,6 +16,15 @@ export function nextRunDay(frequency, startDay, currentDay) {
   return new Date(Date.UTC(year, monthNumber, Math.min(wantedDay, lastDay))).toISOString().slice(0, 10);
 }
 
+// The first day of the month (the 1st) or of the week (Monday) after the one that holds day
+export function nextPeriodStart(frequency, day) {
+  const [year, monthNumber, dayNumber] = day.split("-").map(Number);
+  // getUTCDay: Sunday is 0, and the last day of its week
+  const daysLeftInWeek = (7 - new Date(day).getUTCDay()) % 7;
+  const next = frequency === "monthly" ? [year, monthNumber, 1] : [year, monthNumber - 1, dayNumber + daysLeftInWeek + 1];
+  return new Date(Date.UTC(...next)).toISOString().slice(0, 10);
+}
+
 // The first run of the schedule on or after fromDay (startDay itself when fromDay is earlier)
 export function firstRunDayFrom(frequency, startDay, fromDay) {
   let day = startDay;

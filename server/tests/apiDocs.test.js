@@ -31,7 +31,8 @@ async function codeEndpoints() {
     }
   };
   addRoutes("", apiRouter); // GET / and GET /health are declared in index.js itself
-  for (const [, prefix, name] of mounts) addRoutes(prefix, (await import(`../src/routes/${name}.js`)).default);
+  // @vite-ignore: otherwise Vite makes a list of the files there, and Vitest keeps that list after a new router is added
+  for (const [, prefix, name] of mounts) addRoutes(prefix, (await import(/* @vite-ignore */ `../src/routes/${name}.js`)).default);
   return found;
 }
 

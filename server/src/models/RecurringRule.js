@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { checkedRules } from "../utils/memory.js";
 import { publicJson } from "../utils/modelJson.js";
 
 const recurringRuleSchema = new mongoose.Schema(
@@ -22,10 +23,14 @@ const recurringRuleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Speeds up the search for due rules, which runs on most page loads
+// Speeds up the search for due rules
 recurringRuleSchema.index({ userId: 1, active: 1, nextRunDate: 1 });
 // Speeds up the check made before a category is deleted
 recurringRuleSchema.index({ userId: 1, categoryId: 1 });
+
+// After any change of a rule, the rules are looked at again (processDueRules). Here and not in the services, so no change can
+// forget it. A run moves its rules too: the next request then sees whether something is left to do.
+recurringRuleSchema.post(["save", "insertMany", /^(update|delete|findOneAnd)/], () => checkedRules.clear());
 
 // ended tells the client that the rule has passed its end date and will not run again
 const addEnded = (ret) => {

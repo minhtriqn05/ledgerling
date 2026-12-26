@@ -26,7 +26,7 @@ export async function changePassword(req, res) {
 }
 
 export async function updatePreferences(req, res) {
-  const data = await userService.updatePreferences(req.user.id, req.body);
+  const data = await userService.updatePreferences(req.user, req.body);
   res.status(200).json({ success: true, data });
 }
 

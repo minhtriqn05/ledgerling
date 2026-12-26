@@ -387,7 +387,7 @@ describe("notifications: list, read, delete", () => {
     const res = await listNotifications(user);
     expect(res.status).toBe(200);
     expect(res.body.data.map((n) => n.title)).toEqual(["Goal 5", "Goal 4", "Goal 3", "Goal 2", "Goal 1"]);
-    expect(res.body.meta).toEqual({ page: 1, limit: 20, total: 5, totalPages: 1 });
+    expect(res.body.meta).toEqual({ page: 1, limit: 20, total: 5, totalPages: 1, unreadNotifications: 5 });
     expect(res.body.data[0].userId).toBeUndefined();
     expect(res.body.data[0].dedupeKey).toBeUndefined();
   });
@@ -395,7 +395,7 @@ describe("notifications: list, read, delete", () => {
   it("pages the list", async () => {
     const res = await listNotifications(user, "?page=2&limit=2");
     expect(res.body.data.map((n) => n.title)).toEqual(["Goal 3", "Goal 2"]);
-    expect(res.body.meta).toEqual({ page: 2, limit: 2, total: 5, totalPages: 3 });
+    expect(res.body.meta).toEqual({ page: 2, limit: 2, total: 5, totalPages: 3, unreadNotifications: 5 });
 
     const past = await listNotifications(user, "?page=9&limit=2");
     expect(past.body.data).toEqual([]);
@@ -420,9 +420,17 @@ describe("notifications: list, read, delete", () => {
     expect((await api().patch(`/api/notifications/${ids[4]}/read`).set(auth(user.token))).status).toBe(200);
 
     expect(await unreadCount(user)).toBe(4);
+    // The same number comes with the answers that say who is signed in
+    const { email, password, token } = user;
+    expect((await api().get("/api/auth/me").set(auth(token))).body.meta).toEqual({ unreadNotifications: 4 });
+    expect((await api().post("/api/auth/login").send({ email, password })).body.meta).toEqual({
+      unreadNotifications: 4,
+      hasTransactions: false,
+    });
+
     const unread = await listNotifications(user, "?unread=true");
     expect(unread.body.data.map((n) => n.title)).toEqual(["Goal 4", "Goal 3", "Goal 2", "Goal 1"]);
-    expect(unread.body.meta.total).toBe(4);
+    expect(unread.body.meta).toMatchObject({ total: 4, unreadNotifications: 4 });
     expect((await listNotifications(user, "?unread=false")).body.meta.total).toBe(5);
   });
 

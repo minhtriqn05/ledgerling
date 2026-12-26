@@ -18,7 +18,7 @@ export async function update(req, res) {
 }
 
 export async function toggle(req, res) {
-  const data = await recurringService.toggleRule(req.user.id, req.params.id);
+  const data = await recurringService.toggleRule(req.user.id, req.params.id, req.body.active);
   res.status(200).json({ success: true, data });
 }
 

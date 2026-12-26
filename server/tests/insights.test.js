@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 import { buildInsights } from "../src/services/insightService.js";
 import { currentMonth } from "../src/utils/month.js";
@@ -33,7 +33,7 @@ describe("insight rule: category up / down", () => {
     const [up] = find(insights, "category-up");
 
     expect(up).toMatchObject({ type: "category-up", severity: "warning" });
-    expect(up.message).toBe("You spent 20.000 ₫ (20%) more on Food than last month.");
+    expect(up.message).toBe("You spent 20.000 ₫ (20%) more on Food than in the same period last month.");
     expect(up.link).toBe("/transactions?month=2025-10&category=id-Food");
   });
 
@@ -43,7 +43,7 @@ describe("insight rule: category up / down", () => {
     const [down] = find(insights, "category-down");
 
     expect(down).toMatchObject({ type: "category-down", severity: "success" });
-    expect(down.message).toBe("Nice! You spent 20.000 ₫ (20%) less on Food than last month.");
+    expect(down.message).toBe("Nice! You spent 20.000 ₫ (20%) less on Food than in the same period last month.");
   });
 
   it("ignores a category that was 0 last month (the change is null)", () => {
@@ -54,7 +54,7 @@ describe("insight rule: category up / down", () => {
 
   it("mentions a category that dropped to 0", () => {
     const [down] = find(run({ categories: [makeCategory("Clothing", 0, 100000)] }), "category-down");
-    expect(down.message).toBe("Nice! You spent 100.000 ₫ (100%) less on Clothing than last month.");
+    expect(down.message).toBe("Nice! You spent 100.000 ₫ (100%) less on Clothing than in the same period last month.");
   });
 
   it("picks the biggest change in money, one up and one down", () => {
@@ -76,7 +76,7 @@ describe("insight rule: category up / down", () => {
 describe("insight rule: budget forecast", () => {
   const month = "2026-10";
   // Day 10 of 31: a budget of 1.000.000 ₫ is passed when more than 322.580 ₫ is spent by now (1.000.000 / 31 * 10)
-  const budget = (spent, amount = 1000000, name = "Food") => ({ amount, spent, category: { name } });
+  const budget = (spent, amount = 1000000, name = "Food", { dayCount = 5, paidOnce = 0 } = {}) => ({ amount, spent, dayCount, paidOnce, category: { name } });
   const forecast = (budgets, today = "2026-10-10") => find(run({ month, today, budgets }), "budget-forecast");
 
   it("fires when the pace passes the budget", () => {
@@ -94,6 +94,35 @@ describe("insight rule: budget forecast", () => {
     // 300.000 / 10 * 31 = 930.000
     expect(forecast([budget(300000)])).toEqual([]);
     expect(forecast([budget(0)])).toEqual([]);
+  });
+
+  it("sees no pace in expenses on one or two days", () => {
+    expect(forecast([budget(1000000, 1000000, "Rent", { dayCount: 1 })])).toEqual([]);
+    expect(forecast([budget(900000, 1000000, "Rent", { dayCount: 2 })])).toEqual([]);
+    expect(forecast([budget(900000, 1000000, "Rent", { dayCount: 3 })])[0].params.projected).toBe(2790000);
+    // One payment above the budget is still told, with what was really spent
+    const [over] = forecast([budget(1200000, 1000000, "Rent", { dayCount: 1 })]);
+    expect(over).toMatchObject({ code: "BUDGET_OVER", params: { spent: 1200000, projected: 1200000 } });
+  });
+
+  it("carries on only what is spent again and again, not the rent and the bills", () => {
+    // Rent 4.200.000, internet 220.000 and electricity 498.700 until 25 December, with a budget of 5.500.000
+    const home = (paidOnce) => {
+      const budgets = [budget(4918700, 5500000, "Home", { dayCount: 3, paidOnce })];
+      return find(run({ month: "2026-12", today: "2026-12-25", budgets }), "budget-forecast");
+    };
+    // All of it at the pace of 25 days: 4.918.700 / 25 * 31 = 6.099.188
+    expect(home(0)[0].params.projected).toBe(6100000);
+    // The rent once: 4.200.000 + 718.700 / 25 * 31 = 5.091.188
+    expect(home(4200000)).toEqual([]);
+  });
+
+  it("rounds the forecast up: it is not exact, and it never falls back to the budget it passes", () => {
+    const projected = (spent, amount) => forecast([budget(spent, amount)])[0].params.projected;
+    expect(projected(331000, 1020000)).toBe(1030000); // 1.026.100
+    expect(projected(4000001, 5000000)).toBe(12500000); // 12.400.003
+    // Rounding alone raises no alarm: 1.004.400 stays below 1.005.000
+    expect(forecast([budget(324000, 1005000)])).toEqual([]);
   });
 
   it("says so when the budget is already used up", () => {
@@ -156,13 +185,13 @@ describe("insight rule: savings rate", () => {
   it("20% or more is good (success)", () => {
     expect(savings(1000, 800)[0]).toMatchObject({
       severity: "success",
-      message: "Great! In October 2025, 20% of your income was not spent.",
+      message: "Great! In October 2025 you kept 20% of your income, savings included.",
     });
   });
 
   it("0-19% is only information", () => {
     expect(savings(1000, 810)[0]).toMatchObject({ severity: "info" });
-    expect(savings(1000, 810)[0].message).toContain("19% of your income was not spent. Aim for 20% or more.");
+    expect(savings(1000, 810)[0].message).toContain("you kept 19% of your income, savings included. Aim for 20% or more.");
     expect(savings(1000, 1000)[0].severity).toBe("info");
   });
 
@@ -249,8 +278,8 @@ describe("insights as a list", () => {
       }),
       categories: [makeCategory("Food", 1500000, 1000000), makeCategory("Clothing", 100000, 600000)],
       budgets: [
-        { amount: 1000000, spent: 400000, category: { name: "Food" } },
-        { amount: 1000000, spent: 450000, category: { name: "Home" } },
+        { amount: 1000000, spent: 400000, dayCount: 5, paidOnce: 0, category: { name: "Food" } },
+        { amount: 1000000, spent: 450000, dayCount: 5, paidOnce: 0, category: { name: "Home" } },
       ],
     });
 
@@ -312,7 +341,7 @@ describe("GET /api/insights", () => {
       {
         type: "category-up",
         severity: "warning",
-        message: "You spent 200.000 ₫ (25%) more on Home than last month.",
+        message: "You spent 200.000 ₫ (25%) more on Home than in the same period last month.",
         code: "CATEGORY_UP",
         params: { amount: 200000, percent: 25, category: "Home" },
         link: expect.stringMatching(/^\/transactions\?month=2025-10&category=[0-9a-f]{24}$/),
@@ -320,7 +349,7 @@ describe("GET /api/insights", () => {
       {
         type: "category-down",
         severity: "success",
-        message: "Nice! You spent 100.000 ₫ (100%) less on Clothing than last month.",
+        message: "Nice! You spent 100.000 ₫ (100%) less on Clothing than in the same period last month.",
         code: "CATEGORY_DOWN",
         params: { amount: 100000, percent: 100, category: "Clothing" },
         link: expect.stringMatching(/^\/transactions\?month=2025-10&category=[0-9a-f]{24}$/),
@@ -328,7 +357,7 @@ describe("GET /api/insights", () => {
       {
         type: "savings-rate",
         severity: "success",
-        message: "Great! In October 2025, 94% of your income was not spent.",
+        message: "Great! In October 2025 you kept 94% of your income, savings included.",
         code: "SAVINGS_GOOD",
         params: { rate: 94, month: "2025-10", target: 20 },
         link: "/reports?tab=monthly&month=2025-10",
@@ -378,6 +407,19 @@ describe("GET /api/insights", () => {
     expect(res.body.data.insights).toEqual([]);
   });
 
+  it("counts the days with an expense, not the expenses: three on one day are no pace", async () => {
+    const person = await registerUser({ email: "one-day@example.com" });
+    const food = await findCategory(person.token, "Food");
+    const month = currentMonth();
+    for (const amount of [300000, 400000, 200000]) {
+      await api().post("/api/transactions").set(auth(person.token)).send({ categoryId: food._id, amount, date: new Date().toISOString() });
+    }
+    await api().post("/api/budgets").set(auth(person.token)).send({ categoryId: food._id, month, amount: 900000 });
+
+    const res = await getInsights(`?month=${month}`, person.token);
+    expect(res.body.data.insights.filter((i) => i.type === "budget-forecast")).toEqual([]);
+  });
+
   it("warns when a budget of this month will be passed at the current pace", async () => {
     const month = currentMonth();
     const food = await findCategory(user.token, "Food");
@@ -401,6 +443,48 @@ describe("GET /api/insights", () => {
     expect(forecast[0].message).toContain("Food");
     // Warnings come first
     expect(res.body.data.insights[0].severity).toBe("warning");
+  });
+
+  describe("in a running month", () => {
+    afterEach(() => vi.useRealTimers());
+
+    // It is 25 December 2026, noon. Before the user signs up: the token lasts an hour from "now".
+    async function newUser() {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-25T12:00:00+07:00") });
+      const { token } = await registerUser();
+      const post = (path, body) => api().post(`/api/${path}`).set(auth(token)).send(body);
+      const category = async (name) => (await findCategory(token, name))._id;
+      return { token, post, category };
+    }
+    const ofType = async (type, token) => find((await getInsights("?month=2026-12", token)).body.data.insights, type);
+
+    it("counts what a recurring rule added and the biggest other payment once in the forecast", async () => {
+      const { token, post, category } = await newUser();
+      const home = await category("Home");
+      const spend = (amount, day) => post("transactions", { categoryId: home, amount, date: `2026-12-${day}T09:00:00+07:00` });
+      await post("recurring", { categoryId: home, amount: 4200000, note: "Rent", frequency: "monthly", startDate: "2026-12-01" });
+      await spend(220000, "08");
+      await spend(498700, "14");
+      const budget = (await post("budgets", { categoryId: home, month: "2026-12", amount: 5190000 })).body.data;
+
+      // Rent and electricity once, the internet at its pace: 4.698.700 + 220.000 / 25 * 31 = 4.971.500
+      expect(await ofType("budget-forecast", token)).toEqual([]);
+      await api().patch(`/api/budgets/${budget._id}`).set(auth(token)).send({ amount: 4950000 });
+      expect((await ofType("budget-forecast", token))[0].params).toMatchObject({ spent: 4918700, budget: 4950000, projected: 4980000 });
+    });
+
+    it("compares a category with the same days of last month, not with all of it", async () => {
+      const { token, post, category } = await newUser();
+      const food = await category("Food");
+      const spend = (amount, day) => post("transactions", { categoryId: food, amount, date: `${day}T09:00:00+07:00` });
+      await spend(100000, "2026-11-25");
+      await spend(900000, "2026-11-26");
+      await spend(150000, "2026-12-10");
+
+      // 150.000 instead of 100.000 until the 25th. All of November would be 1.000.000: "85% less".
+      expect((await ofType("category-up", token))[0].params).toEqual({ amount: 50000, percent: 50, category: "Food" });
+      expect(await ofType("category-down", token)).toEqual([]);
+    });
   });
 
   it("refuses a bad month or currency (400)", async () => {

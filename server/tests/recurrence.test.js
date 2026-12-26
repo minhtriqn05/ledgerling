@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstRunDayFrom, nextRunDay } from "../src/utils/recurrence.js";
+import { firstRunDayFrom, nextPeriodStart, nextRunDay } from "../src/utils/recurrence.js";
 
 describe("nextRunDay", () => {
   it("adds 7 days for a weekly rule, across a month and a year", () => {
@@ -27,6 +27,20 @@ describe("nextRunDay", () => {
   it("goes back to the wanted day after a short month", () => {
     expect(nextRunDay("monthly", "2027-01-31", "2027-02-28")).toBe("2027-03-31");
     expect(nextRunDay("monthly", "2026-08-31", "2026-09-30")).toBe("2026-10-31");
+  });
+});
+
+describe("nextPeriodStart", () => {
+  it("is the 1st of the next month for a monthly rule", () => {
+    expect(nextPeriodStart("monthly", "2026-10-05")).toBe("2026-11-01");
+    expect(nextPeriodStart("monthly", "2026-12-31")).toBe("2027-01-01");
+  });
+
+  it("is the next Monday for a weekly rule: Monday and Sunday of one week share it", () => {
+    expect(nextPeriodStart("weekly", "2026-12-21")).toBe("2026-12-28"); // a Monday
+    expect(nextPeriodStart("weekly", "2026-12-25")).toBe("2026-12-28");
+    expect(nextPeriodStart("weekly", "2026-12-27")).toBe("2026-12-28"); // a Sunday
+    expect(nextPeriodStart("weekly", "2026-12-28")).toBe("2027-01-04");
   });
 });
 

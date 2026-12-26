@@ -53,9 +53,9 @@ const options = {
         "`message` is English text for people; `code` is a stable identifier such as `EMAIL_TAKEN`, `INVALID_CREDENTIALS`, `CATEGORY_IN_USE` or `VALIDATION_ERROR`, which a client can translate.",
         "Every route can also answer 500 (server error). A body that is not valid JSON gets 400 `Invalid JSON body`.",
         "",
-        "**Limits:** each IP address may send 300 requests to `/api` and 20 requests to `/auth/login` + `/auth/register` per 15 minutes (more gets 429 `RATE_LIMITED`; `/health` is free). A JSON body is limited to 100 kB (300 kB for `POST /transactions/import`, 200 kB for `PATCH /users/me/avatar`); a bigger one gets 413 `PAYLOAD_TOO_LARGE`. A body key that starts with a dollar sign or contains a dot, or a query key that starts with a dollar sign or contains `[`, gets 400 `INVALID_INPUT`.",
+        "**Limits:** in 15 minutes each IP address may send 3,000 requests to `/api` (`/health` is free), 20 to `/auth/login` that are refused, 60 to `/auth/register` and 200 to `/auth/demo` (more gets 429 `RATE_LIMITED`). A JSON body is limited to 100 kB (300 kB for `POST /transactions/import`, 200 kB for `PATCH /users/me/avatar`); a bigger one gets 413 `PAYLOAD_TOO_LARGE`. A body key that starts with a dollar sign or contains a dot, or a query key that starts with a dollar sign or contains `[`, gets 400 `INVALID_INPUT`.",
         "",
-        "**Real-time:** a signed-in client can also open a Socket.IO connection on this server (`auth: { token }`). After every successful write it receives `data:changed { resource }`, and `notification:new { id, type }` for a new notification. An optional header `X-Socket-Id` on a write skips that socket. See `docs/api-plan.md`.",
+        "**Real-time:** a signed-in client can also open a Socket.IO connection on this server (`auth: { token }`). After every successful write it receives `data:changed { resource }`, and `notification:new { id, type }` for a new notification. An optional header `X-Socket-Id` on a write skips that socket; the answer names the same resources in the header `X-Changed`. See `docs/api-plan.md`.",
       ].join("\n"),
     },
     servers: [{ url: "/api" }],
@@ -83,13 +83,14 @@ const options = {
         description:
           "Money borrowed from someone or lent to someone, with what is still to pay back or to collect. Paid back with POST /transactions (a Trả nợ or Thu nợ category and the debtId), several times if needed; a debt is settled once nothing remains.",
       },
+      { name: "Dashboard", description: "Several answers of the other routes with one request, for the first screen and for the forms" },
       { name: "Stats", description: "Numbers for the dashboard charts" },
       { name: "Budgets", description: "Monthly spending limits per expense category of the signed-in user" },
       { name: "Tags", description: "Tags the signed-in user put on transactions" },
       {
         name: "Recurring",
         description:
-          "Weekly or monthly rules that create real transactions when they are due. There is no cron job: GET /transactions, /stats/summary, /stats/daily, /budgets, /recurring, /reports/monthly, /reports/yearly and /insights first create what is due up to today (Vietnam time, at most 60 transactions per rule per request).",
+          "Weekly or monthly rules that create real transactions when they are due. There is no cron job: the requests that show transactions, or numbers made of them, first create what is due up to today (Vietnam time, at most 60 transactions per rule per request). They are GET /auth/me, /dashboard, /transactions, /stats/summary, /stats/daily, /budgets, /wallets, /lookups, /recurring, /reports/monthly, /reports/yearly and /insights.",
       },
       {
         name: "Goals",
@@ -676,6 +677,24 @@ const options = {
             totalPages: { type: "integer", description: "Math.ceil(total / limit), 0 when nothing matches", example: 3 },
           },
         },
+        MonthTotals: {
+          type: "object",
+          description: "The numbers of a whole month in VND, the same as in GET /stats/summary",
+          properties: {
+            month: { type: "string", example: "2026-10" },
+            totalIncome: { type: "integer", example: 21500000 },
+            totalExpense: { type: "integer", description: "actualExpense + savingExpense", example: 13600000 },
+            actualExpense: { type: "integer", example: 11600000 },
+            savingExpense: { type: "integer", example: 2000000 },
+            balance: { type: "integer", description: "totalIncome - totalExpense", example: 7900000 },
+          },
+        },
+        UnreadMeta: {
+          type: "object",
+          properties: {
+            unreadNotifications: { type: "integer", description: "The number on the bell", example: 2 },
+          },
+        },
         AuthResponse: {
           type: "object",
           properties: {
@@ -686,6 +705,21 @@ const options = {
                 token: { type: "string", example: "eyJhbGciOiJIUzI1NiIs..." },
                 user: { $ref: "#/components/schemas/User" },
               },
+            },
+            meta: {
+              allOf: [
+                { $ref: "#/components/schemas/UnreadMeta" },
+                {
+                  type: "object",
+                  properties: {
+                    hasTransactions: {
+                      type: "boolean",
+                      description: "false only for an account without a single transaction: its Dashboard shows the first steps",
+                      example: true,
+                    },
+                  },
+                },
+              ],
             },
           },
         },

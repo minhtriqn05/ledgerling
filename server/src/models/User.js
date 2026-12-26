@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { LANGUAGE_CODES } from "../utils/languages.js";
+import { accounts } from "../utils/memory.js";
 import { isDemoEmail } from "../utils/demo.js";
 import { publicJson } from "../utils/modelJson.js";
 
@@ -51,6 +52,16 @@ const userSchema = new mongoose.Schema(
 
 // The Admin page: the newest accounts first, and the accounts made per day
 userSchema.index({ createdAt: -1, _id: -1 });
+
+// requireAuth remembers who a token belongs to for a moment. After any change of the account it reads the user again: a new
+// password, "log out of all devices", a disabled or deleted account and a new language apply at once. Here and not in the
+// services, so no change can forget it.
+userSchema.post("save", (user) => accounts.forget(String(user._id)));
+userSchema.post(/^(update|delete|findOneAnd)/, function forgetAccount() {
+  const { _id } = this instanceof mongoose.Query ? this.getFilter() : this;
+  if (_id) accounts.forget(String(_id));
+  else accounts.clear(); // found by something else than its id, like the email
+});
 
 // Runs whenever a user is turned into JSON (e.g. res.json(user)), so the password hash and the versions never reach the
 // client. The app hides the settings that would lock other visitors out of the shared demo account (isDemo).

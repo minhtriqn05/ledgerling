@@ -1,11 +1,11 @@
 import Budget from "../models/Budget.js";
-import Transaction from "../models/Transaction.js";
-import { toObjectId } from "../utils/aggregation.js";
+import { cardsOf, withCards } from "../utils/cards.js";
 import { VND } from "../utils/currency.js";
 import { httpError } from "../utils/httpError.js";
-import { currentMonth, monthRange } from "../utils/month.js";
+import { currentMonth } from "../utils/month.js";
+import { openBooks } from "./books.js";
 import { findOwnedCategory } from "./categoryService.js";
-import { processDueRules } from "./recurringService.js";
+import { openBooksOfToday } from "./recurringService.js";
 
 // Shows the category's name and color instead of just its id
 const CATEGORY_FIELDS = "name color icon";
@@ -15,29 +15,9 @@ const OVER_PERCENT = 100;
 
 // Filtering by userId as well means another user's budget looks like it does not exist (404)
 async function findOwned(userId, id) {
-  const budget = await Budget.findOne({ _id: id, userId }).populate("categoryId", CATEGORY_FIELDS);
+  const budget = await Budget.findOne({ _id: id, userId });
   if (!budget) throw httpError(404, "Budget not found", "BUDGET_NOT_FOUND");
   return budget;
-}
-
-// Total VND expense of each category in the month, as a Map: category id (string) -> total. A budget has no currency: it is
-// in VND, so only VND expenses count as spent.
-// One aggregation for all the budgets of the month. A category without expenses is not in the Map.
-async function spentByCategory(userId, month, categoryIds) {
-  const { from, to } = monthRange(month);
-  const totals = await Transaction.aggregate([
-    {
-      $match: {
-        userId: toObjectId(userId),
-        type: "expense",
-        currency: VND,
-        categoryId: { $in: categoryIds },
-        date: { $gte: from, $lt: to },
-      },
-    },
-    { $group: { _id: "$categoryId", total: { $sum: "$amount" } } },
-  ]);
-  return new Map(totals.map((t) => [String(t._id), t.total]));
 }
 
 // The budget as JSON plus how much of it is used.
@@ -54,37 +34,28 @@ function withProgress(budget, spent) {
   return { ...budget.toJSON(), spent, remaining: budget.amount - spent, percent, status };
 }
 
-// Spent of a single budget (after create or update)
-async function progressOf(userId, budget) {
-  const spent = await spentByCategory(userId, budget.month, [budget.categoryId._id]);
-  return withProgress(budget, spent.get(String(budget.categoryId._id)) ?? 0);
-}
-
-// The budget of a category in a month with its progress, or null when there is none (used by the notifications)
+// The budget of a category in a month with its progress, or undefined when there is none
 export async function findBudgetProgress(userId, categoryId, month) {
-  const budget = await Budget.findOne({ userId, categoryId, month }).populate("categoryId", CATEGORY_FIELDS);
-  return budget ? progressOf(userId, budget) : null;
+  const budgets = await budgetsOfMonth(userId, month);
+  return budgets.find(({ category }) => category._id.equals(categoryId));
 }
 
-// GET /budgets: the recurring transactions that are due are created first, so "spent" includes them
 export async function listBudgets(userId, { month = currentMonth() }) {
-  await processDueRules(userId);
-  return budgetsOfMonth(userId, month);
+  return budgetsOfMonth(userId, month, await openBooksOfToday(userId));
 }
 
-// The budgets of a month with their progress, sorted by category name. The insights use it after their own processDueRules.
-export async function budgetsOfMonth(userId, month) {
-  const budgets = await Budget.find({ userId, month }).populate("categoryId", CATEGORY_FIELDS);
-  if (budgets.length === 0) return [];
-
-  const spent = await spentByCategory(
-    userId,
-    month,
-    budgets.map((b) => b.categoryId._id)
-  );
-
+// The budgets of a month with their progress, sorted by category name. A budget has no currency: it is in VND, so only VND
+// expenses count as spent.
+export async function budgetsOfMonth(userId, month, books = openBooks(userId)) {
+  const [budgets, spending, categories] = await Promise.all([
+    books.budgets(month),
+    books.spending(month, VND),
+    books.categories(),
+  ]);
+  const spent = new Map(spending.map(({ category, total }) => [String(category._id), total]));
+  const cards = { category: cardsOf(categories, CATEGORY_FIELDS) };
   return budgets
-    .map((b) => withProgress(b, spent.get(String(b.categoryId._id)) ?? 0))
+    .map((budget) => withCards(withProgress(budget, spent.get(String(budget.categoryId)) ?? 0), cards))
     .sort((a, b) => a.category.name.localeCompare(b.category.name, "en"));
 }
 
@@ -96,9 +67,8 @@ export async function createBudget(userId, { categoryId, month, amount }) {
   const existing = await Budget.exists({ userId, categoryId, month });
   if (existing) throw httpError(409, "Budget already exists for this category and month", "BUDGET_EXISTS");
 
-  const budget = await Budget.create({ userId, categoryId, month, amount });
-  await budget.populate("categoryId", CATEGORY_FIELDS);
-  return progressOf(userId, budget);
+  await Budget.create({ userId, categoryId, month, amount });
+  return findBudgetProgress(userId, categoryId, month);
 }
 
 // Copies the user's budgets of fromMonth to toMonth. A category that already has a budget in toMonth is skipped.
@@ -125,7 +95,7 @@ export async function updateBudget(userId, id, { amount }) {
   const budget = await findOwned(userId, id);
   budget.amount = amount;
   await budget.save();
-  return progressOf(userId, budget);
+  return findBudgetProgress(userId, budget.categoryId, budget.month);
 }
 
 export async function deleteBudget(userId, id) {

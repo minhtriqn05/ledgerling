@@ -7,7 +7,7 @@ import swaggerSpec from "./config/swagger.js";
 import { allowedOrigins } from "./config/origins.js";
 import routes from "./routes/index.js";
 import { notFound, errorHandler } from "./middlewares/errorHandler.js";
-import { apiLimiter, authLimiter } from "./middlewares/rateLimit.js";
+import { apiLimiter, demoLimiter, loginLimiter, registerLimiter } from "./middlewares/rateLimit.js";
 import { rejectOperators } from "./middlewares/sanitizeInput.js";
 import { AVATAR_BODY_LIMIT } from "./utils/avatars.js";
 
@@ -50,8 +50,10 @@ export function createApp({ rateLimit = rateLimitWanted() } = {}) {
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
   // Smaller JSON answers (and CSV exports)
   app.use(compression());
-  // Content-Disposition is exposed so the browser app can read the file name of a CSV export
-  app.use(cors({ origin: allowedOrigins(), exposedHeaders: ["Content-Disposition"] }));
+  // The headers the browser app reads: the file name of a CSV export, and what a write changed (middlewares/liveChanges.js).
+  // A browser asks before nearly every request of the app whether it may send it (the preflight). With maxAge it remembers
+  // the yes for up to two hours instead of five seconds.
+  app.use(cors({ origin: allowedOrigins(), exposedHeaders: ["Content-Disposition", "X-Changed"], maxAge: 2 * 60 * 60 }));
 
   // The bare address of the server opens the interactive docs instead of a 404
   app.get("/", (req, res) => res.redirect(302, "/api-docs/"));
@@ -65,9 +67,9 @@ export function createApp({ rateLimit = rateLimitWanted() } = {}) {
   // Before the body is read, so a flood of big requests is also counted
   if (rateLimit) {
     app.use("/api", apiLimiter());
-    app.use("/api/auth/login", authLimiter());
-    app.use("/api/auth/register", authLimiter());
-    app.use("/api/auth/demo", authLimiter());
+    app.use("/api/auth/login", loginLimiter());
+    app.use("/api/auth/register", registerLimiter());
+    app.use("/api/auth/demo", demoLimiter());
   }
   app.use((req, res, next) => jsonParserFor(req.path)(req, res, next));
   app.use("/api", rejectOperators);
