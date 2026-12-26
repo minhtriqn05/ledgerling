@@ -826,7 +826,7 @@ describe("savings from a wallet", () => {
       goal = await createGoal(old, { name: "Old goal" });
       await Goal.updateOne(
         { _id: goal._id },
-        { $inc: { savedAmount: 300000 }, $push: { contributions: { amount: 300000, note: "Old", date: new Date() } } }
+        { $inc: { savedAmount: 300000 }, $push: { contributions: { amount: 300000, note: "Old", date: new Date("2026-10-05T05:00:00.000Z") } } }
       );
     });
 

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { chooseOption } from './helpers/controls.js';
+import { API_URL } from './helpers/servers.js';
 
 // Categories: create one, rename it, see that a category with transactions cannot be deleted, then delete one.
-const API_URL = 'http://localhost:4100/api';
 
 async function register(page, testInfo) {
   await page.goto('/register');

@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { API_URL } from './helpers/servers.js';
 
 // Phase 20: pages are loaded when they are opened, and the API sends security headers.
-
-const API_URL = 'http://localhost:4100/api';
 
 // The charts library (Recharts) is large. The build puts it in a file whose name it chooses itself, so a script is
 // recognised by its text: Recharts holds the class names it gives the charts, like "recharts-wrapper".
@@ -76,7 +75,7 @@ test('the API refuses a login body with an operator (400) and a body over 100 kB
   expect(injection.status()).toBe(400);
   expect((await injection.json()).success).toBe(false);
 
-  const tooBig = await request.post(`${API_URL}/auth/login`, { data: { email: 'a@b.co', password: 'x'.repeat(150 * 1024) } });
+  const tooBig = await request.post(`${API_URL}/auth/login`, { data: { email: 'someone@example.com', password: 'x'.repeat(150 * 1024) } });
   expect(tooBig.status()).toBe(413);
   expect((await tooBig.json()).code).toBe('PAYLOAD_TOO_LARGE');
 });

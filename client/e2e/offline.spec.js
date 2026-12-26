@@ -73,8 +73,7 @@ test('logging out deletes the saved API answers', async ({ page }) => {
   await page.getByTestId('account').click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/\/(login|welcome)$/);
-  await page.waitForTimeout(300);
-  expect(await page.evaluate(() => caches.has('ledgerling-api'))).toBe(false);
+  await expect.poll(() => page.evaluate(() => caches.has('ledgerling-api'))).toBe(false);
 });
 
 test('the manifest has a maskable icon and the "Add transaction" shortcut, which opens Quick add', async ({ page, request }) => {

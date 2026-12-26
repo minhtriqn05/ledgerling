@@ -1,10 +1,7 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { chooseOption } from './helpers/controls.js';
-
-// The API Playwright starts (see playwright.config.js). Used to put data in quickly, so each test only
-// clicks through the part it is about.
-const API_URL = 'http://localhost:4100/api';
+import { API_URL } from './helpers/servers.js';
 
 // A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
 async function register(page, testInfo, label) {

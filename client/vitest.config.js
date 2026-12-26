@@ -1,14 +1,26 @@
+import { availableParallelism, totalmem } from 'node:os';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+
+// Test files at the same time. Every worker keeps a whole browser page (jsdom) in memory: with more of them than the
+// memory can hold, each test waits for the disk until it runs out of time. 2 GB stay for everything else.
+const WORKERS = Math.max(1, Math.min(availableParallelism() - 1, Math.floor(totalmem() / 2 ** 30) - 2));
 
 // Unit tests only. The PWA plugin from vite.config.js is not needed here.
 export default defineConfig({
   plugins: [react()],
+  // The set-up file below is outside this folder
+  server: { fs: { allow: ['..'] } },
   test: {
     environment: 'jsdom',
+    // Every worker keeps jsdom loaded and gives each file a context of its own, which takes half the time of a new jsdom
+    // for every file. Only counting the covered lines is slower that way.
+    pool: process.argv.includes('--coverage') ? 'threads' : 'vmThreads',
+    maxWorkers: WORKERS,
     // Only files next to the code in src/. Playwright tests live in e2e/ and are run by `npm run test:e2e`.
     include: ['src/**/*.test.{js,jsx}'],
-    setupFiles: ['src/test/setup.js'],
+    // today.mjs moves the date when TEST_NOW is set (npm run test:dates)
+    setupFiles: ['../scripts/lib/today.mjs', 'src/test/setup.js'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
     // npm run test:coverage: which lines of src/ the tests run (report in coverage/, not committed)
     coverage: {

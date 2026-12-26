@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { waitUntilStill } from './helpers/still.js';
 
 // Nothing on the screen may jump while a page loads (Cumulative Layout Shift, the number Lighthouse reports).
 // The answers of the API are held back for a moment, so the page shows its loading state first, like on a slow phone.
@@ -36,9 +37,8 @@ for (const { name, path, heading } of [
 
     await page.goto(path);
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    // Let the last pieces (counters, charts) settle
-    await page.waitForTimeout(800);
+    // Also the last pieces: counters and charts
+    await waitUntilStill(page);
 
     const shift = await page.evaluate(() => window.__layoutShift);
     expect(shift).toBeLessThan(GOOD_CLS);

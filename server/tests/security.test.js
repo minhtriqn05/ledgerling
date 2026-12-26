@@ -246,7 +246,7 @@ describe("body size limit", () => {
   it("a JSON body over 100 kB is refused with 413 in the usual error format", async () => {
     const res = await api()
       .post("/api/auth/login")
-      .send({ email: "a@b.co", password: "x".repeat(150 * 1024) });
+      .send({ email: "a@example.com", password: "x".repeat(150 * 1024) });
 
     expect(res.status).toBe(413);
     expect(res.body).toEqual({ success: false, message: expect.any(String), code: "PAYLOAD_TOO_LARGE" });
@@ -255,7 +255,7 @@ describe("body size limit", () => {
   it("a body just under 100 kB is read normally", async () => {
     const res = await api()
       .post("/api/auth/login")
-      .send({ email: "a@b.co", password: "x".repeat(90 * 1024) });
+      .send({ email: "a@example.com", password: "x".repeat(90 * 1024) });
 
     // read and checked as a login: wrong password, not a size error
     expect(res.status).toBe(401);

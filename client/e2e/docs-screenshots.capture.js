@@ -3,6 +3,8 @@ import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setMorning } from './helpers/morning.js';
+import { API_URL } from './helpers/servers.js';
+import { waitUntilStill } from './helpers/still.js';
 
 // The pictures of the README (npm run screenshots:docs), saved in docs/screenshots/. Every page of the app at 1440 px
 // and 390 px wide in the light theme, from the demo account of the end-to-end API (in-memory database with the sample
@@ -10,7 +12,6 @@ import { setMorning } from './helpers/morning.js';
 // theme; then the Dashboard in German and in Japanese.
 // Reduced motion: the numbers and the charts are drawn in their final state, without waiting for animations.
 const OUTPUT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs', 'screenshots');
-const API_URL = 'http://localhost:4100/api';
 const ADMIN = { email: 'admin@e2e.test', password: 'secret123' };
 
 const SIZES = [
@@ -74,10 +75,8 @@ async function signIn(context, request, { account, preferences }) {
 }
 
 async function shoot(page, file) {
-  await page.waitForLoadState('networkidle');
-  // The fonts and the last frame of the charts
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(400);
+  // Also the fonts and the last frame of the charts
+  await waitUntilStill(page);
   await page.screenshot({ path: join(OUTPUT, `${file}.jpg`), type: 'jpeg', quality: 80 });
 }
 

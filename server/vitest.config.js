@@ -1,13 +1,19 @@
+import { availableParallelism, totalmem } from "node:os";
 import { defineConfig } from "vitest/config";
+
+// Test files at the same time: one processor stays free for MongoDB, and every file needs up to 1 GB of memory
+const WORKERS = Math.max(1, Math.min(availableParallelism() - 1, Math.floor(totalmem() / 2 ** 30)));
 
 export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.js"],
-    // Starts and stops an in-memory MongoDB around each test file
-    setupFiles: ["tests/setup.js"],
-    // One file at a time: each file has its own in-memory database, and a laptop has limited memory
-    fileParallelism: false,
+    // One in-memory MongoDB for the whole run, and a database of its own on it for every test file
+    globalSetup: ["tests/globalSetup.js"],
+    // today.mjs moves the date when TEST_NOW is set (npm run test:dates)
+    setupFiles: ["../scripts/lib/today.mjs", "tests/setup.js"],
+    pool: "threads",
+    maxWorkers: WORKERS,
     // The first run downloads the MongoDB binary, which can take a while
     hookTimeout: 120000,
     testTimeout: 20000,

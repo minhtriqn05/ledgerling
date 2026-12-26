@@ -1,16 +1,19 @@
 import { availableParallelism, totalmem } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
+import { API_URL, APP_PORT, APP_URL } from './e2e/helpers/servers.js';
 
 // End-to-end tests (npm run test:e2e). Playwright starts both servers itself:
 // - the API on port 4100 with an in-memory database (npm run start:e2e in /server), never Atlas
 // - the production build of the app (vite build, then vite preview on port 5174), so the tests run the code that is
 //   deployed. A dev server would compile hundreds of modules on every first load and make long tests time out.
-const API_URL = 'http://localhost:4100/api';
-const APP_URL = 'http://localhost:5174';
+// E2E_API_PORT and E2E_APP_PORT choose other ports (e2e/helpers/servers.js).
 
 // The guided tour opens for somebody who never saw it, over the whole page. Every test browser starts as if it saw the
 // tour already, so a test can click on the page right after signing in. e2e/ux-polish.spec.js empties this for the tour itself.
 const TOUR_SEEN = [{ name: 'ledgerling.tourSeen', value: '1' }];
+
+// The build, the traces and the report of a run belong to its port: a second run on other ports leaves them alone
+const DIST = `--outDir dist-e2e/${APP_PORT}`;
 
 // Browsers at the same time: one for every two processors, like Playwright's own rule, but also at most one for every
 // 2 GB of memory. A laptop with 12 processors and 8 GB would open 6, run out of memory, and tests that need 10 seconds
@@ -19,13 +22,13 @@ const WORKERS = Math.max(1, Math.min(Math.floor(availableParallelism() / 2), Mat
 
 export default defineConfig({
   testDir: './e2e',
-  outputDir: './test-results',
+  outputDir: `./test-results/${APP_PORT}`,
   timeout: 30000,
   expect: { timeout: 10000 },
   // On the CI a forgotten test.only fails the run instead of quietly skipping every other test
   forbidOnly: Boolean(process.env.CI),
   workers: WORKERS,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  reporter: [['list'], ['html', { open: 'never', outputFolder: `playwright-report/${APP_PORT}` }]],
   use: {
     baseURL: APP_URL,
     trace: 'retain-on-failure',
@@ -68,7 +71,7 @@ export default defineConfig({
     },
     {
       // Built into its own folder, so it never replaces the dist/ of `npm run build`
-      command: 'npm run build -- --outDir dist-e2e && npm run preview -- --outDir dist-e2e --port 5174 --strictPort',
+      command: `npm run build -- ${DIST} && npm run preview -- ${DIST} --port ${APP_PORT} --strictPort`,
       url: APP_URL,
       timeout: 120000,
       reuseExistingServer: false,

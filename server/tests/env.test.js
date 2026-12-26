@@ -25,7 +25,7 @@ describe("environment check at start-up", () => {
 
   it("refuses a JWT_EXPIRES_IN that would make every login fail", () => {
     expect(envProblems({ ...GOOD, JWT_EXPIRES_IN: "seven days" })).toEqual([
-      'JWT_EXPIRES_IN "seven days" is not a valid duration (use e.g. 7d, 12h or 3600)',
+      'JWT_EXPIRES_IN "seven days" is not a valid duration (use e.g. 7d, 12h or 60m)',
     ]);
   });
 });
