@@ -1,16 +1,16 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import Notification from "../src/models/Notification.js";
 import { addDays, currentMonth, isoWeekKey, todayInVietnam } from "../src/utils/month.js";
-import { api, auth, findCategory, registerUser } from "./helpers.js";
+import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
 const MONTH = currentMonth();
 
-// A new user with their Food (expense), Salary (income) and Bills (expense) categories
+// A new user with their Food (expense), Salary (income) and Home (expense) categories
 async function newUser() {
   const user = await registerUser();
   const food = await findCategory(user.token, "Food");
   const salary = await findCategory(user.token, "Salary");
-  const bills = await findCategory(user.token, "Bills");
+  const bills = await findCategory(user.token, "Home");
   return { ...user, food, salary, bills };
 }
 
@@ -165,6 +165,7 @@ describe("notifications: switches", () => {
   it("creates no goal notification when the goals switch is off", async () => {
     const user = await newUser();
     await setPreferences(user, { goals: false });
+    await fundCash(user.token);
     const goal = (await api().post("/api/goals").set(auth(user.token)).send({ name: "Trip", targetAmount: 100000, color: "#4A9FE3" })).body.data;
     await api().post(`/api/goals/${goal._id}/contributions`).set(auth(user.token)).send({ amount: 100000 });
 
@@ -233,6 +234,7 @@ describe("notifications: switches", () => {
 describe("notifications: goals and recurring rules", () => {
   it("creates one notification when a goal reaches its target, and none for deposits afterwards", async () => {
     const user = await newUser();
+    await fundCash(user.token);
     const goal = (await api().post("/api/goals").set(auth(user.token)).send({ name: "Trip", targetAmount: 100000, color: "#4A9FE3" })).body.data;
     const deposit = (amount) => api().post(`/api/goals/${goal._id}/contributions`).set(auth(user.token)).send({ amount });
 
@@ -246,7 +248,7 @@ describe("notifications: goals and recurring rules", () => {
     expect(notifications).toHaveLength(1);
     expect(notifications[0]).toMatchObject({
       type: "goal_completed",
-      link: "/goals",
+      link: "/savings",
       params: { goalName: "Trip", targetAmount: 100000 },
     });
   });
@@ -276,6 +278,23 @@ describe("notifications: weekly summary", () => {
     const user = await newUser();
     const res = await listNotifications(user);
     expect(res.body.data).toEqual([]);
+  });
+
+  it("is not created for an account that only set money aside: its savings lines are not spending", async () => {
+    const user = await newUser();
+    await fundCash(user.token);
+    const goal = await api()
+      .post("/api/goals")
+      .set(auth(user.token))
+      .send({ name: "Trip", targetAmount: 5000000, color: "#4A9FE3" });
+    const deposit = await api()
+      .post(`/api/goals/${goal.body.data._id}/contributions`)
+      .set(auth(user.token))
+      .send({ amount: 200000 });
+    expect(deposit.status).toBe(201);
+
+    await listNotifications(user);
+    expect(await stored(user, "weekly_summary")).toHaveLength(0);
   });
 
   it("is created once a week, when the notifications are listed", async () => {

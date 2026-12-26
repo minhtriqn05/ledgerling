@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import Notification from "../src/models/Notification.js";
 import { currentMonth } from "../src/utils/month.js";
-import { api, auth, findCategory, registerUser } from "./helpers.js";
+import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
 // One table for every route that takes an id: user A (the intruder) uses the ids of user B (the owner) in the address,
 // in the body and in the query. Every attempt must be a 404, as if the item did not exist, and B's data must not change.
@@ -61,6 +61,7 @@ beforeAll(async () => {
   }))._id;
   const goal = await create(owner.token, "/api/goals", { name: "Trip", targetAmount: 5000000, color: "#F19A52" });
   theirs.goal = goal._id;
+  await fundCash(owner.token);
   const funded = await create(owner.token, `/api/goals/${goal._id}/contributions`, { amount: 100000 });
   theirs.contribution = funded.contributions[0]._id;
   theirs.template = (await create(owner.token, "/api/templates", { name: "Coffee", categoryId: food._id, amount: 35000 }))._id;

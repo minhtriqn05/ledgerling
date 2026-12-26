@@ -6,7 +6,7 @@ import User from "../src/models/User.js";
 import Notification from "../src/models/Notification.js";
 import { errorHandler } from "../src/middlewares/errorHandler.js";
 import { currentMonth } from "../src/utils/month.js";
-import { api, auth, findCategory, registerUser } from "./helpers.js";
+import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
 // No answer carries what only the server may know: the password hash, the token version, internal ids of the owner,
 // Mongoose's version key, the dedupe key of a notification, or a stack trace.
@@ -29,6 +29,7 @@ beforeAll(async () => {
   await send("post", "/api/budgets", { categoryId: food._id, month: MONTH, amount: 60000 });
   await send("post", "/api/recurring", { categoryId: food._id, amount: 1000, frequency: "weekly", startDate: "2099-01-01" });
   const goal = await send("post", "/api/goals", { name: "Trip", targetAmount: 100000, color: "#4A9FE3" });
+  await fundCash(user.token);
   await send("post", `/api/goals/${goal.body.data._id}/contributions`, { amount: 1000 });
   await send("post", "/api/templates", { name: "Tea", categoryId: food._id, amount: 20000 });
   const wallet = await send("post", "/api/wallets", { name: "Bank", type: "bank", color: "#4A9FE3" });

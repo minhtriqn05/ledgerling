@@ -65,8 +65,20 @@ describe("the default Cash wallet", () => {
     expect(res.body.data[0].userId).toBeUndefined();
   });
 
+  it("is named in the language of the app at sign-up", async () => {
+    const user = await registerUser({ language: "vi" });
+    expect((await listWallets(user.token)).body.data.map((wallet) => wallet.name)).toEqual(["Tiền mặt"]);
+  });
+
+  it("is made on demand for an account from before wallets existed", async () => {
+    const user = await registerUser();
+    await Wallet.deleteMany({ userId: user.user._id });
+    expect((await listWallets(user.token)).body.data).toMatchObject([{ name: "Cash", isDefault: true }]);
+  });
+
   it("stays one wallet when many requests ask for it at the same time", async () => {
     const user = await registerUser();
+    await Wallet.deleteMany({ userId: user.user._id });
     await Promise.all(Array.from({ length: 5 }, () => ensureDefaultWallet(user.user._id)));
     expect(await Wallet.countDocuments({ userId: user.user._id, isDefault: true })).toBe(1);
   });
@@ -243,6 +255,23 @@ describe("wallet balance", () => {
 
     await api().delete(path).set(auth(user.token));
     expect(await balanceOf(user, second._id)).toBe(1000);
+  });
+
+  it("lets an expense use money that was set aside, and even more than the wallet holds: the numbers go below 0", async () => {
+    const user = await newUser();
+    const wallet = await createWallet(user, { initialBalance: 1000000 });
+    const goal = await api().post("/api/goals").set(auth(user.token)).send({ name: "Bike", targetAmount: 5000000, color: "#4A9FE3" });
+    await api().post(`/api/goals/${goal.body.data._id}/contributions`).set(auth(user.token)).send({ amount: 700000, walletId: wallet._id });
+    const read = async () => (await api().get(`/api/wallets/${wallet._id}`).set(auth(user.token))).body.data;
+    expect(await read()).toMatchObject({ balance: 1000000, saved: 700000, available: 300000 });
+
+    const first = await postTransaction(user.token, { categoryId: user.food._id, amount: 400000, walletId: wallet._id });
+    expect(first.status).toBe(201);
+    expect(await read()).toMatchObject({ balance: 600000, saved: 700000, available: -100000 });
+
+    const second = await postTransaction(user.token, { categoryId: user.food._id, amount: 650000, walletId: wallet._id });
+    expect(second.status).toBe(201);
+    expect(await read()).toMatchObject({ balance: -50000, saved: 700000, available: -750000 });
   });
 
   it("does not add another currency as VND", async () => {

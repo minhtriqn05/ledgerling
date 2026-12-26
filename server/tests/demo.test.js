@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app.js";
 import User from "../src/models/User.js";
@@ -11,6 +11,7 @@ import TransactionTemplate from "../src/models/TransactionTemplate.js";
 import Notification from "../src/models/Notification.js";
 import Wallet from "../src/models/Wallet.js";
 import Transfer from "../src/models/Transfer.js";
+import Debt from "../src/models/Debt.js";
 import { seedDemo } from "../src/services/demoSeedService.js";
 import { DEMO_AVATAR, DEMO_EMAIL } from "../src/utils/demo.js";
 import {
@@ -39,7 +40,7 @@ describe("seedDemo", () => {
     await expect(seedDemo({ password: "12345" })).rejects.toThrow(/at least 6 characters/);
   });
 
-  it("makes the demo user with categories, 4 months of transactions, rules, goals, wallets, templates and notifications", async () => {
+  it("makes the demo user with categories, 4 months of transactions, rules, goals, wallets, debts, templates and notifications", async () => {
     const summary = await seedDemo({ password: PASSWORD });
     const user = await User.findOne({ email: DEMO_EMAIL });
     const userId = user._id;
@@ -48,15 +49,20 @@ describe("seedDemo", () => {
     expect(summary.transactions).toBeGreaterThanOrEqual(78);
     expect(summary.transactions).toBeLessThanOrEqual(160);
     expect(Object.keys(summary.transactionsByMonth)).toEqual([-3, -2, -1, 0].map((delta) => shiftMonth(currentMonth(), delta)));
-    expect(await Category.countDocuments({ userId })).toBe(14);
+    // The 19 defaults in Vietnamese, the hidden savings category and 3 of the demo user's own
+    expect(await Category.countDocuments({ userId })).toBe(23);
     expect(await Category.countDocuments({ userId, icon: null })).toBe(0);
+    expect(await Category.countDocuments({ userId, type: "debt", system: true })).toBe(4);
     expect(await RecurringRule.countDocuments({ userId })).toBe(4);
     expect(await Goal.countDocuments({ userId })).toBe(3);
     expect(await TransactionTemplate.countDocuments({ userId })).toBe(3);
     expect(await Wallet.countDocuments({ userId })).toBe(3);
     expect(await Transfer.countDocuments({ userId })).toBeGreaterThan(0);
+    expect(await Debt.countDocuments({ userId })).toBeGreaterThanOrEqual(2);
     expect(await Notification.countDocuments({ userId })).toBeGreaterThanOrEqual(4);
     expect(user.role).toBe("user");
+    // The account is up to date: it never needs the upgrade of older accounts
+    expect(user.dataVersion).toBeGreaterThanOrEqual(1);
   });
 
   it("covers the last 4 months: 25-40 transactions in each full month, the current month spread up to today", async () => {
@@ -86,37 +92,43 @@ describe("seedDemo", () => {
     }
   });
 
-  it("makes Rent, Salary, Spotify and the tutoring only through the four rules, nothing written by hand", async () => {
+  it("makes the rent, the salary, Spotify and the tutoring only through the four rules, nothing written by hand", async () => {
     const user = await User.findOne({ email: DEMO_EMAIL });
     const rules = await RecurringRule.find({ userId: user._id }).populate("categoryId", "name");
     expect(rules.map((rule) => `${rule.categoryId.name}:${rule.frequency}`).sort()).toEqual([
-      "Entertainment:monthly",
-      "Rent:monthly",
-      "Salary:monthly",
-      "Tutoring:weekly",
+      "Dạy thêm:weekly",
+      "Hưởng thụ:monthly",
+      "Lương:monthly",
+      "Nhà cửa:monthly",
     ]);
 
     // Rent is due on the 1st, the salary on the 5th: 4 months, or 3 for the salary before the 5th
     const salaryRuns = Number(todayInVietnam().slice(8)) >= 5 ? 4 : 3;
-    for (const [name, runs] of [["Rent", 4], ["Salary", salaryRuns], ["Tutoring", null]]) {
+    const byNote = new Map(rules.map((rule) => [rule.note, rule]));
+    for (const [note, runs] of [["Tiền thuê phòng - Bình Thạnh", 4], ["Lương tháng", salaryRuns], ["Dạy tiếng Anh cuối tuần", null]]) {
+      const transactions = await Transaction.find({ userId: user._id, note });
+      if (runs) expect(transactions, note).toHaveLength(runs);
+      else expect(transactions.length).toBeGreaterThanOrEqual(12);
+      expect(transactions.every((transaction) => String(transaction.recurringRuleId) === String(byNote.get(note)._id))).toBe(true);
+    }
+    // The salary and the tutoring categories hold nothing else
+    for (const name of ["Lương", "Dạy thêm"]) {
       const category = await Category.findOne({ userId: user._id, name });
       const transactions = await Transaction.find({ userId: user._id, categoryId: category._id });
-      if (runs) expect(transactions, name).toHaveLength(runs);
-      else expect(transactions.length).toBeGreaterThanOrEqual(12);
-      expect(transactions.every((transaction) => transaction.recurringRuleId)).toBe(true);
+      expect(transactions.every((transaction) => transaction.recurringRuleId), name).toBe(true);
     }
   });
 
-  it("has Food over 100% and Entertainment and Groceries between 80% and 100% in the current month", async () => {
+  it("has Ăn uống over 100% and Hưởng thụ and Nhà cửa between 80% and 100% in the current month", async () => {
     const token = (await demo()).body.data.token;
     const res = await api().get(`/api/budgets?month=${currentMonth()}`).set(auth(token));
 
     expect(res.status).toBe(200);
     const byStatus = (status) => res.body.data.filter((budget) => budget.status === status).map((budget) => budget.category.name).sort();
-    expect(byStatus("over")).toEqual(["Food"]);
-    expect(byStatus("warning")).toEqual(["Entertainment", "Groceries"]);
+    expect(byStatus("over")).toEqual(["Ăn uống"]);
+    expect(byStatus("warning")).toEqual(["Hưởng thụ", "Nhà cửa"].sort());
     for (const budget of res.body.data) {
-      if (budget.status === "over") expect(budget.percent).toBeGreaterThanOrEqual(100);
+      if (budget.status === "over") expect(budget.spent).toBeGreaterThan(budget.amount);
       if (budget.status === "warning") {
         expect(budget.percent).toBeGreaterThanOrEqual(80);
         expect(budget.percent).toBeLessThan(100);
@@ -135,7 +147,13 @@ describe("seedDemo", () => {
       expect(Number.isInteger(transaction.amount)).toBe(true);
       expect(transaction.currency).toBe("VND");
       expect(transaction.note.length).toBeGreaterThan(0);
-      expect(transaction.type).toBe(transaction.categoryId.type);
+      // A savings line is an expense in the hidden savings category; any other transaction has the type of its category
+      if (transaction.goalId) {
+        expect(transaction.type).toBe("expense");
+        expect(transaction.categoryId.type).toBe("saving");
+      } else {
+        expect(transaction.type).toBe(transaction.categoryId.type);
+      }
       expect(transaction.walletId).toBeTruthy();
       expect(transaction.date.getTime()).toBeLessThan(nextDayStart(todayInVietnam()).getTime());
       expect(transaction.tags.length).toBeLessThanOrEqual(5);
@@ -166,7 +184,7 @@ describe("seedDemo", () => {
     expect(new Set(transactions.map((t) => t.note)).size).toBeGreaterThanOrEqual(30);
   });
 
-  it("gives every feature something to show: goals at different stages, tags, wallets, reports and insights", async () => {
+  it("gives every feature something to show: goals at different stages, tags, wallets, debts, reports and insights", async () => {
     const token = (await demo()).body.data.token;
     const get = async (path) => (await api().get(`/api${path}`).set(auth(token))).body.data;
 
@@ -179,7 +197,19 @@ describe("seedDemo", () => {
     expect(progress[2]).toBeLessThan(1);
 
     expect((await get("/tags")).length).toBeGreaterThanOrEqual(5);
-    for (const wallet of await get("/wallets")) expect(wallet.balance).toBeGreaterThan(0);
+    for (const wallet of await get("/wallets")) {
+      expect(wallet.balance).toBeGreaterThan(0);
+      // Never more set aside than the wallet holds
+      expect(wallet.available).toBeGreaterThanOrEqual(0);
+    }
+    // Money set aside in the current month, a debt still to pay back and one still to collect
+    const summary = await get("/stats/summary");
+    expect(summary.savingExpense).toBeGreaterThan(0);
+    expect(summary.accounts.payable).toBeGreaterThan(0);
+    expect(summary.accounts.receivable).toBeGreaterThan(0);
+    const debts = await get("/debts");
+    expect(debts.some((debt) => debt.status === "settled")).toBe(true);
+    expect(debts.every((debt) => debt.remaining >= 0)).toBe(true);
 
     const lastMonth = shiftMonth(currentMonth(), -1);
     const report = await get(`/reports/monthly?month=${lastMonth}`);
@@ -200,7 +230,7 @@ describe("seedDemo", () => {
     const after = await User.findOne({ email: DEMO_EMAIL });
 
     expect(summary.transactions).toBe(before);
-    expect(summary.categories).toBe(14);
+    expect(summary.categories).toBe(23);
     expect(summary.goals).toBe(3);
     expect(summary.recurringRules).toBe(4);
     expect(summary.wallets).toBe(3);
@@ -221,7 +251,7 @@ describe("seedDemo", () => {
 
     const owned = async (userId) => {
       const counts = {};
-      for (const model of [Category, Transaction, Budget, Goal, Wallet, RecurringRule, TransactionTemplate, Notification, Transfer]) {
+      for (const model of [Category, Transaction, Budget, Goal, Wallet, RecurringRule, TransactionTemplate, Notification, Transfer, Debt]) {
         counts[model.modelName] = await model.countDocuments({ userId });
       }
       return counts;
@@ -365,7 +395,7 @@ describe("what the demo account may not do (403 DEMO_READ_ONLY)", () => {
   it("can still use the rest of the app: add a transaction, change the name and the theme, export", async () => {
     const token = (await demo()).body.data.token;
     const user = await User.findOne({ email: DEMO_EMAIL });
-    const category = await Category.findOne({ userId: user._id, name: "Food" });
+    const category = await Category.findOne({ userId: user._id, name: "Ăn uống" });
 
     const created = await api().post("/api/transactions").set(auth(token)).send({ categoryId: String(category._id), amount: 25000 });
     const renamed = await api().patch("/api/users/me").set(auth(token)).send({ name: "Visitor" });
@@ -394,13 +424,31 @@ describe("what the demo account may not do (403 DEMO_READ_ONLY)", () => {
 describe("seeding again after a visitor used the demo", () => {
   it("starts from a clean slate: the visitor's transaction is gone and the budgets are back", async () => {
     const user = await User.findOne({ email: DEMO_EMAIL });
-    const food = await Category.findOne({ userId: user._id, name: "Food" });
+    const food = await Category.findOne({ userId: user._id, name: "Ăn uống" });
     expect(await Transaction.countDocuments({ userId: user._id, categoryId: food._id, amount: 25000 })).toBe(1);
 
     await seedDemo({ password: PASSWORD });
 
-    const freshFood = await Category.findOne({ userId: user._id, name: "Food" });
+    const freshFood = await Category.findOne({ userId: user._id, name: "Ăn uống" });
     expect(await Transaction.countDocuments({ userId: user._id, categoryId: freshFood._id, amount: 25000 })).toBe(0);
     expect(await Budget.countDocuments({ userId: user._id, month: currentMonth() })).toBeGreaterThanOrEqual(3);
+  });
+
+  // The plan is counted back from the day of the seed, so the numbers depend on that day. These are days on which a
+  // wallet once had less money than was set aside in it: the first days of a month, before the cash of the 5th comes.
+  it.each(["2027-01-01", "2027-02-01", "2027-03-03", "2027-05-31"])("never sets aside more than a wallet holds, seeded on %s", async (day) => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${day}T12:00:00+07:00`) });
+    try {
+      await seedDemo({ password: PASSWORD });
+      const { token } = (await demo()).body.data;
+      const wallets = (await api().get("/api/wallets").set(auth(token))).body.data;
+      expect(wallets).toHaveLength(3);
+      for (const wallet of wallets) {
+        expect(wallet.balance, wallet.name).toBeGreaterThan(0);
+        expect(wallet.available, wallet.name).toBeGreaterThanOrEqual(0);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

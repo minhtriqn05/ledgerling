@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import User from "../src/models/User.js";
 import Notification from "../src/models/Notification.js";
 import { currentMonth } from "../src/utils/month.js";
-import { api, auth, findCategory, registerUser } from "./helpers.js";
+import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
 // Phase 18: profile, password, log out of all devices, preferences, data export and account deletion.
 
@@ -12,7 +12,7 @@ import { api, auth, findCategory, registerUser } from "./helpers.js";
 async function newUserWithData() {
   const user = await registerUser();
   const food = await findCategory(user.token, "Food");
-  const bills = await findCategory(user.token, "Bills");
+  const bills = await findCategory(user.token, "Home");
   const headers = auth(user.token);
 
   const transaction = await api().post("/api/transactions").set(headers).send({ categoryId: food._id, amount: 45000, note: "Lunch" });
@@ -26,6 +26,7 @@ async function newUserWithData() {
   expect(rule.status).toBe(201);
   const goal = await api().post("/api/goals").set(headers).send({ name: "Trip", targetAmount: 1000000, color: "#4A9FE3" });
   expect(goal.status).toBe(201);
+  await fundCash(user.token);
   const contribution = await api().post(`/api/goals/${goal.body.data._id}/contributions`).set(headers).send({ amount: 100000 });
   expect(contribution.status).toBe(201);
   const template = await api().post("/api/templates").set(headers).send({ name: "Coffee", categoryId: food._id, amount: 35000 });
@@ -35,6 +36,8 @@ async function newUserWithData() {
   const cash = (await api().get("/api/wallets").set(headers)).body.data.find((w) => w.isDefault);
   const transfer = await api().post("/api/transfers").set(headers).send({ fromWalletId: wallet.body.data._id, toWalletId: cash._id, amount: 100 });
   expect(transfer.status).toBe(201);
+  const debt = await api().post("/api/debts").set(headers).send({ kind: "lend", person: "Friend", amount: 1000 });
+  expect(debt.status).toBe(201);
   // Whether a notification exists by now depends on the date, so one is stored directly
   await Notification.create({ userId: user.user._id, type: "weekly_summary", title: "T", message: "M", dedupeKey: "settings-test" });
 
@@ -266,7 +269,7 @@ describe("GET /api/users/me/export", () => {
     expect(res.status).toBe(200);
     const data = res.body.data;
     expect(Object.keys(data).sort()).toEqual(
-      ["budgets", "categories", "exportedAt", "goals", "profile", "recurringRules", "templates", "transactions", "transfers", "wallets"].sort()
+      ["budgets", "categories", "debts", "exportedAt", "goals", "profile", "recurringRules", "templates", "transactions", "transfers", "wallets"].sort()
     );
     expect(data.profile).toMatchObject({ _id: user.user._id, name: "Test User", email: user.email });
     expect(data.categories.length).toBeGreaterThan(5);
@@ -333,7 +336,7 @@ describe("DELETE /api/users/me", () => {
     // Every model that has a userId, found by looking at the schemas, so a model added later is checked too
     const owned = Object.values(mongoose.models).filter((model) => model.schema.path("userId"));
     expect(owned.map((model) => model.modelName).sort()).toEqual(
-      ["Budget", "Category", "Goal", "Notification", "RecurringRule", "Transaction", "TransactionTemplate", "Transfer", "Wallet"].sort()
+      ["Budget", "Category", "Debt", "Goal", "Notification", "RecurringRule", "Transaction", "TransactionTemplate", "Transfer", "Wallet"].sort()
     );
     for (const model of owned) {
       expect(await model.countDocuments({ userId: user.user._id }), model.modelName).toBe(0);

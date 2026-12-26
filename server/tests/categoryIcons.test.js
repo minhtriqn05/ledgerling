@@ -11,7 +11,7 @@ describe("category icon", () => {
   it("gives the default categories an icon", async () => {
     const res = await api().get("/api/categories").set(auth(owner.token));
     const icons = Object.fromEntries(res.body.data.map((c) => [c.name, c.icon]));
-    expect(icons).toMatchObject({ Food: "utensils", Transport: "bus", Bills: "receipt", Salary: "banknote" });
+    expect(icons).toMatchObject({ Food: "utensils", Health: "heart-pulse", Home: "house", Salary: "banknote" });
     expect(res.body.data.every((c) => typeof c.icon === "string")).toBe(true);
   });
 

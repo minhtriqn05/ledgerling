@@ -9,36 +9,164 @@ beforeAll(async () => {
   other = await registerUser();
 });
 
+const names = (list) => list.map((c) => `${c.type}:${c.name}`).sort();
+
 describe("default categories", () => {
-  it("creates 5 expense and 2 income categories at sign-up", async () => {
+  it("creates 9 expense, 6 income and 4 debt categories at sign-up, in English when no language is named", async () => {
     const res = await api().get("/api/categories").set(auth(owner.token));
 
     expect(res.status).toBe(200);
-    const names = res.body.data.map((c) => `${c.type}:${c.name}`).sort();
-    expect(names).toEqual(
+    expect(names(res.body.data)).toEqual(
       [
-        "expense:Bills",
-        "expense:Entertainment",
         "expense:Food",
-        "expense:Shopping",
-        "expense:Transport",
-        "income:Other Income",
+        "expense:Clothing",
+        "expense:Weddings & funerals",
+        "expense:Health",
+        "expense:Home",
+        "expense:Entertainment",
+        "expense:Self-improvement",
+        "expense:Bank",
+        "expense:Other",
         "income:Salary",
+        "income:Bonus",
+        "income:Gifts",
+        "income:Interest",
+        "income:Savings interest",
+        "income:Other Income",
+        "debt:Lend",
+        "debt:Borrow",
+        "debt:Collect debt",
+        "debt:Repay debt",
       ].sort()
     );
     expect(res.body.data[0].userId).toBeUndefined();
   });
 
-  it("filters by type", async () => {
-    const res = await api().get("/api/categories?type=income").set(auth(owner.token));
-    expect(res.status).toBe(200);
-    expect(res.body.data).toHaveLength(2);
-    expect(res.body.data.every((c) => c.type === "income")).toBe(true);
+  it("names them in Vietnamese for an account made in Vietnamese", async () => {
+    const vietnamese = await registerUser({ language: "vi" });
+    const res = await api().get("/api/categories").set(auth(vietnamese.token));
+    expect(names(res.body.data)).toEqual(
+      [
+        "expense:Ăn uống",
+        "expense:Trang phục",
+        "expense:Hiếu hỉ",
+        "expense:Sức khoẻ",
+        "expense:Nhà cửa",
+        "expense:Hưởng thụ",
+        "expense:Phát triển bản thân",
+        "expense:Ngân hàng",
+        "expense:Khác",
+        "income:Lương",
+        "income:Thưởng",
+        "income:Được tặng",
+        "income:Tiền lãi",
+        "income:Lãi tiết kiệm",
+        "income:Khác",
+        "debt:Cho vay",
+        "debt:Đi vay",
+        "debt:Thu nợ",
+        "debt:Trả nợ",
+      ].sort()
+    );
   });
 
-  it("refuses an unknown type filter (400)", async () => {
-    const res = await api().get("/api/categories?type=gift").set(auth(owner.token));
-    expect(res.status).toBe(400);
+  it("takes the language of the app (X-Language) when the body names none, and refuses an unknown one (400)", async () => {
+    const email = `header-${Date.now()}@example.com`;
+    const res = await api()
+      .post("/api/auth/register")
+      .set("X-Language", "vi")
+      .send({ name: "Header", email, password: "secret123" });
+    expect(res.status).toBe(201);
+    const list = await api().get("/api/categories").set(auth(res.body.data.token));
+    expect(list.body.data.map((c) => c.name)).toContain("Ăn uống");
+
+    const unknown = await api()
+      .post("/api/auth/register")
+      .send({ name: "Unknown", email: `unknown-${Date.now()}@example.com`, password: "secret123", language: "xx" });
+    expect(unknown.status).toBe(400);
+    expect(unknown.body.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("makes the four debt categories system categories, each with its debt kind", async () => {
+    const res = await api().get("/api/categories").set(auth(owner.token));
+    const debt = res.body.data.filter((c) => c.type === "debt").map((c) => [c.debtKind, c.name, c.system]);
+    expect(debt.sort()).toEqual([
+      ["borrow", "Borrow", true],
+      ["collect", "Collect debt", true],
+      ["lend", "Lend", true],
+      ["repay", "Repay debt", true],
+    ]);
+    expect(res.body.data.filter((c) => c.type !== "debt").every((c) => c.system === false && c.debtKind === null)).toBe(true);
+  });
+
+  it("filters by type, the debt group included", async () => {
+    const income = await api().get("/api/categories?type=income").set(auth(owner.token));
+    expect(income.status).toBe(200);
+    expect(income.body.data).toHaveLength(6);
+    expect(income.body.data.every((c) => c.type === "income")).toBe(true);
+
+    const debt = await api().get("/api/categories?type=debt").set(auth(owner.token));
+    expect(debt.body.data).toHaveLength(4);
+  });
+
+  it("refuses an unknown type filter (400), and the hidden savings type", async () => {
+    for (const type of ["gift", "saving"]) {
+      const res = await api().get(`/api/categories?type=${type}`).set(auth(owner.token));
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe("TYPE_INVALID");
+    }
+  });
+});
+
+describe("debt categories", () => {
+  it("creates one that works as one of the four kinds", async () => {
+    const res = await api()
+      .post("/api/categories")
+      .set(auth(owner.token))
+      .send({ name: "Bank loan", type: "debt", debtKind: "borrow", color: "#4A9FE3", system: true });
+    expect(res.status).toBe(201);
+    // system is never read from the body
+    expect(res.body.data).toMatchObject({ name: "Bank loan", type: "debt", debtKind: "borrow", system: false });
+  });
+
+  it("needs a debt kind, and only a debt category has one (400)", async () => {
+    const send = (body) => api().post("/api/categories").set(auth(owner.token)).send({ color: "#4A9FE3", ...body });
+    for (const body of [
+      { name: "No kind", type: "debt" },
+      { name: "Bad kind", type: "debt", debtKind: "gift" },
+      { name: "Expense kind", type: "expense", debtKind: "lend" },
+    ]) {
+      const res = await send(body);
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe("DEBT_KIND_INVALID");
+    }
+    // A savings category is made by the app only
+    expect((await send({ name: "Savings 2", type: "saving" })).body.code).toBe("TYPE_INVALID");
+  });
+
+  it("renames a system category but never deletes it (409), and locks the kind (400)", async () => {
+    const borrow = await findCategory(owner.token, "Borrow");
+    const renamed = await api().patch(`/api/categories/${borrow._id}`).set(auth(owner.token)).send({ name: "Borrowed money" });
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.data).toMatchObject({ name: "Borrowed money", system: true, debtKind: "borrow" });
+
+    const kind = await api().patch(`/api/categories/${borrow._id}`).set(auth(owner.token)).send({ debtKind: "lend" });
+    expect(kind.status).toBe(400);
+    expect(kind.body.code).toBe("TYPE_LOCKED");
+
+    const deleted = await api().delete(`/api/categories/${borrow._id}`).set(auth(owner.token));
+    expect(deleted.status).toBe(409);
+    expect(deleted.body.code).toBe("CATEGORY_LOCKED");
+    expect((await api().get(`/api/categories/${borrow._id}`).set(auth(owner.token))).status).toBe(200);
+  });
+
+  it("deletes a debt category of the user's own that has no transactions", async () => {
+    const created = await api()
+      .post("/api/categories")
+      .set(auth(owner.token))
+      .send({ name: "Family loan", type: "debt", debtKind: "lend", color: "#F19A52" });
+    const removed = await api().delete(`/api/categories/${created.body.data._id}`).set(auth(owner.token));
+    expect(removed.status).toBe(200);
   });
 });
 
@@ -94,11 +222,11 @@ describe("categories CRUD", () => {
   });
 
   it("refuses renaming to a name that is already used (409)", async () => {
-    const transport = await findCategory(owner.token, "Transport");
+    const transport = await findCategory(owner.token, "Health");
     const res = await api()
       .patch(`/api/categories/${transport._id}`)
       .set(auth(owner.token))
-      .send({ name: "Bills" });
+      .send({ name: "Home" });
     expect(res.status).toBe(409);
   });
 

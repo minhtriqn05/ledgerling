@@ -181,7 +181,7 @@ describe("the API documentation", () => {
     const topLevel = (schema) => [...new Set(Object.keys(schema.paths).map((path) => path.split(".")[0]))].filter((p) => p !== "__v");
 
     const files = readdirSync(new URL("../src/models/", import.meta.url));
-    expect(files).toHaveLength(10);
+    expect(files).toHaveLength(11);
     for (const file of files) {
       const { default: Model } = await import(`../src/models/${file}`);
       // RecurringRule → RECURRING_RULE

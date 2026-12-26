@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { api, auth, findCategory, registerUser } from "./helpers.js";
+import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 import { changePercent } from "../src/services/reportService.js";
 import { daysInMonth, monthDays, monthProgress, yearRange } from "../src/utils/month.js";
 
@@ -7,20 +7,20 @@ import { daysInMonth, monthDays, monthProgress, yearRange } from "../src/utils/m
 // All data is in 2025, so it is always a finished month whatever day the tests run on.
 //
 // September 2025 (VND): income  Salary 18,000,000                                      = 18,000,000
-//                       expense Food 200,000 + Bills 800,000 + Shopping 100,000        =  1,100,000
+//                       expense Food 200,000 + Home 800,000 + Clothing 100,000        =  1,100,000
 //                       balance 18,000,000 - 1,100,000                                 = 16,900,000
 //
 // October 2025 (VND):   income  Salary 20,000,000 + Other Income 1,500,000             = 21,500,000
 //                       expense Food 120,000 (tags coffee, work) + Food 80,000 (tag work)
-//                               + Bills 1,000,000 (10 Oct) + Transport 50,000 (23:30 on 31 Oct)
+//                               + Home 1,000,000 (10 Oct) + Health 50,000 (23:30 on 31 Oct)
 //                                                                                      =  1,250,000
 //                       balance 21,500,000 - 1,250,000                                 = 20,250,000
 //   changes from September: income  (21.5M - 18M) / 18M       = +19.4%
 //                           expense (1.25M - 1.1M) / 1.1M     = +13.6%
 //                           balance (20.25M - 16.9M) / 16.9M  = +19.8%
-//   categories: Bills 1,000,000 = 80% (September 800,000: +25%)
+//   categories: Home 1,000,000 = 80% (September 800,000: +25%)
 //               Food    200,000 = 16% (September 200,000: 0%)
-//               Transport 50,000 = 4% (September 0: null)
+//               Health 50,000 = 4% (September 0: null)
 //   days with an expense: 3, 10, 20 and 31 Oct -> 27 days without one
 //   average per day: 1,250,000 / 31 = 40,322.58 -> 40,323
 //   tags: work = 120,000 + 80,000 = 200,000 (2 transactions), coffee = 120,000 (1)
@@ -37,7 +37,7 @@ beforeAll(async () => {
   user = await registerUser();
   other = await registerUser();
   const cat = {};
-  for (const name of ["Food", "Bills", "Transport", "Shopping", "Salary", "Other Income"]) {
+  for (const name of ["Food", "Home", "Health", "Clothing", "Salary", "Other Income"]) {
     cat[name] = (await findCategory(user.token, name))._id;
   }
   const otherFood = (await findCategory(other.token, "Food"))._id;
@@ -48,15 +48,15 @@ beforeAll(async () => {
   // September 2025
   await add(user.token, cat.Salary, 18000000, "2025-09-01T08:00:00+07:00");
   await add(user.token, cat.Food, 200000, "2025-09-10T12:00:00+07:00");
-  await add(user.token, cat.Bills, 800000, "2025-09-05T09:00:00+07:00");
-  await add(user.token, cat.Shopping, 100000, "2025-09-20T15:00:00+07:00");
+  await add(user.token, cat.Home, 800000, "2025-09-05T09:00:00+07:00");
+  await add(user.token, cat.Clothing, 100000, "2025-09-20T15:00:00+07:00");
   // October 2025
   await add(user.token, cat.Salary, 20000000, "2025-10-01T08:00:00+07:00");
   await add(user.token, cat["Other Income"], 1500000, "2025-10-15T10:00:00+07:00");
   await add(user.token, cat.Food, 120000, "2025-10-03T12:00:00+07:00", { tags: ["coffee", "work"] });
   await add(user.token, cat.Food, 80000, "2025-10-20T19:00:00+07:00", { tags: ["work"] });
-  await add(user.token, cat.Bills, 1000000, "2025-10-10T09:00:00+07:00", { note: "Electricity" });
-  await add(user.token, cat.Transport, 50000, "2025-10-31T23:30:00+07:00");
+  await add(user.token, cat.Home, 1000000, "2025-10-10T09:00:00+07:00", { note: "Electricity" });
+  await add(user.token, cat.Health, 50000, "2025-10-31T23:30:00+07:00");
   // Left out of October
   await add(user.token, cat.Food, 999, "2025-10-12T12:00:00+07:00", { currency: "USD" });
   await add(user.token, cat.Food, 70000, "2025-11-01T00:30:00+07:00");
@@ -93,7 +93,7 @@ describe("GET /api/reports/monthly", () => {
     const res = await getMonthly("?month=2025-10");
     const lastDay = res.body.data.dailyExpense.at(-1);
 
-    expect(lastDay).toEqual({ date: "2025-10-31", total: 50000 });
+    expect(lastDay).toEqual({ date: "2025-10-31", total: 50000, saving: 0 });
     // ...and not in November
     expect((await getMonthly("?month=2025-11")).body.data.totals.expense).toBe(70000);
   });
@@ -105,15 +105,73 @@ describe("GET /api/reports/monthly", () => {
     );
 
     expect(rows).toEqual([
-      { name: "Bills", total: 1000000, percent: 80, previousTotal: 800000, change: 25 },
+      { name: "Home", total: 1000000, percent: 80, previousTotal: 800000, change: 25 },
       { name: "Food", total: 200000, percent: 16, previousTotal: 200000, change: 0 },
       // Not spent on in September: nothing to compare with
-      { name: "Transport", total: 50000, percent: 4, previousTotal: 0, change: null },
+      { name: "Health", total: 50000, percent: 4, previousTotal: 0, change: null },
     ]);
     const first = res.body.data.topCategories[0];
     expect(first.color).toMatch(/^#[0-9A-Fa-f]{6}$/);
-    expect(first.icon).toBe("receipt"); // the default Bills category has an icon since categories got icons
+    expect(first.icon).toBe("house"); // the default Home category has an icon since categories got icons
     expect(first.categoryId).toBeTruthy();
+    expect(first.type).toBe("expense");
+  });
+
+  it("counts savings in the expense of the month under their own category, and a day that only took savings back as a day without spending", async () => {
+    const saver = await registerUser();
+    await fundCash(saver.token);
+    const goal = (await api().post("/api/goals").set(auth(saver.token)).send({ name: "Trip", targetAmount: 8000000, color: "#4A9FE3" })).body.data;
+    const move = (amount, date) => api().post(`/api/goals/${goal._id}/contributions`).set(auth(saver.token)).send({ amount, date });
+    expect((await move(2000000, "2025-10-05")).status).toBe(201);
+    expect((await move(-500000, "2025-10-08")).status).toBe(201);
+
+    const { data } = (await getMonthly("?month=2025-10", saver.token)).body;
+    expect(data.totals.expense).toBe(1500000);
+    expect(data.topCategories).toHaveLength(1);
+    expect(data.topCategories[0]).toMatchObject({ type: "saving", total: 1500000, percent: 100 });
+    expect(data.dailyExpense.filter((d) => d.total !== 0)).toEqual([
+      { date: "2025-10-05", total: 2000000, saving: 2000000 },
+      { date: "2025-10-08", total: -500000, saving: -500000 },
+    ]);
+    // Every day but the 5th
+    expect(data.noSpendDays).toBe(30);
+    expect(data.largestExpense).toBeNull();
+  });
+
+  // The usual end of a savings goal: the money is taken back and spent in the same month
+  it("keeps the shares within 100% and the average at 0 or more when savings are taken back", async () => {
+    const buyer = await registerUser();
+    await fundCash(buyer.token);
+    const goal = (await api().post("/api/goals").set(auth(buyer.token)).send({ name: "Laptop", targetAmount: 20000000, color: "#4A9FE3" })).body.data;
+    const move = (amount, date) => api().post(`/api/goals/${goal._id}/contributions`).set(auth(buyer.token)).send({ amount, date });
+    const spend = async (name, amount, date) => {
+      const category = await findCategory(buyer.token, name);
+      return api().post("/api/transactions").set(auth(buyer.token)).send({ categoryId: category._id, amount, date });
+    };
+    expect((await move(20000000, "2025-09-05")).status).toBe(201);
+    expect((await move(-20000000, "2025-10-08")).status).toBe(201);
+    await spend("Food", 3000000, "2025-10-03T12:00:00+07:00");
+    await spend("Other", 20000000, "2025-10-09T12:00:00+07:00");
+
+    const october = (await getMonthly("?month=2025-10", buyer.token)).body.data;
+    // 20.000.000 - 20.000.000 + 3.000.000
+    expect(october.totals.expense).toBe(3000000);
+    expect(october.topCategories.map(({ name, percent }) => [name, percent])).toEqual([["Other", 87], ["Food", 13]]);
+    expect(october.averagePerDay).toBe(96774);
+
+    // More taken back than spent: the expense of the month is below 0, the shares and the average are not
+    await move(1000000, "2025-09-06");
+    await move(-1000000, "2025-08-20");
+    await spend("Food", 200000, "2025-08-21T12:00:00+07:00");
+    const august = (await getMonthly("?month=2025-08", buyer.token)).body.data;
+    expect(august.totals.expense).toBe(-800000);
+    expect(august.topCategories.map(({ name, percent }) => [name, percent])).toEqual([["Food", 100]]);
+    expect(august.averagePerDay).toBe(0);
+
+    // Money spent on the day the savings came back: the day says how much of its total are savings
+    await spend("Food", 50000, "2025-08-20T12:00:00+07:00");
+    const day = (await getMonthly("?month=2025-08", buyer.token)).body.data.dailyExpense[19];
+    expect(day).toEqual({ date: "2025-08-20", total: -950000, saving: -1000000 });
   });
 
   it("returns every day of the month, 0 for days without expenses", async () => {
@@ -121,13 +179,13 @@ describe("GET /api/reports/monthly", () => {
     const days = res.body.data.dailyExpense;
 
     expect(days).toHaveLength(31);
-    expect(days[0]).toEqual({ date: "2025-10-01", total: 0 });
+    expect(days[0]).toEqual({ date: "2025-10-01", total: 0, saving: 0 });
     const spent = days.filter((d) => d.total > 0);
     expect(spent).toEqual([
-      { date: "2025-10-03", total: 120000 },
-      { date: "2025-10-10", total: 1000000 },
-      { date: "2025-10-20", total: 80000 },
-      { date: "2025-10-31", total: 50000 },
+      { date: "2025-10-03", total: 120000, saving: 0 },
+      { date: "2025-10-10", total: 1000000, saving: 0 },
+      { date: "2025-10-20", total: 80000, saving: 0 },
+      { date: "2025-10-31", total: 50000, saving: 0 },
     ]);
     // The daily numbers add up to the month's expense
     expect(days.reduce((sum, d) => sum + d.total, 0)).toBe(res.body.data.totals.expense);
@@ -141,7 +199,7 @@ describe("GET /api/reports/monthly", () => {
     expect(data.largestExpense).toMatchObject({
       amount: 1000000,
       note: "Electricity",
-      category: { name: "Bills", icon: "receipt" },
+      category: { name: "Home", icon: "house" },
     });
     expect(data.largestExpense.date).toBe("2025-10-10T02:00:00.000Z");
   });
@@ -219,7 +277,7 @@ describe("GET /api/reports/monthly", () => {
 
   it("includes the recurring transactions that are due", async () => {
     const recurringUser = await registerUser();
-    const bills = await findCategory(recurringUser.token, "Bills");
+    const bills = await findCategory(recurringUser.token, "Home");
     // A monthly rule that started in October 2025: its October transaction is created by this request
     const rule = await api()
       .post("/api/recurring")

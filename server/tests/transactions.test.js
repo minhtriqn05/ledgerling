@@ -120,7 +120,7 @@ describe("month filter (Vietnam time, UTC+7)", () => {
 
   beforeAll(async () => {
     user = await registerUser();
-    category = await findCategory(user.token, "Transport");
+    category = await findCategory(user.token, "Health");
     // 23:30 on 31 Oct in Vietnam is still 31 Oct, even though it is 16:30 UTC
     await create(user.token, { categoryId: category._id, amount: 1, note: "last minute", date: "2026-10-31T23:30:00+07:00" });
     // 00:30 on 1 Nov in Vietnam is 31 Oct 17:30 UTC, but it belongs to November

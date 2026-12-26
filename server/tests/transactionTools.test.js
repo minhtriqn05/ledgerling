@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { api, auth, findCategory, registerUser } from "./helpers.js";
+import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
 let user;
 let other;
@@ -185,6 +185,19 @@ describe("GET /api/transactions/export with tags", () => {
     for (const guarded of ["'+1 call", "'-5 off", "'@me", "'=1+1"]) expect(res.text).toContain(`,${guarded},`);
     expect(res.text).toContain(",plain,");
   });
+
+  it("keeps savings that were taken back as a number, so a spreadsheet can add up the amounts", async () => {
+    const saver = await registerUser();
+    await fundCash(saver.token);
+    const goal = (await api().post("/api/goals").set(auth(saver.token)).send({ name: "Trip", targetAmount: 8000000, color: "#4A9FE3" })).body.data;
+    for (const amount of [500000, -200000]) {
+      const res = await api().post(`/api/goals/${goal._id}/contributions`).set(auth(saver.token)).send({ amount, date: "2026-06-05" });
+      expect(res.status).toBe(201);
+    }
+    const res = await api().get("/api/transactions/export?month=2026-06").set(auth(saver.token));
+    const amounts = res.text.trim().split("\r\n").slice(1).map((line) => line.split(",")[3]);
+    expect(amounts.sort()).toEqual(["-200000", "500000"]);
+  });
 });
 
 describe("POST /api/transactions/import", () => {
@@ -195,7 +208,7 @@ describe("POST /api/transactions/import", () => {
     const res = await importRows(importer.token, [
       { date: "2026-10-02 08:00", type: "expense", category: "Food", amount: 35000, currency: "vnd", note: "Coffee", tags: ["Work"] },
       { date: "2026-10-03", type: "income", category: "salary", amount: 20000000 },
-      { date: "2026-10-04T12:00:00+07:00", type: "expense", category: "Transport", amount: 12000, note: "", tags: "", currency: "" },
+      { date: "2026-10-04T12:00:00+07:00", type: "expense", category: "Health", amount: 12000, note: "", tags: "", currency: "" },
     ]);
 
     expect(res.status).toBe(200);
@@ -246,7 +259,7 @@ describe("POST /api/transactions/import", () => {
       { row: 3, message: "Date is invalid, use ISO 8601 like 2026-10-27T12:30:00+07:00", code: "DATE_INVALID" },
       { row: 4, message: "Date is invalid, use YYYY-MM-DD HH:mm or ISO 8601", code: "DATE_INVALID" },
       { row: 5, message: "Date is invalid, use YYYY-MM-DD HH:mm or ISO 8601", code: "DATE_INVALID" },
-      { row: 6, message: "Type must be income or expense", code: "TYPE_INVALID" },
+      { row: 6, message: "Type must be income or expense", code: "IMPORT_TYPE_INVALID" },
       { row: 7, message: "Category is required", code: "CATEGORY_REQUIRED" },
       { row: 8, message: "Amount must be greater than 0", code: "AMOUNT_INVALID" },
       { row: 9, message: "Currency must be a 3-letter ISO code", code: "CURRENCY_INVALID" },
@@ -284,7 +297,7 @@ describe("POST /api/transactions/import", () => {
     ]);
     const categories = await api().get("/api/categories").set(auth(importer.token));
     expect(categories.body.data.map((c) => c.name)).not.toContain("Groceries");
-    expect(categories.body.data).toHaveLength(7);
+    expect(categories.body.data).toHaveLength(19);
   });
 
   it("cannot use another user's category, even one that is not in my account", async () => {
