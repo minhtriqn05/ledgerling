@@ -28,10 +28,10 @@ An old Vietnamese coin, round outside and square inside, made of four glass L.
 
 | When | What happens | What it says |
 |---|---|---|
-| Always | One turn in 16 seconds, a band of light crosses the glass every 6 seconds | The money keeps moving |
-| Opening a page | It turns in from small | |
+| On the public pages, all the time | One turn in 16 seconds, a band of light crosses the glass every 6 seconds | The money keeps moving |
+| Opening a public page | It turns in from small | |
 | Mouse on the logo, or keyboard focus on its link | One flip around the upright axis, a tilt, the four L slide apart, a light comes on in the hole, a fast turn on top of the slow one | The coin opens and shows what it is made of |
-| Mouse leaves | Everything goes back, the slow turn goes on from the same angle | |
+| Mouse leaves | Everything goes back; on a public page the slow turn goes on from the same angle, in the app the coin stands still again | |
 | Press or tap | A toss: up with three turns around the level axis, down, one small bounce, a ring at once and another ring with eight small square chips at the landing | The toss of a coin |
 | Reduced motion (`global.css`) | The coin stands still and a press does nothing. The mouse still opens it. | |
 

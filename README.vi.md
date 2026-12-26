@@ -63,7 +63,8 @@ Tài liệu chi tiết (tiếng Anh) nằm trong [docs/](docs/README.md): kiến
 
 > [!NOTE]
 > API chạy trên gói miễn phí của Render, gói này cho server "ngủ" sau 15 phút không có ai truy cập. Lần truy cập đầu
-> tiên sau đó có thể mất khoảng **30–60 giây** để server thức dậy; ứng dụng sẽ báo trong lúc chờ. Sau đó mọi thứ chạy nhanh.
+> tiên sau đó có thể mất khoảng **30–60 giây** để server thức dậy; ứng dụng sẽ báo trong lúc chờ, và trên máy đã từng dùng
+> thì các con số lần trước hiện sẵn ngay. Sau đó mọi thứ chạy nhanh.
 
 Tài khoản demo là tài khoản chung và thỉnh thoảng được làm mới, nên đừng ghi gì riêng tư vào đó. Muốn giữ dữ liệu của
 riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên, email và mật khẩu).
@@ -72,8 +73,11 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
 
 - **Đồng bộ thời gian thực.** Sửa gì trên laptop thì điện thoại tự cập nhật, không cần tải lại trang (Socket.IO, mỗi
   người dùng một phòng riêng; sự kiện không chứa dữ liệu, client gọi lại API có bảo vệ).
-- **Dùng được khi mất mạng.** Ledgerling là PWA cài được: các trang và dữ liệu đã mở vẫn xem được khi không có mạng,
-  còn việc ghi bị khoá đến khi có mạng lại, nên không mất dữ liệu và không lưu trùng.
+- **Không phải chờ.** Ứng dụng mở ra là có ngay các con số lần trước, kể cả khi server còn đang ngủ. Trang đã xem thì hiện
+  tức thì, giao dịch mới có trong danh sách trước khi server trả lời (server từ chối thì dòng đó được rút lại và có báo lý
+  do), và mỗi trang chỉ hỏi API nhiều nhất hai lần.
+- **Dùng được khi mất mạng.** Ledgerling là PWA cài được: những gì đã mở trong bảy ngày gần nhất vẫn xem được khi không có
+  mạng, còn việc ghi bị khoá đến khi có mạng lại, nên không mất dữ liệu và không lưu trùng.
 - **<!-- facts:languages -->8<!-- /facts --> ngôn ngữ.** <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Ngày và số hiển thị theo
   ngôn ngữ qua `Intl`; API trả về mã lỗi cố định và ứng dụng tự dịch.
 - **Ngân sách và gợi ý.** Ngân sách theo tháng cho từng danh mục chi, nhắc từ mức 80% và cảnh báo khi vượt 100%, báo cáo
@@ -97,7 +101,7 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/transactions-dark-1440.jpg">
-  <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: month totals for income, expense and net, a search box, filters by category, wallet, sort and date range, and a list of transactions with category chips, tags and amounts">
+  <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: month totals for income, expense and income minus expense, a search box, filters by category, wallet, sort and date range, and a list of transactions with category chips, tags and amounts">
 </picture>
 
 - Giao dịch thu và chi có danh mục, ví, ghi chú, tối đa 5 thẻ (tag) và ngày. Cũng form này dùng để trả nợ hoặc thu nợ.
@@ -173,7 +177,7 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
   tình trạng của mọi ngân sách, các khoản tiết kiệm sắp đến hạn và gợi ý theo quy tắc đơn giản.
 - Biểu đồ chi tiêu theo tháng hoặc theo ngày: biểu đồ theo ngày tách phần chi thực tế và phần tiết kiệm, bấm vào một ngày
   để xem các giao dịch của ngày đó.
-- Báo cáo: báo cáo tháng so với tháng trước, báo cáo năm và lịch chi tiêu theo ngày; in được.
+- Báo cáo: báo cáo tháng so với cùng kỳ tháng trước, báo cáo năm và lịch chi tiêu theo ngày; in được.
 - Thông báo trong ứng dụng cho ngân sách, khoản tiết kiệm, giao dịch định kỳ và bản tóm tắt hằng tuần; tắt được từng loại.
 
 <details>
@@ -183,7 +187,7 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reports-monthly-dark-1440.jpg">
-  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and balance compared with last month, the average per day, the days without an expense, the largest expense, the chart by day and the insights">
+  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and income minus expense compared with the same days of last month, the average per day, the days without an expense, the largest expense, the chart by day and the insights">
 </picture>
 
 ![Yearly report: income and expense of the twelve months of the year](docs/screenshots/reports-yearly-1440.jpg)
@@ -254,7 +258,7 @@ tối.
 
 | Phần | Công nghệ |
 |------|-----------|
-| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![Axios](https://img.shields.io/badge/Axios-5a29e4?logo=axios&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules với design token, i18next, lucide-react, motion, vite-plugin-pwa |
+| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules với design token, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
 | **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> REST API, JWT + bcryptjs, helmet, express-rate-limit, compression, swagger-jsdoc + swagger-ui-express |
 | **Cơ sở dữ liệu** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Thời gian thực** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) chạy chung server với API |
@@ -270,7 +274,8 @@ tối.
 flowchart LR
     subgraph Browser["Trình duyệt"]
         App["Ứng dụng React (PWA)<br/>pages, context, src/api"]
-        SW["Service worker<br/>bản offline của dữ liệu đã tải"]
+        SW["Service worker<br/>các file của ứng dụng"]
+        IDB[("IndexedDB<br/>các câu trả lời gần nhất, 7 ngày")]
     end
     Vercel["Vercel<br/>bản build tĩnh, SPA rewrite,<br/>security headers"]
     subgraph Render["Render (Node.js 24)"]
@@ -288,12 +293,14 @@ flowchart LR
     Layers -->|sau mỗi lần ghi| Socket
     Socket <-->|"WebSocket + JWT"| App
     App -.- SW
+    App <-.-> IDB
 ```
 
 Mỗi lớp của server làm đúng một việc: **route** khai báo đường dẫn, chú thích Swagger và middleware kiểm tra dữ liệu;
 **controller** đọc request và trả response; **service** chứa nghiệp vụ; **model** là schema Mongoose. Client chỉ gọi API
-qua `client/src/api` (một instance Axios gắn token và đổi mã lỗi của API thành thông báo đã dịch). Đường đi đầy đủ của một request, luồng thời
-gian thực, chế độ offline và i18n được giải thích trong [docs/architecture.md](docs/architecture.md).
+qua `client/src/api` (một lớp mỏng trên `fetch`, gắn token và đổi mã lỗi của API thành thông báo đã dịch) và giữ mọi câu trả lời ở
+`client/src/data`. Đường đi đầy đủ của một request, vì sao không phải chờ, luồng thời gian thực, chế độ offline và i18n được
+giải thích trong [docs/architecture.md](docs/architecture.md).
 
 ### Mô hình dữ liệu
 
@@ -445,7 +452,7 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>Toàn bộ <!-- facts:endpoints.count -->77<!-- /facts --> endpoint</b> (bấm để mở)</summary>
+<summary><b>Toàn bộ <!-- facts:endpoints.count -->79<!-- /facts --> endpoint</b> (bấm để mở)</summary>
 
 <!-- facts:endpoints -->
 
@@ -528,6 +535,8 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | GET | `/admin/stats` | Admin | Số liệu cho trang Admin |
 | GET | `/admin/users` | Admin | Danh sách tài khoản, mới nhất trước |
 | PATCH | `/admin/users/:id/status` | Admin | Khoá hoặc mở khoá tài khoản |
+| GET | `/lookups` | JWT | Các danh sách để chọn trong form và bộ lọc (danh mục, ví, mẫu, nhãn), gộp vào một request |
+| GET | `/dashboard` | JWT | Mọi thứ trang Tổng quan cần của một tháng, trong một request |
 
 <!-- /facts -->
 
@@ -630,6 +639,7 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 | root | `npm run lint` | ESLint cho các script ở thư mục gốc |
 | root | `npm run quality` | Code chép lại, import vòng, code không ai dùng, file quá dài |
 | root | `npm run test:scripts` | Test cho chính các script này |
+| root | `npm run perf` | Đo bằng trình duyệt thật xem app nhanh cỡ nào, với 5.000 giao dịch, trên màn hình rộng và trên điện thoại chậm |
 | server | `npm start` | API chạy bằng Node (Render dùng lệnh này) |
 | server | `npm run dev` | API chạy bằng nodemon (tự khởi động lại khi lưu file) |
 | server | `npm run start:e2e` | API ở cổng 4100 với MongoDB trong bộ nhớ, cho Playwright và lệnh demo |
@@ -663,22 +673,28 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 
 | Loại | Công cụ | Kết quả (<!-- facts:measured.date -->25/12/2026<!-- /facts -->) |
 |------|---------|---------------------|
-| Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> test** trong <!-- facts:server.files -->43<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
+| Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> test** trong <!-- facts:server.files -->45<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
 | Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->95,2%<!-- /facts --> dòng, <!-- facts:server.branches -->90,9%<!-- /facts --> nhánh** (dưới 80% là fail) |
-| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1.557<!-- /facts --> test** trong <!-- facts:client.files -->133<!-- /facts --> file |
+| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1.557<!-- /facts --> test** trong <!-- facts:client.files -->186<!-- /facts --> file |
 | Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->82%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (dưới 60% / 80% là fail) |
 | End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->397<!-- /facts --> pass, <!-- facts:chrome.skipped -->15<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
 | Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang (các trang sau đăng nhập ở cả hai giao diện), menu người dùng, form giao dịch, drawer, tour và bảng lệnh |
 | Site thật | Playwright trên bản đã deploy | health, Swagger, ứng dụng và header của nó, demo, rate limit và luồng chính với một tài khoản tạm bị xoá khi xong |
-| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.148<!-- /facts --> key |
+| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.178<!-- /facts --> key |
 
 Test end-to-end tự khởi động API riêng với cơ sở dữ liệu trong bộ nhớ, nên không bao giờ đụng tới Atlas. Cách tổ chức
 từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/testing.md).
 
 ## Hiệu năng
 
-- Mỗi trang là một chunk riêng (`React.lazy`), và mọi ngôn ngữ trừ tiếng Anh chỉ tải khi được chọn: trang đầu tiên chỉ
-  cần khoảng **<!-- facts:build.firstLoad -->274 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
+- Mỗi trang là một file riêng; hộp thoại, biểu đồ, chuyển động, kết nối thời gian thực và mọi ngôn ngữ trừ tiếng Anh cũng
+  vậy. Chúng chỉ tải khi cần hoặc khi trình duyệt đang rảnh: trang đầu tiên chỉ cần khoảng **<!-- facts:build.firstLoad -->274 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
+- Các câu trả lời của API được giữ lại, trong bộ nhớ và trên máy (TanStack Query, IndexedDB; kết quả tìm kiếm và trang Admin
+  chỉ trong bộ nhớ). Chúng được hỏi lại khi có thứ vừa làm chúng thay đổi, hoặc sau mười phút (30 giây khi không có kết nối
+  thời gian thực). Trang Tổng quan là một request thay vì sáu, và nhiều nhất 15 lệnh MongoDB thay vì 50.
+- React Compiler giữ nguyên những gì không đổi, không vẽ lại. Hai font là file của ứng dụng, cắt theo bộ chữ, nên không phải
+  hỏi website nào khác.
+- `npm run perf` đo tất cả những điều này trong trình duyệt thật với 5.000 giao dịch: [docs/testing.md](docs/testing.md).
 - API nén response (gzip), và mọi danh sách, mọi phép kiểm tra đều đi qua index (`server/tests/indexes.test.js` kiểm tra
   các truy vấn chính bằng `explain()`).
 - Lighthouse, lần truy cập đầu trên bản build production (<!-- facts:lighthouse.date -->25/12/2026<!-- /facts -->): hiệu năng trên máy tính là **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** cho `/welcome` và
@@ -702,8 +718,9 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 - Mọi route kiểm tra dữ liệu vào và bỏ các field lạ; toán tử MongoDB trong body hay query bị từ chối; kích thước body có
   giới hạn (100 kB, 300 kB khi nhập CSV, 200 kB cho ảnh).
 - Mọi truy vấn chỉ trong phạm vi người dùng đang đăng nhập: id của người khác trả về 404, nên id không tiết lộ gì.
-- Header của helmet, danh sách CORS cho phép, rate limit theo người truy cập (300 request / 15 phút cho API, 20 / 15 phút
-  cho đăng nhập, đăng ký và demo), và không có stack trace trong response lỗi.
+- Header của helmet, danh sách CORS cho phép, rate limit theo địa chỉ (20 lần đăng nhập sai, 60 tài khoản mới và 3.000
+  request trong 15 phút: đủ cho cả lớp dùng chung một Wi-Fi), và không có stack trace trong response lỗi.
+- Đăng xuất, phiên hết hạn và đổi mật khẩu có hiệu lực ngay ở mọi tab đang mở của trình duyệt.
 - File CSV xuất ra được chống formula injection; ảnh tải lên được kiểm tra theo kiểu file thật.
 - Báo lỗ hổng một cách riêng tư: [SECURITY.md](SECURITY.md).
 
@@ -752,17 +769,18 @@ ledgerling/
 │   ├── public/         icon, ảnh chia sẻ, robots.txt
 │   ├── scripts/        kiểm tra i18n, địa chỉ site, ảnh chia sẻ
 │   └── src/
-│       ├── api/        mọi lời gọi API (một instance Axios)
+│       ├── api/        mọi lời gọi API (một lớp mỏng trên fetch)
+│       ├── data/       mọi câu trả lời được giữ lại: câu hỏi, thay đổi sau khi ghi, bản sao trên máy
 │       ├── components/ UI dùng chung: Button, Modal, Drawer, Select, DatePicker, Tour...
 │       ├── config/     menu, breadcrumb, các mục của Settings
-│       ├── context/    đăng nhập, giao diện, toast, thông báo, socket thời gian thực
+│       ├── context/    đăng nhập, giao diện, toast, breadcrumb, socket thời gian thực, thay đổi chưa lưu
 │       ├── hooks/      React hook dùng lại
 │       ├── i18n/       cấu hình i18next
 │       ├── locales/    en.json (bản gốc) và các bản dịch
 │       ├── pages/      mỗi trang một file hoặc một thư mục
 │       ├── styles/     tokens.css: mọi màu, font và khoảng cách
 │       ├── utils/      định dạng, ngày giờ Việt Nam, CSV, bộ phân tích nhập nhanh...
-│       ├── assets/     avatar và ảnh của trang giới thiệu
+│       ├── assets/     avatar, font và ảnh của trang giới thiệu
 │       └── test/       thiết lập cho test đơn vị
 ├── server/             API Express
 │   ├── src/
@@ -800,9 +818,9 @@ Câu hỏi và ý tưởng xin gửi vào [Issues](https://github.com/minhtriqn0
 ## Ghi nhận
 
 - [React](https://react.dev), [Vite](https://vite.dev), [React Router](https://reactrouter.com),
-  [Axios](https://axios.rest), [Recharts](https://recharts.org), [i18next](https://www.i18next.com),
-  [motion](https://motion.dev), [vite-plugin-pwa](https://vite-pwa-org.netlify.app) và
-  [PapaParse](https://www.papaparse.com) ở phía client.
+  [TanStack Query](https://tanstack.com/query), [idb](https://github.com/jakearchibald/idb),
+  [Recharts](https://recharts.org), [i18next](https://www.i18next.com), [motion](https://motion.dev),
+  [vite-plugin-pwa](https://vite-pwa-org.netlify.app) và [PapaParse](https://www.papaparse.com) ở phía client.
 - [Express](https://expressjs.com), [Mongoose](https://mongoosejs.com), [Socket.IO](https://socket.io),
   [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [helmet](https://helmet.js.org) và
   [bcrypt.js](https://github.com/dcodeIO/bcrypt.js) ở phía server.
@@ -813,7 +831,8 @@ Câu hỏi và ý tưởng xin gửi vào [Issues](https://github.com/minhtriqn0
   demo của họ là nguồn cảm hứng cho chuyển động của trang giới thiệu. Bản thân ứng dụng dùng `motion` và CSS; không thư
   viện nào trong ba cái này được đóng gói vào app.
 - Icon: [Lucide](https://lucide.dev) (giấy phép ISC). Font: [Manrope](https://fonts.google.com/specimen/Manrope) và
-  [Newsreader](https://fonts.google.com/specimen/Newsreader) từ Google Fonts (SIL Open Font License).
+  [Newsreader](https://fonts.google.com/specimen/Newsreader), nằm sẵn trong dự án cùng giấy phép SIL Open Font License
+  ([Manrope](client/src/assets/fonts/manrope-OFL.txt), [Newsreader](client/src/assets/fonts/newsreader-OFL.txt)).
 - Badge từ [Shields.io](https://shields.io). Logo được vẽ tay bằng SVG cho dự án này ([docs/brand](docs/brand/README.md)).
 
 ## Giấy phép

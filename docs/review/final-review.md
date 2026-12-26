@@ -189,6 +189,7 @@ install much older majors (`eslint@4`, `swagger-jsdoc@6.2.8`, `vite-plugin-pwa@1
    fails.
 2. **Rate limits per IP address**: a class on one Wi-Fi shares one counter (300 API requests / 15 min, 20 logins /
    15 min). A live demo in front of many people on the same network could see "Too many requests".
+   *Solved in December 2026*: 3,000 API requests, 200 visitors of the demo, and only wrong logins count.
 3. **Deleting a category at the very moment a transaction is created for it** on another device can leave that
    transaction with a category that no longer exists (two requests in the same few milliseconds; found during this review, not fixed
    because it needs a transaction across two collections).

@@ -22,6 +22,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Expense chart by day: every day of a month as a column, spent and set aside in two colors, and the transactions of a day
   after a click on it.
 - API: `/api/debts` (list, create, read, change, delete) and `GET /api/stats/daily`.
+- API: `GET /api/dashboard` answers everything the Dashboard shows of a month in one request, and `GET /api/lookups` the lists
+  that forms and filters choose from (categories, wallets, templates, tags). `GET /api/transactions?totals=true` sends the
+  totals of the filtered month along.
+- `npm run perf`: measures in a real browser, with 5,000 transactions, how quickly the app opens, saves, scrolls and types,
+  on a computer and on a slow phone.
 - `npm run setup` and `npm run demo` in the root folder: the whole app with sample data on your own computer, without a
   database, an account or a `.env` file.
 - `npm run ci:local`: every step of the CI on your own computer, in a clean copy of the project.
@@ -44,12 +49,43 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The demo account has debts and savings set aside from its wallets.
 - The CI runs once per change instead of twice, tests Chrome in four parts at the same time, and repeats the unit tests on
   New Year's Eve, a leap day and other difficult days in two time zones. Packages with known vulnerabilities are updated.
+- The app opens with the last numbers, kept on the device for seven days, also while the server is still waking up; they are
+  replaced as soon as the new ones are there. A page that was seen before is there at once and asks the server again only
+  when something changed or after ten minutes. Another device that changes something still updates it within a second.
+- A new, changed or deleted transaction shows at once. When the server refuses it, the list goes back to what it was, and the
+  form opens again with everything that was typed as long as its page is still open. "Undo" after deleting also works when the
+  page was left. Closing the app while something is being saved asks first, and nothing is lost.
+- Nothing jumps while a page loads: its titles, labels and buttons are there at once, and every number, card and chart comes
+  into the place that was kept for it.
+- On a phone the messages stand above the + button instead of over the bell and the menu, and the connection status stands
+  under the name.
+- A second click of a double click, or a key that is held down, no longer presses what has just come under it.
+- A page asks the API at most two questions (the Dashboard asked six), and the Dashboard needs at most 15 MongoDB commands
+  instead of 50.
+- The first download of JavaScript is a third smaller. Dialogs, charts, movements and the real-time connection come when they
+  are needed, or when the browser has nothing else to do. What many pages share is one file instead of dozens, so the app opens
+  about a quarter faster.
+- The fonts are files of the app instead of Google Fonts, and the pictures of the landing page are WebP. No other website is
+  asked for anything.
+- Lights, glows and the coin of the logo stand still inside the app; they move on the public pages only. A page no longer fades
+  in, and a finger leaves nothing lit behind.
 - Forms, dialogs, cards, lists and charts are built from one set of shared parts, and the keyboard focus looks the same
   everywhere.
+- A month that is still running is compared with the same days of the month before, in the report and in the insights, no longer
+  with the whole month. The forecast of a budget counts a rent or a bill once and carries on only the everyday expenses.
+- A form says what is wrong with every field at once, under the field, and only after somebody tried to send it.
+- Deleting a budget, a category, a template or an entry of a history asks in the same dialog as everything else. A wallet with a
+  history cannot be deleted, so its dialog offers to archive it.
+- On a phone the filters of the transactions stay behind one button that says how many are set. Searching counts the results.
+- The calendar of the report ranks the days against each other, marks today and says nothing about the days ahead.
+- Vietnamese dates are written `25/12/2026` and short amounts `450k`, `18,3tr`, `1,2 tỷ`.
+- New accounts need a password of at least 8 characters. Older, shorter passwords still work.
 
 ### Fixed
 
 - Links inside a sentence, such as "Create one first", had no text and could not be clicked.
+- What is left of the income of a month had three names, one of them "Balance", which is also what a wallet holds. It is
+  "Income minus expense" everywhere now, and every negative amount has the same minus sign.
 - Quick add did not understand "hôm qua" and "hôm nay", and took the interest of a loan for income.
 - The command palette showed some rows twice while typing.
 - A page could stay on "Loading…" for ever when the connection was lost during its first load.
@@ -68,6 +104,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A folded card of the Dashboard became narrower than its column.
 - In Firefox, going to another address while the code of a page was still being downloaded led back to the page that was
   being left.
+- An error in one page, or a chart whose code could not be downloaded, replaced the whole app with an error screen. Now the
+  menu and everything else stay, and only the missing part says so.
+- A change made on another device in the moment the app was opening was not shown until the next change.
+- The names of the wallets above the list were cut to one letter on a tablet with the sidebar open.
+- The three first steps of an empty Dashboard can be pressed anywhere, not only on their titles.
+- A monthly rule that was moved to a later day of the month added its transaction twice in that month.
+- The CSV import read `35.000` as 35, and Quick add `2.350k` as 2,350. Foreign amounts of an import are shown in their own
+  currency before they are converted.
+- The forecast of a budget multiplied a bill that is paid once a month. It now needs expenses on three days.
+- A starting balance could be larger than what the app can add up.
+- Log out: an answer that came late could sign the person in again, and the other tabs of the browser stayed open with all
+  the numbers. Now they close too, and a new password is taken over by every tab.
+- A session that ended since the last visit threw the person out to the landing page without a word. It now says "Session
+  expired", and the login comes back to the page.
+- A transaction that was deleted came back when a phone closed the app within the five seconds of "Undo".
+- Logging in while the demo was still starting could end in the demo.
+- The demo opened in the language and the theme of the visitor before.
+- A class on one Wi-Fi ran into "Too many requests": the limits have room for many people now, and only wrong logins count.
+- The same message no longer stands on the screen several times.
+- In Safari, Escape and the arrow keys did nothing in a list that was opened with a click, and a dialog that closed left the
+  keyboard at the top of the page instead of on the button that had opened it.
+- In Firefox, a second coin of the logo stood in the corner of the window on every page.
+- The name of a wallet was cut short beside its buttons, and a long name without a space ran out of a form, or made the whole
+  Dashboard scroll sideways on a phone.
+- Leaving the file window of the CSV import without a file closed the whole import, and pressing Escape again and again while
+  something was being saved took the dialog out of its frame.
 - Swagger UI stayed blank: a `$` followed by a backtick in the API description was read as a replacement pattern
   when the docs script was built, which broke it. The text is reworded and a test now compiles the script.
 - The bugs of the full audit ([docs/review/ui-audit.md](docs/review/ui-audit.md)): chart

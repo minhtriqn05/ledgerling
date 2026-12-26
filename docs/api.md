@@ -8,7 +8,7 @@
 | Full reference | [api-plan.md](api-plan.md): every endpoint with its query, body, answers and errors |
 | Postman | [postman/ledgerling.postman_collection.json](postman/ledgerling.postman_collection.json) |
 
-The <!-- facts:endpoints.count -->77<!-- /facts --> endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
+The <!-- facts:endpoints.count -->79<!-- /facts --> endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
 
 ## Conventions
 
@@ -33,8 +33,8 @@ The <!-- facts:endpoints.count -->77<!-- /facts --> endpoints are listed in the 
    `{ token, user }`. `POST /auth/demo` signs in to the shared demo account without a password.
 2. Send the token on every protected route: `Authorization: Bearer <token>`.
 3. The token is a JWT with the user id, an expiry (`JWT_EXPIRES_IN`, 7 days by default) and the user's `tokenVersion`.
-   On every request the server reads the user again: a new password, **log out of all devices**, a disabled or a deleted
-   account make every older token answer 401 `TOKEN_INVALID`.
+   The server compares it with the user in the database, so a new password, **log out of all devices**, a disabled or a deleted
+   account make every older token answer 401 `TOKEN_INVALID` at once.
 4. Admin routes (`/admin/*`) also need the `admin` role (else 403 `FORBIDDEN`). The demo account cannot change its
    password or avatar, log out everywhere or delete itself (403 `DEMO_READ_ONLY`).
 
@@ -101,13 +101,15 @@ and add `meta`:
 
 | What | Limit |
 |------|-------|
-| All of `/api` (except `/api/health`) | 300 requests per 15 minutes per visitor |
-| `POST /auth/login`, `/auth/register`, `/auth/demo` | 20 requests per 15 minutes per visitor, each its own counter |
+| All of `/api` (except `/api/health`) | 3,000 requests per 15 minutes per address |
+| `POST /auth/login` | 20 refused requests per 15 minutes per address; a login that succeeds does not count |
+| `POST /auth/register`, `POST /auth/demo` | 60 and 200 requests per 15 minutes per address |
 | JSON body | 100 kB; 300 kB for `POST /transactions/import`; 200 kB for `PATCH /users/me/avatar` |
 | CSV import | 500 rows |
 | Bulk actions | 1–200 ids |
 
-The answers carry the `RateLimit-*` headers. On Render the visitor is the `CF-Connecting-IP` address that Cloudflare
+Everybody on one Wi-Fi has the same address, so the numbers leave room for a whole class. The answers carry the
+`RateLimit-*` headers. On Render the visitor is the `CF-Connecting-IP` address that Cloudflare
 writes (a visitor cannot send it), else the address found with `trust proxy`. The counters live in memory and start
 again when the server restarts.
 

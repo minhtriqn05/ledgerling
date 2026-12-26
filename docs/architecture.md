@@ -7,10 +7,12 @@ MongoDB Atlas database. A Socket.IO server runs inside the same Node.js process 
 flowchart TB
     subgraph Client["client/ (React 19, Vite)"]
         Pages["pages/ and components/"]
-        Ctx["context/<br/>Auth, Theme, Socket, Notifications, Toast"]
-        ApiLayer["api/<br/>one Axios instance"]
+        Ctx["context/<br/>Auth, Theme, Socket, Toast"]
+        Data["data/<br/>every answer that is kept<br/>(TanStack Query)"]
+        ApiLayer["api/<br/>one small layer on fetch"]
+        IDB[("IndexedDB<br/>the copy on this device")]
         I18n["i18n/ + locales/"]
-        SWC["service worker<br/>(vite-plugin-pwa, Workbox)"]
+        SWC["service worker<br/>the files of the app<br/>(vite-plugin-pwa, Workbox)"]
     end
     subgraph Server["server/ (Node.js 24, Express 5)"]
         App["app.js<br/>helmet, compression, CORS,<br/>rate limits, JSON limits,<br/>operator filter"]
@@ -22,11 +24,14 @@ flowchart TB
     end
     DB[("MongoDB Atlas")]
 
+    Pages --> Data --> ApiLayer
+    Data <--> IDB
     Pages --> Ctx --> ApiLayer
     ApiLayer -->|"REST, Bearer JWT"| App --> Routes --> Ctrl --> Svc --> Models --> DB
     Svc --> RT
     RT -->|"data:changed, notification:new"| Ctx
-    ApiLayer -.->|GET| SWC
+    Ctx -->|what changed| Data
+    SWC -.-> Pages
 ```
 
 ## Server layers
@@ -51,7 +56,8 @@ What happens when a user saves a new expense on the Transactions page:
 sequenceDiagram
     autonumber
     participant UI as TransactionFormDialog (React)
-    participant Ax as api/axios.js
+    participant D as data/ (kept answers)
+    participant Ax as api/client.js
     participant MW as app.js middlewares
     participant RA as requireAuth
     participant V as validateTransaction
@@ -60,11 +66,12 @@ sequenceDiagram
     participant DB as MongoDB
     participant IO as Socket.IO
 
+    UI->>D: show the new row at once, close the form
     UI->>Ax: createTransaction({ categoryId, amount, date, ... })
     Ax->>MW: POST /api/transactions<br/>Authorization: Bearer token, X-Socket-Id, X-Language
     MW->>MW: helmet, CORS, rate limit, 100 kB JSON, no $ keys
     MW->>RA: router
-    RA->>DB: find user by id from the token
+    RA->>DB: find user by id from the token<br/>(remembered for 60 s)
     RA-->>RA: same tokenVersion? account active?
     RA->>V: req.user = { id, role, isDemo, language }
     V-->>V: whole VND 1..999,999,999,999, real day, tags, drop unknown fields
@@ -74,18 +81,22 @@ sequenceDiagram
     S->>DB: insert transaction (type copied from the category)
     S->>DB: budget level crossed? create notification (dedupeKey)
     S-->>C: transaction
-    C-->>Ax: 201 { success: true, data }
+    C-->>Ax: 201 { success: true, data }<br/>X-Changed: transactions
     MW-)IO: liveChanges: data:changed { resource: "transactions" }<br/>to the user's other devices
-    Ax-->>UI: success toast, the list loads again
+    Ax->>D: what shows transactions is out of date
+    D->>Ax: the open page asks again, in the background
+    Ax-->>UI: success toast
 ```
 
-1. The page calls a function of `client/src/api/transactions.js`. Every call goes through `client/src/api/axios.js`,
-   which adds the token from `localStorage`, the id of this device's socket and the language the app shows
-   (`X-Language`).
+1. The row is in the list before the API has answered, and the form is gone ([below](#why-nothing-has-to-be-waited-for)).
+   The page calls a function of `client/src/api/transactions.js`. Every call goes through `client/src/api/client.js`, a small
+   layer on the browser's own `fetch`, which adds the token from `localStorage`, the id of this device's socket and the
+   language the app shows (`X-Language`).
 2. `app.js` runs the shared middlewares. The rate limit counts the visitor by Cloudflare's `CF-Connecting-IP` header on
    Render, or `req.ip` elsewhere.
-3. `requireAuth` verifies the JWT, then reads the user from the database: the token's `tv` must equal the user's
-   `tokenVersion`, and the account must be `active`. So a changed password or a disabled account stops old tokens at once.
+3. `requireAuth` verifies the JWT, then reads the user: the token's `tv` must equal the user's `tokenVersion`, and the account
+   must be `active`. The user is remembered for at most 60 seconds (`utils/memory.js`), and every change of the account makes the
+   server forget it (the hooks of `models/User.js`). So a changed password or a disabled account stops old tokens at once.
    An account made by an older version of the app is brought up to date here
    ([see below](#accounts-made-by-an-older-version)).
 4. The validation middleware turns every field into the type it expects and refuses anything else with a stable code
@@ -93,9 +104,51 @@ sequenceDiagram
 5. The service checks that the category and the wallet belong to the same user (another user's id answers 404), saves the
    transaction and may create a budget notification.
 6. When the answer is sent, `liveChanges` (mounted in front of the whole router) tells the user's other devices that
-   `transactions` changed. The device that made the change is skipped through `X-Socket-Id`.
-7. On a 401 the Axios interceptor drops the token and the app shows "Session expired". Any other error is shown in the
-   user's language from its `code` (`translateApiError`).
+   `transactions` changed. The device that made the change is skipped through `X-Socket-Id`: it reads the same from the header
+   `X-Changed` of the answer.
+7. A refused change is taken back on the screen, and a message says why, in the user's language from the `code` of the error
+   (`translateApiError`). The form opens again with everything that was typed, as long as its page is still open. On a 401 the client drops the token and the app shows
+   "Session expired".
+
+## Why nothing has to be waited for
+
+The API is a small server that sleeps after 15 quiet minutes. The app is built so that a person does not notice.
+
+- **One place keeps every answer** (`client/src/data/`, TanStack Query). A page asks through `useAnswer(question)`, and every
+  question is written once, in `queries.js`. A page that was open before shows its numbers at once. While the live connection is
+  up the app hears of every change of the person's own data, so an answer is good for ten minutes; without the connection a
+  page asks again when it opens and its answer is older than 30 seconds.
+- **What a write changes is written once** (`changes.js`): a transaction changes the wallets, the budgets, the reports and so on.
+  The app looks there for its own writes (the header `X-Changed`) and for those of the other devices (`data:changed`). What is on
+  the screen is asked for again in the background, the rest when it opens.
+- **A copy on the device** (`storage.js`, IndexedDB) holds the answers. One that is older than 7 days is not shown any more and
+  is deleted when the app opens. The app opens with the last numbers
+  while the session is checked in the background, and a small line says "Updating" if that takes long. The copy belongs to one
+  account: logging out, an ended session and another account delete it.
+- **Changes show at once.** A new, changed or deleted row is on the screen before the API has answered (`useSave`,
+  `useQuickChange`). Until then nothing in it can be pressed (`utils/locked.js`). Somebody who closes the app meanwhile is
+  asked first, and the request outlives the page (`utils/leaving.js`). Amounts that the server has to work out, like a payment of a debt or money for a savings goal, wait for the
+  answer. A deleted transaction can be brought back for 5 seconds, also from another page (`deletions.js`).
+- **Few questions.** `GET /dashboard` answers everything the Dashboard shows, and `GET /lookups` the lists that the forms and the
+  filters need. Pages do not know about them: questions that are asked in the same moment are put together
+  (`api/together.js`). A page opens with two questions at most (`client/e2e/speed.spec.js`), and the Dashboard costs at most 15
+  MongoDB commands (`server/tests/dashboard.test.js`).
+- **Little code at first.** The first download is what every page needs (React, the router, the English texts, the kept
+  answers), below the limit of `npm run size`. The frame of the app, every page, the dialogs, the charts, Socket.IO and the code
+  that moves things come when they are needed, or a moment before: the menu gets a page ready while the mouse is on its way to
+  the link (`config/pages.js`). The small pieces that many pages share are one file (`client/scripts/sharedParts.js`): a hundred
+  small files cost more time than they save.
+- **A download that fails takes little with it.** Without the code of a page the menu stays, without that of a dialog the press
+  has failed, and without that of a chart only the drawing is missing. The page is loaded again by itself once there is a
+  network (`utils/codeReload.js`).
+- **Little drawing.** The React Compiler lets a component draw again only when something it shows has changed. It cannot see
+  that a text depends on the language, the theme or the day, so these empty its memory (`utils/compilerMemory.js`). ESLint
+  refuses a component that the compiler would leave out. Only the layout that fits the screen is drawn, a list has at most 20
+  rows per page, and nothing is blurred on a surface that moves.
+- **Nothing jumps.** A page that waits draws everything it knows already (titles, labels, buttons) and keeps the place of every
+  number, card and chart that comes (`components/Skeleton`, `client/e2e/layout-shift.spec.js`).
+
+`npm run perf` measures it on a real build with 5,000 transactions ([testing.md](testing.md)).
 
 ## How money is counted
 
@@ -138,10 +191,18 @@ own way:
   the same checks as `requireAuth`. Each socket joins the room `user:<id>`, so an event can only reach its own user.
 - Events carry no data: `data:changed { resource }` and `notification:new { id, type }`. A client that hears one asks the
   normal, protected API again. A bug in the socket code can therefore never leak data.
+- Rules that were due and notifications are made by the server itself, so all devices of the user hear of them.
 - A write that changes two lists announces both: savings and debts also make transactions, so `/goals` announces `goals`
   and `transactions`, and `/debts` announces `debts` and `transactions`. A transfer announces `wallets`.
-- On the client, `SocketContext.jsx` owns the connection while someone is signed in. Pages subscribe through
-  `useLiveRefresh(['transactions', 'categories'], refetch)`, which also refetches after a lost connection comes back.
+- On the client, `SocketContext.jsx` owns the connection while someone is signed in, and `data/useLiveAnswers.js` hands what
+  it hears to the kept answers. Pages have nothing to do with it. After a lost connection, and on a new day in Vietnam, every
+  kept answer counts as out of date.
+- The first numbers are on screen before the connection is there. The server therefore says again what changed in the last 10
+  seconds to every device that connects.
+- A tab in the background remembers what changed and asks when somebody looks at it again. When more than five devices are
+  connected to one account (a class that tries the demo), the server collects the changes and announces them together.
+- The tabs of one browser share the token (`context/useTokenChanges.js`): a log out closes all of them, a session that expired
+  says so in all of them, and a new token after a changed password is used by all of them.
 - "Log out of all devices", a new password, a disabled or deleted account call `disconnectUser`, which closes every open
   socket of that user.
 
@@ -149,20 +210,21 @@ own way:
 
 - `vite-plugin-pwa` builds a Workbox service worker with `registerType: 'autoUpdate'`. The built files are precached, so
   the app opens without a network.
-- API reads (`GET /api/*`, except `/health` and the CSV export) use **NetworkFirst** with a 5 second timeout: online the
-  answer is fresh; offline, or while the free server is waking up, the last saved copy is used (up to 200 answers, 7 days).
-- The saved answers are deleted on logout and when another account signs in, so one person never sees another's data.
+- The service worker keeps the files of the app only, fonts and avatars included. The numbers come from the copy on the device
+  ([above](#why-nothing-has-to-be-waited-for)), so there is one place that keeps data and one place that deletes it.
 - While offline, an `OfflineBanner` is shown and every write button is disabled (`useOnline`): a write is never queued
   and replayed later, so nothing can be saved twice.
 - The app can be installed from the browser or from **Settings → App**.
 
 ## Recurring rules without a cron job
 
-The free Render server sleeps, so a timer would not run. Instead, `GET /transactions`, `/stats/summary`, `/stats/daily`,
-`/budgets`, `/recurring`, `/reports/monthly`, `/reports/yearly` and `/insights` first call `processDueRules(userId)`,
-which creates the transactions that are due up to today (Vietnam time). Two guards make it safe when the Dashboard sends
-several requests at once: a partial unique index on `(recurringRuleId, date)` and a conditional `findOneAndUpdate` that
-moves `nextRunDate` only from the value it read.
+The free Render server sleeps, so a timer would not run. Instead, the requests that show transactions, or numbers made of
+them, first call `processDueRules(userId)`, which creates the transactions that are due up to today (Vietnam time):
+`GET /auth/me` (the number on the bell), `/dashboard`, `/transactions`, `/stats/summary`, `/stats/daily`, `/budgets`,
+`/wallets`, `/lookups`, `/recurring`, `/reports/monthly`, `/reports/yearly` and `/insights`. The server remembers whom it has
+looked after today, so this happens once a day, and again after a rule has changed. Two guards make it safe when several
+requests arrive at once: a partial unique index on `(recurringRuleId, date)` and a conditional `findOneAndUpdate` that moves
+`nextRunDate` only from the value it read.
 
 ## Accounts made by an older version
 
@@ -176,12 +238,13 @@ requests at the same moment are safe: the unique indexes refuse a second copy.
 
 ## Internationalization
 
-- `client/src/i18n/index.js` sets up i18next with `react-i18next` and the browser language detector, reading only
-  `localStorage` (`ledgerling.language`). The signed-in user's preference is applied when the app opens, so the choice
+- `client/src/i18n/index.js` sets up i18next with `react-i18next`. It reads the choice from `localStorage`
+  (`ledgerling.language`), never the language of the browser. The signed-in user's preference is applied when the app opens, so the choice
   follows the account across devices.
 - `en.json` is part of the main bundle; the other languages are separate files loaded the first time they are
   chosen, which keeps the first page small.
-- `<html lang>` follows the language, and `:lang(zh-CN)`, `:lang(ja)`, `:lang(ko)` switch to a system font of that script.
+- `<html lang>` follows the language, and `:lang(zh-CN)`, `:lang(ja)`, `:lang(ko)` switch to a system font of that script. The
+  app's own fonts are part of it (`src/styles/fonts.css`), so no other website is asked for them.
 - Dates, months and numbers go through `Intl` in `client/src/utils/format.js`. Money is always VND, written `2.000.000đ`
   in Vietnamese and `2,000,000 ₫` in English.
 - The API writes `message` in English for people reading logs and Postman, and a stable `code` that the client
@@ -195,14 +258,15 @@ requests at the same moment are safe: the unique indexes refuse a second copy.
 
 | Folder | Job |
 |--------|-----|
-| `src/api/` | One file per resource; nothing else in the app calls Axios |
-| `src/context/` | Auth (token, user, session expired), theme, socket, notifications count, toasts, unsaved changes |
-| `src/hooks/` | `useLoad` (loading, empty and error states), `useLiveRefresh`, `useOnline`, `useHotkeys`, `useUndoDelete`, `useTour` ... |
-| `src/pages/` | One page per route, loaded with `React.lazy` |
-| `src/components/` | Shared UI written by hand: Button, Modal, Drawer, Select, DatePicker, Toast, CommandPalette, Tour ... |
-| `src/config/` | `navItems.js` (menu), breadcrumbs, the sections of Settings |
+| `src/api/` | One file per resource on top of `client.js`; nothing else in the app sends a request |
+| `src/data/` | The kept answers: the questions, what a write changes, changes that show at once, the copy on the device |
+| `src/context/` | Auth (token, user, session expired), theme, socket, toasts, unsaved changes |
+| `src/hooks/` | `useDialogs`, `useSave` (a form that closes at once), `useQuickChange`, `useModal`, `useOnline`, `useHotkeys`, `useTour` ... |
+| `src/pages/` | One page per route, each a file of its own that is downloaded when it opens |
+| `src/components/` | Shared UI written by hand: Form (its fields, and what is wrong with them), Button, Modal, ConfirmDialog, Drawer, Select, DatePicker, Switch, Toast, CommandPalette, Tour ... |
+| `src/config/` | `navItems.js` (menu), `pages.js` (the code and the questions of each page), breadcrumbs, the sections of Settings |
 | `src/styles/tokens.css` | Every color, font, radius, shadow and spacing as CSS variables; components never hardcode them |
-| `src/utils/` | Formatting, Vietnam dates, CSV, the quick-add parser, the API cache cleanup |
+| `src/utils/` | Formatting, Vietnam dates, CSV, the quick-add parser, loading code when it is needed |
 
 ## Pages
 
@@ -243,7 +307,7 @@ leads to `/welcome` and every other page to `/login`.
 |-------|------|
 | `app.js` | helmet headers, CORS allow-list from `CLIENT_URL`, rate limits, body size limits, `query parser: simple` |
 | `middlewares/sanitizeInput.js` | refuses `$` keys and dotted keys in a body, `$` and `[` in a query |
-| `middlewares/requireAuth.js` | JWT signature, expiry, `tokenVersion`, account status read from the database |
+| `middlewares/requireAuth.js` | JWT signature, expiry, `tokenVersion`, account status (remembered for 60 seconds at most, forgotten when the account changes) |
 | `middlewares/requireRole.js`, `blockDemo.js` | admin-only routes, and what the shared demo account may not do |
 | `services/*` | every query filtered by `userId` from the token; another user's id answers 404 |
 | `client/vercel.json` | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` |

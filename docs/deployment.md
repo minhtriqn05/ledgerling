@@ -48,7 +48,9 @@ Environment variables (**Environment** tab):
 variable is missing, so a wrong setting shows in the deploy log instead of as errors later.
 
 The free plan sleeps after 15 minutes without requests; the next request wakes it in about 30–60 seconds. The app shows
-a "waking up" message while it waits, and the health check is never rate-limited.
+a "waking up" message while it waits, and the last numbers of a device that has used it before. The landing page and the
+login wake the server in the background, so it is often awake by the time somebody signs in. The health check is never
+rate-limited.
 
 ## 3. Vercel (app)
 

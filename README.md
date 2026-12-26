@@ -63,7 +63,8 @@ More detail lives in [docs/](docs/README.md): architecture, database, API, testi
 
 > [!NOTE]
 > The API runs on Render's free plan, which sleeps after 15 minutes without visitors. The first request can then take
-> about **30–60 seconds** while the server wakes up; the app shows a message while it waits. After that it is fast.
+> about **30–60 seconds** while the server wakes up; the app shows a message while it waits, and on a device that has used it
+> before, the last numbers are there meanwhile. After that it is fast.
 
 The demo account is shared and reset from time to time, so please do not write anything private in it. To keep your own
 data, click **Get started** and make an account (a name, an email and a password, nothing else).
@@ -72,7 +73,10 @@ data, click **Get started** and make an account (a name, an email and a password
 
 - **Real-time sync.** Change something on your laptop and your phone updates by itself, without a reload
   (Socket.IO, one private room per user; the events carry no data, the client reads the protected API again).
-- **Works offline.** Ledgerling is an installable PWA: pages and data you already opened stay readable without a
+- **No waiting.** The app opens with the last numbers, also while the server is still asleep. A page you have seen is there
+  at once, a new transaction is in the list before the server has answered (and is taken back, with a word, when it is
+  refused), and a page asks the API at most two questions.
+- **Works offline.** Ledgerling is an installable PWA: what you opened in the last seven days stays readable without a
   network, and writing is locked until the connection is back, so nothing is lost or saved twice.
 - **<!-- facts:languages -->8<!-- /facts --> languages.** <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Dates and numbers follow
   the language through `Intl`; the API sends stable error codes and the app translates them.
@@ -97,7 +101,7 @@ data, click **Get started** and make an account (a name, an email and a password
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/transactions-dark-1440.jpg">
-  <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: month totals for income, expense and net, a search box, filters by category, wallet, sort and date range, and a list of transactions with category chips, tags and amounts">
+  <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: month totals for income, expense and income minus expense, a search box, filters by category, wallet, sort and date range, and a list of transactions with category chips, tags and amounts">
 </picture>
 
 - Income and expense transactions with a category, a wallet, a note, up to 5 tags and a date. The same form pays a debt
@@ -174,7 +178,8 @@ data, click **Get started** and make an account (a name, an email and a password
   wallets, the state of every budget, the savings goals that are due first and rule-based insights.
 - Expense chart by month or by day: the chart by day shows what was spent and what was set aside, and a click on a day
   lists its transactions.
-- Reports: a monthly report compared with the month before, a yearly report and a calendar of spending per day; printable.
+- Reports: a monthly report compared with the same days of the month before, a yearly report and a calendar of spending per day;
+  printable.
 - In-app notifications for budgets, savings goals, recurring transactions and a weekly summary; each kind can be turned
   off.
 
@@ -185,7 +190,7 @@ data, click **Get started** and make an account (a name, an email and a password
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reports-monthly-dark-1440.jpg">
-  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and balance compared with last month, the average per day, the days without an expense, the largest expense, the chart by day and the insights">
+  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and income minus expense compared with the same days of last month, the average per day, the days without an expense, the largest expense, the chart by day and the insights">
 </picture>
 
 ![Yearly report: income and expense of the twelve months of the year](docs/screenshots/reports-yearly-1440.jpg)
@@ -256,7 +261,7 @@ dark theme.
 
 | Part | Technology |
 |------|------------|
-| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![Axios](https://img.shields.io/badge/Axios-5a29e4?logo=axios&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules with design tokens, i18next, lucide-react, motion, vite-plugin-pwa |
+| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules with design tokens, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
 | **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> REST API, JWT + bcryptjs, helmet, express-rate-limit, compression, swagger-jsdoc + swagger-ui-express |
 | **Database** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Realtime** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) on the same server as the API |
@@ -272,7 +277,8 @@ dark theme.
 flowchart LR
     subgraph Browser
         App["React app (PWA)<br/>pages, context, src/api"]
-        SW["Service worker<br/>offline copy of loaded data"]
+        SW["Service worker<br/>the files of the app"]
+        IDB[("IndexedDB<br/>the last answers, 7 days")]
     end
     Vercel["Vercel<br/>static build, SPA rewrite,<br/>security headers"]
     subgraph Render["Render (Node.js 24)"]
@@ -290,13 +296,14 @@ flowchart LR
     Layers -->|after each write| Socket
     Socket <-->|"WebSocket + JWT"| App
     App -.- SW
+    App <-.-> IDB
 ```
 
 The server keeps one job per layer: a **route** declares the path, its Swagger comment and its validation middleware, a
 **controller** reads the request and writes the answer, a **service** holds the business logic and a **model** is the
-Mongoose schema. The client calls the API only through `client/src/api` (one Axios instance that adds the token and
-turns the API's error codes into translated messages). The full walk of a request, the real-time flow, offline mode and i18n are explained in
-[docs/architecture.md](docs/architecture.md).
+Mongoose schema. The client calls the API only through `client/src/api` (one small layer on `fetch` that adds the token and
+turns the API's error codes into translated messages) and keeps every answer in `client/src/data`. The full walk of a request, why
+nothing has to be waited for, the real-time flow, offline mode and i18n are explained in [docs/architecture.md](docs/architecture.md).
 
 ### Data model
 
@@ -448,7 +455,7 @@ conventions, error codes, pagination and `curl` examples are in [docs/api.md](do
 answer in [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>All <!-- facts:endpoints.count -->77<!-- /facts --> endpoints</b> (click to open)</summary>
+<summary><b>All <!-- facts:endpoints.count -->79<!-- /facts --> endpoints</b> (click to open)</summary>
 
 <!-- facts:endpoints -->
 
@@ -531,6 +538,8 @@ answer in [docs/api-plan.md](docs/api-plan.md).
 | GET | `/admin/stats` | Admin | Numbers for the Admin page |
 | GET | `/admin/users` | Admin | List the accounts, newest first |
 | PATCH | `/admin/users/:id/status` | Admin | Disable or enable an account |
+| GET | `/lookups` | JWT | Several of my lists that fill the choices of a form, with one request |
+| GET | `/dashboard` | JWT | Everything the dashboard shows of a month, with one request |
 
 <!-- /facts -->
 
@@ -633,6 +642,7 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 | root | `npm run lint` | ESLint for the scripts of the root folder |
 | root | `npm run quality` | Copied code, import cycles, code nothing uses, files that are too long |
 | root | `npm run test:scripts` | Tests of these scripts |
+| root | `npm run perf` | Measures in a real browser how quick the app feels, with 5,000 transactions, on a wide screen and on a slow phone |
 | server | `npm start` | API with Node (Render uses this) |
 | server | `npm run dev` | API with nodemon (restarts on save) |
 | server | `npm run start:e2e` | API on port 4100 with a MongoDB in memory, for Playwright and the demo |
@@ -666,22 +676,28 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 
 | Kind | Tools | Result (<!-- facts:measured.date -->25 December 2026<!-- /facts -->) |
 |------|-------|--------------------------|
-| API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> tests** in <!-- facts:server.files -->43<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
+| API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> tests** in <!-- facts:server.files -->45<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
 | API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->95.2%<!-- /facts --> lines, <!-- facts:server.branches -->90.9%<!-- /facts --> branches** (the run fails below 80%) |
-| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1,557<!-- /facts --> tests** in <!-- facts:client.files -->133<!-- /facts --> files |
+| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1,557<!-- /facts --> tests** in <!-- facts:client.files -->186<!-- /facts --> files |
 | Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->82%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60% / 80%) |
 | End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->397<!-- /facts --> passed, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
 | Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page (the signed-in ones in both themes), the user menu, the form of a transaction, the drawer, the tour and the command palette |
 | Live | Playwright against the deployed site | health, Swagger, the app and its headers, the demo, the rate limit and the main flow with one temporary account that is deleted at the end |
-| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,148<!-- /facts --> keys |
+| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,178<!-- /facts --> keys |
 
 The end-to-end tests start their own API with an in-memory database, so they never touch Atlas. How each suite is
 organised and how to run one file: [docs/testing.md](docs/testing.md).
 
 ## Performance
 
-- Every page is its own chunk (`React.lazy`), and every language but English is loaded only when chosen: the first page
-  needs about **<!-- facts:build.firstLoad -->274 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
+- Every page is a file of its own, and so are the dialogs, the charts, the movements, the real-time connection and every
+  language but English. They come when they are needed or when the browser has nothing else to do: the first page needs about **<!-- facts:build.firstLoad -->274 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
+- The answers of the API are kept, in memory and on the device (TanStack Query, IndexedDB; searches and the Admin pages in
+  memory only). They are asked for again when something changed them, or after ten minutes (30 seconds without the live
+  connection). The Dashboard is one request instead of six, and at most 15 MongoDB commands instead of 50.
+- The React Compiler keeps what did not change from being drawn again. The two fonts are files of the app, cut into
+  alphabets, so no other website is asked for them.
+- `npm run perf` measures all of it in a real browser with 5,000 transactions: [docs/testing.md](docs/testing.md).
 - The API compresses its answers (gzip), and every list and check reads through an index
   (`server/tests/indexes.test.js` checks the main queries with `explain()`).
 - Lighthouse, first visit of the production build (<!-- facts:lighthouse.date -->25 December 2026<!-- /facts -->): performance on desktop is **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** for `/welcome` and
@@ -706,8 +722,9 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 - Every route validates its input and drops unknown fields; MongoDB operators in a body or query are refused; body sizes
   are limited (100 kB, 300 kB for an import, 200 kB for a photo).
 - Every query is scoped to the signed-in user: another user's id answers 404, so ids reveal nothing.
-- helmet headers, a CORS allow-list, rate limits per visitor (300 requests / 15 min on the API, 20 / 15 min on login,
-  register and demo), and no stack trace in an error answer.
+- helmet headers, a CORS allow-list, rate limits per address (20 wrong logins, 60 new accounts and 3,000 requests in 15
+  minutes: enough for a whole class on one Wi-Fi), and no stack trace in an error answer.
+- A log out, a session that expired and a changed password count in every open tab of the browser at once.
 - CSV exports are protected against formula injection; uploaded photos are checked by their real file type.
 - Report a problem privately: [SECURITY.md](SECURITY.md).
 
@@ -756,17 +773,18 @@ ledgerling/
 │   ├── public/         icons, share image, robots.txt
 │   ├── scripts/        i18n check, site address, share image
 │   └── src/
-│       ├── api/        every call to the API (one Axios instance)
+│       ├── api/        every call to the API (one small layer on fetch)
+│       ├── data/       every answer that is kept: the questions, what a write changes, the copy on the device
 │       ├── components/ shared UI: Button, Modal, Drawer, Select, DatePicker, Tour ...
 │       ├── config/     navigation, breadcrumbs, settings sections
-│       ├── context/    auth, theme, toasts, notifications, real-time socket
+│       ├── context/    auth, theme, toasts, breadcrumbs, real-time socket, unsaved changes
 │       ├── hooks/      reusable React hooks
 │       ├── i18n/       i18next set-up
 │       ├── locales/    en.json (source) and its translations
 │       ├── pages/      one file or folder per page
 │       ├── styles/     tokens.css: every color, font and spacing
 │       ├── utils/      formatting, Vietnam dates, CSV, quick add parser ...
-│       ├── assets/     the avatars and the pictures of the landing page
+│       ├── assets/     the avatars, the fonts and the pictures of the landing page
 │       └── test/       set-up of the unit tests
 ├── server/             Express API
 │   ├── src/
@@ -804,9 +822,9 @@ Questions and ideas are welcome in [Issues](https://github.com/minhtriqn05/ledge
 ## Acknowledgements
 
 - [React](https://react.dev), [Vite](https://vite.dev), [React Router](https://reactrouter.com),
-  [Axios](https://axios.rest), [Recharts](https://recharts.org), [i18next](https://www.i18next.com),
-  [motion](https://motion.dev), [vite-plugin-pwa](https://vite-pwa-org.netlify.app) and
-  [PapaParse](https://www.papaparse.com) on the client.
+  [TanStack Query](https://tanstack.com/query), [idb](https://github.com/jakearchibald/idb),
+  [Recharts](https://recharts.org), [i18next](https://www.i18next.com), [motion](https://motion.dev),
+  [vite-plugin-pwa](https://vite-pwa-org.netlify.app) and [PapaParse](https://www.papaparse.com) on the client.
 - [Express](https://expressjs.com), [Mongoose](https://mongoosejs.com), [Socket.IO](https://socket.io),
   [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [helmet](https://helmet.js.org) and
   [bcrypt.js](https://github.com/dcodeIO/bcrypt.js) on the server.
@@ -817,7 +835,8 @@ Questions and ideas are welcome in [Issues](https://github.com/minhtriqn05/ledge
   demos were the inspiration for the motion of the landing page. The app itself animates with `motion` and CSS; none of
   these three is bundled.
 - Icons: [Lucide](https://lucide.dev) (ISC license). Fonts: [Manrope](https://fonts.google.com/specimen/Manrope) and
-  [Newsreader](https://fonts.google.com/specimen/Newsreader) from Google Fonts (SIL Open Font License).
+  [Newsreader](https://fonts.google.com/specimen/Newsreader), kept in the project with their SIL Open Font License
+  ([Manrope](client/src/assets/fonts/manrope-OFL.txt), [Newsreader](client/src/assets/fonts/newsreader-OFL.txt)).
 - Badges by [Shields.io](https://shields.io). The logo is drawn by hand as SVG for this project
   ([docs/brand](docs/brand/README.md)).
 

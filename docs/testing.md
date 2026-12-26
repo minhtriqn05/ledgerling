@@ -27,12 +27,12 @@ commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](m
 | Documents and repository | `npm run docs:check`, `npm run repo:check`, `npm run test:scripts` | no problem found |
 | Clean code | `npm run lint`, `npm run quality` | no problem found |
 | Server lint | `cd server && npm run lint` | 0 warnings |
-| Server tests | `cd server && npm test` | <!-- facts:server.files -->43<!-- /facts --> files, **<!-- facts:server.tests -->794<!-- /facts --> passed** |
+| Server tests | `cd server && npm test` | <!-- facts:server.files -->45<!-- /facts --> files, **<!-- facts:server.tests -->794<!-- /facts --> passed** |
 | Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->95.2%<!-- /facts --> lines**, <!-- facts:server.branches -->90.9%<!-- /facts --> branches (fails below 80% lines or branches) |
 | Client lint | `cd client && npm run lint` | 0 warnings |
-| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->133<!-- /facts --> files, **<!-- facts:client.tests -->1,557<!-- /facts --> passed** |
+| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->186<!-- /facts --> files, **<!-- facts:client.tests -->1,557<!-- /facts --> passed** |
 | Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->82%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
-| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,148<!-- /facts --> keys each |
+| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,178<!-- /facts --> keys each |
 | Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->113<!-- /facts --> entries |
 | Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->274 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
 | Special days | `npm run test:dates` in both folders, in two time zones | every unit test green on 5 difficult days |
@@ -41,7 +41,7 @@ commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](m
 
 ## Server: Vitest + Supertest
 
-`server/tests/` holds <!-- facts:server.files -->43<!-- /facts --> files. One MongoDB in memory is started for the whole run (`tests/globalSetup.js`);
+`server/tests/` holds <!-- facts:server.files -->45<!-- /facts --> files. One MongoDB in memory is started for the whole run (`tests/globalSetup.js`);
 `tests/setup.js` gives every file its own empty database in it and builds the unique indexes first, so duplicates are
 refused from the first test. Supertest sends real HTTP requests to the Express app, so the whole chain of middlewares
 runs.
@@ -57,6 +57,8 @@ files per resource (`transactions.test.js`, `budgets.test.js` ...) there are cro
 | `dataExposure.test.js` | No answer carries a password hash, a token version or another internal field |
 | `concurrency.test.js` | Requests at the same moment give one budget warning and one weekly summary, one of two equal categories, budgets or accounts, and a bulk delete from two devices never fails. `wallets.test.js` and `recurring.test.js` do the same for the default wallet and the recurring rules |
 | `crossCheck.test.js` | Stats, reports, budgets and wallet balances agree with each other on the same data |
+| `dashboard.test.js` | `GET /dashboard` and `GET /lookups` give exactly what the single routes give, and the Dashboard costs at most 15 MongoDB commands |
+| `memory.test.js` | What the server remembers for a moment is forgotten as soon as it changes |
 | `scenario.test.js` | One wallet of 10,000,000 VND goes through savings, borrowing, paying back, lending, collecting and a budgeted meal: every balance, debt and total is right after each step |
 | `upgrade.test.js` | An account made by an older version gets the new default categories once, in its language, and keeps every category, transaction and goal it had |
 | `vietnamTime.test.js` | Month borders at 00:00 +07:00, every page just after midnight on the 1st, the 7 days of the weekly summary. Short months and leap years are in `recurrence.test.js` |
@@ -69,8 +71,9 @@ Run one file: `npx vitest run tests/budgets.test.js` (in `server/`).
 
 ## Client: Vitest + React Testing Library
 
-The <!-- facts:client.files -->133<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.jsx`). jsdom stands in for the browser;
-`src/test/setup.js` adds the `jest-dom` matchers. The helpers in `src/utils` (formatting, Vietnam dates, CSV, the
+The <!-- facts:client.files -->186<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.jsx`). jsdom stands in for the browser;
+`src/test/setup.js` adds the `jest-dom` matchers. The code goes through the React Compiler first, like the one of the build
+(`scripts/reactPlugins.js`). The helpers in `src/utils` (formatting, Vietnam dates, CSV, the
 quick-add parser) and the hooks in `src/hooks` have the strictest threshold, because they hold the logic.
 
 Run one file: `npx vitest run src/utils/quickAdd.test.js` (in `client/`).
@@ -132,8 +135,10 @@ in-memory database (`npm run start:e2e` in `server/`) and runs `client/e2e/*.spe
   is allowed.
 - `debts.spec.js` plays the scenario of `scenario.test.js` through the screens and reads every number of the Dashboard after
   each step; `daily-chart.spec.js` checks the chart by day, its two colors and the list of the day that was clicked.
-- `realtime.spec.js` opens two browsers on one account; `offline.spec.js` cuts the network and checks the cached pages
+- `realtime.spec.js` opens two browsers on one account; `offline.spec.js` cuts the network and checks the saved pages
   and the locked writes; `layout-shift.spec.js` checks that pages do not jump while their data arrives.
+- `speed.spec.js` counts what makes the app feel quick: a page asks the API twice at most, a page that was seen asks nothing,
+  and the last numbers and a new row are on the screen before the server has answered.
 
 Install the browsers once: `npx playwright install chromium firefox webkit`. Run one file:
 `npx playwright test e2e/budgets.spec.js --project=desktop`. A failed run leaves a report in `client/playwright-report`.
@@ -145,6 +150,22 @@ Two runs side by side need other ports: `E2E_API_PORT=4200 E2E_APP_PORT=5274 npm
 its version, Swagger, the app and its security headers, the demo account, the rate limit, and the main flow with one
 temporary account that it deletes at the end. The workflow runs it after each push to `main`, once Render serves the new
 commit and Vercel has deployed it.
+
+## How quick the app feels
+
+`npm run perf` (root folder) builds the app, starts the API with an in-memory database and an account of 5,000 transactions, and
+measures in Chrome on a wide screen and on a phone with a processor four times slower: opening the app with a normal, a slow and
+a sleeping API, going back to a page, the first dialog, saving, typing, scrolling, layout shifts, the requests and the MongoDB
+commands of the Dashboard, and the memory after 80 page changes, compared with 40. What is timed runs five times (the save with
+a slow API three times) and the middle one counts; the rest is counted once. The results go to `study/perf/`, which git ignores. `--screens=phone --only=open,save --runs=3` measures a part, and `--from=<folder>` another
+copy of the project.
+
+The browser can be told to make its processor four times slower, but on some computers that brake makes the layout of a page 15
+times slower. So the brake is tried on a page of its own before every step and set to what really is about four times
+(`scripts/perf/slower.mjs`). The real number stands in the result.
+
+Run nothing else at the same time. Milliseconds depend on the computer, so they are never part of the CI: there the first
+download (`npm run size`), the requests and the elements of a page, its layout shift and the MongoDB commands are counted.
 
 ## Accessibility and performance audits
 
