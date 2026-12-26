@@ -17,7 +17,7 @@ Socket.IO runs on the same server and port as the API (`http://localhost:4000`, 
 
 | Event (server to client) | Payload | When |
 | --- | --- | --- |
-| `data:changed` | `{ resource }` | After any write that succeeded. `resource`: `transactions`, `categories`, `budgets`, `recurring`, `goals`, `templates`, `wallets` (a wallet or a transfer) or `notifications`. Also when a recurring rule created transactions during a read (`transactions` and `recurring`), and when a notification was created (`notifications`). |
+| `data:changed` | `{ resource }` | After any write that succeeded. `resource`: `transactions`, `categories`, `budgets`, `recurring`, `goals`, `templates`, `wallets` (a wallet or a transfer), `debts` or `notifications`. A write to `/goals` also sends `transactions` (its savings line), a write to `/debts` sends `debts` and `transactions`. Also when a recurring rule created transactions during a read (`transactions` and `recurring`), and when a notification was created (`notifications`). |
 | `notification:new` | `{ id, type }` | A new notification was created. |
 
 The events hold no user data: a client that hears one asks the normal API again.
@@ -66,7 +66,7 @@ or deleting the account. A device with an old token is then refused with `TOKEN_
 | 401 | Missing/invalid/expired token (also a token made before the password changed or "log out of all devices", or of a deleted account), wrong email or password at login |
 | 403 | Signed in but not allowed: not an admin on `/api/admin/*` (`FORBIDDEN`), a disabled account at login (`ACCOUNT_DISABLED`), an admin trying to disable himself or another admin, or the demo account changing its password, avatar, logging out of all devices or deleting itself (`DEMO_READ_ONLY`) |
 | 404 | Not found, belongs to another user, malformed `:id` in the URL, or unknown route (`"Route not found"`) |
-| 409 | Duplicate (email, category name, budget of the same category and month, two transactions of one recurring rule on the same date) or conflict (category still has transactions or recurring rules) |
+| 409 | Duplicate (email, category name, budget of the same category and month, two transactions of one recurring rule on the same date) or conflict (category still has transactions or recurring rules, a system category, a debt opening with payments, a savings line that is changed in Transactions) |
 | 413 | JSON body bigger than 100 kB (300 kB for the CSV import, 200 kB for an avatar photo), or a photo bigger than 120 kB → `PAYLOAD_TOO_LARGE` |
 | 429 | Too many requests from one IP address → `RATE_LIMITED` |
 | 503 | `POST /auth/demo` when the demo account has not been seeded → `DEMO_UNAVAILABLE` |
@@ -83,11 +83,11 @@ When the place that throws an error names no specific code, the status gives a d
 
 | Status | Codes |
 |--------|-------|
-| 400 | `VALIDATION_ERROR`, `INVALID_JSON`, `NAME_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_INVALID`, `PASSWORD_REQUIRED`, `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `CURRENT_PASSWORD_REQUIRED`, `NEW_PASSWORD_TOO_SHORT`, `PASSWORD_UNCHANGED`, `WRONG_PASSWORD`, `TYPE_INVALID`, `TYPE_LOCKED`, `COLOR_INVALID`, `ICON_INVALID`, `CATEGORY_REQUIRED`, `AMOUNT_INVALID`, `CURRENCY_INVALID`, `NOTE_TOO_LONG`, `DATE_INVALID`, `TAG_INVALID`, `TOO_MANY_TAGS`, `MONTH_INVALID`, `BUDGET_EXPENSE_ONLY`, `END_BEFORE_START`, `TARGET_INVALID`, `DEADLINE_IN_PAST`, `WITHDRAW_TOO_MUCH`, `DEPOSIT_IN_USE`, `IMPORT_TOO_MANY_ROWS`, `STATUS_INVALID`, `INVALID_INPUT`, `INVALID_AVATAR`, `INVALID_AVATAR_IMAGE`, `WALLET_TYPE_INVALID`, `WALLET_BALANCE_INVALID`, `TRANSFER_SAME_WALLET` |
+| 400 | `VALIDATION_ERROR`, `INVALID_JSON`, `NAME_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_INVALID`, `PASSWORD_REQUIRED`, `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `CURRENT_PASSWORD_REQUIRED`, `NEW_PASSWORD_TOO_SHORT`, `PASSWORD_UNCHANGED`, `WRONG_PASSWORD`, `TYPE_INVALID`, `TYPE_LOCKED`, `COLOR_INVALID`, `ICON_INVALID`, `CATEGORY_REQUIRED`, `AMOUNT_INVALID`, `CURRENCY_INVALID`, `NOTE_TOO_LONG`, `DATE_INVALID`, `TAG_INVALID`, `TOO_MANY_TAGS`, `MONTH_INVALID`, `BUDGET_EXPENSE_ONLY`, `END_BEFORE_START`, `TARGET_INVALID`, `DEADLINE_IN_PAST`, `WITHDRAW_TOO_MUCH`, `DEPOSIT_IN_USE`, `IMPORT_TOO_MANY_ROWS`, `IMPORT_TYPE_INVALID`, `STATUS_INVALID`, `INVALID_INPUT`, `INVALID_AVATAR`, `INVALID_AVATAR_IMAGE`, `WALLET_TYPE_INVALID`, `WALLET_BALANCE_INVALID`, `TRANSFER_SAME_WALLET`, `CATEGORY_NOT_ALLOWED`, `DEBT_KIND_INVALID`, `DEBT_REQUIRED`, `DEBT_KIND_MISMATCH`, `PAYMENT_TOO_MUCH`, `PAYMENT_BEFORE_DEBT`, `DEBT_BELOW_PAID`, `DUE_BEFORE_DATE`, `SAVING_TOO_MUCH` |
 | 401 | `TOKEN_MISSING`, `TOKEN_INVALID`, `INVALID_CREDENTIALS`, `UNAUTHORIZED` |
 | 403 | `FORBIDDEN`, `ACCOUNT_DISABLED`, `CANNOT_DISABLE_SELF`, `CANNOT_DISABLE_ADMIN`, `DEMO_READ_ONLY` |
-| 404 | `NOT_FOUND`, `USER_NOT_FOUND`, `ROUTE_NOT_FOUND`, `CATEGORY_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `BUDGET_NOT_FOUND`, `RULE_NOT_FOUND`, `GOAL_NOT_FOUND`, `CONTRIBUTION_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `NOTIFICATION_NOT_FOUND`, `WALLET_NOT_FOUND`, `TRANSFER_NOT_FOUND` |
-| 409 | `EMAIL_TAKEN`, `CATEGORY_EXISTS`, `CATEGORY_IN_USE`, `CATEGORY_HAS_RULES`, `BUDGET_EXISTS`, `WALLET_EXISTS`, `WALLET_ARCHIVED`, `WALLET_IN_USE`, `WALLET_DEFAULT_LOCKED`, `DUPLICATE_VALUE`, `CONFLICT` |
+| 404 | `NOT_FOUND`, `USER_NOT_FOUND`, `ROUTE_NOT_FOUND`, `CATEGORY_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `BUDGET_NOT_FOUND`, `RULE_NOT_FOUND`, `GOAL_NOT_FOUND`, `CONTRIBUTION_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `NOTIFICATION_NOT_FOUND`, `WALLET_NOT_FOUND`, `TRANSFER_NOT_FOUND`, `DEBT_NOT_FOUND` |
+| 409 | `EMAIL_TAKEN`, `CATEGORY_EXISTS`, `CATEGORY_IN_USE`, `CATEGORY_HAS_RULES`, `CATEGORY_LOCKED`, `BUDGET_EXISTS`, `WALLET_EXISTS`, `WALLET_ARCHIVED`, `WALLET_IN_USE`, `WALLET_DEFAULT_LOCKED`, `DEBT_HAS_PAYMENTS`, `TRANSACTION_LOCKED`, `SAVINGS_IN_SELECTION`, `LOCKED_IN_SELECTION`, `DUPLICATE_VALUE`, `CONFLICT` |
 | 413 | `PAYLOAD_TOO_LARGE` |
 | 429 | `RATE_LIMITED` |
 | 500 | `INTERNAL_ERROR` |
@@ -106,7 +106,9 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | `password` (register) | string, 6–72 chars (72 = bcrypt limit) |
 | `newPassword` (change password) | string, 8–72 chars, different from `currentPassword` |
 | `name` (category) | string, trimmed, 1–30 chars, unique per user + type (case-insensitive) |
-| `type` | `"income"` or `"expense"` |
+| `type` (category) | `"income"`, `"expense"` or `"debt"` (the hidden `"saving"` category is made by the app only) |
+| `debtKind` (debt category) | required for a debt category, refused for any other: `"lend"`, `"borrow"`, `"collect"` or `"repay"` (`DEBT_KIND_INVALID`); cannot be changed |
+| `language` (register) | optional, one of `en`, `vi`, `fr`, `de`, `es`, `zh-CN`, `ja`, `ko`: names the default categories and the Cash wallet. Left out: the `X-Language` header the app sends, else English |
 | `color` | hex `#RRGGBB` |
 | `icon` (category) | optional; an icon name from the app's icon set (e.g. `utensils`, `bus`, `receipt`, `banknote`; the full list is `server/src/utils/categoryIcons.js`) or, for older clients, exactly one emoji (e.g. `🍜`). `null` or `""` means no icon: the client then picks an icon from the name. Default categories get an icon name |
 | `categoryId` | valid ObjectId of one of the user's categories |
@@ -127,6 +129,11 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | `name` (template) | string, trimmed, 1–40 chars |
 | `ids` (bulk body) | array of 1–200 transaction ids (24-hex strings); duplicates are removed (in lower case); more than 200 → 400; one id that is not yours → 404 and nothing changes |
 | `endDate` (recurring body) | a day that exists, `YYYY-MM-DD`, after `startDate`; optional, `null` or left out means no end |
+| `kind` (debt body) | `"borrow"` or `"lend"`, required, cannot be changed (`DEBT_KIND_INVALID`) |
+| `person` (debt body) | string, trimmed, 1–60 chars |
+| `dueDate` (debt body) | optional day `YYYY-MM-DD`, not before the day of the debt (`DUE_BEFORE_DATE`); `null` or `""` means none |
+| `debtId` (transaction body) | the debt a Trả nợ / Thu nợ payment pays back: required with a repay or collect category (`DEBT_REQUIRED`), refused with any other |
+| `walletId` (contribution body) | optional, the wallet the money is set aside in or goes back to; default: the default wallet |
 
 ## Endpoint summary
 
@@ -195,7 +202,7 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | 60 | POST | `/api/auth/demo` | No | Sign in to the shared demo account (the "Try the demo" button) |
 | 61 | PATCH | `/api/users/me/avatar` | Yes | Choose a ready-made avatar or upload my own photo |
 | 62 | DELETE | `/api/users/me/avatar` | Yes | Remove my avatar (the app shows the first letter of my name again) |
-| 63 | GET | `/api/wallets` | Yes | List my wallets with their balances (the first call creates the default Cash wallet) |
+| 63 | GET | `/api/wallets` | Yes | List my wallets with their balances (every account starts with the default Cash wallet) |
 | 64 | POST | `/api/wallets` | Yes | Create a wallet |
 | 65 | GET | `/api/wallets/:id` | Yes | Get one of my wallets with its balance |
 | 66 | PATCH | `/api/wallets/:id` | Yes | Update a wallet, or archive it and bring it back |
@@ -203,6 +210,12 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | 68 | GET | `/api/transfers` | Yes | List my transfers, newest first, one page (`?walletId=&page=&limit=`) |
 | 69 | POST | `/api/transfers` | Yes | Move money between two of my wallets |
 | 70 | DELETE | `/api/transfers/:id` | Yes | Delete a transfer (the money goes back) |
+| 72 | GET | `/api/debts` | Yes | List my debts with what is left of each (`?status=&kind=`) |
+| 73 | POST | `/api/debts` | Yes | Borrow money from someone or lend money to someone (a new debt and its first transaction) |
+| 74 | GET | `/api/debts/:id` | Yes | Get one debt with its history |
+| 75 | PATCH | `/api/debts/:id` | Yes | Change a debt (who, how much, wallet, day, due date, note) |
+| 76 | DELETE | `/api/debts/:id` | Yes | Delete a debt and every transaction of it |
+| 77 | GET | `/api/stats/daily` | Yes | The expense of every day of a month, spent and set aside (`?month=&currency=`) |
 
 Every protected route (Auth = Yes) can also return **401** (`"Not authorized, token missing"` /
 `"Not authorized, invalid token"`) and every route can return **500** (`"Internal server error"`).
@@ -283,7 +296,10 @@ Auth: no.
 | 400 | `"Name is required"`, `"Name must be at most 50 characters"`, `"Email is invalid"`, `"Password must be at least 6 characters"`, `"Password must be at most 72 characters"` |
 | 409 | `"Email is already registered"` |
 
-A new account also gets 7 default categories (Food, Transport, Shopping, Bills, Entertainment, Salary, Other Income).
+A new account also gets its Cash wallet and 19 default categories: 9 for expenses (Food, Clothing, Weddings & funerals,
+Health, Home, Entertainment, Self-improvement, Bank, Other), 6 for income (Salary, Bonus, Gifts, Interest, Savings
+interest, Other Income) and 4 for debts (Borrow, Lend, Repay debt, Collect debt), plus the hidden category of the savings
+lines. All of them are named in the language of the app (`language` in the body, else the `X-Language` header, else English).
 
 ### 3. POST /api/auth/login
 Auth: no.
@@ -316,10 +332,11 @@ landing page. The account is made by `cd server && npm run seed` (see below). It
 | 429 | `RATE_LIMITED` |
 | 503 | `"Demo account is not available"` (`DEMO_UNAVAILABLE`): the account has not been seeded on this server (or an admin disabled it) |
 
-The demo account is full of sample data (14 categories with icons, 25-40 transactions a month over the current month and the three before,
+The demo account is full of sample data (22 categories with icons, 25-40 transactions a month over the current month and the three before,
 counted back from the day of the seed and never in the future; budgets of the current month with Food over 100% and two over 80%;
 four recurring rules (Salary, Rent and Spotify monthly, tutoring weekly) that make their own transactions; three savings goals at
-different stages, three wallets with transfers, three templates, tags and a few notifications). Everything else works as for any user, except three actions
+different stages, three debts (one of them settled), three wallets with transfers, three templates, tags and a few notifications).
+Everything else works as for any user, except three actions
 that would lock out the next visitor or destroy the account. They answer **403** `"Not available in the demo account"` (`DEMO_READ_ONLY`):
 `PATCH /users/me/password` (53), `POST /auth/logout-all` (54), `DELETE /users/me` (56), and `PATCH` / `DELETE /users/me/avatar` (61, 62): the demo account keeps one fixed avatar (`panda`).
 
@@ -373,12 +390,27 @@ A token made before this field existed has no `tv` and counts as version 0.
 
 ## Categories
 
+Three groups: `income`, `expense` and `debt`. A debt category works as one of four kinds (`debtKind`), which says how its money
+moves: `borrow` (Đi vay) and `collect` (Thu nợ) bring money into the wallet, `lend` (Cho vay) and `repay` (Trả nợ) take it out
+(see [Debts](#debts)). Every account starts with these defaults, named in the language it was made in (Vietnamese here):
+
+- Expense: Ăn uống, Trang phục, Hiếu hỉ, Sức khoẻ, Nhà cửa, Hưởng thụ, Phát triển bản thân, Ngân hàng, Khác
+- Income: Lương, Thưởng, Được tặng, Tiền lãi, Lãi tiết kiệm, Khác
+- Debt: Cho vay, Đi vay, Thu nợ, Trả nợ: `system` categories, which can be renamed but never deleted (409 `CATEGORY_LOCKED`)
+
+An account made before this list existed gets the defaults it does not have yet, on the first request that says its
+language: the language saved on the account, or the `X-Language` header the app sends (`requireAuth`). Its older
+categories stay, with their transactions. There is also one hidden category of type `saving` per account: it only
+labels the savings lines (see [Goals](#goals)) and is never listed or accepted by the routes that take a category id.
+
 Category object:
 ```json
 {
   "_id": "6720b1b2c3d4e5f601234568",
   "name": "Food",
   "type": "expense",
+  "debtKind": null,
+  "system": false,
   "color": "#FF7043",
   "createdAt": "2026-10-27T03:05:00.000Z",
   "updatedAt": "2026-10-27T03:05:00.000Z"
@@ -389,14 +421,14 @@ Category object:
 ### 5. GET /api/categories
 Auth: yes.
 
-**Query**: `type` (optional) = `income` | `expense`. Sorted by `type`, then `name`.
+**Query**: `type` (optional) = `income` | `expense` | `debt`. Sorted by `type`, then `name`. The hidden savings category is never in the list.
 
 **200**
 ```json
 { "success": true, "data": [ { "_id": "...", "name": "Food", "type": "expense", "color": "#FF7043", "icon": "utensils", "createdAt": "...", "updatedAt": "..." } ] }
 ```
 
-**Errors**: 400 `"Type must be income or expense"`.
+**Errors**: 400 `"Type must be income, expense or debt"`.
 
 ### 6. POST /api/categories
 Auth: yes.
@@ -405,7 +437,11 @@ Auth: yes.
 ```json
 { "name": "Food", "type": "expense", "color": "#FF7043", "icon": "utensils" }
 ```
-`icon` is optional: an icon name or one emoji.
+`icon` is optional: an icon name or one emoji. A debt category also needs `debtKind`:
+```json
+{ "name": "Vay ngân hàng", "type": "debt", "debtKind": "borrow", "color": "#4A9FE3" }
+```
+`system` is never read from the body.
 
 **201** – `data` is the new category object.
 
@@ -413,7 +449,7 @@ Auth: yes.
 
 | Code | message |
 |------|---------|
-| 400 | `"Name is required"`, `"Name must be at most 30 characters"`, `"Type must be income or expense"`, `"Color must be a hex code like #FF7043"`, `"Icon must be an icon name or a single emoji"` |
+| 400 | `"Name is required"`, `"Name must be at most 30 characters"`, `"Type must be income, expense or debt"`, `"A debt category works as one of lend, borrow, collect, repay"`, `"Only a debt category has a debt kind"`, `"Color must be a hex code like #FF7043"`, `"Icon must be an icon name or a single emoji"` |
 | 409 | `"Category already exists"` (same name + type for this user, case-insensitive) |
 
 ### 7. GET /api/categories/:id
@@ -431,7 +467,7 @@ Auth: yes.
 { "name": "Eating out", "color": "#E53935", "icon": "pizza" }
 ```
 `icon: null` (or `""`) removes the icon.
-`type` cannot be changed (it is copied into every transaction of this category).
+`type` and `debtKind` cannot be changed (they are copied into every transaction of this category). A system debt category can be renamed.
 
 **200** – `data` is the updated category object.
 
@@ -456,6 +492,7 @@ Auth: yes.
 | Code | message |
 |------|---------|
 | 404 | `"Category not found"` |
+| 409 | `"This category is needed by the app and cannot be deleted"` (a system category: Cho vay, Đi vay, Thu nợ, Trả nợ) |
 | 409 | `"Category still has transactions"` |
 | 409 | `"Category still has recurring rules"` (also when the rule is turned off) |
 
@@ -486,6 +523,15 @@ Transaction object (category and wallet populated for display):
 Every new transaction is stored with a `walletId`. A transaction saved before wallets existed has none: it counts in the
 default Cash wallet, the answers show that wallet, and the document is not changed.
 
+Two more kinds of transaction exist next to income and expense:
+- A **debt transaction** (`type: "debt"`, with `debtKind` and `debt: { _id, person, kind, dueDate }`): the opening of a debt
+  (borrow / lend, made by `POST /debts`) or a payment of it (repay / collect, made here). It moves money in its wallet but
+  is in **no** income or expense total, budget, report or insight. The app shows it with the label "Vay nợ".
+- A **savings line** (`type: "expense"`, with `goal: { _id, name, color }`, in the hidden savings category): made by
+  `POST /goals/:id/contributions`, with the note "Tiết kiệm 2.000.000đ cho Macbook" (in the user's language). It counts in
+  the expenses of its month but stays in its wallet. Its amount is negative when money was taken back. It cannot be
+  edited here (409 `TRANSACTION_LOCKED`); deleting it takes its contribution back from the goal.
+
 ### 10. GET /api/transactions
 Auth: yes.
 
@@ -496,7 +542,7 @@ Auth: yes.
 | `month` | `2026-10` | `YYYY-MM`, Vietnam time. Used when neither `from` nor `to` is sent; default: current month |
 | `from` | `2026-10-01` | `YYYY-MM-DD`, first day included, from 00:00 +07:00 |
 | `to` | `2026-10-31` | `YYYY-MM-DD`, last day included (until 00:00 +07:00 of the next day) |
-| `type` | `expense` | `income` \| `expense` |
+| `type` | `expense` | `income` \| `expense` \| `debt` |
 | `categoryId` | `6720b1b2...` | only transactions of this category. Another user's category: 404 `CATEGORY_NOT_FOUND` |
 | `walletId` | `6720f1b2...` | only transactions of this wallet; the default wallet also has the ones saved before wallets existed. Another user's wallet: 404 `WALLET_NOT_FOUND` |
 | `tag` | `work` | only transactions that have this tag; one tag, upper case is converted to lower case |
@@ -524,7 +570,7 @@ Auth: yes.
 **Errors** (400)
 - `"Use either month or from/to, not both"`, `"Month must be in YYYY-MM format"`
 - `"From must be a date in YYYY-MM-DD format"`, `"To must be a date in YYYY-MM-DD format"` (also for days that do not exist like `2026-02-30`), `"From must be before or equal to to"`
-- `"Type must be income or expense"`, `"Category id is invalid"`
+- `"Type must be income, expense or debt"`, `"Category id is invalid"`
 - `"Each tag must be 1-20 letters, digits or hyphens"` (bad `tag`, e.g. `work!` or an empty `?tag=`)
 - `"Search must be a string"` (e.g. `?q=a&q=b`), `"Search must be at most 100 characters"`
 - `"Sort must be one of date, -date, amount, -amount"`
@@ -546,14 +592,26 @@ Auth: yes.
 ```
 Required: `categoryId`, `amount`. `type` is not sent: the server copies it from the category.
 
+**A debt payment** (Trả nợ in the expenses, Thu nợ in the income): a category with `debtKind` `repay` or `collect` and the
+`debtId` it pays back. Trả nợ pays a debt the user borrowed, Thu nợ one the user lent (`DEBT_KIND_MISMATCH`), and the
+amount cannot be more than what is left (`PAYMENT_TOO_MUCH`), nor the date before the day of the debt
+(`PAYMENT_BEFORE_DEBT`); interest is a transaction of its own (Ngân hàng / Tiền lãi). A debt can be paid back in several
+payments; it is settled once nothing remains.
+```json
+{ "categoryId": "6720b1b2c3d4e5f601234577", "debtId": "6720f1b2c3d4e5f601234801", "amount": 2000000, "walletId": "6720f1b2c3d4e5f601234601" }
+```
+A borrow or lend category is refused here (`CATEGORY_NOT_ALLOWED`, a new debt is made with `POST /debts`), and so is the
+savings category.
+
 **201** – `data` is the new transaction object.
 
 **Errors**
 
 | Code | message |
 |------|---------|
-| 400 | `"Category id is invalid"`, `"Amount must be greater than 0"`, `"Currency must be a 3-letter ISO code"`, `"Note must be a string"`, `"Note must be at most 200 characters"`, `"Date is invalid, use ISO 8601 like 2026-10-27T12:30:00+07:00"`, `"Tags must be an array"`, `"Each tag must be 1-20 letters, digits or hyphens"`, `"A transaction can have at most 5 tags"` |
-| 404 | `"Category not found"` |
+| 400 | `"Category id is invalid"`, `"Debt id is invalid"`, `"Amount must be greater than 0"`, `"Currency must be a 3-letter ISO code"`, `"A debt is always in VND"`, `"Note must be a string"`, `"Note must be at most 200 characters"`, `"Date is invalid, use ISO 8601 like 2026-10-27T12:30:00+07:00"`, `"Tags must be an array"`, `"Each tag must be 1-20 letters, digits or hyphens"`, `"A transaction can have at most 5 tags"` |
+| 400 | `"Choose the debt this payment is for"`, `"This category cannot pay back this debt"`, `"The amount is more than what is left of this debt"`, `"A payment cannot be dated before the day of its debt"`, `"A new loan or debt is created in Debts"`, `"Money is set aside on the Savings page"`, `"Only a debt payment can name a debt"` |
+| 404 | `"Category not found"`, `"Debt not found"` |
 
 `walletId` is optional: one of your wallets (not an archived one, 409 `WALLET_ARCHIVED`; another user's: 404 `WALLET_NOT_FOUND`). Left out, the transaction goes to the default Cash wallet, so every new transaction has a wallet.
 
@@ -573,6 +631,10 @@ Auth: yes.
 ```
 If `categoryId` changes, `type` is copied again from the new category.
 `tags` replaces all the tags of the transaction; `[]` removes them.
+A debt transaction keeps its debt kind: its category can only change to another debt category of the same kind. A
+payment can move to another debt (`debtId`) and change its amount, never past what is left; the opening of a debt
+cannot go below what was already paid (`DEBT_BELOW_PAID`). Neither date can put a payment before the day of its debt
+(`PAYMENT_BEFORE_DEBT`). An income or expense cannot become a debt or a savings line.
 
 **200** – `data` is the updated transaction object.
 
@@ -580,21 +642,22 @@ If `categoryId` changes, `type` is copied again from the new category.
 
 | Code | message |
 |------|---------|
-| 400 | `"Nothing to update"` + same validation messages as create |
-| 404 | `"Transaction not found"`, `"Category not found"` |
-| 409 | `"Duplicate value"` (the new date is already used by another transaction of the same recurring rule) |
+| 400 | `"Nothing to update"` + same validation messages as create, `"This category cannot be used for this transaction"`, `"The amount cannot be less than what was already paid"`, `"The due date cannot be before the day of the debt"`, `"The amount is more than what is left of this debt"`, `"A payment cannot be dated before the day of its debt"` |
+| 404 | `"Transaction not found"`, `"Category not found"`, `"Debt not found"` |
+| 409 | `"Duplicate value"` (the new date is already used by another transaction of the same recurring rule), `"A savings line cannot be edited. Delete it and add it again"` (`TRANSACTION_LOCKED`) |
 
 `walletId` moves the transaction to another of your wallets (not an archived one). Keeping an archived wallet is fine.
 
 ### 14. DELETE /api/transactions/:id
-Auth: yes.
+Auth: yes. Deleting a savings line takes its contribution back from the goal (the rules of endpoint 35). The opening
+transaction of a debt is deleted together with its debt, only when the debt has no payments left.
 
 **200**
 ```json
 { "success": true, "data": { "_id": "6720c1b2c3d4e5f601234569" } }
 ```
 
-**Errors**: 404 `"Transaction not found"`.
+**Errors**: 404 `"Transaction not found"`; 400 `DEPOSIT_IN_USE`, `SAVING_TOO_MUCH` (a savings line); 409 `"Delete the payments of this debt first, or delete the whole debt in Debts"` (`DEBT_HAS_PAYMENTS`).
 
 ### 21. GET /api/transactions/export
 Auth: yes. Declared **before** `/api/transactions/:id`, so `export` is never read as an id.
@@ -609,7 +672,7 @@ Auth: yes. Declared **before** `/api/transactions/:id`, so `export` is never rea
 - Columns: `Date` (Vietnam time, `YYYY-MM-DD HH:mm`), `Type`, `Category`, `Amount`, `Currency`, `Note`, `Tags` (the tags of the transaction joined with `;`, empty when none)
 - Starts with a UTF-8 BOM; lines end with CRLF
 - A cell with a comma, a double quote or a line break is wrapped in `"` (each `"` inside is doubled)
-- A cell that starts with `=`, `+`, `-`, `@` (or a tab / carriage return) gets a `'` in front, so a spreadsheet does not run it as a formula (CSV injection)
+- A text that starts with `=`, `+`, `-`, `@` (or a tab / carriage return) gets a `'` in front, so a spreadsheet does not run it as a formula (CSV injection). The amount is a number and stays one, also below 0 (savings taken back)
 
 ```
 Date,Type,Category,Amount,Currency,Note,Tags
@@ -703,28 +766,38 @@ Auth: yes. Data for the dashboard cards and charts (Recharts), computed with Mon
     "currency": "VND",
     "totalIncome": 21500000,
     "totalExpense": 13600000,
+    "actualExpense": 11600000,
+    "savingExpense": 2000000,
     "balance": 7900000,
     "expenseByCategory": [
-      { "categoryId": "6720b1b2c3d4e5f601234568", "name": "Food", "color": "#F07D62", "total": 4800000 },
-      { "categoryId": "6720b1b2c3d4e5f601234571", "name": "Bills", "color": "#F19A52", "total": 3200000 },
-      { "categoryId": "6720b1b2c3d4e5f601234572", "name": "Shopping", "color": "#7D8CE8", "total": 2600000 },
-      { "categoryId": "6720b1b2c3d4e5f601234573", "name": "Transport", "color": "#4A9FE3", "total": 1700000 },
-      { "categoryId": "6720b1b2c3d4e5f601234574", "name": "Entertainment", "color": "#22ADA3", "total": 1300000 }
+      { "categoryId": "6720b1b2c3d4e5f601234568", "name": "Ăn uống", "color": "#F07D62", "icon": "utensils", "type": "expense", "total": 4800000 },
+      { "categoryId": "6720b1b2c3d4e5f601234571", "name": "Nhà cửa", "color": "#5D7FD8", "icon": "house", "type": "expense", "total": 3200000 },
+      { "categoryId": "6720b1b2c3d4e5f601234572", "name": "Trang phục", "color": "#7D8CE8", "icon": "shirt", "type": "expense", "total": 2300000 },
+      { "categoryId": "6720b1b2c3d4e5f601234573", "name": "Tiết kiệm", "color": "#3DB383", "icon": "piggy-bank", "type": "saving", "total": 2000000 },
+      { "categoryId": "6720b1b2c3d4e5f601234574", "name": "Hưởng thụ", "color": "#22ADA3", "icon": "clapperboard", "type": "expense", "total": 1300000 }
     ],
     "byMonth": [
-      { "month": "2026-05", "income": 18500000, "expense": 12100000 },
-      { "month": "2026-06", "income": 18500000, "expense": 14800000 },
-      { "month": "2026-07", "income": 21000000, "expense": 13200000 },
-      { "month": "2026-08", "income": 18500000, "expense": 16400000 },
-      { "month": "2026-09", "income": 19200000, "expense": 11900000 },
-      { "month": "2026-10", "income": 21500000, "expense": 13600000 }
-    ]
+      { "month": "2026-05", "income": 18500000, "expense": 12100000, "saving": 1000000 },
+      { "month": "2026-06", "income": 18500000, "expense": 14800000, "saving": 1000000 },
+      { "month": "2026-07", "income": 21000000, "expense": 13200000, "saving": 1500000 },
+      { "month": "2026-08", "income": 18500000, "expense": 16400000, "saving": 0 },
+      { "month": "2026-09", "income": 19200000, "expense": 11900000, "saving": 2000000 },
+      { "month": "2026-10", "income": 21500000, "expense": 13600000, "saving": 2000000 }
+    ],
+    "accounts": { "balance": 12200000, "saved": 2000000, "available": 10200000, "payable": 3000000, "receivable": 600000 },
+    "hasTransactions": true
   }
 }
 ```
 - `balance` = `totalIncome` − `totalExpense` of the month.
-- `expenseByCategory`: expense categories only, sorted by `total` descending (then name). Categories with no
-  expense in the month are left out.
+- `totalExpense` = `actualExpense` (really spent) + `savingExpense` (money set aside for savings goals in the month, minus
+  what was taken back). Debt transactions are in none of these numbers.
+- `expenseByCategory`: expense categories and the savings category (`type: "saving"`), sorted by `total` descending (then
+  name). A category whose month adds up to 0 or less is left out.
+- `accounts` is the money now, whatever the month: `balance`, `saved` and `available` of all the wallets together, and what
+  is still to pay back (`payable`, open borrow debts) and to collect (`receivable`, open lend debts).
+- `hasTransactions` is `false` only for an account without a single transaction, of any kind and in any month. The app then
+  shows the first steps; totals of 0 do not say that (a debt borrowed and paid back adds up to 0).
 - `byMonth`: always 6 entries, oldest first, ending with `month` (for `2026-03`: `2025-10` … `2026-03`). A month
   without transactions has `0`. The last entry has the same numbers as `totalIncome` / `totalExpense`.
 - Every transaction counts in its month in Vietnam time: `2026-11-01T00:30:00+07:00` is November, although it is
@@ -732,6 +805,16 @@ Auth: yes. Data for the dashboard cards and charts (Recharts), computed with Mon
 
 **Errors**: 400 `"Month must be in YYYY-MM format"`, `"Currency must be a 3-letter ISO code"` (also for lower case
 like `usd`).
+
+### 77. GET /api/stats/daily
+Auth: yes. The daily chart of the Dashboard: every day of a month, the 1st first, a day without expenses with 0. `actual` is what
+was really spent that day, `saving` the money set aside for goals (negative when more was taken back). Same query and
+errors as endpoint 15. The transactions of one day: `GET /transactions?from=2026-12-24&to=2026-12-24&type=expense`.
+
+**200**
+```json
+{ "success": true, "data": { "month": "2026-12", "currency": "VND", "days": [ { "date": "2026-12-01", "actual": 0, "saving": 0 }, { "date": "2026-12-02", "actual": 200000, "saving": 2000000 } ] } }
+```
 
 ---
 
@@ -757,8 +840,8 @@ Budget object (category populated, progress computed by the server):
 - `spent`: total of the category's **VND expense** transactions in the month (Vietnam time). Other currencies are not counted.
 - `remaining` = `amount` − `spent` (negative when over budget).
 - `percent` = `spent / amount × 100`, rounded to 1 decimal (e.g. `85.3`).
-- `status`: `"ok"` (below 80%), `"warning"` (80% up to 100%), `"over"` (100% or more). It uses the exact ratio, so
-  79.96% shows `percent: 80` but is still `"ok"`.
+- `status`: `"ok"` (below 80%), `"warning"` (from 80% up to 100%, the limit itself included), `"over"` (more than 100%).
+  It uses the exact ratio, so 79.96% shows `percent: 80` but is still `"ok"`, and 100.04% shows `percent: 100` but is `"over"`.
 - `GET /api/budgets` computes `spent` of all the budgets with one MongoDB aggregation (expense transactions grouped by `categoryId`).
 - `userId` is not returned. Stored as `categoryId`, returned as `category`.
 
@@ -870,7 +953,8 @@ Rule object (category populated):
 
 ### How the transactions are created
 There is no cron job, because the free Render server sleeps when nobody is using it. Instead,
-`GET /api/transactions`, `GET /api/stats/summary`, `GET /api/budgets` and `GET /api/recurring` first call
+`GET /api/transactions`, `GET /api/stats/summary`, `GET /api/stats/daily`, `GET /api/budgets`, `GET /api/recurring`,
+`GET /api/reports/monthly`, `GET /api/reports/yearly` and `GET /api/insights` first call
 `processDueRules(userId)`, which goes through the user's active rules:
 - It creates a transaction for every date from `nextRunDate` up to today (Vietnam time), at most **60 per rule per request**.
   A rule with more due dates continues on the next request.
@@ -905,7 +989,7 @@ call of one of the routes above.
 
 | Code | message |
 |------|---------|
-| 400 | `"Category id is invalid"`, `"Amount must be greater than 0"`, `"Frequency must be weekly or monthly"`, `"Start date must be a date in YYYY-MM-DD format"`, `"End date must be a date in YYYY-MM-DD format"`, `"End date must be after the start date"`, `"Note must be a string"`, `"Note must be at most 200 characters"` |
+| 400 | `"Category id is invalid"`, `"Amount must be greater than 0"`, `"Frequency must be weekly or monthly"`, `"Start date must be a date in YYYY-MM-DD format"`, `"End date must be a date in YYYY-MM-DD format"`, `"End date must be after the start date"`, `"Note must be a string"`, `"Note must be at most 200 characters"`, `"This category cannot be used here"` (`CATEGORY_NOT_ALLOWED`: a rule repeats an income or an expense, never a debt) |
 | 404 | `"Category not found"` (does not exist or belongs to another user) |
 
 ### 26. PUT /api/recurring/:id
@@ -936,7 +1020,16 @@ Auth: yes. The transactions the rule created are kept.
 
 ## Goals
 
-A savings goal with a target in VND, an optional deadline and a history of contributions.
+A savings goal ("Tiết kiệm" in the app) with a target in VND, an optional deadline and a history of contributions.
+
+Money is set aside **from a wallet**: it stays in the wallet (its `balance` does not change) but is no longer `available`
+there. A deposit cannot be more than the money available in that wallet (`SAVING_TOO_MUCH`); a withdrawal cannot be
+more than what the goal holds in that wallet (`WITHDRAW_TOO_MUCH`). Each contribution also makes a **savings line** in
+the expenses (same `_id`, the note "Tiết kiệm 2.000.000đ cho Macbook" plus the user's note), so the money set aside counts
+in the total expense of its month; a withdrawal is a negative line that takes it out again. A contribution made before
+savings came from wallets has no wallet and no line: its money counts in the default wallet. That money was never counted
+as an expense, so taking it back does not lower the expenses: a withdrawal first takes back the counted money, and its
+line has that part only (no line when it is 0).
 
 ```json
 {
@@ -949,8 +1042,9 @@ A savings goal with a target in VND, an optional deadline and a history of contr
   "progress": 25,
   "remaining": 15000000,
   "completed": false,
+  "wallets": [ { "wallet": { "_id": "6720f1b2c3d4e5f601234601", "name": "Vietcombank", "type": "bank", "color": "#4A9FE3", "archived": false }, "saved": 5000000 } ],
   "contributions": [
-    { "_id": "6720f1b2c3d4e5f601234611", "amount": 5000000, "note": "October bonus", "date": "2026-10-30T05:00:00.000Z" }
+    { "_id": "6720f1b2c3d4e5f601234611", "amount": 5000000, "note": "October bonus", "date": "2026-10-30T05:00:00.000Z", "wallet": { "_id": "6720f1b2c3d4e5f601234601", "name": "Vietcombank" } }
   ],
   "createdAt": "2026-10-30T02:01:00.000Z",
   "updatedAt": "2026-10-30T02:05:00.000Z"
@@ -962,21 +1056,28 @@ A savings goal with a target in VND, an optional deadline and a history of contr
 - `deadline` and the `date` of a contribution are days in Vietnam time, stored at noon (like recurring rules).
   `deadline` is `null` when the goal has none.
 - `GET /api/goals` leaves `contributions` out. Every other route returns the goal with `contributions`, newest first.
+- `wallets` lists the wallets that hold the money of the goal, the most first: what can be taken back from each.
 - All amounts are **whole numbers** (no decimals), up to 999.999.999.999. This keeps `$inc` exact.
 - `userId` is not returned. `savedAmount` can only change through the contribution routes.
 
 ### How the saved amount stays correct
 A contribution changes `savedAmount` and the history with **one** `findOneAndUpdate`:
-`{ _id, userId, savedAmount: { $gte: -amount } }` → `{ $inc: { savedAmount: amount }, $push: { contributions: ... } }`.
-- For a deposit (`amount > 0`) the condition is always true.
-- For a withdrawal (`amount < 0`) the condition only matches while the goal holds at least `-amount`. A bigger withdrawal
-  matches nothing and the API answers 400, so `savedAmount` never goes below 0.
+`{ _id, userId, $expr: { <what the goal holds in the wallet> >= -amount } }` → `{ $inc: { savedAmount: amount }, $push: { contributions: ... } }`.
+- For a deposit (`amount > 0`) the goal has no condition; the money available in the wallet is checked before, and again
+  once the line is saved. Two deposits at the same moment can both pass the first check: one that finds the wallet below 0
+  at the second is undone with a 400 (both can be; nothing is lost, and the user sends it again).
+- For a withdrawal (`amount < 0`) the condition only matches while the goal holds at least `-amount` **in that wallet**
+  (`$sum` of its contributions there, in the filter). A bigger withdrawal matches nothing and the API answers 400, so
+  neither the goal nor the wallet ever goes below 0.
+- The savings line is created after the update with the same `_id`; if that fails, the contribution is taken back.
 - MongoDB applies one update to a document at a time, so requests sent at the same moment cannot lose an addition,
   and two withdrawals cannot spend the same money.
 
 Deleting a contribution is also one update: `$inc: { savedAmount: -amount }` and `$pull`, with the filter
-`{ savedAmount: { $gte: amount }, contributions: { $elemMatch: { _id, amount } } }`. Deleting the same entry twice at
-the same moment takes it back only once (the second request gets 404).
+`{ contributions: { $elemMatch: { _id, amount } }, $expr: { <held in its wallet> - amount >= 0 } }`, then the savings
+lines are matched with the contributions again: the line of the entry goes, and the line of a later withdrawal is
+corrected when it now takes back more or less counted money. Deleting the same entry twice at the same moment takes it
+back only once (the second request gets 404).
 
 ### 29. GET /api/goals
 Auth: yes. Goals still to reach come first, the nearest `deadline` first (goals without a deadline after them, newest
@@ -1011,7 +1112,8 @@ against today here, so a goal whose deadline has passed can still be edited.
 **200** – the updated goal. **Errors**: same 400 as POST (except `"Deadline must be after today"`); 404 `"Goal not found"`.
 
 ### 33. DELETE /api/goals/:id
-Auth: yes. Deletes the goal and its history.
+Auth: yes. Deletes the goal, its history and its savings lines: the money is available again in its wallets, and the lines
+leave the expenses of their months.
 
 **200**
 ```json
@@ -1020,13 +1122,14 @@ Auth: yes. Deletes the goal and its history.
 **Errors**: 404 `"Goal not found"`.
 
 ### 34. POST /api/goals/:id/contributions
-Auth: yes. A positive `amount` adds money, a negative `amount` withdraws it.
+Auth: yes. A positive `amount` sets money aside from a wallet, a negative `amount` takes it back to that wallet.
 
 **Body**
 ```json
-{ "amount": 500000, "note": "October bonus", "date": "2026-10-30" }
+{ "amount": 500000, "walletId": "6720f1b2c3d4e5f601234601", "note": "October bonus", "date": "2026-10-30" }
 ```
-`note` (up to 200 characters) and `date` (a day, default today in Vietnam time) are optional.
+`walletId` (default: the default wallet; a deposit needs one that is not archived), `note` (up to 200 characters) and `date`
+(a day, default today in Vietnam time) are optional.
 
 **201** – the goal with its new `savedAmount`, `progress`, `completed` and `contributions`. Saving more than the target is
 allowed: the goal stays completed and `remaining` is 0.
@@ -1036,8 +1139,9 @@ allowed: the goal stays completed and `remaining` is 0.
 | Code | message |
 |------|---------|
 | 400 | `"Amount must be a whole number other than 0"`, `"Note must be a string"`, `"Note must be at most 200 characters"`, `"Date must be a date in YYYY-MM-DD format"` |
-| 400 | `"You cannot withdraw more than the saved amount"` |
-| 404 | `"Goal not found"` |
+| 400 | `"You cannot withdraw more than the saved amount"` (more than the goal holds in that wallet), `"You cannot set aside more than the money available in this wallet"`, `"Wallet id is invalid"` |
+| 404 | `"Goal not found"`, `"Wallet not found"` |
+| 409 | `"Wallet is archived"` (a deposit) |
 
 ### 35. DELETE /api/goals/:id/contributions/:contributionId
 Auth: yes. Takes a contribution back: deleting a deposit lowers `savedAmount`, deleting a withdrawal raises it.
@@ -1048,7 +1152,7 @@ Auth: yes. Takes a contribution back: deleting a deposit lowers `savedAmount`, d
 
 | Code | message |
 |------|---------|
-| 400 | `"Deleting this deposit would make the saved amount negative"` (the money of that deposit was already withdrawn) |
+| 400 | `"Deleting this deposit would make the saved amount negative"` (the money of that deposit was already withdrawn), `"You cannot set aside more than the money available in this wallet"` (taking back a withdrawal sets the money aside again) |
 | 404 | `"Goal not found"`, `"Contribution not found"` (also when the id belongs to another goal) |
 
 
@@ -1056,8 +1160,9 @@ Auth: yes. Takes a contribution back: deleting a deposit lowers `savedAmount`, d
 
 ## Wallets
 
-A wallet is a place where money is: cash, a bank account or an e-wallet. Every user has one **default wallet** (`isDefault: true`,
-named Cash). It is made the first time it is needed, so an account from before wallets existed gets one too.
+A wallet is a place where money is: cash, a bank account or an e-wallet. Every user has one **default wallet**
+(`isDefault: true`), made at sign-up and named in the language of the app (Cash, "Tiền mặt" ...). An account from before
+wallets existed gets one the first time it is needed.
 
 Wallet object:
 ```json
@@ -1071,16 +1176,25 @@ Wallet object:
   "isDefault": false,
   "income": 18000000,
   "expense": 7500000,
+  "debtIn": 5000000,
+  "debtOut": 2000000,
   "transfersIn": 0,
   "transfersOut": 3000000,
-  "balance": 12500000,
+  "balance": 15500000,
+  "saved": 2000000,
+  "available": 13500000,
   "createdAt": "2026-11-01T03:00:00.000Z",
   "updatedAt": "2026-11-01T03:00:00.000Z"
 }
 ```
 
 ### How the balance is worked out
-`balance = initialBalance + income − expense + transfersIn − transfersOut`, over all time. Nothing is stored: every read adds it up.
+Three numbers, over all time. Nothing is stored: every read adds them up.
+- `balance` (Số dư thực tế, the money really in the wallet) = `initialBalance + income − expense + debtIn − debtOut + transfersIn − transfersOut`.
+  `expense` leaves out the savings lines, so setting money aside never changes it. `debtIn` is money borrowed and debts
+  collected, `debtOut` money lent and debts paid back.
+- `saved` (Đã để dành) = the contributions of the savings goals in this wallet (deposits − withdrawals).
+- `available` (Có thể sử dụng) = `balance − saved`: what can still be spent or set aside.
 
 - Only VND transactions count, like the stats, so 10 USD is never added as 10 VND.
 - A transaction without a `walletId` counts in the default wallet: `$group` uses `{ $ifNull: ["$walletId", <default wallet id>] }`.
@@ -1148,6 +1262,82 @@ Auth: yes.
 ### 70. DELETE /api/transfers/:id
 Auth: yes. The money goes back, because a balance is always worked out from what exists. **200** – `data` is `{ "_id": "..." }`. **Errors**: 404 `TRANSFER_NOT_FOUND`.
 
+## Debts
+
+Money borrowed from someone (`kind: "borrow"`, Đi vay) or lent to someone (`kind: "lend"`, Cho vay). The money of a debt is in
+transactions of `type: "debt"`, which move money in their wallets but are in no income or expense total:
+
+| Kind | Wallet balance | The debt |
+|------|----------------|----------|
+| Đi vay (`borrow`) | goes up | "still to pay" goes up |
+| Trả nợ (`repay`) | goes down | "still to pay" goes down |
+| Cho vay (`lend`) | goes down | "still to collect" goes up |
+| Thu nợ (`collect`) | goes up | "still to collect" goes down |
+
+A debt is opened by `POST /debts` (its first transaction) and paid back with `POST /transactions` (a repay or collect
+category and the `debtId`), in as many payments as needed, never more than what is left. Interest is a transaction of its
+own: paid interest in Chi tiêu › Ngân hàng, received interest in Thu nhập › Tiền lãi.
+
+Debt object (`principal`, `paid`, `remaining` and `status` are worked out from its transactions on every read; `date`,
+`wallet`, `category` and `note` are those of its opening transaction):
+```json
+{
+  "_id": "6720f1b2c3d4e5f601234801",
+  "kind": "borrow",
+  "person": "Anh Nam",
+  "dueDate": "2027-03-01T05:00:00.000Z",
+  "principal": 5000000,
+  "paid": 2000000,
+  "remaining": 3000000,
+  "status": "open",
+  "date": "2026-12-01T05:00:00.000Z",
+  "wallet": { "_id": "6720f1b2c3d4e5f601234601", "name": "Cash", "type": "cash", "color": "#3DB383", "archived": false },
+  "category": { "_id": "6720b1b2c3d4e5f601234576", "name": "Đi vay", "type": "debt", "debtKind": "borrow", "system": true },
+  "note": "Sửa xe",
+  "openingId": "6720f1b2c3d4e5f601234802",
+  "payments": 1,
+  "lastPaymentDate": "2026-12-10T05:00:00.000Z",
+  "createdAt": "2026-12-01T05:00:00.000Z",
+  "updatedAt": "2026-12-01T05:00:00.000Z"
+}
+```
+- `status` is `"settled"` (Đã tất toán) once `remaining` is 0, `"open"` (Còn nợ) before.
+- A payment pays back a debt of its pair only: Trả nợ a debt the user borrowed, Thu nợ one the user lent.
+- Two payments sent or changed at the same moment can both pass the check of what is left, so it is made again once a
+  payment is saved: one that finds the debt paid back too much is undone (400 `PAYMENT_TOO_MUCH`; both can be). The same
+  goes for a debt whose amount was lowered (400 `DEBT_BELOW_PAID`), so `remaining` never stays below 0.
+
+### 72. GET /api/debts
+Auth: yes. Query (optional): `status` = `open` | `settled`, `kind` = `borrow` | `lend`. Open debts first (the nearest due date
+first, then the newest), settled debts last (the most recently paid first). **200** – `data` is an array of debts.
+**Errors**: 400 `"Status must be open or settled"` (`STATUS_INVALID`), `"Kind must be borrow or lend"` (`DEBT_KIND_INVALID`).
+
+### 73. POST /api/debts
+Auth: yes.
+```json
+{ "kind": "borrow", "person": "Anh Nam", "amount": 5000000, "walletId": "6720f1b2c3d4e5f601234601", "date": "2026-12-01T12:00:00+07:00", "dueDate": "2027-03-01", "note": "Sửa xe" }
+```
+Required: `kind`, `person`, `amount`. `walletId` (default: the default wallet, not an archived one), `date` (default now),
+`dueDate`, `note` and `categoryId` (one of my debt categories of this kind; default: Đi vay / Cho vay) are optional.
+
+**201** – the debt with its `history`. **Errors**: 400 `DEBT_KIND_INVALID`, `NAME_REQUIRED`, `NAME_TOO_LONG`, `AMOUNT_INVALID`,
+`DATE_INVALID`, `NOTE_TOO_LONG`, `DUE_BEFORE_DATE`, `CATEGORY_NOT_ALLOWED`; 404 `WALLET_NOT_FOUND`, `CATEGORY_NOT_FOUND`; 409 `WALLET_ARCHIVED`.
+
+### 74. GET /api/debts/:id
+Auth: yes. **200** – the debt with its `history`: every transaction of it, newest first. **Errors**: 404 `DEBT_NOT_FOUND`
+(does not exist, malformed id, or another user's).
+
+### 75. PATCH /api/debts/:id
+Auth: yes. Any of `person`, `amount`, `walletId`, `categoryId`, `date`, `dueDate` (`null` removes it) and `note`, at
+least one. The money fields change the opening transaction. `kind` cannot change (400 `TYPE_LOCKED`).
+
+**200** – the debt with its `history`. **Errors**: 400 `"Nothing to update"`, `DEBT_BELOW_PAID` (the amount is less than what was
+already paid), `DUE_BEFORE_DATE`, `PAYMENT_BEFORE_DEBT` (the day of the debt after one of its payments) and the messages of endpoint 73; 404 `DEBT_NOT_FOUND`; 409 `WALLET_ARCHIVED`.
+
+### 76. DELETE /api/debts/:id
+Auth: yes. Deletes the debt and every transaction of it (a debt entered by mistake): the wallets are as if it never
+happened. **200** – `{ "_id": "...", "deletedTransactions": 3 }`. **Errors**: 404 `DEBT_NOT_FOUND`.
+
 ## Reports and insights
 
 Read-only routes for the Reports page and the Dashboard card. Like `GET /transactions`, each one first creates the
@@ -1171,10 +1361,10 @@ Auth: yes. Query: `month=YYYY-MM` (default: the current month in Vietnam time), 
     "previousTotals": { "income": 18000000, "expense": 1100000, "balance": 16900000 },
     "changes": { "income": 19.4, "expense": 13.6, "balance": 19.8 },
     "topCategories": [
-      { "categoryId": "6720b1b2c3d4e5f601234568", "name": "Bills", "color": "#F19A52", "icon": "🧾",
+      { "categoryId": "6720b1b2c3d4e5f601234568", "name": "Bills", "color": "#F19A52", "icon": "🧾", "type": "expense",
         "total": 1000000, "percent": 80, "previousTotal": 800000, "changePercent": 25 }
     ],
-    "dailyExpense": [ { "date": "2025-10-01", "total": 0 }, { "date": "2025-10-02", "total": 0 } ],
+    "dailyExpense": [ { "date": "2025-10-01", "total": 0, "saving": 0 }, { "date": "2025-10-02", "total": 0, "saving": 0 } ],
     "averagePerDay": 40323,
     "noSpendDays": 27,
     "largestExpense": {
@@ -1191,10 +1381,10 @@ Auth: yes. Query: `month=YYYY-MM` (default: the current month in Vietnam time), 
 |-------|----------------------|
 | `totals`, `previousTotals` | Income, expense and `balance = income - expense` of the month and of the month before |
 | `changes` | `(current - previous) / abs(previous) * 100`, 1 decimal. **`null` when last month is 0.** A positive `expense` change means more spending |
-| `topCategories` | Up to 5 expense categories with an expense this month, biggest first (same total: by name). `percent` = share of the month's expense, 1 decimal. `changePercent` compares with the same category last month (`null` when it was 0). `icon` is the emoji of the category, or `null` when it has none |
-| `dailyExpense` | **Every** day of the month in order (28-31 entries); a day without expenses has `total` 0 |
-| `averagePerDay` | Expense / days that have started, rounded to a whole number. A past month: all its days. The current month: up to and including today. A future month: 0 |
-| `noSpendDays` | Finished days without any expense. Today is not counted (it may still get one). A future month: 0 |
+| `topCategories` | Up to 5 expense categories with an expense this month, biggest first (same total: by name). `percent` = share of all the categories with an expense, 1 decimal: savings taken back lower the total expense, but never push a share above 100. `changePercent` compares with the same category last month (`null` when it was 0). `icon` is the emoji of the category, or `null` when it has none. `type` is `expense`, or `saving` for the money set aside for savings goals |
+| `dailyExpense` | **Every** day of the month in order (28-31 entries); a day without expenses has `total` 0. `saving` is the part of `total` set aside for savings goals (below 0 when money was taken back) |
+| `averagePerDay` | Expense / days that have started, rounded to a whole number; 0 when more savings were taken back than was spent. A past month: all its days. The current month: up to and including today. A future month: 0 |
+| `noSpendDays` | Finished days without any expense (a day that only took savings back is one). Today is not counted (it may still get one). A future month: 0 |
 | `largestExpense` | The biggest single expense (the latest when two are equal), or `null` |
 | `topTags` | Up to 5 tags with the most expense, `total` = sum of the transactions that carry the tag. A transaction with 2 tags counts in both |
 
@@ -1244,7 +1434,7 @@ Auth: yes. Query: `month=YYYY-MM` (default: the current month), `currency` (defa
         "code": "CATEGORY_UP", "params": { "amount": 200000, "percent": 25, "category": "Bills" },
         "link": "/transactions?month=2025-10&category=6720b1b2c3d4e5f601234568" },
       { "type": "savings-rate", "severity": "success",
-        "message": "Great! You saved 94% of your income in October 2025.",
+        "message": "Great! In October 2025, 94% of your income was not spent.",
         "code": "SAVINGS_GOOD", "params": { "rate": 94, "month": "2025-10", "target": 20 },
         "link": "/reports?tab=monthly&month=2025-10" }
     ]
@@ -1259,7 +1449,7 @@ Built from simple rules (no AI). `severity` is `info`, `warning` or `success`. T
 | `budget-forecast` | **Current month, VND only.** `spent / days passed * days in month` is above the budget (a budget already used up says so). At most 2 budgets, the biggest overshoot first | warning |
 | `category-up` | The category with the biggest increase in money, when it is **+20% or more** from last month (last month must be above 0) | warning |
 | `category-down` | The category with the biggest decrease in money, when it is **-20% or less** (a category that dropped to 0 counts) | success |
-| `savings-rate` | `(income - expense) / income`: 20% or more | success |
+| `savings-rate` | `(income - spent) / income`, where money set aside for savings goals is not spent: 20% or more | success |
 | | 0% to 19% | info |
 | | below 0%, or an expense with no income | warning |
 | `no-spend-days` | Finished days without an expense: 5 or more | success |
@@ -1312,6 +1502,7 @@ Auth: yes.
 |------|---------|
 | 400 | `"Ids must be a non-empty array"`, `"You can change at most 200 transactions at a time"` (nothing is deleted), `"Every id must be a valid transaction id"` |
 | 404 | `"Transaction not found"` (one of the ids is not yours; nothing is deleted) |
+| 409 | `"The selection has savings lines: they are deleted one at a time"` (`SAVINGS_IN_SELECTION`), `"Delete the payments of this debt first, or delete the whole debt in Debts"` (`DEBT_HAS_PAYMENTS`: the opening of a debt goes with its debt, only when all its payments are in the list too); nothing is deleted |
 
 ### 45. PATCH /api/transactions/bulk-category
 Auth: yes.
@@ -1332,8 +1523,9 @@ The `type` of every changed transaction is copied from the new category (an expe
 
 | Code | message |
 |------|---------|
-| 400 | `"Ids must be a non-empty array"`, `"You can change at most 200 transactions at a time"`, `"Every id must be a valid transaction id"`, `"Category id is invalid"` |
+| 400 | `"Ids must be a non-empty array"`, `"You can change at most 200 transactions at a time"`, `"Every id must be a valid transaction id"`, `"Category id is invalid"`, `"This category cannot be used here"` (`CATEGORY_NOT_ALLOWED`: a debt category) |
 | 404 | `"Category not found"` (does not exist or belongs to another user), `"Transaction not found"` (one of the ids is not yours); nothing is changed |
+| 409 | `"Debt transactions and savings lines keep their category"` (`LOCKED_IN_SELECTION`: one of the ids is such a transaction); nothing is changed |
 
 ---
 
@@ -1362,7 +1554,7 @@ Auth: yes.
 
 | Code | message |
 |------|---------|
-| 400 | `"Name is required"`, `"Name must be at most 40 characters"`, `"Category id is invalid"`, `"Amount must be greater than 0"`, `"Note must be at most 200 characters"` |
+| 400 | `"Name is required"`, `"Name must be at most 40 characters"`, `"Category id is invalid"`, `"Amount must be greater than 0"`, `"Note must be at most 200 characters"`, `"This category cannot be used here"` (`CATEGORY_NOT_ALLOWED`: a template makes an income or an expense, never a debt) |
 | 404 | `"Category not found"` (does not exist or belongs to another user) |
 
 ### 41. GET /api/templates/:id
@@ -1385,10 +1577,10 @@ In-app notifications. They are created by the server when something happens, nev
 | Type | switch | Created when | `link` | `params` |
 |------|--------|--------------|--------|----------|
 | `budget_warning` | `budget` | An expense is created or edited and the budget of its category in that month reaches 80% | `/budgets?month=YYYY-MM` | `categoryName`, `month`, `percent`, `spent`, `amount` |
-| `budget_over` | `budget` | The same, at 100% (a jump from below 80% past 100% creates only this one) | `/budgets?month=YYYY-MM` | same as above |
-| `goal_completed` | `goals` | A deposit makes `savedAmount` reach `targetAmount` | `/goals` | `goalName`, `targetAmount` |
+| `budget_over` | `budget` | The same, when it goes past 100% (a jump from below 80% past 100% creates only this one) | `/budgets?month=YYYY-MM` | same as above |
+| `goal_completed` | `goals` | A deposit makes `savedAmount` reach `targetAmount` | `/savings` | `goalName`, `targetAmount` |
 | `recurring_created` | `recurring` | A pass of the recurring rules created transactions (one notification for the whole pass) | `/transactions` | `count` |
-| `weekly_summary` | `weekly` | `GET /api/notifications` finds no summary in the last 7 days and the user has at least one transaction | `/reports` | `total`, `count`, `topCategory`, `from`, `to` (last 7 days, Vietnam time) |
+| `weekly_summary` | `weekly` | `GET /api/notifications` finds no summary in the last 7 days and the user has at least one transaction that is not a savings line | `/reports` | `total`, `count`, `topCategory`, `from`, `to` (last 7 days, Vietnam time) |
 
 - Each event notifies **once**: the notification has a `dedupeKey` (unique per user, not sent to the client), for example
   `budget:<budgetId>:2026-10:80` or `weekly:2026-W44` (ISO week, Vietnam time). The database refuses a second one.
@@ -1522,15 +1714,16 @@ show their category as `category: { _id, name, type }`.
     "goals": [],
     "templates": [],
     "wallets": [],
-    "transfers": []
+    "transfers": [],
+    "debts": []
   }
 }
 ```
 The route is declared before any route with a parameter, so `export` is never read as an id.
 
 ### 56. DELETE /api/users/me
-Auth: yes. Deletes the user and every category, transaction, budget, recurring rule, goal, template and notification that
-belongs to the user. It cannot be undone.
+Auth: yes. Deletes the user and every category, transaction, budget, recurring rule, goal, debt, wallet, transfer, template
+and notification that belongs to the user. It cannot be undone.
 
 **Body** `{ "password": "secret123" }`
 

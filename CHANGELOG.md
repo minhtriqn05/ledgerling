@@ -8,14 +8,47 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Debts: money you borrow or lend, with the person, the amount, the wallet, the day, a due date and a note. A debt is paid
+  back or collected in as many payments as needed, on the Debts page or in the transaction form, never more than what is
+  left, and it is settled by itself when nothing is left. Interest is a transaction of its own. Debt transactions move the
+  balance of a wallet and carry a "Debt" label, but they never count as income or expense.
+- A third category group, Debt, with four default categories (borrow, repay, lend, collect) that can be renamed but not
+  deleted. An own debt category works like one of these four.
+- Three numbers for every wallet: the actual balance, what is set aside for savings and what is available.
+- A warning in every form that takes money out of a wallet when the amount is more than what is available there. It can
+  still be saved.
+- Dashboard: the money available, what is still to pay and to collect with the list behind each number, and the total
+  expense split into what was spent and what was set aside.
+- Expense chart by day: every day of a month as a column, spent and set aside in two colors, and the transactions of a day
+  after a click on it.
+- API: `/api/debts` (list, create, read, change, delete) and `GET /api/stats/daily`.
 - `GET /api`: a public front page of the API with links to Swagger UI, the health check, the app and the code, so
   the base URL no longer answers 404. The bare server address now opens Swagger UI.
 
+### Changed
+
+- Goals are now Savings, at `/savings` (the old `/goals` address leads there). Money is set aside from a wallet, at most
+  what is available there; it stays in the wallet and shows as a "Savings" line in the expenses. Taking money back undoes
+  both. Goals and contributions made before keep their amounts and count in the default wallet.
+- The budget alerts of the Dashboard list every budget of the month, the most used first, with what was spent, what is
+  left and one of three states: under control (below 80%), near the limit (80% to 100%) and over budget.
+- New accounts start with 19 default categories in three groups and a cash wallet, named in the language of the app. The
+  categories of existing accounts stay as they are; missing default ones are added once.
+- Amounts are written `2.000.000đ` in Vietnamese.
+- The demo account has debts and savings set aside from its wallets.
+
 ### Fixed
 
+- Links inside a sentence, such as "Create one first", had no text and could not be clicked.
+- Quick add did not understand "hôm qua" and "hôm nay", and took the interest of a loan for income.
+- The command palette showed some rows twice while typing.
+- A page could stay on "Loading…" for ever when the connection was lost during its first load.
+- A click on the type that was already chosen in the transaction form cleared the category.
+- In Firefox, going to another address while the code of a page was still being downloaded led back to the page that was
+  being left.
 - Swagger UI stayed blank: a `$` followed by a backtick in the API description was read as a replacement pattern
   when the docs script was built, which broke it. The text is reworded and a test now compiles the script.
-- The bugs of the full audit before the presentation ([docs/review/ui-audit.md](docs/review/ui-audit.md)): chart
+- The bugs of the full audit ([docs/review/ui-audit.md](docs/review/ui-audit.md)): chart
   tooltips on phones and computers, cards bouncing under a resting mouse, the phone top bar, layout shifts while pages
   load, sideways scroll in long languages, very large amounts and long words, a valid session sent to the login page
   while the server restarts, pages that could not load after a deploy or offline, a new version that needed two
@@ -24,8 +57,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [1.0.0] - 2026-11-03
 
-The first complete version, submitted as the final project of **
-. Built between 27 October and 3 November 2026.
+The first complete version, an individual final project by Nguyễn Minh Trí. Built between 27 October and
+3 November 2026.
 
 ### Added
 

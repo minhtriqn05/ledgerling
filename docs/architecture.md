@@ -37,7 +37,7 @@ flowchart TB
 | Route | `server/src/routes/` | The path, the Swagger comment and the chain of middlewares | `router.post("/", validateCreateTransaction, create)` |
 | Middleware | `server/src/middlewares/` | `requireAuth`, `requireRole("admin")`, `blockDemo`, one `validate*.js` per resource, `liveChanges`, `errorHandler` | `validateTransaction.js` |
 | Controller | `server/src/controllers/` | Reads `req`, calls one service, answers `{ success, data }` with the right status | `transactionController.create` |
-| Service | `server/src/services/` | Business rules: ownership, money checks, recurring rules, balances, notifications | `transactionService.createTransaction` |
+| Service | `server/src/services/` | Business rules: ownership, money checks, recurring rules, balances, savings, debts, notifications | `transactionService.createTransaction` |
 | Model | `server/src/models/` | Mongoose schemas and indexes | `Transaction.js` |
 
 Errors are made with `httpError(status, message, code)` (`server/src/utils/httpError.js`) in any layer and turned into
@@ -61,12 +61,12 @@ sequenceDiagram
     participant IO as Socket.IO
 
     UI->>Ax: createTransaction({ categoryId, amount, date, ... })
-    Ax->>MW: POST /api/transactions<br/>Authorization: Bearer token, X-Socket-Id
+    Ax->>MW: POST /api/transactions<br/>Authorization: Bearer token, X-Socket-Id, X-Language
     MW->>MW: helmet, CORS, rate limit, 100 kB JSON, no $ keys
     MW->>RA: router
     RA->>DB: find user by id from the token
     RA-->>RA: same tokenVersion? account active?
-    RA->>V: req.user = { id, role }
+    RA->>V: req.user = { id, role, isDemo, language }
     V-->>V: whole VND 1..999,999,999,999, real day, tags, drop unknown fields
     V->>C: cleaned req.body
     C->>S: createTransaction(req.user.id, body)
@@ -80,11 +80,14 @@ sequenceDiagram
 ```
 
 1. The page calls a function of `client/src/api/transactions.js`. Every call goes through `client/src/api/axios.js`,
-   which adds the token from `localStorage` and the id of this device's socket.
+   which adds the token from `localStorage`, the id of this device's socket and the language the app shows
+   (`X-Language`).
 2. `app.js` runs the shared middlewares. The rate limit counts the visitor by Cloudflare's `CF-Connecting-IP` header on
    Render, or `req.ip` elsewhere.
 3. `requireAuth` verifies the JWT, then reads the user from the database: the token's `tv` must equal the user's
    `tokenVersion`, and the account must be `active`. So a changed password or a disabled account stops old tokens at once.
+   An account made by an older version of the app is brought up to date here
+   ([see below](#accounts-made-by-an-older-version)).
 4. The validation middleware turns every field into the type it expects and refuses anything else with a stable code
    (`AMOUNT_INVALID`, `DATE_INVALID`, ...). Unknown fields are dropped, so a client can never set `userId` or `type`.
 5. The service checks that the category and the wallet belong to the same user (another user's id answers 404), saves the
@@ -94,12 +97,49 @@ sequenceDiagram
 7. On a 401 the Axios interceptor drops the token and the app shows "Session expired". Any other error is shown in the
    user's language from its `code` (`translateApiError`).
 
+## How money is counted
+
+Wallet balances, month totals and what is left of a debt are not stored. The services add them up from the transactions,
+the transfers and the savings on every read, so they always agree with the history. Each kind of movement counts in its
+own way:
+
+| What happens | Saved as | Actual balance | Available | Income and expense |
+|--------------|----------|----------------|-----------|--------------------|
+| Money earned | transaction of type `income` | goes up | goes up | income |
+| Money spent | transaction of type `expense` | goes down | goes down | expense, "actually spent" |
+| Money set aside for a savings goal | contribution of the goal and a savings line (an `expense` with a `goalId`) | stays | goes down | expense, "savings" |
+| Money taken back from a goal | the same two, with a negative amount | stays | goes up | lowers the savings part of the expense |
+| Borrowing money, collecting a debt | transaction of type `debt` | goes up | goes up | not counted |
+| Lending money, paying a debt back | transaction of type `debt` | goes down | goes down | not counted |
+| Transfer between two wallets | transfer | moves from one to the other | moves too | not counted |
+
+- **Wallets** (`walletService.js`) return three numbers: `balance` is the money really there, `saved` is the part set
+  aside for goals, and `available` is the first minus the second. The app records what really happened, so money can
+  leave a wallet beyond what is available, even beyond its balance: the numbers then go below zero, and the form warns
+  before saving (`overAvailable` in `client/src/utils/wallets.js`).
+- **Savings** (`goalService.js`): a contribution and its savings line have the same `_id`, so one is always found from
+  the other. At most the available money of the wallet can be set aside, and at most what the goal holds in that wallet
+  can be taken back. The line cannot be edited on the Transactions page, and deleting it there takes the contribution
+  back. `utils/savingLines.js` says how much each line counts, and `matchLines` makes the stored lines agree with it
+  after every change.
+- **Debts** (`debtService.js`): `POST /debts` makes the debt and the transaction that opens it. A payment is a normal
+  `POST /transactions` with a "Repay debt" or "Collect debt" category and the `debtId`, never more than what is left.
+  What is paid, what is left and whether the debt is settled come from these transactions. Interest is an expense or an
+  income of its own.
+- **Budgets** (`budgetService.js`) count the expenses of one category in a month: `ok` below 80% of the limit, `warning`
+  from 80% to 100%, `over` above 100%.
+- **Two requests at the same moment:** taking money back from a goal is checked and done in one atomic update. What depends
+  on more than one document (the available money of a wallet, what is left of a debt) is checked before a change and again
+  after it is saved: when another request passed the limit meanwhile, the change is undone and refused.
+
 ## Real-time sync
 
 - `server/src/services/realtimeService.js` attaches Socket.IO to the HTTP server. The handshake sends the JWT and runs
   the same checks as `requireAuth`. Each socket joins the room `user:<id>`, so an event can only reach its own user.
 - Events carry no data: `data:changed { resource }` and `notification:new { id, type }`. A client that hears one asks the
   normal, protected API again. A bug in the socket code can therefore never leak data.
+- A write that changes two lists announces both: savings and debts also make transactions, so `/goals` announces `goals`
+  and `transactions`, and `/debts` announces `debts` and `transactions`. A transfer announces `wallets`.
 - On the client, `SocketContext.jsx` owns the connection while someone is signed in. Pages subscribe through
   `useLiveRefresh(['transactions', 'categories'], refetch)`, which also refetches after a lost connection comes back.
 - "Log out of all devices", a new password, a disabled or deleted account call `disconnectUser`, which closes every open
@@ -118,10 +158,21 @@ sequenceDiagram
 
 ## Recurring rules without a cron job
 
-The free Render server sleeps, so a timer would not run. Instead, `GET /transactions`, `/stats/summary`, `/budgets` and
-`/recurring` first call `processDueRules(userId)`, which creates the transactions that are due up to today (Vietnam
-time). Two guards make it safe when the Dashboard sends several requests at once: a partial unique index on
-`(recurringRuleId, date)` and a conditional `findOneAndUpdate` that moves `nextRunDate` only from the value it read.
+The free Render server sleeps, so a timer would not run. Instead, `GET /transactions`, `/stats/summary`, `/stats/daily`,
+`/budgets`, `/recurring`, `/reports/monthly`, `/reports/yearly` and `/insights` first call `processDueRules(userId)`,
+which creates the transactions that are due up to today (Vietnam time). Two guards make it safe when the Dashboard sends
+several requests at once: a partial unique index on `(recurringRuleId, date)` and a conditional `findOneAndUpdate` that
+moves `nextRunDate` only from the value it read.
+
+## Accounts made by an older version
+
+New features can need new data, such as the four debt categories. An account made before them is brought up to date by
+the API itself, so a deploy needs no migration script. `User.dataVersion` says how far the account is. When it is too
+low, `requireAuth` calls `upgradeAccount` (`server/src/services/upgradeService.js`) once, on the first request that says
+the language of the user (saved on the account, or in the `X-Language` header). The copy of the app a browser still has
+from before the update does not send that header, so it can never give a Vietnamese account English categories. The
+upgrade adds the default categories the account does not have yet and never changes or deletes what is there. Two
+requests at the same moment are safe: the unique indexes refuse a second copy.
 
 ## Internationalization
 
@@ -131,9 +182,13 @@ time). Two guards make it safe when the Dashboard sends several requests at once
 - `en.json` is part of the main bundle; the seven other languages are separate files loaded the first time they are
   chosen, which keeps the first page small.
 - `<html lang>` follows the language, and `:lang(zh-CN)`, `:lang(ja)`, `:lang(ko)` switch to a system font of that script.
-- Dates, months and numbers go through `Intl` in `client/src/utils/format.js`. Money is always VND.
+- Dates, months and numbers go through `Intl` in `client/src/utils/format.js`. Money is always VND, written `2.000.000đ`
+  in Vietnamese and `2,000,000 ₫` in English.
 - The API writes `message` in English for people reading logs and Postman, and a stable `code` that the client
   translates (`errors.<code>` in each locale file).
+- A few texts are saved in the data itself: the default categories and the Cash wallet of a new account, and the note of
+  each savings line. The API writes them in the language saved on the account, else in the one the app shows
+  (`X-Language`), else in English.
 - `npm run i18n:check` fails when any language misses a key or has an extra one.
 
 ## Client structure
