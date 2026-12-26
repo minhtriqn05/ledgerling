@@ -102,14 +102,14 @@ test('by month: the columns stand on the bottom, also when a month took back mor
 
   // The expenses of the last four months: 3,500,000, 2,000,000 set aside, 200,000 - 2,000,000, and nothing yet
   await page.reload();
-  const chart = page.getByRole('img', { name: 'Expense of the last 6 months' });
+  const chart = page.getByRole('slider', { name: 'Expense of the last 6 months' });
   await expect(chart.getByText('3.5M')).toBeVisible();
   // Each column is drawn on a track of the full height: the two end at the same place
   const bottoms = () =>
     chart.evaluate((element) => {
       const bottomOf = (rect) => Math.round(rect.getBoundingClientRect().bottom);
-      const tracks = [...element.querySelectorAll('.recharts-bar-background-rectangle')].map(bottomOf);
-      const columns = [...element.querySelectorAll('.recharts-bar-rectangle rect[rx]')].filter((rect) => rect.getAttribute('height') !== '3').map(bottomOf);
+      const tracks = [...element.querySelectorAll('[data-track]')].map(bottomOf);
+      const columns = [...element.querySelectorAll('[data-track] > i')].map(bottomOf);
       return { tracks: tracks.length, base: Math.max(...tracks), columns };
     });
   await expect(async () => {

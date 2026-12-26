@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import DayDetails from './DayDetails.jsx';
-import { getTransactions } from '../../api/transactions.js';
+import DayDetails from './DayDetails.tsx';
+import { getTransactions } from '../../api/transactions.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/transactions.js', () => ({ getTransactions: vi.fn() }));
+vi.mock('../../api/transactions.ts', () => ({ getTransactions: vi.fn() }));
 
 const OTHERS_TITLE = 'Other transactions of the day (not in the total)';
 

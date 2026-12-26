@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import LiveStatus from './LiveStatus.jsx';
-import { useLiveStatus } from '../../context/SocketContext.jsx';
-import { useOnline } from '../../hooks/useOnline.js';
+import LiveStatus from './LiveStatus.tsx';
+import { useLiveStatus } from '../../context/SocketContext.tsx';
+import { useOnline } from '../../hooks/useOnline.ts';
 
-vi.mock('../../context/SocketContext.jsx', () => ({ useLiveStatus: vi.fn() }));
-vi.mock('../../hooks/useOnline.js', () => ({ useOnline: vi.fn() }));
+vi.mock('../../context/SocketContext.tsx', () => ({ useLiveStatus: vi.fn() }));
+vi.mock('../../hooks/useOnline.ts', () => ({ useOnline: vi.fn() }));
 
 beforeEach(() => {
   useOnline.mockReturnValue(true);

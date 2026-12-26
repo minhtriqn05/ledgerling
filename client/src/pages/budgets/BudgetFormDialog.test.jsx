@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import BudgetFormDialog from './BudgetFormDialog.jsx';
-import { createBudget, getBudgets, updateBudget } from '../../api/budgets.js';
-import { getCategories } from '../../api/categories.js';
-import { markChanged } from '../../data/changes.js';
+import BudgetFormDialog from './BudgetFormDialog.tsx';
+import { createBudget, getBudgets, updateBudget } from '../../api/budgets.ts';
+import { getCategories } from '../../api/categories.ts';
+import { markChanged } from '../../data/changes.ts';
 
-vi.mock('../../api/budgets.js', () => ({ getBudgets: vi.fn(), createBudget: vi.fn(), updateBudget: vi.fn() }));
-vi.mock('../../api/categories.js', () => ({ getCategories: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
+vi.mock('../../api/budgets.ts', () => ({ getBudgets: vi.fn(), createBudget: vi.fn(), updateBudget: vi.fn() }));
+vi.mock('../../api/categories.ts', () => ({ getCategories: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 
 const FOOD = { _id: 'food', name: 'Food', type: 'expense', color: '#F07D62' };
 const TAXI = { _id: 'taxi', name: 'Taxi', type: 'expense', color: '#4A9FE3' };

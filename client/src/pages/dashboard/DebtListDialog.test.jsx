@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import DebtListDialog from './DebtListDialog.jsx';
-import { getDebts } from '../../api/debts.js';
-import { queryClient } from '../../data/queryClient.js';
+import DebtListDialog from './DebtListDialog.tsx';
+import { getDebts } from '../../api/debts.ts';
+import { queryClient } from '../../data/queryClient.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/debts.js', () => ({ getDebts: vi.fn() }));
+vi.mock('../../api/debts.ts', () => ({ getDebts: vi.fn() }));
 
 // A debt as the API returns it. Each test changes only what it needs.
 function makeDebt(person, overrides = {}) {
@@ -60,7 +60,7 @@ afterEach(() => {
 });
 
 describe('DebtListDialog', () => {
-  // The Dashboard and the Debts page ask for all of them (allDebts in data/queries.js), and that answer is kept
+  // The Dashboard and the Debts page ask for all of them (allDebts in data/queries.ts), and that answer is kept
   it('shows the debts that were loaded before, without a wait', () => {
     queryClient.setQueryData(['debts'], allDebts);
     renderDialog('borrow');

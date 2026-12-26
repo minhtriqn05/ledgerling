@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import i18n from '../../i18n/index.js';
-import WalletCard from './WalletCard.jsx';
+import i18n from '../../i18n/index.ts';
+import WalletCard from './WalletCard.tsx';
 
 const bank = {
   _id: 'w1',

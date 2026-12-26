@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openDemo } from './helpers/account.js';
+import { openMenuIfNeeded } from './helpers/device.js';
 import { keptAnswers } from './helpers/kept.js';
 
 // Offline use. The tests run on the build (vite preview), where the service worker exists; the other test files
@@ -69,8 +70,7 @@ test('logging out deletes the saved answers, and nothing of the API is anywhere 
   });
   expect(inTheServiceWorker).toEqual([]);
 
-  const menu = page.getByRole('button', { name: 'Open menu' });
-  if (await menu.isVisible()) await menu.click();
+  await openMenuIfNeeded(page);
   await page.getByTestId('account').click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/\/(login|welcome)$/);

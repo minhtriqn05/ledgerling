@@ -19,7 +19,7 @@
   color: var(--color-text);
 }
 
-/* Brand (+ the bell and the menu button on narrow screens). */
+/* Brand (+ the bell and the face on narrow screens). */
 .bar {
   display: flex;
   align-items: center;
@@ -177,7 +177,7 @@
   transform: translateY(-50%);
 }
 
-/* A low window (a small laptop): everything a little tighter; the group titles give way first */
+/* A low window (a small laptop): everything a little tighter */
 @media (min-width: 768px) and (max-height: 860px) {
   .sidebar {
     gap: var(--space-2);
@@ -189,13 +189,13 @@
   }
 }
 
-/* ---------- Narrow screens: the sidebar becomes one floating bar with a menu button ---------- */
+/* ---------- Narrow screens: a floating bar at the top, and the menu above the bar at the bottom ---------- */
 @media (max-width: 767px) {
   /* At the top of the page it floats 8px below the edge (its margin); once the page scrolls it stays against the edge,
      so the page never shows through a gap above it */
   .sidebar {
     top: 0;
-    z-index: 25; /* the open menu goes over the floating + button */
+    z-index: 25; /* the menu and the bar at the bottom go over the page */
     height: auto;
     margin: var(--space-2) var(--space-2) 0;
     padding: 0 var(--space-2) 0 var(--space-3);
@@ -225,22 +225,24 @@
     top: 24px;
     right: 0;
     left: calc(34px + var(--space-2)); /* the coin and its gap */
+    pointer-events: none; /* a finger that lands on it means the logo */
   }
 
-  /* The dropdown panel under the bar. Hidden until the button opens it. */
+  /* The menu, right above the bar at the bottom. Hidden until "More" opens it. */
   .panel {
-    position: absolute;
-    top: calc(100% + var(--space-2));
-    right: 0;
-    left: 0;
+    position: fixed;
+    right: var(--space-2);
+    bottom: calc(var(--bottom-bar-height) + var(--space-2));
+    left: var(--space-2);
     display: none;
     flex: none;
     gap: var(--space-2);
-    max-height: calc(100vh - var(--topbar-height) - 3 * var(--space-2));
+    max-height: calc(100vh - var(--topbar-height) - var(--bottom-bar-height) - 3 * var(--space-2));
     /* The part of the screen that is really visible: Safari counts its toolbars in 100vh, which hid the end of the menu */
-    max-height: calc(100dvh - var(--topbar-height) - 3 * var(--space-2));
+    max-height: calc(100dvh - var(--topbar-height) - var(--bottom-bar-height) - 3 * var(--space-2));
     padding: var(--space-3);
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
@@ -249,6 +251,14 @@
 
   .panelOpen {
     display: flex;
+    transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  }
+
+  @starting-style {
+    .panelOpen {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 
   .collapseButton {

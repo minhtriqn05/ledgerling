@@ -1,21 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import WalletsPage from './WalletsPage.jsx';
-import { getTransfers, getWallets, updateWallet } from '../api/wallets.js';
-import { markChanged } from '../data/changes.js';
-import { patch } from '../data/patch.js';
+import WalletsPage from './WalletsPage.tsx';
+import { getTransfers, getWallets, updateWallet } from '../api/wallets.ts';
+import { markChanged } from '../data/changes.ts';
+import { patch } from '../data/patch.ts';
 
-vi.mock('../api/wallets.js', () => ({ getWallets: vi.fn(), getTransfers: vi.fn(), updateWallet: vi.fn() }));
+vi.mock('../api/wallets.ts', () => ({ getWallets: vi.fn(), getTransfers: vi.fn(), updateWallet: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 // These tests are about the page, not about what happens inside its dialogs: the form saves at once, the others stay empty
-vi.mock('./wallets/WalletFormDialog.jsx', () => ({ default: ({ onSaved }) => <button onClick={() => afterSave(onSaved)}>Save the form</button> }));
-vi.mock('./wallets/TransferDialog.jsx', () => ({ default: ({ wallets }) => <p>From {wallets.map(({ name }) => name).join(' or ')}</p> }));
-vi.mock('./wallets/DeleteWalletDialog.jsx', () => ({ default: () => null }));
-vi.mock('./wallets/DeleteTransferDialog.jsx', () => ({ default: () => null }));
+vi.mock('./wallets/WalletFormDialog.tsx', () => ({ default: ({ onSaved }) => <button onClick={() => afterSave(onSaved)}>Save the form</button> }));
+vi.mock('./wallets/TransferDialog.tsx', () => ({ default: ({ wallets }) => <p>From {wallets.map(({ name }) => name).join(' or ')}</p> }));
+vi.mock('./wallets/DeleteWalletDialog.tsx', () => ({ default: () => null }));
+vi.mock('./wallets/DeleteTransferDialog.tsx', () => ({ default: () => null }));
 
-// The answer to a write says what changed (api/client.js), before the dialog hears of it
+// The answer to a write says what changed (api/client.ts), before the dialog hears of it
 function afterSave(onSaved) {
   markChanged(['wallets']);
   onSaved({});

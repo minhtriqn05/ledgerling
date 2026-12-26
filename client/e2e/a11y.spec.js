@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { openDemo } from './helpers/account.js';
 import { showFilters } from './helpers/controls.js';
-import { isPhone } from './helpers/device.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
 import { waitUntilStill } from './helpers/still.js';
 
 // Accessibility check with axe-core. Every page below must have no violation of impact "serious" or "critical"
@@ -131,8 +131,7 @@ test.describe('what opens over a page', () => {
       await expectNoSeriousViolations(page);
     }
 
-    const menuButton = page.getByRole('button', { name: 'Open menu' });
-    if (await menuButton.isVisible()) await menuButton.click();
+    await openMenuIfNeeded(page);
     await page.getByTestId('account').click();
     await expect(page.getByRole('menu')).toBeVisible();
     await expectNoSeriousViolations(page);

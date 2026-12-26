@@ -58,3 +58,37 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
 }
+
+/* A phone: one row for each category, so a list of twenty is two screens and not five */
+@media screen and (max-width: 767px) {
+  .card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .top {
+    display: contents;
+  }
+
+  .top > * {
+    grid-row: 1 / span 3;
+  }
+
+  .actions {
+    grid-column: 3;
+    margin: 0;
+  }
+
+  .card > *:not(.top, .light) {
+    grid-column: 2;
+  }
+
+  .kind,
+  .system {
+    margin-top: 2px;
+    justify-self: start;
+  }
+}

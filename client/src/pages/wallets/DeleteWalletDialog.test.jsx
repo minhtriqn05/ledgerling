@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DeleteWalletDialog from './DeleteWalletDialog.jsx';
-import { deleteWallet, updateWallet } from '../../api/wallets.js';
-import { queryClient } from '../../data/queryClient.js';
+import DeleteWalletDialog from './DeleteWalletDialog.tsx';
+import { deleteWallet, updateWallet } from '../../api/wallets.ts';
+import { queryClient } from '../../data/queryClient.ts';
 
-vi.mock('../../api/wallets.js', () => ({ deleteWallet: vi.fn(), updateWallet: vi.fn() }));
+vi.mock('../../api/wallets.ts', () => ({ deleteWallet: vi.fn(), updateWallet: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 // A wallet as the API returns it, that no money ever moved through
 const UNUSED = {
@@ -29,7 +29,7 @@ const UNUSED = {
   isDefault: false,
 };
 
-// The wallets that the page keeps (allWallets in data/queries.js)
+// The wallets that the page keeps (allWallets in data/queries.ts)
 const kept = () => queryClient.getQueryData(['wallets']);
 
 function renderDialog(wallet) {

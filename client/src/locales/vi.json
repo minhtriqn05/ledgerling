@@ -40,21 +40,23 @@
     "debt": "Vay nợ",
     "notSaved": "Thay đổi của bạn chưa được lưu. {{reason}}",
     "showMore": "Xem thêm {{count}}",
-    "chartFailed": "Không tải được biểu đồ.",
     "net": "Thu trừ chi",
-    "total": "Tổng cộng"
+    "total": "Tổng cộng",
+    "moreFor": "Thêm thao tác cho {{name}}",
+    "yesterday": "Hôm qua",
+    "chartNumbers": "Xem bảng số",
+    "history": "Lịch sử",
+    "refreshing": "Đang làm mới…"
   },
   "nav": {
     "admin": "Quản trị",
     "budgets": "Ngân sách",
     "categories": "Danh mục",
-    "closeMenu": "Đóng menu",
     "dashboard": "Tổng quan",
     "goals": "Tiết kiệm",
     "logout": "Đăng xuất",
     "main": "Điều hướng chính",
     "notifications": "Thông báo",
-    "openMenu": "Mở menu",
     "recurring": "Định kỳ",
     "reports": "Báo cáo",
     "settings": "Cài đặt",
@@ -64,16 +66,21 @@
     "expandSidebar": "Mở rộng thanh bên",
     "wallets": "Ví",
     "groups": {
-      "money": "Dòng tiền",
-      "planning": "Kế hoạch",
-      "account": "Tài khoản"
+      "money": "Tiền của tôi",
+      "account": "Tài khoản",
+      "daily": "Hằng ngày",
+      "plans": "Kế hoạch",
+      "insight": "Hiểu tiền"
     },
-    "debts": "Vay nợ"
+    "debts": "Vay nợ",
+    "more": "Thêm",
+    "quickAccess": "Truy cập nhanh"
   },
   "breadcrumb": {
     "label": "Đường dẫn trang",
     "transactionDetails": "Chi tiết giao dịch",
-    "home": "Trang chủ"
+    "home": "Trang chủ",
+    "users": "Người dùng"
   },
   "language": {
     "label": "Ngôn ngữ"
@@ -109,7 +116,9 @@
     "noCategories": {
       "expense": "Chưa có danh mục chi tiêu. Hãy <a>tạo một danh mục</a> trước.",
       "income": "Chưa có danh mục thu nhập. Hãy <a>tạo một danh mục</a> trước."
-    }
+    },
+    "restored": "Phần bạn đang gõ vẫn còn đây.",
+    "startAgain": "Làm lại từ đầu"
   },
   "colors": {
     "apricot": "Cam đào",
@@ -153,12 +162,28 @@
     "search": "Tìm giao dịch",
     "title": "Phím tắt",
     "sidebar": "Thu gọn hoặc mở rộng thanh bên",
-    "palette": "Mở tìm kiếm"
+    "palette": "Mở tìm kiếm",
+    "find": "Tìm phím tắt",
+    "none": "Không có phím tắt nào như vậy.",
+    "then": "rồi",
+    "groups": {
+      "everywhere": "Ở mọi trang",
+      "pages": "Sang trang khác",
+      "list": "Trong danh sách giao dịch"
+    },
+    "move": "Giao dịch sau hoặc trước",
+    "open": "Mở chi tiết",
+    "edit": "Sửa",
+    "editNote": "Sửa ghi chú ngay trên dòng",
+    "tick": "Chọn (giữ Shift: chọn cả đoạn)",
+    "remove": "Xoá (bấm Hoàn tác để lấy lại)"
   },
   "errorPage": {
     "reload": "Tải lại",
     "text": "Đã xảy ra lỗi ngoài dự kiến. Tải lại trang thường sẽ khắc phục được.",
-    "title": "Đã có lỗi xảy ra"
+    "title": "Đã có lỗi xảy ra",
+    "card": "Thẻ này gặp lỗi. Phần còn lại của trang vẫn dùng được.",
+    "notLoaded": "Chưa tải được Ledgerling. Kiểm tra kết nối mạng rồi thử lại."
   },
   "notFound": {
     "goToDashboard": "Về trang Tổng quan",
@@ -182,13 +207,11 @@
     "password": "Mật khẩu",
     "passwordShort": "Mật khẩu phải có ít nhất 8 ký tự.",
     "pitchHeadline": "Biết rõ tiền của bạn đi đâu.",
-    "pitchLead": "Theo dõi thu chi một cách nhẹ nhàng, đơn giản.",
     "registerSubtitle": "Bắt đầu theo dõi thu nhập và chi tiêu của bạn.",
-    "savedThisMonth": "Tiết kiệm tháng này",
     "showPassword": "Hiện mật khẩu",
-    "thisWeek": "Tuần này",
     "welcomeBack": "Chào mừng trở lại",
-    "passwordHint": "Ít nhất 8 ký tự"
+    "passwordHint": "Ít nhất 8 ký tự",
+    "tryDemo": "Dùng thử bản demo"
   },
   "dashboard": {
     "barLabel": "Chi tiêu 6 tháng gần nhất",
@@ -251,7 +274,9 @@
       "payable": "Hiện còn phải trả",
       "receivable": "Hiện còn phải thu"
     },
-    "manage": "Quản lý"
+    "manage": "Quản lý",
+    "attention": "Cần để ý",
+    "dueSoon": "Sắp tới hạn"
   },
   "transactions": {
     "add": "Thêm giao dịch",
@@ -362,7 +387,17 @@
     "results_other": "{{count}} kết quả",
     "filters": "Bộ lọc",
     "activeFilters_one": "Đang dùng {{count}} bộ lọc",
-    "activeFilters_other": "Đang dùng {{count}} bộ lọc"
+    "activeFilters_other": "Đang dùng {{count}} bộ lọc",
+    "noteOf": "Ghi chú của {{name}}",
+    "amountOf": "Số tiền của {{name}}",
+    "selectDone": "Xong",
+    "menu": {
+      "open": "Xem chi tiết",
+      "note": "Sửa ghi chú",
+      "amount": "Sửa số tiền",
+      "category": "Đổi danh mục",
+      "select": "Chọn"
+    }
   },
   "import": {
     "action_one": "Nhập {{count}} dòng",
@@ -646,7 +681,12 @@
     "upFromLastMonth": "Tăng {{size}} so với cùng kỳ tháng trước",
     "vsLastMonth": "so với cùng kỳ tháng trước",
     "whereMoneyWent": "Tiền đã đi đâu",
-    "yearlyChartLabel": "Thu nhập và chi tiêu từng tháng của năm {{year}}"
+    "yearlyChartLabel": "Thu nhập và chi tiêu từng tháng của năm {{year}}",
+    "expenseOf": "Chi tiêu năm {{year}}",
+    "showEmptyMonths_one": "Xem {{count}} tháng không có khoản nào",
+    "showEmptyMonths_other": "Xem {{count}} tháng không có khoản nào",
+    "hideEmptyMonths_one": "Ẩn {{count}} tháng không có khoản nào",
+    "hideEmptyMonths_other": "Ẩn {{count}} tháng không có khoản nào"
   },
   "insights": {
     "codes": {
@@ -974,7 +1014,6 @@
     "eyebrow": "Quản lý chi tiêu cá nhân",
     "lead": "Ledgerling giúp bạn theo dõi thu chi, lập ngân sách hằng tháng và tiết kiệm cho những điều bạn muốn một cách nhẹ nhàng, đơn giản.",
     "getStarted": "Bắt đầu",
-    "tryDemo": "Dùng thử bản demo",
     "demoHint": "Không cần đăng ký. Khám phá một tài khoản có sẵn với dữ liệu bốn tháng.",
     "demoStarting": "Đang khởi động máy chủ, việc này có thể mất tới một phút…",
     "featuresTitle": "Mọi thứ bạn cần để nắm rõ tiền bạc",
@@ -1002,7 +1041,8 @@
       "devices": {
         "title": "Dùng được trên mọi thiết bị",
         "text": "Cài như một ứng dụng, dùng với 8 ngôn ngữ và chọn giao diện sáng hoặc tối."
-      }
+      },
+      "quickAddExample": "VD: cơm trưa 45k hoặc lương 15tr hôm qua"
     },
     "shotsTitle": "Xem thực tế",
     "shots": {
@@ -1234,7 +1274,7 @@
   "commandPalette": {
     "open": "Tìm kiếm…",
     "title": "Tìm kiếm",
-    "placeholder": "Gõ tên trang, lệnh hoặc ghi chú giao dịch",
+    "placeholder": "Tìm, thêm “cà phê 35k” hoặc tính 350000/3",
     "searchLanguage": "Gõ tên ngôn ngữ",
     "results": "Kết quả",
     "toggleTheme": "Đổi sáng/tối",
@@ -1246,8 +1286,16 @@
       "pages": "Trang",
       "actions": "Lệnh",
       "transactions": "Giao dịch",
-      "languages": "Ngôn ngữ"
-    }
+      "languages": "Ngôn ngữ",
+      "sum": "Kết quả",
+      "add": "Giao dịch mới",
+      "categories": "Danh mục",
+      "wallets": "Ví",
+      "people": "Người"
+    },
+    "addLine": "Thêm “{{note}}”",
+    "useSum": "Thêm giao dịch",
+    "askCategory": "rồi chọn danh mục"
   },
   "session": {
     "title": "Hết phiên đăng nhập",
@@ -1382,7 +1430,8 @@
     "archiving": "Đang lưu trữ…",
     "inUseTitle": "Không xoá được ví này",
     "inUseText": "Ví này đã có giao dịch hoặc chuyển tiền. Bạn có thể lưu trữ ví: số dư vẫn giữ nguyên và ví không nhận giao dịch mới.",
-    "inUseArchived": "Ví này đã có giao dịch hoặc chuyển tiền nên vẫn nằm trong mục lưu trữ."
+    "inUseArchived": "Ví này đã có giao dịch hoặc chuyển tiền nên vẫn nằm trong mục lưu trữ.",
+    "restore": "Dùng lại ví"
   },
   "debts": {
     "added": "Đã thêm khoản vay nợ",
@@ -1483,5 +1532,17 @@
     "subtitle": "Tiền bạn đi vay và cho vay, cùng số còn phải trả và còn phải thu.",
     "updated": "Đã cập nhật khoản vay nợ",
     "wallet": "Ví"
+  },
+  "amount": {
+    "result": "Kết quả là {{amount}}. Nhấn Enter để nhận.",
+    "keys": "Phím tính",
+    "plus": "Cộng",
+    "minus": "Trừ",
+    "times": "Nhân",
+    "divided": "Chia",
+    "thousand": "Nghìn"
+  },
+  "waking": {
+    "text": "Máy chủ đang ngủ và đang được đánh thức. Thường mất khoảng {{seconds}} giây."
   }
 }

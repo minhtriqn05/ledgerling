@@ -19,7 +19,7 @@ test('register → add a transaction → see it everywhere → log out', { tag: 
 
   // 3. Add an expense on the Transactions page
   await openMenuIfNeeded(page);
-  await page.getByRole('link', { name: 'Transactions' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Transactions' }).click();
   await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Add transaction' }).first().click();
 

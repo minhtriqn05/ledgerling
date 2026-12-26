@@ -54,7 +54,7 @@
   flex-shrink: 0;
   width: 30px;
   height: 30px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--tone) 18%, var(--color-surface));
   color: color-mix(in srgb, var(--tone) 70%, var(--color-text));
 }

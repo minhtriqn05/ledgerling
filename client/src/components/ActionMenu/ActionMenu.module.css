@@ -1,0 +1,10 @@
+.panel {
+  min-width: 200px;
+  max-width: min(280px, calc(100vw - 16px));
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

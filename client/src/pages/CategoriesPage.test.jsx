@@ -3,18 +3,18 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { chooseOption } from '../test/chooseOption.js';
-import CategoriesPage from './CategoriesPage.jsx';
-import { markChanged } from '../data/changes.js';
-import { createCategory, deleteCategory, getCategories, updateCategory } from '../api/categories.js';
+import CategoriesPage from './CategoriesPage.tsx';
+import { markChanged } from '../data/changes.ts';
+import { createCategory, deleteCategory, getCategories, updateCategory } from '../api/categories.ts';
 
-vi.mock('../api/categories.js', () => ({
+vi.mock('../api/categories.ts', () => ({
   getCategories: vi.fn(),
   createCategory: vi.fn(),
   updateCategory: vi.fn(),
   deleteCategory: vi.fn(),
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const FOOD = { _id: 'c1', name: 'Food', type: 'expense', color: '#FF7043', icon: 'utensils' };
 const GYM = { _id: 'c2', name: 'Gym', type: 'expense', color: '#4A9FE3', icon: 'dumbbell' };
@@ -53,7 +53,7 @@ async function askToDelete(name) {
 }
 
 // The code of the question comes when it is asked
-beforeAll(() => import('./categories/CategoryDialogs.jsx'), 60000);
+beforeAll(() => import('./categories/CategoryDialogs.tsx'), 60000);
 
 beforeEach(() => {
   vi.resetAllMocks();

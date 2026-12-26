@@ -3,7 +3,40 @@
   width: 196px;
   height: 196px;
   margin: 0 auto;
-  --missing-at: end;
+  border-radius: var(--radius-full);
+  outline: none;
+  touch-action: manipulation;
+}
+
+.donut:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary-text);
+}
+
+.donut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.donut path {
+  stroke-linejoin: round;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* The slices that nobody looks at step back */
+.donut .other {
+  opacity: 0.4;
+}
+
+.grows {
+  animation: turn 500ms var(--ease-out);
+}
+
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: rotate(-60deg);
+  }
 }
 
 /* The total sits in the hole of the donut; it must not block hovering the segments. */

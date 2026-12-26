@@ -2,19 +2,19 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import BudgetsPage from './BudgetsPage.jsx';
-import { getCategories } from '../api/categories.js';
-import { deleteBudget, getBudgets } from '../api/budgets.js';
-import { markChanged } from '../data/changes.js';
-import { patch } from '../data/patch.js';
+import BudgetsPage from './BudgetsPage.tsx';
+import { getCategories } from '../api/categories.ts';
+import { deleteBudget, getBudgets } from '../api/budgets.ts';
+import { markChanged } from '../data/changes.ts';
+import { patch } from '../data/patch.ts';
 
-vi.mock('../api/categories.js', () => ({ getCategories: vi.fn() }));
-vi.mock('../api/budgets.js', () => ({ getBudgets: vi.fn(), copyBudgets: vi.fn(), deleteBudget: vi.fn() }));
+vi.mock('../api/categories.ts', () => ({ getCategories: vi.fn() }));
+vi.mock('../api/budgets.ts', () => ({ getBudgets: vi.fn(), copyBudgets: vi.fn(), deleteBudget: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 // The cards and the form have their own tests: here a card shows the category with its two buttons, and the form says what it
 // is about
-vi.mock('./budgets/BudgetCard.jsx', () => ({
+vi.mock('./budgets/BudgetCard.tsx', () => ({
   default: ({ budget, onEdit, onDelete }) => (
     <div>
       <h3>{budget.category.name}</h3>
@@ -23,7 +23,7 @@ vi.mock('./budgets/BudgetCard.jsx', () => ({
     </div>
   ),
 }));
-vi.mock('./budgets/BudgetFormDialog.jsx', () => ({
+vi.mock('./budgets/BudgetFormDialog.tsx', () => ({
   default: ({ budget, month }) => <p>{`Form: ${budget?.category.name ?? 'a new budget'} in ${month}`}</p>,
 }));
 
@@ -69,7 +69,7 @@ function slowBudgets() {
 }
 
 // The code of the dialogs comes when one of them opens
-beforeAll(() => import('./budgets/BudgetDialogs.jsx'), 60000);
+beforeAll(() => import('./budgets/BudgetDialogs.tsx'), 60000);
 
 beforeEach(() => {
   vi.resetAllMocks();

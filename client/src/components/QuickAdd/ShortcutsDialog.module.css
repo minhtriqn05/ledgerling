@@ -12,9 +12,24 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.group {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
 /* As wide as the longest keys, so the words of all rows begin at one edge */
 .row dt {
-  min-width: 96px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 124px;
+}
+
+.between {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 
 .row dd {

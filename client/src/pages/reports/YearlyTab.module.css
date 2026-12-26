@@ -50,16 +50,3 @@
     flex: 1 0 100%;
   }
 }
-
-/* ---------- Month by month ---------- */
-.income {
-  color: var(--color-income-text);
-}
-
-.expense {
-  color: var(--color-expense-text);
-}
-
-.nothing {
-  color: var(--color-text-muted);
-}

@@ -2,7 +2,7 @@
 .place {
   position: fixed;
   right: 0;
-  bottom: var(--space-5);
+  bottom: calc(var(--space-5) + var(--bottom-bar-height));
   left: 0;
   z-index: 20;
   display: flex;

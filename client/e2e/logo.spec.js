@@ -54,6 +54,9 @@ test('every plate of the coin is drawn in its place, and none in the corner of t
   await expect(coin).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 
+  // On a phone the logo stands in the corner itself, so it is moved away from there
+  await page.addStyleTag({ content: '#root { padding: 60px 0 0 60px }' });
+
   // The part of the window above and beside the logo, without the light around the coin
   const { x, y, width } = await coin.boundingBox();
   const light = width * 0.3;

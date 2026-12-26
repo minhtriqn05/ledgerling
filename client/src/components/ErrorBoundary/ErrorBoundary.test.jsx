@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import ErrorBoundary from './ErrorBoundary.jsx';
+import ErrorBoundary from './ErrorBoundary.tsx';
+import KeepApart from './KeepApart.tsx';
 
 function Broken() {
   throw new Error('no such thing');
@@ -32,5 +33,28 @@ describe('ErrorBoundary', () => {
     render(<ErrorBoundary as={() => <p>No chart</p>}><Broken /></ErrorBoundary>);
     expect(screen.getByText('No chart')).toBeInTheDocument();
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+  });
+});
+
+describe('KeepApart', () => {
+  it('keeps the other cards when one fails, and tries that one again when it is asked to', () => {
+    let broken = true;
+    const Card = () => (broken ? <Broken /> : <p>The debts</p>);
+    render(
+      <KeepApart>
+        <p>The wallets</p>
+        {false}
+        <Card />
+        <p>The savings</p>
+      </KeepApart>
+    );
+    expect(screen.getByText('The wallets')).toBeInTheDocument();
+    expect(screen.getByText('The savings')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('This card ran into a problem.');
+
+    broken = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.getByText('The debts')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

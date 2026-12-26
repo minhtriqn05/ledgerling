@@ -32,12 +32,12 @@
   right: -4px;
   min-width: 20px;
   height: 20px;
-  padding: 0 5px;
+  padding: 0 var(--space-1);
   border: 2px solid var(--color-bg);
   border-radius: var(--radius-full);
   background: var(--color-expense-text);
   color: var(--color-on-primary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   line-height: 16px;
   text-align: center;

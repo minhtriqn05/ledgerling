@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import RuleRow from './RuleRow.jsx';
+import RuleRow from './RuleRow.tsx';
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫
 const NBSP = ' ';
@@ -84,7 +84,7 @@ describe('RuleRow', () => {
     expect(onDelete).toHaveBeenCalledWith(rule);
   });
 
-  // It stands in the list before the API has answered (savedIn in data/patch.js)
+  // It stands in the list before the API has answered (savedIn in data/patch.ts)
   it('locks a rule that is still being saved, and leaves out the day only the API can work out', async () => {
     const { onToggle, onEdit, onDelete } = renderRow({ ...makeRule(), saving: true });
     expect(screen.getByText('Rent').closest('li')).toHaveAttribute('aria-busy', 'true');

@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import WalletsTotal from './WalletsTotal.jsx';
+import WalletsTotal from './WalletsTotal.tsx';
 
 const wallet = (name, balance) => ({ _id: name, name, balance, saved: 0, available: balance, archived: false, color: '#4A9FE3' });
 const names = () => within(screen.getByRole('list')).getAllByRole('listitem').map((item) => item.textContent);

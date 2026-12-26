@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import FilterBar from './FilterBar.jsx';
-import { readFilters } from './transactionFilters.js';
+import FilterBar from './FilterBar.tsx';
+import { readFilters } from './transactionFilters.ts';
 
 const ID = '652f1c2e8b1a4c0012345678';
 const FOOD = { _id: ID, name: 'Food', type: 'expense', color: '#FF7043', icon: 'utensils' };

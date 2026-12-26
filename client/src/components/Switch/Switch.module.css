@@ -9,6 +9,7 @@
   border-radius: var(--radius-full);
   background: var(--color-border-strong);
   cursor: pointer;
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
   transition: background var(--duration-base) var(--ease-out);
 }
 

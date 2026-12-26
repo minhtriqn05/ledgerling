@@ -54,6 +54,6 @@
   }
 
   .detail {
-    margin-left: 30px;
+    margin-left: var(--space-6);
   }
 }

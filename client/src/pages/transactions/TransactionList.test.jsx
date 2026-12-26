@@ -1,8 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import i18n from '../../i18n/index.js';
-import TransactionList, { TABLE_WIDTH } from './TransactionList.jsx';
+import i18n from '../../i18n/index.ts';
+import { updateTransaction } from '../../api/transactions.ts';
+import TransactionList from './TransactionList.tsx';
+
+vi.mock('../../api/transactions.ts', async (original) => ({ ...(await original()), updateTransaction: vi.fn() }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const category = { _id: 'c1', name: 'Bills', color: '#F19A52' };
 const base = { category, type: 'expense', amount: 100000, date: '2026-10-01T05:00:00.000Z', tags: [] };
@@ -29,14 +34,7 @@ const savingRow = {
   goal: { _id: 'g1', name: 'Macbook' },
 };
 
-// Only the layout that has room is drawn. jsdom lays nothing out, so the tests say how wide the list is.
-const PHONE = 390;
-const LAYOUTS = [
-  ['the table', 1200],
-  ['the phone list', PHONE],
-];
-const setWidth = (width) => vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => vi.clearAllMocks());
 
 function renderList(transactions, props = {}) {
   const handlers = { onOpen: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), onTagClick: vi.fn() };
@@ -45,22 +43,31 @@ function renderList(transactions, props = {}) {
 }
 
 describe('TransactionList', () => {
-  it('is a table where that has room, and a list of cards where it has not', () => {
-    setWidth(TABLE_WIDTH + 1);
-    const { unmount } = renderList([{ ...base, _id: 't1', note: 'Rent' }]);
-    expect(screen.getByRole('table')).toBeInTheDocument();
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
-    unmount();
-
-    setWidth(TABLE_WIDTH);
-    renderList([{ ...base, _id: 't1', note: 'Rent' }]);
-    expect(screen.getByRole('list')).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getAllByText('Rent')).toHaveLength(1);
+  it('puts the rows under the name of their day in Vietnam, with the sum the API gives for it', () => {
+    renderList(
+      [
+        { ...base, _id: 't1', note: 'Tea', date: '2026-10-01T17:30:00.000Z' }, // half past midnight on the 2nd
+        { ...base, _id: 't2', note: 'Rent' },
+        { ...base, _id: 't3', note: 'Lunch' },
+      ],
+      { days: [{ day: '2026-10-02', net: -100000 }, { day: '2026-10-01', net: 250000 }] }
+    );
+    const second = screen.getByRole('region', { name: /Friday,? 2 October/ });
+    expect(within(second).getAllByTestId('transaction-row')).toHaveLength(1);
+    expect(within(second).getByRole('heading')).toHaveTextContent('−100,000 ₫');
+    const first = screen.getByRole('region', { name: /Thursday,? 1 October/ });
+    expect(within(first).getAllByTestId('transaction-row')).toHaveLength(2);
+    // Another part of that day can be on the next page: this is not the sum of the two rows
+    expect(within(first).getByRole('heading')).toHaveTextContent('+250,000 ₫');
   });
 
-  it.each(LAYOUTS)('shows the Recurring label in %s', (_name, width) => {
-    setWidth(width);
+  it('is one list sorted by amount, and then each row says its day', () => {
+    renderList([{ ...base, _id: 't1', note: 'Rent' }], { sort: '-amount' });
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(screen.getByText('Bills · 1 Oct')).toBeInTheDocument();
+  });
+
+  it('shows the Recurring label', () => {
     renderList([{ ...base, _id: 't1', note: 'Rent', recurringRuleId: 'r1' }]);
     expect(screen.getByText('Recurring')).toBeInTheDocument();
   });
@@ -72,14 +79,12 @@ describe('TransactionList', () => {
 });
 
 describe('TransactionList: debts', () => {
-  it.each(LAYOUTS)('marks a debt transaction with the Debt label in %s', (_name, width) => {
-    setWidth(width);
+  it('marks a debt transaction with the Debt label', () => {
     renderList([debtRow('repay', 'Repay debt')]);
     expect(screen.getByText('Debt')).toBeInTheDocument();
   });
 
-  it.each(LAYOUTS)('shows no Debt label on an expense, an income or a savings line in %s', (_name, width) => {
-    setWidth(width);
+  it('shows no Debt label on an expense, an income or a savings line', () => {
     renderList([
       { ...base, _id: 't3', note: 'Lunch' },
       { ...base, _id: 't4', type: 'income', note: 'Pay' },
@@ -94,12 +99,8 @@ describe('TransactionList: debts', () => {
     { kind: 'lend', name: 'Lend', amount: '−2,000,000 ₫' },
     { kind: 'repay', name: 'Repay debt', amount: '−2,000,000 ₫' },
   ])('$name: the sign follows the money of the wallet, $amount', ({ kind, name, amount }) => {
-    for (const [, width] of LAYOUTS) {
-      setWidth(width);
-      const { unmount } = renderList([debtRow(kind, name)]);
-      expect(screen.getByText(amount)).toBeInTheDocument();
-      unmount();
-    }
+    renderList([debtRow(kind, name)]);
+    expect(screen.getByText(amount)).toBeInTheDocument();
   });
 
   it('names a debt transaction without a note after its category and the person', () => {
@@ -113,16 +114,7 @@ describe('TransactionList: debts', () => {
     expect(row.getByRole('button', { name: 'Delete Repay debt · Anh Nam' })).toBeInTheDocument();
   });
 
-  it('names it in the same way in the phone list', () => {
-    setWidth(PHONE);
-    renderList([debtRow('repay', 'Repay debt')], { onToggle: vi.fn(), onToggleAll: vi.fn() });
-
-    expect(within(screen.getByRole('list')).getByText('Repay debt · Anh Nam')).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Select Repay debt · Anh Nam' })).toBeInTheDocument();
-  });
-
-  it.each(LAYOUTS)('shows the note of a debt transaction when it has one, in %s', (_name, width) => {
-    setWidth(width);
+  it('shows the note of a debt transaction when it has one', () => {
     renderList([{ ...debtRow('borrow', 'Borrow'), note: 'Motorbike repair' }]);
     expect(screen.getByText('Motorbike repair')).toBeInTheDocument();
     expect(screen.queryByText('Borrow · Anh Nam')).not.toBeInTheDocument();
@@ -141,25 +133,17 @@ describe('TransactionList: debts', () => {
 
 describe('TransactionList: savings', () => {
   it('shows Savings as the category of a savings line, not the name of its hidden category', () => {
-    const { unmount } = renderList([savingRow]);
-    expect(within(screen.getByTestId('transaction-row')).getByText('Savings')).toBeInTheDocument();
-    expect(screen.queryByText(/Tiết kiệm/)).not.toBeInTheDocument();
-    unmount();
-
-    setWidth(PHONE);
     renderList([savingRow]);
-    expect(within(screen.getByRole('list')).getByText('Savings · 1 Oct')).toBeInTheDocument();
+    expect(within(screen.getByTestId('transaction-row')).getByText('Savings')).toBeInTheDocument();
     expect(screen.queryByText(/Tiết kiệm/)).not.toBeInTheDocument();
   });
 
-  it.each(LAYOUTS)('shows money that was set aside with a minus sign in %s', (_name, width) => {
-    setWidth(width);
+  it('shows money that was set aside with a minus sign', () => {
     renderList([savingRow]);
     expect(screen.getByText('−2,000,000 ₫')).toBeInTheDocument();
   });
 
-  it.each(LAYOUTS)('shows money that was taken back from savings with a plus sign in %s', (_name, width) => {
-    setWidth(width);
+  it('shows money that was taken back from savings with a plus sign', () => {
     // The API sends a negative expense for it
     renderList([{ ...savingRow, amount: -500000, note: 'Taken out of Macbook' }]);
     expect(screen.getByText('+500,000 ₫')).toBeInTheDocument();
@@ -175,10 +159,121 @@ describe('TransactionList: savings', () => {
 
   it('a click on a savings line opens its details, never the form', async () => {
     const { onOpen, onEdit } = renderList([savingRow]);
-    await userEvent.click(screen.getByText('01/10/2026'));
+    await userEvent.click(screen.getByText('Savings'));
 
-    expect(onOpen).toHaveBeenCalledWith(savingRow);
+    // With its amount on screen, which flies to the details
+    expect(onOpen).toHaveBeenCalledWith(savingRow, screen.getByText('−2,000,000 ₫'));
     expect(onEdit).not.toHaveBeenCalled();
+  });
+});
+
+const lunch = { ...base, _id: 't1', note: 'Lunch', amount: 45000, version: 3 };
+const row = () => screen.getByTestId('transaction-row');
+
+describe('TransactionList: changing a value in the row', () => {
+  const groceries = { _id: 'c9', name: 'Groceries', color: '#3DB383', type: 'expense' };
+  const salary = { _id: 'c8', name: 'Salary', color: '#3DB383', type: 'income' };
+
+  it('a double click on the note changes it, and Enter saves it', async () => {
+    updateTransaction.mockResolvedValue({ ...lunch, note: 'Late lunch' });
+    renderList([lunch]);
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Open details of Lunch' }));
+    const box = screen.getByRole('textbox', { name: 'Note of Lunch' });
+    await userEvent.clear(box);
+    await userEvent.type(box, 'Late lunch{Enter}');
+    expect(updateTransaction).toHaveBeenCalledExactlyOnceWith('t1', { note: 'Late lunch', version: 3 });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('Escape leaves it as it was', async () => {
+    renderList([lunch]);
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Open details of Lunch' }));
+    await userEvent.type(screen.getByRole('textbox'), ' and tea{Escape}');
+    expect(screen.getByText('Lunch')).toBeInTheDocument();
+    expect(updateTransaction).not.toHaveBeenCalled();
+  });
+
+  it('the amount can be a sum, and an empty box changes nothing', async () => {
+    updateTransaction.mockResolvedValue(lunch);
+    renderList([lunch]);
+    await userEvent.dblClick(screen.getByText('−45,000 ₫'));
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Amount of Lunch' }));
+    await userEvent.type(screen.getByRole('textbox'), '45k+30k{Enter}{Enter}');
+    expect(updateTransaction).toHaveBeenCalledExactlyOnceWith('t1', { amount: 75000, version: 3 });
+
+    updateTransaction.mockClear();
+    await userEvent.dblClick(screen.getByText('−45,000 ₫'));
+    await userEvent.clear(screen.getByRole('textbox'));
+    await userEvent.tab();
+    expect(updateTransaction).not.toHaveBeenCalled();
+  });
+
+  it('the menu offers the categories of the same type', async () => {
+    updateTransaction.mockResolvedValue({ ...lunch, category: groceries });
+    renderList([lunch], { categories: [groceries, salary] });
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for Lunch' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Change the category' }));
+    expect(await screen.findByRole('menuitem', { name: 'Groceries' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Salary' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Groceries' }));
+    expect(updateTransaction).toHaveBeenCalledExactlyOnceWith('t1', { categoryId: 'c9', version: 3 });
+  });
+
+  it('offers nothing of it for a savings line, and only the note for a debt', async () => {
+    const { unmount } = renderList([savingRow]);
+    fireEvent.contextMenu(row().firstElementChild);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['See the detailsEnter', 'DeleteDel']);
+    unmount();
+
+    renderList([debtRow('repay', 'Repay debt')]);
+    fireEvent.contextMenu(row().firstElementChild);
+    expect(screen.getByRole('menuitem', { name: 'Change the note' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Change the amount' })).not.toBeInTheDocument();
+  });
+});
+
+describe('TransactionList with the keyboard', () => {
+  const rows = [lunch, { ...lunch, _id: 't2', note: 'Rent' }, { ...lunch, _id: 't3', note: 'Tea' }];
+
+  it('J and K go through the rows, and E, X and Delete act on the one with the focus', async () => {
+    const { onEdit, onDelete, onOpen } = renderList(rows, { onToggle: vi.fn(), onToggleAll: vi.fn() });
+    await userEvent.keyboard('jj');
+    expect(screen.getByRole('button', { name: 'Open details of Rent' })).toHaveFocus();
+    await userEvent.keyboard('e');
+    expect(onEdit).toHaveBeenCalledWith(rows[1]);
+    await userEvent.keyboard('k{Enter}');
+    expect(onOpen.mock.lastCall[0]).toBe(rows[0]);
+    await userEvent.keyboard('{Delete}');
+    expect(onDelete).toHaveBeenCalledWith(rows[0]);
+    // The row is about to go: the focus is on the next one
+    expect(screen.getByRole('button', { name: 'Open details of Rent' })).toHaveFocus();
+  });
+
+  it('X ticks the row, with Shift everything up to it', async () => {
+    const onToggle = vi.fn();
+    renderList(rows, { onToggle, onToggleAll: vi.fn() });
+    await userEvent.keyboard('jx');
+    expect(onToggle).toHaveBeenLastCalledWith('t1', false);
+    await userEvent.keyboard('jj{Shift>}X{/Shift}');
+    expect(onToggle).toHaveBeenLastCalledWith('t3', true);
+  });
+
+  it('does nothing without a row, nor on one that is being saved', async () => {
+    const { onEdit, onDelete } = renderList([{ ...lunch, saving: true }]);
+    await userEvent.keyboard('e{Delete}');
+    await userEvent.keyboard('je{Delete}');
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it('the menu goes back to where it was opened', async () => {
+    renderList([lunch]);
+    const more = screen.getByRole('button', { name: 'More actions for Lunch' });
+    await userEvent.click(more);
+    expect(screen.getByRole('menuitem', { name: 'See the details' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(more).toHaveFocus();
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   });
 });
 

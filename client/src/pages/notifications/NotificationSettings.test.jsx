@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import NotificationSettings from './NotificationSettings.jsx';
-import { updateNotificationSettings } from '../../api/notifications.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import NotificationSettings from './NotificationSettings.tsx';
+import { updateNotificationSettings } from '../../api/notifications.ts';
+import { useAuth } from '../../context/AuthContext.tsx';
 
-vi.mock('../../api/notifications.js', () => ({ updateNotificationSettings: vi.fn() }));
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../../api/notifications.ts', () => ({ updateNotificationSettings: vi.fn() }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: vi.fn() }));
 // The real toasts need the popover API of a browser, which jsdom does not have
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const updateUser = vi.fn();
 

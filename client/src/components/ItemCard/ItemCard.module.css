@@ -32,10 +32,10 @@
 /* ---------- Amount and progress bar ---------- */
 .amounts {
   margin: 0;
-  overflow-wrap: anywhere;
 }
 
 .amounts strong {
+  white-space: nowrap;
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-display);

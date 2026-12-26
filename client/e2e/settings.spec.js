@@ -2,13 +2,8 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PASSWORD, register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
-import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { closeMenuIfNeeded, isPhone, openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
-
-async function closeMenuIfNeeded(page) {
-  const closeButton = page.getByRole('button', { name: 'Close menu' });
-  if (await closeButton.isVisible()) await closeButton.click();
-}
 
 // What another device would do: sign in with the API and get its own token
 async function otherDeviceToken(page, email, password = PASSWORD) {

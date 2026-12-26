@@ -13,7 +13,7 @@
   overscroll-behavior: contain;
 }
 
-/* The mark at the end of the content (components/ScrollArea/useMoreBelow.js). It takes no room. */
+/* The mark at the end of the content (components/ScrollArea/useMoreBelow.ts). It takes no room. */
 .end {
   display: block;
   height: 1px;

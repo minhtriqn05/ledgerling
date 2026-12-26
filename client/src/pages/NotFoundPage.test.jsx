@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import NotFoundPage from './NotFoundPage.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
+import NotFoundPage from './NotFoundPage.tsx';
+import { useAuth } from '../context/AuthContext.tsx';
 
-vi.mock('../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../context/AuthContext.tsx', () => ({ useAuth: vi.fn() }));
 
 function renderPage(user) {
   useAuth.mockReturnValue({ user });

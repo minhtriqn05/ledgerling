@@ -1,0 +1,70 @@
+/* The picture fills the box it stands in, which has position: relative and cuts its corners. Before it has come, the box
+   shows the shade of the hour: the text on it is readable from the first moment. */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--shade);
+}
+
+.scene[data-light='night'] {
+  --shade: var(--scene-night);
+}
+
+.scene[data-light='dawn'] {
+  --shade: var(--scene-dawn);
+}
+
+.scene[data-light='noon'] {
+  --shade: var(--scene-noon);
+}
+
+.scene[data-light='dusk'] {
+  --shade: var(--scene-dusk);
+}
+
+.scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 40%;
+}
+
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.left::after {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--shade) 88%, transparent) 0%,
+    color-mix(in srgb, var(--shade) 74%, transparent) 38%,
+    transparent 78%
+  );
+}
+
+.below::after {
+  background: linear-gradient(0deg, color-mix(in srgb, var(--shade) 86%, transparent) 0%, transparent 62%);
+}
+
+/* On a phone the text goes over the whole width */
+@media (max-width: 767px) {
+  .left::after {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--shade) 72%, transparent) 0%,
+      color-mix(in srgb, var(--shade) 66%, transparent) 62%,
+      color-mix(in srgb, var(--shade) 40%, transparent) 100%
+    );
+  }
+}
+
+@media print, (forced-colors: active) {
+  .scene {
+    display: none;
+  }
+}

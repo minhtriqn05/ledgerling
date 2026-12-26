@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import i18n from '../../i18n/index.js';
-import InsightsCard from './InsightsCard.jsx';
-import { getInsights } from '../../api/reports.js';
+import i18n from '../../i18n/index.ts';
+import InsightsCard from './InsightsCard.tsx';
+import { getInsights } from '../../api/reports.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/reports.js', () => ({ getInsights: vi.fn() }));
+vi.mock('../../api/reports.ts', () => ({ getInsights: vi.fn() }));
 
 function renderCard(month = '2026-10') {
   return render(

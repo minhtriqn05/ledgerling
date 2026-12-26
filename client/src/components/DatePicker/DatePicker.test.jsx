@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DatePicker from './DatePicker.jsx';
+import DatePicker from './DatePicker.tsx';
 
 function Field({ initial = '', onChange = () => {}, ...props }) {
   const [value, setValue] = useState(initial);

@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
-import i18n from '../../i18n/index.js';
-import PreferencesSync from './PreferencesSync.jsx';
-import { updatePreferences } from '../../api/users.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import i18n from '../../i18n/index.ts';
+import PreferencesSync from './PreferencesSync.tsx';
+import { updatePreferences } from '../../api/users.ts';
+import { useAuth } from '../../context/AuthContext.tsx';
 
-vi.mock('../../api/users.js', () => ({ updatePreferences: vi.fn() }));
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../../api/users.ts', () => ({ updatePreferences: vi.fn() }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: vi.fn() }));
 const setTheme = vi.fn();
-vi.mock('../../context/ThemeContext.jsx', () => ({ useTheme: () => ({ setTheme }) }));
+vi.mock('../../context/ThemeContext.tsx', () => ({ useTheme: () => ({ setTheme }) }));
 
 const updateUser = vi.fn();
 

@@ -1,4 +1,3 @@
-/* A fixed height: ResponsiveContainer measures its parent, and a percent height of an auto-height parent is 0 */
 .chart {
   height: 260px;
 }

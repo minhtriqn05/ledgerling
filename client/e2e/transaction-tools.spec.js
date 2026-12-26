@@ -25,7 +25,7 @@ async function seed(page, rows) {
   }
 }
 
-// Only the notes of the rows that are on screen (a table on desktop, a list on phones: one of them is hidden)
+// Only the notes that are on screen: a dialog that has just closed can still have one
 const visibleNotes = (page, pattern) => page.getByText(pattern).filter({ visible: true });
 
 test('search, page through the results and keep the filters after F5', async ({ page }, testInfo) => {

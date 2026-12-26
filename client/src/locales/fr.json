@@ -40,21 +40,23 @@
     "debt": "Dettes",
     "notSaved": "Votre modification n’a pas été enregistrée. {{reason}}",
     "showMore": "Afficher {{count}} de plus",
-    "chartFailed": "Impossible de charger le graphique.",
     "net": "Revenus moins dépenses",
-    "total": "Total"
+    "total": "Total",
+    "moreFor": "Autres actions pour {{name}}",
+    "yesterday": "Hier",
+    "chartNumbers": "Voir les chiffres",
+    "history": "Historique",
+    "refreshing": "Actualisation…"
   },
   "nav": {
     "admin": "Administration",
     "budgets": "Budgets",
     "categories": "Catégories",
-    "closeMenu": "Fermer le menu",
     "dashboard": "Tableau de bord",
     "goals": "Épargne",
     "logout": "Se déconnecter",
     "main": "Navigation principale",
     "notifications": "Notifications",
-    "openMenu": "Ouvrir le menu",
     "recurring": "Récurrences",
     "reports": "Rapports",
     "settings": "Paramètres",
@@ -64,16 +66,21 @@
     "expandSidebar": "Agrandir la barre latérale",
     "wallets": "Portefeuilles",
     "groups": {
-      "money": "Argent",
-      "planning": "Planification",
-      "account": "Compte"
+      "money": "Mon argent",
+      "account": "Compte",
+      "daily": "Au quotidien",
+      "plans": "Projets",
+      "insight": "Comprendre"
     },
-    "debts": "Dettes"
+    "debts": "Dettes",
+    "more": "Plus",
+    "quickAccess": "Accès rapide"
   },
   "breadcrumb": {
     "label": "Fil d’Ariane",
     "transactionDetails": "Détails de la transaction",
-    "home": "Accueil"
+    "home": "Accueil",
+    "users": "Utilisateurs"
   },
   "language": {
     "label": "Langue"
@@ -109,7 +116,9 @@
     "noCategories": {
       "expense": "Aucune catégorie de dépenses. <a>Créez-en une</a> d’abord.",
       "income": "Aucune catégorie de revenus. <a>Créez-en une</a> d’abord."
-    }
+    },
+    "restored": "Ce que vous étiez en train d’écrire est toujours là.",
+    "startAgain": "Recommencer"
   },
   "colors": {
     "apricot": "Abricot",
@@ -153,12 +162,28 @@
     "search": "Rechercher dans les transactions",
     "title": "Raccourcis clavier",
     "sidebar": "Réduire ou agrandir la barre latérale",
-    "palette": "Ouvrir la recherche"
+    "palette": "Ouvrir la recherche",
+    "find": "Trouver un raccourci",
+    "none": "Aucun raccourci pour cela.",
+    "then": "puis",
+    "groups": {
+      "everywhere": "Partout",
+      "pages": "Aller à une page",
+      "list": "Dans la liste des transactions"
+    },
+    "move": "Transaction suivante ou précédente",
+    "open": "Ouvrir les détails",
+    "edit": "La modifier",
+    "editNote": "Changer la note sur place",
+    "tick": "La sélectionner (avec Maj : tout l’intervalle)",
+    "remove": "La supprimer (Annuler la restaure)"
   },
   "errorPage": {
     "reload": "Recharger",
     "text": "Une erreur inattendue s’est produite. Recharger la page suffit généralement.",
-    "title": "Une erreur s’est produite"
+    "title": "Une erreur s’est produite",
+    "card": "Cette carte a rencontré un problème. Le reste de la page fonctionne.",
+    "notLoaded": "Ledgerling n’a pas pu être chargé. Vérifiez votre connexion, puis réessayez."
   },
   "notFound": {
     "goToDashboard": "Aller au tableau de bord",
@@ -182,13 +207,11 @@
     "password": "Mot de passe",
     "passwordShort": "Le mot de passe doit contenir au moins 8 caractères.",
     "pitchHeadline": "Sachez où va votre argent.",
-    "pitchLead": "Suivez vos revenus et vos dépenses, simplement et sereinement.",
     "registerSubtitle": "Commencez à suivre vos revenus et vos dépenses.",
-    "savedThisMonth": "Épargné ce mois-ci",
     "showPassword": "Afficher le mot de passe",
-    "thisWeek": "Cette semaine",
     "welcomeBack": "Bon retour",
-    "passwordHint": "Au moins 8 caractères"
+    "passwordHint": "Au moins 8 caractères",
+    "tryDemo": "Essayer la démo"
   },
   "dashboard": {
     "barLabel": "Dépenses des 6 derniers mois",
@@ -251,7 +274,9 @@
       "payable": "Reste à rembourser aujourd’hui",
       "receivable": "Reste à récupérer aujourd’hui"
     },
-    "manage": "Gérer"
+    "manage": "Gérer",
+    "attention": "À surveiller",
+    "dueSoon": "Bientôt à échéance"
   },
   "transactions": {
     "add": "Ajouter une transaction",
@@ -362,7 +387,17 @@
     "results_other": "{{count}} résultats",
     "filters": "Filtres",
     "activeFilters_one": "{{count}} filtre actif",
-    "activeFilters_other": "{{count}} filtres actifs"
+    "activeFilters_other": "{{count}} filtres actifs",
+    "noteOf": "Note de {{name}}",
+    "amountOf": "Montant de {{name}}",
+    "selectDone": "Terminé",
+    "menu": {
+      "open": "Voir les détails",
+      "note": "Modifier la note",
+      "amount": "Modifier le montant",
+      "category": "Changer la catégorie",
+      "select": "Sélectionner"
+    }
   },
   "import": {
     "action_one": "Importer {{count}} ligne",
@@ -646,7 +681,12 @@
     "upFromLastMonth": "En hausse de {{size}} par rapport à la même période du mois dernier",
     "vsLastMonth": "par rapport à la même période du mois dernier",
     "whereMoneyWent": "Où est passé l’argent",
-    "yearlyChartLabel": "Revenus et dépenses de chaque mois de {{year}}"
+    "yearlyChartLabel": "Revenus et dépenses de chaque mois de {{year}}",
+    "expenseOf": "Dépenses en {{year}}",
+    "showEmptyMonths_one": "Afficher {{count}} mois sans opération",
+    "showEmptyMonths_other": "Afficher {{count}} mois sans opération",
+    "hideEmptyMonths_one": "Masquer {{count}} mois sans opération",
+    "hideEmptyMonths_other": "Masquer {{count}} mois sans opération"
   },
   "insights": {
     "codes": {
@@ -974,7 +1014,6 @@
     "eyebrow": "Suivi de dépenses personnelles",
     "lead": "Ledgerling est une façon simple et sereine de suivre vos revenus et dépenses, de planifier des budgets mensuels et d’épargner pour ce qui compte.",
     "getStarted": "Commencer",
-    "tryDemo": "Essayer la démo",
     "demoHint": "Sans inscription. Explorez un compte prêt à l’emploi avec quatre mois de données.",
     "demoStarting": "Démarrage du serveur, cela peut prendre jusqu’à une minute…",
     "featuresTitle": "Tout ce qu’il faut pour garder la main sur votre argent",
@@ -1002,7 +1041,8 @@
       "devices": {
         "title": "Pour tous vos appareils",
         "text": "Installez-la comme une application, utilisez-la en 8 langues et choisissez un thème clair ou sombre."
-      }
+      },
+      "quickAddExample": "café 35k #work · salaire 15tr"
     },
     "shotsTitle": "Aperçu en action",
     "shots": {
@@ -1234,7 +1274,7 @@
   "commandPalette": {
     "open": "Rechercher…",
     "title": "Rechercher",
-    "placeholder": "Saisissez une page, une commande ou une note",
+    "placeholder": "Chercher, ajouter « café 35k » ou calculer 350000/3",
     "searchLanguage": "Saisissez une langue",
     "results": "Résultats",
     "toggleTheme": "Changer de thème",
@@ -1246,8 +1286,16 @@
       "pages": "Pages",
       "actions": "Commandes",
       "transactions": "Transactions",
-      "languages": "Langues"
-    }
+      "languages": "Langues",
+      "sum": "Résultat",
+      "add": "Nouvelle transaction",
+      "categories": "Catégories",
+      "wallets": "Portefeuilles",
+      "people": "Personnes"
+    },
+    "addLine": "Ajouter « {{note}} »",
+    "useSum": "Ajouter une transaction",
+    "askCategory": "puis la catégorie"
   },
   "session": {
     "title": "Session expirée",
@@ -1382,7 +1430,8 @@
     "archiving": "Archivage…",
     "inUseTitle": "Ce portefeuille ne peut pas être supprimé",
     "inUseText": "Il a déjà des transactions ou des transferts. Vous pouvez l’archiver : il garde son solde et ne reçoit plus rien.",
-    "inUseArchived": "Il a des transactions ou des transferts : il reste donc dans les archives."
+    "inUseArchived": "Il a des transactions ou des transferts : il reste donc dans les archives.",
+    "restore": "Réactiver le portefeuille"
   },
   "debts": {
     "added": "Dette ajoutée",
@@ -1483,5 +1532,17 @@
     "subtitle": "L’argent emprunté et prêté, et ce qui reste à rembourser ou à récupérer.",
     "updated": "Dette modifiée",
     "wallet": "Portefeuille"
+  },
+  "amount": {
+    "result": "Cela fait {{amount}}. Appuyez sur Entrée pour l’utiliser.",
+    "keys": "Touches de calcul",
+    "plus": "Plus",
+    "minus": "Moins",
+    "times": "Fois",
+    "divided": "Divisé par",
+    "thousand": "Mille"
+  },
+  "waking": {
+    "text": "Le serveur dormait et se réveille. Cela prend en général environ {{seconds}} secondes."
   }
 }

@@ -1,6 +1,6 @@
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import Modal from '../Modal/Modal.jsx';
+import Modal from '../Modal/Modal.tsx';
 
 const onClose = vi.fn();
 const dialog = () => screen.getByRole('dialog', { name: 'Import' });

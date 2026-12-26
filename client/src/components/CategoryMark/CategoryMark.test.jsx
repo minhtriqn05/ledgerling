@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import CategoryMark from './CategoryMark.jsx';
+import CategoryMark from './CategoryMark.tsx';
 
 describe('CategoryMark', () => {
   it.each([

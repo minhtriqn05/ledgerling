@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import FittingNumber from './FittingNumber.jsx';
+import FittingNumber from './FittingNumber.tsx';
 
 describe('FittingNumber', () => {
   it('tells the style sheet how long the number is, so that a long one gets smaller', () => {

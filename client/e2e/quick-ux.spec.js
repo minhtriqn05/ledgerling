@@ -36,14 +36,14 @@ async function transactionCount(page) {
   return (await res.json()).meta.total;
 }
 
-// Only the notes of the rows that are on screen (a table on desktop, a list on phones: one of them is hidden)
+// Only the notes that are on screen: a dialog that has just closed can still have one
 const visibleNotes = (page, pattern) => page.getByText(pattern).filter({ visible: true });
 
-// The rows of the list that are on screen: the table on desktop, the list on phones
-const rows = (page) => page.locator('table, ul').filter({ visible: true });
+// The lists of rows on the page, one for each day
+const rows = (page) => page.locator('ul').filter({ visible: true });
 
-// Deletes one row with its own delete control: the trash button in the table, or (on a phone, where a tap opens
-// the details drawer) the Delete button of the drawer.
+// Deletes one row with its own delete control: the trash button of the row, or (on a phone, where a tap opens the details
+// drawer) the Delete button of the drawer.
 async function deleteRow(page, testInfo, note) {
   if (isPhone(testInfo)) {
     await visibleNotes(page, note).click();
@@ -190,6 +190,10 @@ test('a category icon picked in the form shows on its card and in the lists', as
   await expect(dialog.getByRole('button', { name: 'Gym' }).getByTestId('category-mark').locator('svg')).toBeVisible();
 });
 
+async function showBoxes(page, testInfo) {
+  if (isPhone(testInfo)) await page.getByRole('button', { name: 'Select', exact: true }).click();
+}
+
 test('tick rows, change their category, then delete the ticked ones after confirming', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await register(page, testInfo, 'bulk');
   await seed(page, [
@@ -204,7 +208,8 @@ test('tick rows, change their category, then delete the ticked ones after confir
   // 1. Nothing ticked: no bulk bar
   await expect(page.getByRole('region', { name: 'Bulk actions' })).toHaveCount(0);
 
-  // 2. Tick two rows: the bar counts them
+  // 2. Tick two rows: the bar counts them. On a phone the boxes come with a button.
+  await showBoxes(page, testInfo);
   await page.getByRole('checkbox', { name: 'Select Lunch' }).check();
   await page.getByRole('checkbox', { name: 'Select Dinner' }).check();
   const bar = page.getByRole('region', { name: 'Bulk actions' });
@@ -226,6 +231,7 @@ test('tick rows, change their category, then delete the ticked ones after confir
   await page.goto('/transactions');
   await expect(page.getByText('4 transactions', { exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Bulk actions' })).toHaveCount(0);
+  await showBoxes(page, testInfo);
   await page.getByRole('checkbox', { name: 'Select all on this page' }).check();
   await expect(page.getByRole('region', { name: 'Bulk actions' }).getByText('4 selected')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Select Water' }).uncheck();

@@ -9,34 +9,16 @@
   padding-top: var(--space-2); /* the upper half of the highest amount */
 }
 
-/* ---------- Axis and grid ---------- */
-/* The labels (and the lines) have no height of their own, so sharing out the room puts each one exactly at its amount */
-.axis,
-.grid {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: space-between;
+/* ---------- Axis and grid (components/Chart/Axis.tsx) ---------- */
+.axis {
+  display: grid;
   height: var(--plot);
-}
-
-.axis span {
-  height: 0;
-  color: var(--chart-axis);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-  line-height: 0;
-  text-align: right;
-  white-space: nowrap;
 }
 
 .grid {
   position: absolute;
   inset: 0 0 auto;
-}
-
-.grid i {
-  height: 0;
-  border-top: 1px solid var(--chart-grid);
+  height: var(--plot);
 }
 
 /* ---------- The box that scrolls ---------- */
@@ -54,7 +36,7 @@
 }
 
 /* ---------- The card with the amounts of a day ---------- */
-/* As large as the chart: ChartTooltip places itself in it, above the column */
+/* As large as the chart: ChartCard places itself in it, above the column */
 .tip {
   position: absolute;
   inset: 0;

@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import MonthlyTab from './MonthlyTab.jsx';
-import { getInsights, getMonthlyReport } from '../../api/reports.js';
+import MonthlyTab from './MonthlyTab.tsx';
+import { getInsights, getMonthlyReport } from '../../api/reports.ts';
 
-vi.mock('../../api/reports.js', () => ({ getMonthlyReport: vi.fn(), getInsights: vi.fn() }));
-// Recharts needs a real layout to draw; jsdom has none, so the chart is replaced by a stub
-vi.mock('./ReportCharts.jsx', () => ({ DailyExpenseChart: () => <div>daily chart</div> }));
+vi.mock('../../api/reports.ts', () => ({ getMonthlyReport: vi.fn(), getInsights: vi.fn() }));
+// The chart has tests of its own (ReportCharts.test.jsx)
+vi.mock('./ReportCharts.tsx', () => ({ DailyExpenseChart: () => <div>daily chart</div> }));
 
 function makeReport(overrides = {}) {
   return {

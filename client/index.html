@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Ledgerling – Personal expense tracker</title>
     <meta
       name="description"
@@ -41,7 +41,7 @@
     <meta name="theme-color" content="#07090b" />
     <!--
       Applies the saved color theme before the page is drawn, so a dark theme never flashes white on load.
-      Same steps as utils/theme.js and the same localStorage key. The background below is only a stand-in for the
+      Same steps as utils/theme.ts and the same localStorage key. The background below is only a stand-in for the
       moment before tokens.css is loaded (it is --color-bg of the dark theme); after that the tokens take over.
     -->
     <script>
@@ -69,6 +69,6 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

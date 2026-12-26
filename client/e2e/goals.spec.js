@@ -285,8 +285,7 @@ test('the Dashboard shows the 2 unfinished goals with the nearest deadlines', as
   await apiCall(page, 'POST', `/goals/${middle._id}/contributions`, { amount: 250000 });
 
   await page.goto('/');
-  // The row with the budget alerts and the savings goals (the budget card has no progress bar without budgets)
-  const cards = page.locator('main section', { has: page.getByRole('heading', { name: 'Savings', exact: true }) });
+  const cards = page.locator('main [data-card]', { has: page.getByRole('heading', { name: 'Savings', exact: true }) });
   const soon = cards.getByRole('progressbar', { name: 'Soon' });
   await expect(soon).toBeVisible();
   await expect(soon).toHaveAttribute('aria-valuenow', '0');

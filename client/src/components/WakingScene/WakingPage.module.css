@@ -1,0 +1,18 @@
+.page {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.words {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  width: min(420px, 100%);
+  padding: var(--space-5) var(--space-5) var(--space-7);
+}

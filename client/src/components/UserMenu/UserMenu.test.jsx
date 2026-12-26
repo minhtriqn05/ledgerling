@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import UserMenu from './UserMenu.jsx';
-import { updatePreferences } from '../../api/users.js';
-import { ThemeProvider } from '../../context/ThemeContext.jsx';
+import UserMenu from './UserMenu.tsx';
+import { updatePreferences } from '../../api/users.ts';
+import { ThemeProvider } from '../../context/ThemeContext.tsx';
 
-vi.mock('../../api/users.js', () => ({ updatePreferences: vi.fn(async () => ({ name: 'Tri' })) }));
-vi.mock('../../api/client.js', () => ({ getErrorMessage: () => 'failed' }));
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ updateUser: vi.fn() }) }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ error: vi.fn() }) }));
+vi.mock('../../api/users.ts', () => ({ updatePreferences: vi.fn(async () => ({ name: 'Tri' })) }));
+vi.mock('../../api/client.ts', () => ({ getErrorMessage: () => 'failed' }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: () => ({ updateUser: vi.fn() }) }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ error: vi.fn() }) }));
 
 const handlers = { onShortcuts: vi.fn(), onTour: vi.fn(), onLogout: vi.fn(), onLeave: vi.fn() };
 

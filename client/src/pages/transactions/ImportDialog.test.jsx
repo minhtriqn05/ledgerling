@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ImportDialog from './ImportDialog.jsx';
-import { importTransactions } from '../../api/transactions.js';
+import ImportDialog from './ImportDialog.tsx';
+import { importTransactions } from '../../api/transactions.ts';
 import { answered } from '../../test/answers.js';
 
-vi.mock('../../api/transactions.js', () => ({ importTransactions: vi.fn() }));
+vi.mock('../../api/transactions.ts', () => ({ importTransactions: vi.fn() }));
 
 const categories = [
   { _id: 'c1', name: 'Food', type: 'expense' },

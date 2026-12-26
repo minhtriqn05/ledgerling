@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { chooseOption } from '../../test/chooseOption.js';
-import CategoryForm from './CategoryForm.jsx';
-import { createCategory, updateCategory } from '../../api/categories.js';
+import CategoryForm from './CategoryForm.tsx';
+import { createCategory, updateCategory } from '../../api/categories.ts';
 
-vi.mock('../../api/categories.js', () => ({ createCategory: vi.fn(), updateCategory: vi.fn() }));
+vi.mock('../../api/categories.ts', () => ({ createCategory: vi.fn(), updateCategory: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 // jsdom does not read tokens.css, so the colors come from here: Sky is #000001, Coral #000002, Teal #000003 ...
-vi.mock('../../utils/cssVar.js', () => ({ cssVar: (name) => `#00000${name.slice(-1)}` }));
+vi.mock('../../utils/cssVar.ts', () => ({ cssVar: (name) => `#00000${name.slice(-1)}` }));
 
 // The page gives the type of the group that is shown (defaultType); category is only there for an edit
 function renderForm(props = {}) {

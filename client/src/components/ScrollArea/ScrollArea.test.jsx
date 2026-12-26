@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
-import ScrollArea from './ScrollArea.jsx';
+import ScrollArea from './ScrollArea.tsx';
 import styles from './ScrollArea.module.css';
 
 // jsdom has no IntersectionObserver: this one only says what the test tells it

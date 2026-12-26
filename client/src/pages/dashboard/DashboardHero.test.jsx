@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import i18n from '../../i18n/index.js';
-import DashboardHero from './DashboardHero.jsx';
-import { waitingSummary } from './waitingSummary.js';
+import i18n from '../../i18n/index.ts';
+import Attention from './Attention.tsx';
+import DashboardHero from './DashboardHero.tsx';
+import MonthFlow from './MonthFlow.tsx';
+import { waitingSummary } from './waitingSummary.ts';
+import { allDebts } from '../../data/queries.ts';
+import { queryClient } from '../../data/queryClient.ts';
 
 // The answer of GET /api/stats/summary: 2,000,000 of the 13,600,000 went into savings. Every number is different, so a
 // number in the wrong place is seen. Each test changes only what it needs.
@@ -24,14 +28,26 @@ function makeSummary(overrides = {}) {
   };
 }
 
+// The numbers the Dashboard leads with stand in three parts: the money now, the month, and what is still to pay and to collect
+function Numbers({ month = '2026-10', summary, onOpenDebts }) {
+  const { accounts } = summary;
+  return (
+    <>
+      {accounts && <DashboardHero month={month} accounts={accounts} />}
+      <MonthFlow month={month} summary={summary} />
+      {accounts && <Attention month={month} accounts={accounts} onOpenDebts={onOpenDebts} />}
+    </>
+  );
+}
+
 function renderHero(overrides) {
   const onOpenDebts = vi.fn();
-  render(<DashboardHero month="2026-10" summary={makeSummary(overrides)} onOpenDebts={onOpenDebts} />);
+  render(<Numbers summary={makeSummary(overrides)} onOpenDebts={onOpenDebts} />);
   return { onOpenDebts };
 }
 
-// The part of the hero with this title: its number and what is written under it
-const part = (title) => within(screen.getByText(title).closest('article, button'));
+// The part with this title: its number and what is written under it
+const part = (title) => within(screen.getByText(title).closest('article, button, section'));
 
 // It is October 2026, the month of the numbers
 beforeEach(() => {
@@ -43,9 +59,8 @@ afterEach(() => {
 
 describe('DashboardHero', () => {
   it('has every label and no amount while the numbers are on their way', () => {
-    render(<DashboardHero month="2026-10" summary={waitingSummary('2026-10')} onOpenDebts={vi.fn()} />);
+    const { container: hero } = render(<Numbers summary={waitingSummary('2026-10')} onOpenDebts={vi.fn()} />);
 
-    const hero = screen.getByRole('region', { name: 'Totals for October 2026' });
     for (const label of ['Available', 'Actual balance', 'Total income', 'Total expense', 'Income minus expense', 'Still to pay']) {
       expect(within(hero).getByText(label)).toBeInTheDocument();
     }
@@ -58,7 +73,8 @@ describe('DashboardHero', () => {
   it('says which month its numbers are about', () => {
     renderHero();
 
-    expect(screen.getByRole('region', { name: 'Totals for October 2026' })).toBeInTheDocument();
+    const month = within(screen.getByRole('region', { name: 'Totals for October 2026' }));
+    expect(month.getByText('Total income')).toBeInTheDocument();
   });
 
   it('says beside the numbers of another month that the money in the wallets and the debts are those of today', () => {
@@ -182,5 +198,32 @@ describe('the unit of the amounts in the hero', () => {
     const NBSP = String.fromCharCode(0xa0);
     expect(raw('stat-available')).toBe(`9,700,000${NBSP}₫`);
     expect(raw('stat-actual')).toBe(`12,200,000${NBSP}₫`);
+  });
+});
+
+describe('the debts that are due', () => {
+  const debt = (changes) => ({ _id: changes.person, kind: 'borrow', status: 'open', remaining: 500000, dueDate: '2026-10-25T05:00:00.000Z', ...changes });
+
+  it('names those that are late or due within two weeks, the first one first', () => {
+    queryClient.setQueryData(allDebts.key, [
+      debt({ person: 'In five days' }),
+      debt({ person: 'Late', kind: 'lend', dueDate: '2026-10-18T05:00:00.000Z' }),
+      debt({ person: 'Next month', dueDate: '2026-11-20T05:00:00.000Z' }),
+      debt({ person: 'Paid', status: 'settled' }),
+      debt({ person: 'Whenever', dueDate: null }),
+    ]);
+    renderHero();
+
+    const rows = within(screen.getByRole('list')).getAllByRole('button');
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringMatching(/^Late\+500,000.*2 days overdue$/),
+      expect.stringMatching(/^In five days−500,000.*5 days left$/),
+    ]);
+  });
+
+  it('takes no room when nothing is due', () => {
+    queryClient.setQueryData(allDebts.key, []);
+    renderHero();
+    expect(screen.queryByText('Due soon')).not.toBeInTheDocument();
   });
 });

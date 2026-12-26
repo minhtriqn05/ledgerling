@@ -4,7 +4,7 @@ import { isPhone } from './helpers/device.js';
 import { waitUntilStill } from './helpers/still.js';
 
 // People press twice, hold a key down and go on with the keyboard after saving. The app does what they meant, once
-// (src/utils/strayClicks.js, src/utils/locked.js, src/hooks/useModal.js).
+// (src/utils/strayClicks.ts, src/utils/locked.ts, src/hooks/useModal.ts).
 
 // Two quick clicks, or two quick taps of a finger, at the same place: whatever is there the second time
 async function pressTwice(page, button) {

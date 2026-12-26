@@ -8,6 +8,13 @@
   color: var(--color-text-secondary);
 }
 
+/* The two ways in, as wide as each other; below each other where their words need it */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
 /* "New to Ledgerling? Create an account" */
 .switch {
   margin: 0;

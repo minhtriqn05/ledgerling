@@ -40,21 +40,23 @@
     "debt": "Schulden",
     "notSaved": "Deine Änderung wurde nicht gespeichert. {{reason}}",
     "showMore": "{{count}} weitere anzeigen",
-    "chartFailed": "Das Diagramm konnte nicht geladen werden.",
     "net": "Einnahmen minus Ausgaben",
-    "total": "Summe"
+    "total": "Summe",
+    "moreFor": "Weitere Aktionen für {{name}}",
+    "yesterday": "Gestern",
+    "chartNumbers": "Zahlen anzeigen",
+    "history": "Verlauf",
+    "refreshing": "Wird aktualisiert…"
   },
   "nav": {
     "admin": "Admin",
     "budgets": "Budgets",
     "categories": "Kategorien",
-    "closeMenu": "Menü schließen",
     "dashboard": "Übersicht",
     "goals": "Sparen",
     "logout": "Abmelden",
     "main": "Hauptnavigation",
     "notifications": "Benachrichtigungen",
-    "openMenu": "Menü öffnen",
     "recurring": "Daueraufträge",
     "reports": "Berichte",
     "settings": "Einstellungen",
@@ -64,16 +66,21 @@
     "expandSidebar": "Seitenleiste ausklappen",
     "wallets": "Geldbörsen",
     "groups": {
-      "money": "Geld",
-      "planning": "Planung",
-      "account": "Konto"
+      "money": "Mein Geld",
+      "account": "Konto",
+      "daily": "Jeden Tag",
+      "plans": "Pläne",
+      "insight": "Verstehen"
     },
-    "debts": "Schulden"
+    "debts": "Schulden",
+    "more": "Mehr",
+    "quickAccess": "Schnellzugriff"
   },
   "breadcrumb": {
     "label": "Brotkrümelnavigation",
     "transactionDetails": "Buchungsdetails",
-    "home": "Startseite"
+    "home": "Startseite",
+    "users": "Nutzer"
   },
   "language": {
     "label": "Sprache"
@@ -109,7 +116,9 @@
     "noCategories": {
       "expense": "Noch keine Ausgabenkategorien. <a>Erstelle zuerst eine</a>.",
       "income": "Noch keine Einnahmenkategorien. <a>Erstelle zuerst eine</a>."
-    }
+    },
+    "restored": "Was du gerade eingegeben hast, ist noch da.",
+    "startAgain": "Neu beginnen"
   },
   "colors": {
     "apricot": "Aprikose",
@@ -153,12 +162,28 @@
     "search": "Buchungen durchsuchen",
     "title": "Tastenkürzel",
     "sidebar": "Seitenleiste ein- oder ausklappen",
-    "palette": "Suche öffnen"
+    "palette": "Suche öffnen",
+    "find": "Tastenkürzel finden",
+    "none": "Dafür gibt es kein Tastenkürzel.",
+    "then": "dann",
+    "groups": {
+      "everywhere": "Überall",
+      "pages": "Zu einer Seite",
+      "list": "In der Liste der Buchungen"
+    },
+    "move": "Nächste oder vorige Buchung",
+    "open": "Details öffnen",
+    "edit": "Bearbeiten",
+    "editNote": "Notiz direkt in der Zeile ändern",
+    "tick": "Auswählen (mit Umschalt: alles dazwischen)",
+    "remove": "Löschen (Rückgängig holt sie zurück)"
   },
   "errorPage": {
     "reload": "Neu laden",
     "text": "Ein unerwarteter Fehler ist aufgetreten. Meist hilft es, die Seite neu zu laden.",
-    "title": "Etwas ist schiefgelaufen"
+    "title": "Etwas ist schiefgelaufen",
+    "card": "Diese Karte hat ein Problem. Der Rest der Seite funktioniert weiter.",
+    "notLoaded": "Ledgerling konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal."
   },
   "notFound": {
     "goToDashboard": "Zur Übersicht",
@@ -182,13 +207,11 @@
     "password": "Passwort",
     "passwordShort": "Das Passwort muss mindestens 8 Zeichen haben.",
     "pitchHeadline": "Wisse, wohin dein Geld fließt.",
-    "pitchLead": "Einnahmen und Ausgaben entspannt und einfach im Blick behalten.",
     "registerSubtitle": "Erfasse ab jetzt deine Einnahmen und Ausgaben.",
-    "savedThisMonth": "Diesen Monat gespart",
     "showPassword": "Passwort anzeigen",
-    "thisWeek": "Diese Woche",
     "welcomeBack": "Willkommen zurück",
-    "passwordHint": "Mindestens 8 Zeichen"
+    "passwordHint": "Mindestens 8 Zeichen",
+    "tryDemo": "Demo ausprobieren"
   },
   "dashboard": {
     "barLabel": "Ausgaben der letzten 6 Monate",
@@ -251,7 +274,9 @@
       "payable": "Aktuell noch zu zahlen",
       "receivable": "Aktuell noch zu erhalten"
     },
-    "manage": "Verwalten"
+    "manage": "Verwalten",
+    "attention": "Im Blick behalten",
+    "dueSoon": "Bald fällig"
   },
   "transactions": {
     "add": "Buchung hinzufügen",
@@ -362,7 +387,17 @@
     "results_other": "{{count}} Treffer",
     "filters": "Filter",
     "activeFilters_one": "{{count}} Filter aktiv",
-    "activeFilters_other": "{{count}} Filter aktiv"
+    "activeFilters_other": "{{count}} Filter aktiv",
+    "noteOf": "Notiz von {{name}}",
+    "amountOf": "Betrag von {{name}}",
+    "selectDone": "Fertig",
+    "menu": {
+      "open": "Details ansehen",
+      "note": "Notiz ändern",
+      "amount": "Betrag ändern",
+      "category": "Kategorie ändern",
+      "select": "Auswählen"
+    }
   },
   "import": {
     "action_one": "{{count}} Zeile importieren",
@@ -646,7 +681,12 @@
     "upFromLastMonth": "{{size}} mehr als im selben Zeitraum des Vormonats",
     "vsLastMonth": "ggü. demselben Zeitraum im Vormonat",
     "whereMoneyWent": "Wohin das Geld geflossen ist",
-    "yearlyChartLabel": "Einnahmen und Ausgaben jedes Monats von {{year}}"
+    "yearlyChartLabel": "Einnahmen und Ausgaben jedes Monats von {{year}}",
+    "expenseOf": "Ausgaben {{year}}",
+    "showEmptyMonths_one": "{{count}} Monat ohne Einträge zeigen",
+    "showEmptyMonths_other": "{{count}} Monate ohne Einträge zeigen",
+    "hideEmptyMonths_one": "{{count}} Monat ohne Einträge ausblenden",
+    "hideEmptyMonths_other": "{{count}} Monate ohne Einträge ausblenden"
   },
   "insights": {
     "codes": {
@@ -974,7 +1014,6 @@
     "eyebrow": "Persönlicher Ausgaben-Tracker",
     "lead": "Ledgerling ist eine ruhige, einfache Art, Einnahmen und Ausgaben zu verfolgen, Monatsbudgets zu planen und für Wünsche zu sparen.",
     "getStarted": "Loslegen",
-    "tryDemo": "Demo ausprobieren",
     "demoHint": "Keine Registrierung nötig. Erkunde ein fertiges Konto mit Daten aus vier Monaten.",
     "demoStarting": "Server wird gestartet, das kann bis zu einer Minute dauern …",
     "featuresTitle": "Alles, was du brauchst, um dein Geld im Griff zu haben",
@@ -1002,7 +1041,8 @@
       "devices": {
         "title": "Für jedes Gerät gemacht",
         "text": "Installiere sie als App, nutze sie in 8 Sprachen und wähle ein helles oder dunkles Design."
-      }
+      },
+      "quickAddExample": "Kaffee 35k #work · Gehalt 15tr"
     },
     "shotsTitle": "So sieht es aus",
     "shots": {
@@ -1234,7 +1274,7 @@
   "commandPalette": {
     "open": "Suchen…",
     "title": "Suche",
-    "placeholder": "Seite, Befehl oder Buchungsnotiz eingeben",
+    "placeholder": "Suchen, „Kaffee 35k“ eintragen oder 350000/3 rechnen",
     "searchLanguage": "Sprache eingeben",
     "results": "Ergebnisse",
     "toggleTheme": "Design umschalten",
@@ -1246,8 +1286,16 @@
       "pages": "Seiten",
       "actions": "Befehle",
       "transactions": "Buchungen",
-      "languages": "Sprachen"
-    }
+      "languages": "Sprachen",
+      "sum": "Ergebnis",
+      "add": "Neue Buchung",
+      "categories": "Kategorien",
+      "wallets": "Geldbörsen",
+      "people": "Personen"
+    },
+    "addLine": "„{{note}}“ eintragen",
+    "useSum": "Buchung eintragen",
+    "askCategory": "dann die Kategorie"
   },
   "session": {
     "title": "Sitzung abgelaufen",
@@ -1382,7 +1430,8 @@
     "archiving": "Wird archiviert…",
     "inUseTitle": "Diese Geldbörse lässt sich nicht löschen",
     "inUseText": "Sie hat schon Buchungen oder Überweisungen. Du kannst sie archivieren: Sie behält ihren Bestand und nimmt nichts Neues an.",
-    "inUseArchived": "Sie hat Buchungen oder Überweisungen und bleibt deshalb im Archiv."
+    "inUseArchived": "Sie hat Buchungen oder Überweisungen und bleibt deshalb im Archiv.",
+    "restore": "Geldbörse zurückholen"
   },
   "debts": {
     "added": "Schuld hinzugefügt",
@@ -1483,5 +1532,17 @@
     "subtitle": "Geliehenes und verliehenes Geld, und was noch zurückzuzahlen oder zurückzubekommen ist.",
     "updated": "Schuld geändert",
     "wallet": "Geldbörse"
+  },
+  "amount": {
+    "result": "Das macht {{amount}}. Mit Enter übernehmen.",
+    "keys": "Rechentasten",
+    "plus": "Plus",
+    "minus": "Minus",
+    "times": "Mal",
+    "divided": "Geteilt durch",
+    "thousand": "Tausend"
+  },
+  "waking": {
+    "text": "Der Server hat geschlafen und wacht gerade auf. Das dauert meist etwa {{seconds}} Sekunden."
   }
 }

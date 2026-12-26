@@ -231,6 +231,26 @@ test.describe('collapsing', () => {
     await expect.poll(widthOf).toBeLessThanOrEqual(72);
   });
 
+  test('a tablet starts with the sidebar folded and keeps its own choice', async ({ page }, testInfo) => {
+    test.skip(isPhone(testInfo), 'a phone has a top bar instead of a sidebar');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await openDemo(page);
+    const widthOf = async () => (await page.locator('aside').boundingBox()).width;
+    await expect.poll(widthOf).toBeLessThanOrEqual(72);
+
+    await page.getByTestId('sidebar-toggle').click();
+    await expect.poll(widthOf).toBeGreaterThan(200);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+    await expect.poll(widthOf).toBeGreaterThan(200);
+
+    // What was chosen on the tablet does not fold or open the sidebar of a wide screen
+    await page.getByTestId('sidebar-toggle').click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(widthOf).toBeGreaterThan(200);
+  });
+
   test('on a low laptop screen the account card stays on screen, open and folded, also with the Admin link', async ({ page }, testInfo) => {
     test.skip(isPhone(testInfo), 'a phone has a top bar instead of a sidebar');
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -295,7 +315,7 @@ test.describe('collapsing', () => {
   test('a chart inside a card is really drawn, also after folding and opening it', async ({ page }) => {
     await openDemo(page);
     const card = page.locator('[data-card="dashboard.expenseByMonth"]');
-    const chart = card.locator('svg.recharts-surface').first();
+    const chart = card.getByRole('slider');
     const chartWidth = async () => (await chart.boundingBox())?.width ?? 0;
     await expect(chart).toBeVisible();
     await expect.poll(chartWidth).toBeGreaterThan(100);
@@ -505,7 +525,7 @@ test.describe('the tour', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
   const tour = (page) => page.getByTestId('tour');
 
-  // The tour opens half a second after the page (hooks/useTour.js): opens the page again and moves its clock past that
+  // The tour opens half a second after the page (hooks/useTour.ts): opens the page again and moves its clock past that
   async function reloadPastTheStart(page) {
     await page.clock.install();
     await page.reload();

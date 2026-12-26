@@ -58,8 +58,8 @@ const DARK_PAGES = {
   390: ['dashboard', 'transactions', 'budgets', 'reports-monthly'],
 };
 
-// Signs in through the API (the demo, or an account with a password), saves the token like the app does and sets the
-// preferences of the account, which the app applies when it opens
+// Signs in through the API (the demo, or an account with a password), saves the token like the app does and sets the theme
+// and the language: on the account, and on the device, because the shared demo account keeps those of the device
 async function signIn(context, request, { account, preferences }) {
   const response = account
     ? await request.post(`${API_URL}/auth/login`, { data: account })
@@ -71,7 +71,14 @@ async function signIn(context, request, { account, preferences }) {
     data: preferences,
   });
   expect(saved.status()).toBe(200);
-  await context.addInitScript((value) => localStorage.setItem('token', value), token);
+  await context.addInitScript(
+    ([value, { theme, language }]) => {
+      localStorage.setItem('token', value);
+      localStorage.setItem('ledgerling.theme', theme);
+      localStorage.setItem('ledgerling.language', language);
+    },
+    [token, preferences]
+  );
 }
 
 async function shoot(page, file) {

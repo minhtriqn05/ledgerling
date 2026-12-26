@@ -1,19 +1,23 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import LargeAmount from './LargeAmount.jsx';
+import LargeAmount from './LargeAmount.tsx';
 
-const markup = (value) => render(<strong><LargeAmount value={value} /></strong>).container.firstChild.innerHTML;
+const amount = (value) => render(<LargeAmount value={value} />).container.firstChild;
 
 describe('LargeAmount', () => {
-  it('may break after a group separator only, so a very large amount never leaves its card', () => {
-    expect(markup(999999999999)).toBe('999,<wbr>999,<wbr>999,<wbr>999<small>&nbsp;₫</small>');
+  it('is one piece without a place to break, and tells the style sheet how long it is, so a large one gets smaller', () => {
+    const large = amount(999999999999);
+    expect(large.innerHTML).toBe('999,999,999,999<small>&nbsp;₫</small>');
+    expect(large.style.getPropertyValue('--length')).toBe('16');
   });
 
   it('keeps the minus sign with its number', () => {
-    expect(markup(-1500000)).toBe('−1,<wbr>500,<wbr>000<small>&nbsp;₫</small>');
+    expect(amount(-1500000).innerHTML).toBe('−1,500,000<small>&nbsp;₫</small>');
   });
 
-  it('has nowhere to break in a small amount', () => {
-    expect(markup(0)).toBe('0<small>&nbsp;₫</small>');
+  it('writes a small amount the same way', () => {
+    const none = amount(0);
+    expect(none.innerHTML).toBe('0<small>&nbsp;₫</small>');
+    expect(none.style.getPropertyValue('--length')).toBe('2');
   });
 });

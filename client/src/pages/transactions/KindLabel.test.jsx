@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import i18n from '../../i18n/index.js';
-import KindLabel from './KindLabel.jsx';
+import i18n from '../../i18n/index.ts';
+import KindLabel from './KindLabel.tsx';
 
 const transaction = { _id: 't1', type: 'expense', amount: 100000, category: { _id: 'c1', name: 'Food', color: '#F07D62' } };
 

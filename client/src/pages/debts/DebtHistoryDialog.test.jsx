@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DebtHistoryDialog from './DebtHistoryDialog.jsx';
-import { getDebt } from '../../api/debts.js';
-import { deleteTransaction } from '../../api/transactions.js';
+import DebtHistoryDialog from './DebtHistoryDialog.tsx';
+import { getDebt } from '../../api/debts.ts';
+import { deleteTransaction } from '../../api/transactions.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
-vi.mock('../../api/debts.js', () => ({ getDebt: vi.fn() }));
-vi.mock('../../api/transactions.js', () => ({ deleteTransaction: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../api/debts.ts', () => ({ getDebt: vi.fn() }));
+vi.mock('../../api/transactions.ts', () => ({ deleteTransaction: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const cash = { _id: 'w1', name: 'Cash' };
 const bank = { _id: 'w2', name: 'Vietcombank' };

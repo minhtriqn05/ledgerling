@@ -1,22 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { fireEvent, render, screen, waitForElementToBeRemoved } from '@testing-library/react';
-import TransactionsPage from './TransactionsPage.jsx';
-import { getCategories } from '../api/categories.js';
-import { getTransactions } from '../api/transactions.js';
-import { getWallets } from '../api/wallets.js';
+import TransactionsPage from './TransactionsPage.tsx';
+import { getCategories } from '../api/categories.ts';
+import { getTransactions } from '../api/transactions.ts';
+import { getWallets } from '../api/wallets.ts';
 
-vi.mock('../api/transactions.js', () => ({ getTransactions: vi.fn() }));
-vi.mock('../api/categories.js', () => ({ getCategories: vi.fn() }));
-vi.mock('../api/wallets.js', () => ({ getWallets: vi.fn() }));
+vi.mock('../api/transactions.ts', () => ({ getTransactions: vi.fn() }));
+vi.mock('../api/categories.ts', () => ({ getCategories: vi.fn() }));
+vi.mock('../api/wallets.ts', () => ({ getWallets: vi.fn() }));
 // The same object every time, like the real one: a new one would be a reason to draw the rows
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
-vi.mock('./transactions/TransactionDialogs.jsx', () => ({ default: () => null }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
+vi.mock('./transactions/TransactionDialogs.tsx', () => ({ default: () => null }));
 
 // Every row calls this hook each time React draws it, so the stand-in can count
 const drawn = vi.hoisted(() => ({ rows: 0 }));
-vi.mock('../hooks/useJustAdded.js', () => ({
+vi.mock('../hooks/useJustAdded.ts', () => ({
   useJustAdded: () => {
     drawn.rows += 1;
     return false;
@@ -75,11 +75,12 @@ describe('TransactionsPage draws only what changed', () => {
     expect(drawn.rows).toBe(1);
   });
 
-  it('opening a transaction draws no row', async () => {
+  // Without a layout the page is wide: the details stand beside the list
+  it('opening a transaction draws the row that was open and the one that is now', async () => {
     await openPage();
     fireEvent.click(screen.getByRole('button', { name: 'Open details of Lunch 7' }));
 
-    expect(drawn.rows).toBe(0);
+    expect(drawn.rows).toBe(2);
   });
 });
 

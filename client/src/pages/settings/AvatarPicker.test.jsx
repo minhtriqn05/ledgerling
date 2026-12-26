@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import AvatarPicker from './AvatarPicker.jsx';
-import { removeAvatar, setAvatar } from '../../api/users.js';
+import AvatarPicker from './AvatarPicker.tsx';
+import { removeAvatar, setAvatar } from '../../api/users.ts';
 
-vi.mock('../../api/users.js', () => ({ setAvatar: vi.fn(), removeAvatar: vi.fn() }));
-vi.mock('../../api/client.js', () => ({
+vi.mock('../../api/users.ts', () => ({ setAvatar: vi.fn(), removeAvatar: vi.fn() }));
+vi.mock('../../api/client.ts', async (importOriginal) => ({
+  ...(await importOriginal()),
   getErrorMessage: (error) => error.response?.data?.message ?? 'Cannot reach the server.',
 }));
 const auth = vi.hoisted(() => ({ user: null, updateUser: vi.fn() }));
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => auth }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: () => auth }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 beforeEach(() => {
   setAvatar.mockReset();

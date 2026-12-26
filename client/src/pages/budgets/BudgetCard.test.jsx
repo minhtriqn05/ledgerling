@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import BudgetCard from './BudgetCard.jsx';
+import BudgetCard from './BudgetCard.tsx';
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫
 const NBSP = ' ';

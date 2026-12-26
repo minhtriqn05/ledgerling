@@ -146,6 +146,9 @@ test('Undo still works after the list was left', async ({ page }, testInfo) => {
 });
 
 test('the page scrolls again after the command palette has opened Quick add', async ({ page }, testInfo) => {
+  // A low window: the Dashboard of a new account fits on a usual one, and there would be nothing to scroll
+  const { width } = page.viewportSize();
+  await page.setViewportSize({ width, height: 420 });
   await register(page, testInfo, 'scroll');
   await page.keyboard.press('Control+k');
   await page.getByTestId('command-input').fill('add transaction');
@@ -155,7 +158,7 @@ test('the page scrolls again after the command palette has opened Quick add', as
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 
-  await page.mouse.move(200, 400);
+  await page.mouse.move(width * 0.6, 200);
   await page.mouse.wheel(0, 300);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });

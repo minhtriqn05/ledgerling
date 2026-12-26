@@ -77,7 +77,8 @@ export default defineConfig({
       reuseExistingServer: false,
       // Passed through the env option (not "VAR=value npm run build") so it also works on Windows.
       // A variable that is already set wins over client/.env in Vite.
-      env: { VITE_API_URL: API_URL },
+      // The page with every shared component (e2e/showcase.spec.js) is only in this build
+      env: { VITE_API_URL: API_URL, VITE_SHOWCASE: 'true' },
     },
   ],
 });

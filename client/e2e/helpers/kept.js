@@ -1,7 +1,7 @@
 // From the next page load on, this device has never seen the account: the copy belongs to nobody, so the app shows none of it
 export const forgetKept = (page) => page.evaluate(() => localStorage.removeItem('ledgerling.cacheOwner'));
 
-// What the app keeps on this device to open with the last numbers (src/data/storage.js): the first part of the name of every
+// What the app keeps on this device to open with the last numbers (src/data/storage.ts): the first part of the name of every
 // answer, like "wallets" or "summary"
 export const keptAnswers = (page) =>
   page.evaluate(

@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import BudgetAlerts from './BudgetAlerts.jsx';
-import { getBudgets } from '../../api/budgets.js';
-import { markChanged } from '../../data/changes.js';
+import BudgetAlerts from './BudgetAlerts.tsx';
+import { getBudgets } from '../../api/budgets.ts';
+import { markChanged } from '../../data/changes.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/budgets.js', () => ({ getBudgets: vi.fn() }));
+vi.mock('../../api/budgets.ts', () => ({ getBudgets: vi.fn() }));
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫
 const NBSP = ' ';

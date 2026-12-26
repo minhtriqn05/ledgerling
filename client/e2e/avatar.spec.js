@@ -1,17 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PASSWORD, openDemo, register } from './helpers/account.js';
-import { isPhone } from './helpers/device.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
 
 // Avatars: a ready-made one or an uploaded photo, shown in the menu at once and kept after a reload.
 // The API (playwright.config.js, in-memory database) seeds the demo account and one admin when it starts.
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if ((await menuButton.isVisible()) && (await menuButton.getAttribute('aria-expanded')) === 'false') await menuButton.click();
-}
 
 async function openProfile(page) {
   await page.goto('/settings/profile');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { comesWith, sharedParts } from '../../scripts/sharedParts.js';
 
-// main.jsx needs the button at once, the page with its dialog comes later
+// main.tsx needs the button at once, the page with its dialog comes later
 const imports = {
   '/src/main.jsx': ['/src/components/Button.jsx'],
   '/src/components/Button.jsx': ['/src/components/Icon.jsx'],
@@ -26,6 +26,6 @@ describe('the file with the shared parts', () => {
     expect(test.test('C:\\app\\src\\hooks\\useModal.js')).toBe(true);
     expect(test.test('/app/node_modules/lucide-react/dist/esm/icons/x.js')).toBe(true);
     expect(test.test('/app/src/pages/DashboardPage.jsx')).toBe(false);
-    expect(test.test('/app/node_modules/recharts/es6/index.js')).toBe(false);
+    expect(test.test('/app/node_modules/papaparse/papaparse.js')).toBe(false);
   });
 });

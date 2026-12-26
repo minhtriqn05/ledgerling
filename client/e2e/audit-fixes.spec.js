@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { apiCall, openDemo, register } from './helpers/account.js';
-import { isPhone } from './helpers/device.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
 import { forgetKept } from './helpers/kept.js';
 import { waitUntilStill } from './helpers/still.js';
 
@@ -92,20 +92,21 @@ test.describe('chart tooltips', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openDemo(page);
     const card = page.locator('[data-card="dashboard.expenseByMonth"]');
-    const chart = card.locator('.recharts-wrapper');
+    const chart = card.getByRole('slider');
     await chart.scrollIntoViewIfNeeded();
     // the chart 260 px below the top of the window: room above it for the tooltip, under the top bar
     await page.evaluate((top) => window.scrollBy(0, top - 260), (await box(chart)).top);
-    const bars = chart.locator('.recharts-bar-background-rectangle');
+    const bars = chart.locator('[data-track]');
     await expect(bars).toHaveCount(6);
-    // The month names under the bars (SVG text: textContent, not innerText)
-    const months = await chart.locator('.recharts-cartesian-axis-tick-value').allTextContents();
+    // The month names under the bars: "Dec", and the card says "December 2026"
+    const months = await card.locator('[class*="names"] > span').allTextContents();
+    expect(months).toHaveLength(6);
 
     for (const index of [0, 3, 5]) {
       const bar = await box(bars.nth(index));
       const b = await box(chart);
       await point(page, testInfo, chart, (bar.left + bar.width / 2 - b.left) / b.width, 0.6);
-      const tip = chart.locator('.recharts-tooltip-wrapper > div');
+      const tip = chart.locator('[data-chart-card]');
       // The card of this bar: the card of the bar before is still on screen until the tap is handled, and a busy
       // machine measured that one (1 to 3 runs in 100)
       await expect(tip).toContainText(months[index]);
@@ -122,19 +123,19 @@ test.describe('chart tooltips', () => {
       // on no bar
       for (const other of await bars.all()) expect(overlap(t, await box(other))).toBe(false);
       // it does not glide from its last place
-      expect(await chart.locator('.recharts-tooltip-wrapper').evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
+      expect(await tip.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
     }
 
     if (isPhone(testInfo)) {
       await page.getByRole('heading', { name: 'Dashboard', level: 1 }).tap();
-      await expect(chart.locator('.recharts-tooltip-wrapper')).toHaveCSS('visibility', 'hidden');
+      await expect(chart.locator('[data-chart-card]')).toHaveCount(0);
     }
   });
 
   test('the donut tooltip never covers the total in the middle', async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openDemo(page);
-    const donut = page.locator('[data-card="dashboard.spendingByCategory"] [role="img"]');
+    const donut = page.locator('[data-card="dashboard.spendingByCategory"] [role="slider"]');
     await donut.scrollIntoViewIfNeeded();
     await page.evaluate((top) => window.scrollBy(0, top - 260), (await box(donut)).top);
     // The total in the middle of the ring (the card of the tooltip has its own <strong> amount)
@@ -142,7 +143,7 @@ test.describe('chart tooltips', () => {
     let shown = 0;
     for (const [fx, fy] of [[0.5, 0.05], [0.95, 0.5], [0.5, 0.95], [0.05, 0.5]]) {
       await point(page, testInfo, donut, fx, fy);
-      const tip = donut.locator('.recharts-tooltip-wrapper > div');
+      const tip = donut.locator('[data-chart-card]');
       // The card comes with the next frame; a point between two slices shows none
       if (!(await tip.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false))) continue;
       shown += 1;
@@ -234,7 +235,9 @@ test('cards that rise on hover stay still when the mouse rests on their bottom e
   }
 });
 
-test('at the end of a page the floating + covers nothing', async ({ page }, testInfo) => {
+// On a phone the + stands in the bar at the bottom, on a computer in the bar at the top. What is under a bar at the bottom can only
+// be reached at the end of the page, what is under one at the top only at its start.
+test('where a page cannot be scrolled further, the + covers nothing', async ({ page }, testInfo) => {
   await openDemo(page);
   const sizes = isPhone(testInfo) ? [null] : [null, { width: 844, height: 390 }];
   for (const size of sizes) {
@@ -243,8 +246,10 @@ test('at the end of a page the floating + covers nothing', async ({ page }, test
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');
-      await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
-      const fab = await box(page.getByRole('button', { name: 'Quick add', exact: true }));
+      const plus = page.getByRole('button', { name: 'Quick add', exact: true });
+      const isAtTheTop = (await box(plus)).bottom < (await page.evaluate(() => innerHeight / 2));
+      await page.evaluate((atTheTop) => window.scrollTo(0, atTheTop ? 0 : document.scrollingElement.scrollHeight), isAtTheTop);
+      const fab = await box(plus);
       const covered = await page.evaluate((f) => {
         const hits = [];
         for (const el of document.querySelectorAll('main button, main a, main input, main td, main strong, main span, main p, footer p')) {
@@ -283,17 +288,16 @@ test.describe('the server waking up', () => {
       await route.fallback();
     });
     await page.goto('/');
-    await expect(page.getByRole('status').filter({ hasText: 'Starting the server' })).toBeVisible({ timeout: 7500 });
+    await expect(page.getByRole('status').filter({ hasText: 'The server was asleep and is waking up' })).toBeVisible({ timeout: 7500 });
     await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible({ timeout: 15000 });
   });
 });
 
-test('a page whose code cannot be downloaded offline opens by itself when the network is back', async ({ page, context }, testInfo) => {
+test('a page whose code cannot be downloaded offline opens by itself when the network is back', async ({ page, context }) => {
   await openDemo(page);
   await page.waitForLoadState('networkidle');
   await context.setOffline(true);
-  const menu = page.getByRole('button', { name: 'Open menu' });
-  if (isPhone(testInfo)) await menu.click();
+  await openMenuIfNeeded(page);
   // Savings was never opened: its code is not in the browser yet
   await page.getByRole('link', { name: 'Savings' }).first().click();
   await expect(page.getByRole('heading', { name: 'Something went wrong', level: 1 })).toBeVisible();
@@ -369,14 +373,20 @@ test('a very large amount stays inside its pane of the Dashboard hero, on a phon
     const r = range.getBoundingClientRect();
     return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
   });
+  const paneOf = (id) => page.getByTestId(id).locator('xpath=ancestor::*[self::article or self::section][1]');
   for (const id of ['stat-available', 'stat-balance', 'stat-income', 'stat-expense']) {
     const value = await digits(page.getByTestId(id));
-    const pane = await box(page.getByTestId(id).locator('xpath=ancestor::article[1]'));
+    const pane = await box(paneOf(id));
     expect(value.right, `${id} leaves its pane`).toBeLessThanOrEqual(pane.right + 1);
     expect(value.left).toBeGreaterThanOrEqual(pane.left - 1);
   }
-  const incomePane = await box(page.getByTestId('stat-income').locator('xpath=ancestor::article[1]'));
-  expect(overlap(await digits(balance), incomePane), 'the balance runs over the income pane').toBe(false);
+  // Income, expense and balance stand beside each other in one pane
+  const income = await digits(page.getByTestId('stat-income'));
+  const expense = await digits(page.getByTestId('stat-expense'));
+  expect(overlap(income, expense), 'the income runs over the expense').toBe(false);
+  expect(overlap(await digits(balance), income), 'the balance runs over the income').toBe(false);
+  expect(overlap(await digits(balance), expense), 'the balance runs over the expense').toBe(false);
+  const incomePane = await box(paneOf('stat-income'));
   expect(overlap(await digits(page.getByTestId('stat-available')), incomePane), 'the money in the wallets runs over the income pane').toBe(false);
 });
 
@@ -464,6 +474,8 @@ test('on a tablet the whole breadcrumb is readable: above the page with the side
   await page.setViewportSize({ width: 768, height: 1024 });
   await openDemo(page);
   await useLanguage(page, 'de');
+  // A tablet starts with the sidebar folded
+  await page.getByRole('button', { name: 'Seitenleiste ausklappen' }).first().click();
   for (const path of ['/reports?tab=monthly', '/notifications', '/settings/security']) {
     await page.goto(path);
     await expect(page.locator('main h1')).toBeVisible();

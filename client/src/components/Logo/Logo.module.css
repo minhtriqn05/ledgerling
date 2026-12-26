@@ -56,9 +56,9 @@
 }
 
 /* A press: up with three turns around the level axis, down, one small bounce, like a coin tossed from the thumb.
-   The last third only waits for the chips to fly out. Logo.jsx ends the toss when this animation ends. */
+   The last third only waits for the chips to fly out. Logo.tsx ends the toss when this animation ends. */
 .mark[data-tossing] .toss {
-  animation: toss 1400ms linear;
+  animation: toss 1200ms linear;
 }
 
 @keyframes toss {
@@ -112,13 +112,13 @@
   }
 }
 
-/* Out of the window (Logo.jsx): the coin waits where it is */
+/* Out of the window (Logo.tsx): the coin waits where it is */
 .logo[data-offscreen] .drift,
 .logo[data-offscreen] .cruise {
   animation-play-state: paused;
 }
 
-/* Nobody has touched the page for a while (utils/idleDecorations.js): the coin waits where it is */
+/* Nobody has touched the page for a while (utils/idleDecorations.ts): the coin waits where it is */
 :global(html[data-idle]) .drift,
 :global(html[data-idle]) .cruise {
   animation-play-state: paused;

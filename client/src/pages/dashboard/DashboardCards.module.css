@@ -1,29 +1,36 @@
-/* ---------- Two columns under the hero ---------- */
+/* ---------- The charts on the left, what to act on on the right ---------- */
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 372px);
+  grid-template: 'main rail' auto 'insights rail' 1fr / minmax(0, 1fr) minmax(320px, 384px);
   align-items: start;
   gap: var(--space-4);
 }
 
-.mainColumn,
+.main {
+  grid-area: main;
+}
+
 .rail {
+  grid-area: rail;
+}
+
+.insights {
+  grid-area: insights;
+  min-width: 0;
+}
+
+.rail,
+.column {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
 }
 
-/* A group for the meaning, not for the eye: its cards are items of the rail */
-.railGroup {
-  display: contents;
-}
-
-/* ---------- Responsive ---------- */
-/* The rail moves under the charts, as two columns while they fit */
-@media (max-width: 1280px) {
+/* A very wide screen: a third column instead of wider cards */
+@media (min-width: 1700px) {
   .columns {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: 'main rail' auto 'main insights' 1fr / minmax(0, 1.35fr) minmax(0, 1.4fr);
   }
 
   .rail {
@@ -33,8 +40,32 @@
   }
 }
 
-@media (max-width: 860px) {
+/* The rail moves under the charts, as two columns while they fit */
+@media (max-width: 1280px) {
+  .columns {
+    grid-template: 'main' auto 'rail' auto 'insights' auto / minmax(0, 1fr);
+  }
+
   .rail {
-    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* On a phone what to act on comes before the charts */
+@media (max-width: 860px) {
+  .columns {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rail {
+    display: contents;
+  }
+
+  .rail > .column:first-child {
+    order: -1;
   }
 }
