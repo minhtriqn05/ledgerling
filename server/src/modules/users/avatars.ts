@@ -1,5 +1,5 @@
 // The ready-made avatars a user can pick. They are SVG files drawn for the app (client/src/assets/avatars/<id>.svg); only the
-// id is stored. The client keeps the same groups in client/src/utils/avatarCatalog.js; a test checks that both stay the same.
+// id is stored. The client keeps the same groups in client/src/utils/avatarCatalog.ts; a test checks that both stay the same.
 export const AVATAR_GROUPS = {
   animals: ["cat", "dog", "panda", "rabbit", "fox", "penguin", "bear", "tiger"],
   food: ["cupcake", "milk", "strawberry", "avocado", "donut", "pancake", "boba", "onigiri"],

@@ -36,6 +36,10 @@ export interface Line {
   amount: number;
 }
 
+// Which way the money of a line goes for somebody who reads a list: what was set aside is gone from what can be spent
+const MONEY_IN: readonly LineKind[] = ["income", "debtIn", "transferIn"];
+export const movementOf = ({ kind, amount }: Line) => (MONEY_IN.includes(kind) ? amount : -amount);
+
 // What the ledger reads of a transaction and of a transfer, as the database holds them
 export interface MoneyTransaction {
   type: "income" | "expense" | "debt";

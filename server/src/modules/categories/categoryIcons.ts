@@ -1,5 +1,5 @@
 // The icon names a category can store. They are the names of the icon set the client shows
-// (client/src/utils/categoryIcons.js); a client test checks that both lists stay the same.
+// (client/src/utils/categoryIcons.ts); a client test checks that both lists stay the same.
 export const CATEGORY_ICON_NAMES: readonly string[] = [
   // Food and drink
   "utensils", "coffee", "pizza", "beer", "apple", "shopping-basket",

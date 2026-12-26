@@ -130,6 +130,9 @@ export const MonthlyReport = z
     dailyExpense: z
       .array(z.strictObject({ date: z.string().meta({ example: "2026-10-01" }), total: money(0), saving: money(0) }))
       .meta({ description: "Every day of the month, 0 for a day without expenses. saving is the part of total set aside for savings goals, below 0 when money was taken back." }),
+    previousDailyExpense: z
+      .array(money(0))
+      .meta({ description: "What went out on every day of the month before, to compare with; savings taken back are left out" }),
     averagePerDay: money(40323).meta({ description: "expense / the days that have started (the whole month when it is over)" }),
     noSpendDays: z.number().int().meta({ description: "Finished days without an expense", example: 27 }),
     largestExpense: z
@@ -146,7 +149,7 @@ export const YearlyReport = z
   .strictObject({
     year: z.number().int().meta({ example: 2026 }),
     currency: oneCurrency,
-    months: z.array(balanced.extend({ month: oneOfMonths })).meta({ description: "Always 12, January first; a month without transactions has 0" }),
+    months: z.array(balanced.extend({ month: oneOfMonths, previousExpense: money(1000000).meta({ description: "The expense of that month a year earlier" }) })).meta({ description: "Always 12, January first; a month without transactions has 0" }),
     totals: balanced,
     topExpenseMonth: z
       .strictObject({ month: oneOfMonths, expense: money(1250000) })

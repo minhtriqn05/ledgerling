@@ -1,6 +1,6 @@
 import type { Request } from "express";
 
-// The languages the app is translated into (same codes as client/src/i18n/languages.js), each with the locale Intl formats
+// The languages the app is translated into (same codes as client/src/i18n/languages.ts), each with the locale Intl formats
 // its numbers with. A user can save one of them, so signing in on another device shows the app in that language.
 const INTL_LOCALES = {
   en: "en-GB",
