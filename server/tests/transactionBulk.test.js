@@ -12,7 +12,7 @@ beforeAll(async () => {
   owner = await registerUser();
   other = await registerUser();
   food = await findCategory(owner.token, "Food");
-  transport = await findCategory(owner.token, "Transport");
+  transport = await findCategory(owner.token, "Health");
   salary = await findCategory(owner.token, "Salary");
   otherFood = await findCategory(other.token, "Food");
 });
@@ -123,7 +123,7 @@ describe("PATCH /api/transactions/bulk-category", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ success: true, data: { updated: 2 } });
 
-    expect((await getOne(owner.token, ids[0])).body.data.category).toMatchObject({ _id: transport._id, name: "Transport" });
+    expect((await getOne(owner.token, ids[0])).body.data.category).toMatchObject({ _id: transport._id, name: "Health" });
     expect((await getOne(owner.token, ids[1])).body.data.category._id).toBe(transport._id);
     expect((await getOne(owner.token, ids[2])).body.data.category._id).toBe(food._id); // not in the list
   });

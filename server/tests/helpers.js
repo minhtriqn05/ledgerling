@@ -25,6 +25,14 @@ export function auth(token) {
   return { Authorization: `Bearer ${token}` };
 }
 
+// Gives the default (Cash) wallet some money: money set aside for a savings goal must be available in a wallet.
+// Returns the wallet.
+export async function fundCash(token, amount = 100000000) {
+  const cash = (await api().get("/api/wallets").set(auth(token))).body.data.find((wallet) => wallet.isDefault);
+  const res = await api().patch(`/api/wallets/${cash._id}`).set(auth(token)).send({ initialBalance: amount });
+  return res.body.data;
+}
+
 // The user's category with this name (one of the defaults created at sign-up)
 export async function findCategory(token, name) {
   const res = await api().get("/api/categories").set(auth(token));

@@ -57,13 +57,16 @@ describe("budgets", () => {
     expect(month.status).toBe(400);
   });
 
-  it("marks a budget as over at 100%", async () => {
+  it("keeps a budget spent exactly to its limit as a warning, and marks it over above 100%", async () => {
     const list = await api().get("/api/budgets?month=2026-10").set(auth(owner.token));
     const id = list.body.data[0]._id;
 
-    const res = await api().patch(`/api/budgets/${id}`).set(auth(owner.token)).send({ amount: 850000 });
-    expect(res.status).toBe(200);
-    expect(res.body.data).toMatchObject({ percent: 100, status: "over", remaining: 0 });
+    const limit = await api().patch(`/api/budgets/${id}`).set(auth(owner.token)).send({ amount: 850000 });
+    expect(limit.status).toBe(200);
+    expect(limit.body.data).toMatchObject({ percent: 100, status: "warning", remaining: 0 });
+
+    const over = await api().patch(`/api/budgets/${id}`).set(auth(owner.token)).send({ amount: 849999 });
+    expect(over.body.data).toMatchObject({ percent: 100, status: "over", remaining: -1 });
   });
 
   it("copies budgets to another month, skipping the ones that exist", async () => {
@@ -120,7 +123,7 @@ describe("budgets: spent, percent and status (hand-calculated)", () => {
   beforeAll(async () => {
     user = await registerUser();
     food = await findCategory(user.token, "Food");
-    transport = await findCategory(user.token, "Transport");
+    transport = await findCategory(user.token, "Health");
 
     // Food in October 2026 (Vietnam time). Only the first two and the last one count: 1,000,000 + 500,000 + 250,000.
     await addTransaction(user.token, { categoryId: food._id, amount: 1000000, date: "2026-10-01T00:00:00+07:00" }); // first moment of the month
@@ -166,12 +169,16 @@ describe("budgets: spent, percent and status (hand-calculated)", () => {
     expect(budget).toMatchObject({ spent: 2999999, remaining: 1, percent: 100, status: "warning" });
   });
 
-  it("turns to over at exactly 100%, and remaining goes negative after that", async () => {
+  it("is still a warning at exactly 100%, turns to over one dong later, and remaining goes negative", async () => {
     await addTransaction(user.token, { categoryId: food._id, amount: 1, date: "2026-10-24T12:00:00+07:00" });
     let [budget] = (await listBudgets(user.token, "2026-10")).body.data;
-    expect(budget).toMatchObject({ spent: 3000000, remaining: 0, percent: 100, status: "over" });
+    expect(budget).toMatchObject({ spent: 3000000, remaining: 0, percent: 100, status: "warning" });
 
-    await addTransaction(user.token, { categoryId: food._id, amount: 300000, date: "2026-10-25T12:00:00+07:00" });
+    await addTransaction(user.token, { categoryId: food._id, amount: 1, date: "2026-10-24T13:00:00+07:00" });
+    [budget] = (await listBudgets(user.token, "2026-10")).body.data;
+    expect(budget).toMatchObject({ spent: 3000001, remaining: -1, percent: 100, status: "over" });
+
+    await addTransaction(user.token, { categoryId: food._id, amount: 299999, date: "2026-10-25T12:00:00+07:00" });
     [budget] = (await listBudgets(user.token, "2026-10")).body.data;
     expect(budget).toMatchObject({ spent: 3300000, remaining: -300000, percent: 110, status: "over" });
   });
@@ -210,7 +217,7 @@ describe("budgets: input checks and access", () => {
     user = await registerUser();
     stranger = await registerUser();
     food = await findCategory(user.token, "Food");
-    transport = await findCategory(user.token, "Transport");
+    transport = await findCategory(user.token, "Health");
     strangerFood = await findCategory(stranger.token, "Food");
   });
 
@@ -250,6 +257,13 @@ describe("budgets: input checks and access", () => {
     const res = await createBudget(user.token, { categoryId: strangerFood._id, month: "2026-10", amount: 100 });
     expect(res.status).toBe(404);
     expect(res.body.message).toBe("Category not found");
+  });
+
+  it("answers 400 for a debt category: a budget limits expenses only", async () => {
+    const repay = await findCategory(user.token, "Repay debt");
+    const res = await createBudget(user.token, { categoryId: repay._id, month: "2026-10", amount: 100 });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("BUDGET_EXPENSE_ONLY");
   });
 
   it("ignores a userId sent in the body", async () => {

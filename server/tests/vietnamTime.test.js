@@ -54,7 +54,7 @@ describe("Vietnam time at the edges", () => {
     expect(list.body.data.map((t) => t.amount)).toEqual([5000]);
     expect([summary.body.data.month, summary.body.data.totalExpense]).toEqual(["2026-11", 5000]);
     expect([report.body.data.month, report.body.data.totals.expense]).toEqual(["2026-11", 5000]);
-    expect(report.body.data.dailyExpense[0]).toEqual({ date: "2026-11-01", total: 5000 });
+    expect(report.body.data.dailyExpense[0]).toEqual({ date: "2026-11-01", total: 5000, saving: 0 });
     expect(insights.body.data.month).toBe("2026-11");
     expect(yearly.body.data.months.slice(9, 11).map((m) => m.expense)).toEqual([20000, 5000]);
   });

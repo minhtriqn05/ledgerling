@@ -6,7 +6,7 @@ import app from "../src/app.js";
 import User from "../src/models/User.js";
 import { attachSocket, closeSocket } from "../src/services/realtimeService.js";
 import { currentMonth } from "../src/utils/month.js";
-import { api, auth, findCategory, registerUser } from "./helpers.js";
+import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
 // Phase 22: real-time events. A real HTTP server with Socket.IO, and real clients connecting to it.
 
@@ -207,6 +207,7 @@ describe("data:changed", () => {
     await expectEvent("recurring", () => api().patch(`/api/recurring/${rule._id}/toggle`).set(headers));
     await expectEvent("recurring", () => api().delete(`/api/recurring/${rule._id}`).set(headers));
 
+    await fundCash(user.token);
     const goal = await expectEvent("goals", () => api().post("/api/goals").set(headers).send({ name: "Trip", targetAmount: 1000000, color: "#4A9FE3" }));
     await expectEvent("goals", () => api().post(`/api/goals/${goal._id}/contributions`).set(headers).send({ amount: 1000 }));
     await expectEvent("goals", () => api().delete(`/api/goals/${goal._id}`).set(headers));
@@ -232,7 +233,7 @@ describe("data:changed", () => {
 
   it("is sent when a recurring rule creates transactions during a read", async () => {
     const user = await registerUser();
-    const bills = await findCategory(user.token, "Bills");
+    const bills = await findCategory(user.token, "Home");
     const socket = await connected(user.token);
 
     // Creating the rule is silent about transactions; the next read runs it

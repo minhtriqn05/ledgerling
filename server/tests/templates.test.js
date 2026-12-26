@@ -74,7 +74,7 @@ describe("POST /api/templates", () => {
 describe("GET /api/templates", () => {
   it("lists only my templates, oldest first", async () => {
     const mine = await registerUser();
-    const category = await findCategory(mine.token, "Transport");
+    const category = await findCategory(mine.token, "Health");
     await create(mine.token, { name: "First", categoryId: category._id, amount: 1000 });
     await create(mine.token, { name: "Second", categoryId: category._id, amount: 2000 });
 

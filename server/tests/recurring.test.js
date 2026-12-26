@@ -16,10 +16,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// A new user with their Bills (expense) and Salary (income) categories
+// A new user with their Home (expense) and Salary (income) categories
 async function newUser() {
   const user = await registerUser();
-  const bills = await findCategory(user.token, "Bills");
+  const bills = await findCategory(user.token, "Home");
   const salary = await findCategory(user.token, "Salary");
   return { ...user, bills, salary };
 }
@@ -96,7 +96,7 @@ describe("recurring rules: create", () => {
       nextRunDate: dayNoon("2030-01-31").toISOString(),
       endDate: dayNoon("2030-12-31").toISOString(),
     });
-    expect(res.body.data.category).toMatchObject({ name: "Bills", color: user.bills.color });
+    expect(res.body.data.category).toMatchObject({ name: "Home", color: user.bills.color });
     expect(res.body.data.userId).toBeUndefined();
   });
 
@@ -417,7 +417,7 @@ describe("recurring rules: toggle", () => {
     const off = await api().patch(`/api/recurring/${rule._id}/toggle`).set(auth(user.token));
     expect(off.status).toBe(200);
     expect(off.body.data.active).toBe(false);
-    expect(off.body.data.category.name).toBe("Bills");
+    expect(off.body.data.category.name).toBe("Home");
 
     await listTransactions(user);
     expect(await runDays(rule._id)).toEqual([]);
@@ -650,7 +650,7 @@ describe("transactions and the recurringRuleId field", () => {
     await api()
       .post("/api/transactions/import")
       .set(auth(user.token))
-      .send({ rows: [{ type: "expense", category: "Bills", amount: 7, recurringRuleId: rule._id }] });
+      .send({ rows: [{ type: "expense", category: "Home", amount: 7, recurringRuleId: rule._id }] });
     expect(await Transaction.countDocuments({ recurringRuleId: rule._id })).toBe(0);
   });
 
