@@ -76,7 +76,7 @@ export function links(text) {
   return found;
 }
 
-export const isExternal = (url) => /^(https?:|mailto:|tel:)/i.test(url);
+const isExternal = (url) => /^(https?:|mailto:|tel:)/i.test(url);
 
 // Links inside the repository that lead nowhere: a file that is not there or a heading that does not exist
 export function brokenLinks(file, files, read) {

@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // The files of the repository, as GitHub sees them. Every script of this folder starts here.
@@ -17,16 +17,18 @@ export function repoFiles(root = ROOT) {
   return [...new Set(list.map((path) => path.trim()).filter((path) => path && existsSync(join(root, path))))].sort();
 }
 
-// The same for a folder that is no repository of its own: its files without the ones .gitignore would hide
+// The same for a folder that is no repository of its own: its files without the ones its .gitignore files hide. Only
+// git grep reads these rules without a repository. No line can be there and not be there at the same time, so -L (the
+// files without such a line) names every file, an empty one too.
+const EVERY_FILE = ['grep', '--no-index', '--exclude-standard', '-Lz', '-e', '', '--and', '--not', '-e', ''];
+
 export function filesOf(folder) {
-  const all = readdirSync(folder, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(folder, join(entry.parentPath, entry.name)).replaceAll('\\', '/'));
-  // Exit code 1 means that nothing is hidden, a higher one that git could not tell
-  const { status, stdout } = spawnSync('git', ['check-ignore', '--no-index', '--stdin', '-z'], { cwd: ROOT, input: all.join('\0'), encoding: 'utf8', maxBuffer: 2 ** 26 });
-  if (status !== 0 && status !== 1) throw new Error('git cannot tell which files .gitignore hides');
-  const hidden = new Set(stdout.split('\0'));
-  return all.filter((path) => !hidden.has(path) && !path.startsWith('.git/')).sort();
+  const root = resolve(folder);
+  // The folder may lie inside a repository that hides it: git must not look further up
+  const env = { ...process.env, GIT_CEILING_DIRECTORIES: dirname(root) };
+  const { status, stdout, stderr } = spawnSync('git', EVERY_FILE, { cwd: root, env, encoding: 'utf8', maxBuffer: 2 ** 26 });
+  if (status !== 0 && status !== 1) throw new Error(`git cannot list the files of ${root}: ${stderr}`);
+  return stdout.split('\0').filter(Boolean).sort();
 }
 
 export const inRepo = (path) => join(ROOT, path);

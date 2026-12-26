@@ -14,6 +14,8 @@ const inDates = ZONES.flatMap((zone) =>
 export const STEPS = [
   { job: 'repo', folder: '.', run: 'npm run repo:check', label: 'repository: imports, lock files, workflows, private data', quick: true, minutes: 2 },
   { job: 'repo', folder: '.', run: 'npm run docs:check', label: 'documents say what the code says', quick: true, minutes: 2 },
+  { job: 'repo', folder: '.', run: 'npm run lint', label: 'scripts lint', quick: true, minutes: 2 },
+  { job: 'repo', folder: '.', run: 'npm run quality', label: 'clean code: copies, cycles, unused code, long files', quick: true, minutes: 5 },
   { job: 'repo', folder: '.', run: 'npm run test:scripts', label: 'tests of the scripts', quick: true, minutes: 5 },
   { job: 'server', folder: 'server', run: 'npm run lint', label: 'server lint', quick: true, minutes: 5 },
   { job: 'server', folder: 'server', run: 'npm run test:coverage', label: 'server tests with coverage', quick: true, minutes: 15 },
@@ -35,7 +37,7 @@ const line = ({ job, folder, run, env, unless }) => [job, folder, run, env?.TZ, 
 // "npm run x -- --shard=2/4" → ["npm run x", "2/4"]
 const SHARD = ' -- --shard=';
 
-// The commands of the workflow written like the list above, without `npm ci` (the clean copy installs both folders once).
+// The commands of the workflow written like the list above, without `npm ci` (the clean copy installs every folder once).
 // The parts of the Chrome tests become one command, but only when all of them are there: a part that is missing or there
 // twice would leave tests out on GitHub, and nobody would see it.
 export function workflowSteps(workflow) {
