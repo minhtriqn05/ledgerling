@@ -19,7 +19,7 @@ Run nothing heavy at the same time: a browser that has to wait for the processor
 
 ## Latest results
 
-Measured on <!-- facts:measured.date -->25 December 2026<!-- /facts --> on Windows 11 with Node <!-- facts:measured.node -->24.22.3<!-- /facts --> by `npm run ci:local` (the CI runs the same
+Measured on <!-- facts:measured.date -->26 December 2026<!-- /facts --> on Windows 11 with Node <!-- facts:measured.node -->24.22.3<!-- /facts --> by `npm run ci:local` (the CI runs the same
 commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](measured.json).
 
 | Check | Command | Result |
@@ -27,22 +27,23 @@ commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](m
 | Documents and repository | `npm run docs:check`, `npm run repo:check`, `npm run test:scripts` | no problem found |
 | Clean code | `npm run lint`, `npm run quality` | no problem found |
 | Server lint | `cd server && npm run lint` | 0 warnings |
-| Server tests | `cd server && npm test` | <!-- facts:server.files -->61<!-- /facts --> files, **<!-- facts:server.tests -->794<!-- /facts --> passed** |
-| Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->95.2%<!-- /facts --> lines**, <!-- facts:server.branches -->90.9%<!-- /facts --> branches (fails below 80% lines or branches) |
-| Client lint | `cd client && npm run lint` | 0 warnings |
-| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->186<!-- /facts --> files, **<!-- facts:client.tests -->1,557<!-- /facts --> passed** |
-| Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->82%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
-| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,179<!-- /facts --> keys each |
-| Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->113<!-- /facts --> entries |
-| Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->274 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
+| Server tests | `cd server && npm test` | <!-- facts:server.files -->62<!-- /facts --> files, **<!-- facts:server.tests -->1,044<!-- /facts --> passed** |
+| Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->95.5%<!-- /facts --> lines**, <!-- facts:server.branches -->91.7%<!-- /facts --> branches (fails below 80% lines or branches) |
+| Types | `npm run typecheck` in `server/` and `client/` | no error |
+| Client lint | `cd client && npm run lint` | 0 warnings, and every color, font, corner and space is a token (`client/scripts/design-check.js`) |
+| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->204<!-- /facts --> files, **<!-- facts:client.tests -->2,222<!-- /facts --> passed** |
+| Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->89.4%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->94.9%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.3%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
+| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,232<!-- /facts --> keys each, and no page uses a text it does not load |
+| Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->207<!-- /facts --> entries |
+| Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->184 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
 | Special days | `npm run test:dates` in both folders, in two time zones | every unit test green on 5 difficult days |
-| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **<!-- facts:chrome.passed -->397<!-- /facts --> passed**, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped (tests written for a phone only or a wide screen only) |
-| End-to-end, Firefox + WebKit | `cd client && npm run test:e2e:smoke` | **<!-- facts:smoke.passed -->65<!-- /facts --> passed**, <!-- facts:smoke.skipped -->1<!-- /facts --> skipped (<!-- facts:smoke.flows -->33<!-- /facts --> `@smoke` flows × 2 browsers) |
+| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **<!-- facts:chrome.passed -->531<!-- /facts --> passed**, <!-- facts:chrome.skipped -->33<!-- /facts --> skipped (tests written for a phone only or a wide screen only) |
+| End-to-end, Firefox + WebKit | `cd client && npm run test:e2e:smoke` | **<!-- facts:smoke.passed -->71<!-- /facts --> passed**, <!-- facts:smoke.skipped -->1<!-- /facts --> skipped (<!-- facts:smoke.flows -->36<!-- /facts --> `@smoke` flows × 2 browsers) |
 
 ## Server: Vitest + Supertest
 
 The tests of a feature stand beside its code (`server/src/modules/budgets/budgets.test.js`), those of the whole API in
-`server/tests/`: <!-- facts:server.files -->61<!-- /facts --> files. One MongoDB in memory, a replica set because every write is a transaction, is started for the
+`server/tests/`: <!-- facts:server.files -->62<!-- /facts --> files. One MongoDB in memory, a replica set because every write is a transaction, is started for the
 whole run (`tests/globalSetup.js`); `tests/setup.js` gives every file its own empty database in it and builds the unique indexes
 first, so duplicates are refused from the first test. Supertest sends real HTTP requests to the Express app, so everything a
 request goes through runs, and every answer is compared with its documentation.
@@ -78,12 +79,13 @@ Run one file: `npx vitest run src/modules/budgets` (in `server/`). `npm run type
 
 ## Client: Vitest + React Testing Library
 
-The <!-- facts:client.files -->186<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.jsx`). jsdom stands in for the browser;
+The <!-- facts:client.files -->204<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.tsx`). jsdom stands in for the browser;
 `src/test/setup.js` adds the `jest-dom` matchers. The code goes through the React Compiler first, like the one of the build
 (`scripts/reactPlugins.js`). The helpers in `src/utils` (formatting, Vietnam dates, CSV, the
 quick-add parser) and the hooks in `src/hooks` have the strictest threshold, because they hold the logic.
 
-Run one file: `npx vitest run src/utils/quickAdd.test.js` (in `client/`).
+Run one file: `npx vitest run src/utils/quickAdd.test.js` (in `client/`). `npm run typecheck` looks for wrong types; the types of the API
+(`src/api/schema.ts`) come from the server through `npm run docs:sync`.
 
 ## Special days
 
@@ -144,6 +146,10 @@ in-memory database (`npm run start:e2e` in `server/`) and runs `client/e2e/*.spe
   each step; `daily-chart.spec.js` checks the chart by day, its two colors and the list of the day that was clicked.
 - `realtime.spec.js` opens two browsers on one account; `offline.spec.js` cuts the network and checks the saved pages
   and the locked writes; `layout-shift.spec.js` checks that pages do not jump while their data arrives.
+- `long-texts.spec.js` makes every text 40% longer and looks for cut words and pages that scroll sideways, down to 320px;
+  `touch-size.spec.js` presses 21px beside the middle of every control on a phone; `showcase.spec.js` opens every shared component in
+  every state (`/showcase`, only in the development and test builds); `app-feel.spec.js` checks what moves between two pages, what a
+  screen reader hears when the page changes and that a report fits on A4.
 - `speed.spec.js` counts what makes the app feel quick: a page asks the API twice at most, a page that was seen asks nothing,
   and the last numbers and a new row are on the screen before the server has answered.
 

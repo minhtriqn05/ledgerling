@@ -27,6 +27,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   totals of the filtered month along.
 - A recurring rule can have a wallet of its own. Without one it uses the default wallet, as before. When its wallet is archived or
   deleted, it goes on in the default one.
+- A new look: the terraced rice fields in the light of the hour behind the head of the Dashboard and beside the login, one big
+  number instead of six cards, and pictures of the app's own for empty lists, the 404 and a server that is waking up.
+- Transactions as a book: rows under the name of their day with its sum, filters and details beside the list on a wide screen,
+  the note, the amount and the category changed in the row, a range chosen with Shift.
+- The keyboard: J and K go through the list, E, X and Delete change a row, G and a letter opens a page. `?` lists all keys, with
+  a search.
+- The command palette also finds categories, wallets and people. "coffee 35k" adds an expense, "350000/3" is worked out.
+- Every amount field works out sums such as `45k+30k`.
+- A right click on a row or a card opens the menu that the three dots open.
+- On a phone: a bar at the bottom with the five places a thumb needs, dialogs that follow the finger, rows that can be pulled to
+  the side, a long press that selects, a pull that refreshes the installed app, and charts over the whole screen when the phone
+  is turned.
+- Charts can be read with the arrow keys and a finger, compare with the period before, and have their numbers as a table.
+- A form that was not sent is still there after a reload or a new login.
+- A card that fails says so in its own place and can be tried again; the rest of the page goes on.
+- A screen reader says the name of the page that opens, and the app works in a high contrast theme of the system.
+- API: the monthly report has the days of the month before (`previousDailyExpense`), the yearly report the expense of the same
+  month a year before (`previousExpense`), and `GET /api/transactions?days=true` the sum of each day.
 - An edit that would overwrite a newer one from another device is refused, and the newest data is shown.
 - API: `/api/v1` (`/api` stays the same), `Idempotency-Key` for every POST, `version` for every edit, `ETag` and 304 for every
   question, `X-Request-Id` in every answer, and `GET /api/ready`.
@@ -45,6 +63,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The app is written in TypeScript too, and knows the answers of the API from its description: a change on one side that the other
+  does not follow fails the CI.
+- The charts are drawn by the app itself instead of a library, which makes the pages with charts lighter.
+- The menu has groups that fold, and the texts of the landing page and the admin page are only downloaded there.
+- The theme changes from its button like a coin that grows, in under half a second.
+- An amount never breaks into two lines; a long one gets smaller.
+- Colors, fonts, corners and spaces stand in three files, and `npm run lint` finds a value that stands anywhere else.
+- Reports are printed on A4 without the frame of the app.
 - The server is written in TypeScript, which Node.js runs without a build step, and cut by feature. Every route is written down
   once, with the zod schemas of what comes in and goes out; the checks and Swagger UI are made from that.
 - Every write is one MongoDB transaction: all of it is saved, or nothing. The database has to be a replica set, which every Atlas
@@ -97,6 +123,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- On a phone, the first tap after typing an amount was lost: the row with the plus and minus keys went away under the finger.
+- Small buttons and links were hard to hit with a finger. Everything that can be pressed now takes a touch of 44 pixels.
+- Long words, as in French or German, made the page wider than a phone of 320 pixels.
+- The month in the head of the Dashboard could not be read over a bright sky.
+- On a tablet the open menu took a third of the screen. It starts folded there now.
+- When the files of the app do not arrive, the page tries once more by itself and then says what happened, with a button to try again.
+  Before, it stayed blank.
 - Links inside a sentence, such as "Create one first", had no text and could not be clicked.
 - What is left of the income of a month had three names, one of them "Balance", which is also what a wallet holds. It is
   "Income minus expense" everywhere now, and every negative amount has the same minus sign.

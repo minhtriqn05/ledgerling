@@ -91,7 +91,7 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
   không bao giờ tính là thu nhập hay chi tiêu.
 - **Quản trị và phiên đăng nhập.** Trang Admin theo vai trò, khoá tài khoản, và "đăng xuất mọi thiết bị" nhờ số phiên
   bản token lưu trong mỗi JWT.
-- **Kiểm thử đầu cuối.** <!-- facts:unit.tests -->2.351<!-- /facts --> test đơn vị và API, <!-- facts:chrome.tests -->412<!-- /facts --> test Playwright trên Chrome (máy tính và điện thoại), các luồng
+- **Kiểm thử đầu cuối.** <!-- facts:unit.tests -->3.266<!-- /facts --> test đơn vị và API, <!-- facts:chrome.tests -->564<!-- /facts --> test Playwright trên Chrome (máy tính và điện thoại), các luồng
   chính chạy lại trên Firefox và Safari của iPhone, kiểm tra khả năng truy cập bằng axe ở cả hai giao diện, CI cho mỗi
   pull request và mỗi lần push lên `main`, test trên site thật sau mỗi lần deploy.
 
@@ -206,7 +206,12 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
 - Nhập nhanh hiểu được câu như `coffee 35k #work` hay `salary 15tr yesterday`, và mẫu giao dịch (template).
 - Chọn nhiều dòng để chuyển sang danh mục khác hoặc xoá (ứng dụng hỏi lại trước). Xoá riêng một giao dịch thì có nút
   **Undo** trong 5 giây.
-- Bảng lệnh (`Ctrl+K`), phím tắt (`N` thêm giao dịch, `/` tìm kiếm, `?` danh sách phím tắt) và breadcrumb.
+- Trang Giao dịch là một cuốn sổ: các dòng nằm dưới tên ngày, có tổng của ngày đó. Sửa ghi chú, số tiền, danh mục ngay trên
+  dòng, giữ Shift để chọn nhiều dòng, và xem chi tiết bên cạnh danh sách trên màn rộng.
+- Bảng lệnh (`Ctrl+K`): trang, thao tác, giao dịch, danh mục và người. Gõ `coffee 35k` là thêm được, `350000/3` là tính ra; ô
+  số tiền nào cũng hiểu `45k+30k`.
+- Làm mọi việc bằng bàn phím: `N` thêm giao dịch, `J` `K` lên xuống trong danh sách, `E` sửa, `G` rồi một chữ để sang trang
+  khác, `?` để xem tất cả. Chuột phải mở cùng một menu với nút ba chấm.
 
 <details>
 <summary>Ảnh: bảng lệnh</summary>
@@ -242,6 +247,9 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần tên
 
 ### Trên điện thoại
 
+Những chỗ ngón cái cần nằm ở thanh dưới. Hộp thoại đi theo ngón tay, vuốt ngang một dòng để sửa hoặc xoá, nhấn giữ để chọn, và
+xoay ngang máy thì biểu đồ phủ kín màn hình.
+
 <p>
   <img src="docs/screenshots/dashboard-dark-390.jpg" alt="Dashboard on a phone, dark theme" width="180">
   <img src="docs/screenshots/transactions-dark-390.jpg" alt="Transactions on a phone, dark theme" width="180">
@@ -258,7 +266,7 @@ tối.
 
 | Phần | Công nghệ |
 |------|-----------|
-| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules với design token, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
+| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) <br> CSS Modules với design token, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
 | **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> TypeScript do Node.js chạy thẳng, REST API, zod, JWT + bcryptjs, helmet, express-rate-limit, compression, pino, swagger-ui-express |
 | **Cơ sở dữ liệu** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Thời gian thực** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) chạy chung server với API |
@@ -336,7 +344,7 @@ erDiagram
     GOAL |o--o{ TRANSACTION : "savings lines"
     GOAL ||--o{ CONTRIBUTION : "holds (embedded)"
     WALLET |o--o{ CONTRIBUTION : "sets money aside"
-    WALLET |o--o{ RECURRING_RULE : "pays or receives"
+    WALLET |o--o{ RECURRING_RULE : "trả hoặc nhận"
 
     BUDGET {
         ObjectId userId FK
@@ -639,6 +647,7 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 |-----|----------|-------------|----------|
 | `VITE_API_URL` | có | `http://localhost:4000/api` | Base URL của API, kết thúc bằng `/api` |
 | `VITE_SITE_URL` | không | `https://ledgerling.example.com` | Địa chỉ công khai cho link canonical và ảnh chia sẻ; mặc định là địa chỉ Vercel cấp cho bản build |
+| `VITE_SHOWCASE` | không | `true` | Giữ trang `/showcase` (mọi thành phần dùng chung ở mọi trạng thái) trong bản build; `npm run dev` luôn có trang này |
 
 <!-- /facts -->
 
@@ -688,21 +697,22 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 | client | `npm run og-image` | Tạo ảnh hiện khi chia sẻ link |
 | client | `npm run screenshots` | Chụp lại các ảnh của trang giới thiệu |
 | client | `npm run screenshots:docs` | Chụp lại các ảnh trong `docs/screenshots` |
+| client | `npm run typecheck` | Tìm chỗ sai kiểu dữ liệu (TypeScript) |
 
 <!-- /facts -->
 
 ## Kiểm thử
 
-| Loại | Công cụ | Kết quả (<!-- facts:measured.date -->25/12/2026<!-- /facts -->) |
+| Loại | Công cụ | Kết quả (<!-- facts:measured.date -->26/12/2026<!-- /facts -->) |
 |------|---------|---------------------|
-| Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> test** trong <!-- facts:server.files -->61<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
-| Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->95,2%<!-- /facts --> dòng, <!-- facts:server.branches -->90,9%<!-- /facts --> nhánh** (dưới 80% là fail) |
-| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1.557<!-- /facts --> test** trong <!-- facts:client.files -->186<!-- /facts --> file |
-| Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->82%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (dưới 60% / 80% là fail) |
-| End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->397<!-- /facts --> pass, <!-- facts:chrome.skipped -->15<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
+| Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1.044<!-- /facts --> test** trong <!-- facts:server.files -->62<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
+| Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->95,5%<!-- /facts --> dòng, <!-- facts:server.branches -->91,7%<!-- /facts --> nhánh** (dưới 80% là fail) |
+| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2.222<!-- /facts --> test** trong <!-- facts:client.files -->204<!-- /facts --> file |
+| Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->89,4%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->94,9%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99,3%<!-- /facts --> (dưới 60% / 80% là fail) |
+| End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->531<!-- /facts --> pass, <!-- facts:chrome.skipped -->33<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->71<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
 | Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang (các trang sau đăng nhập ở cả hai giao diện), menu người dùng, form giao dịch, drawer, tour và bảng lệnh |
 | Site thật | Playwright trên bản đã deploy | health, Swagger, ứng dụng và header của nó, demo, rate limit và luồng chính với một tài khoản tạm bị xoá khi xong |
-| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.179<!-- /facts --> key |
+| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.232<!-- /facts --> key |
 
 Test end-to-end tự khởi động API riêng với cơ sở dữ liệu trong bộ nhớ, nên không bao giờ đụng tới Atlas. Cách tổ chức
 từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/testing.md).
@@ -710,7 +720,7 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 ## Hiệu năng
 
 - Mỗi trang là một file riêng; hộp thoại, biểu đồ, chuyển động, kết nối thời gian thực và mọi ngôn ngữ trừ tiếng Anh cũng
-  vậy. Chúng chỉ tải khi cần hoặc khi trình duyệt đang rảnh: trang đầu tiên chỉ cần khoảng **<!-- facts:build.firstLoad -->274 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
+  vậy. Chúng chỉ tải khi cần hoặc khi trình duyệt đang rảnh: trang đầu tiên chỉ cần khoảng **<!-- facts:build.firstLoad -->184 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
 - Các câu trả lời của API được giữ lại, trong bộ nhớ và trên máy (TanStack Query, IndexedDB; kết quả tìm kiếm và trang Admin
   chỉ trong bộ nhớ). Chúng được hỏi lại khi có thứ vừa làm chúng thay đổi, hoặc sau mười phút (30 giây khi không có kết nối
   thời gian thực). Trang Tổng quan là một request thay vì sáu, và nhiều nhất 15 lệnh MongoDB thay vì 50.
@@ -751,7 +761,7 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 - Ứng dụng có <!-- facts:languages -->8<!-- /facts --> ngôn ngữ: <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Tiếng Anh là mặc định và là bản gốc của các bản khác.
 - i18next; lần đầu mở ứng dụng là tiếng Anh. Lựa chọn được lưu trong `localStorage` và trong tuỳ chọn của người dùng,
   `<html lang>` đổi theo. Tiếng Trung, Nhật, Hàn chuyển sang font hệ thống của chữ viết đó.
-- Ngày và số đi qua `Intl` (`client/src/utils/format.js`); số tiền luôn là VND, viết `2.000.000đ` trong tiếng Việt và
+- Ngày và số đi qua `Intl` (`client/src/utils/format.ts`); số tiền luôn là VND, viết `2.000.000đ` trong tiếng Việt và
   `2,000,000 ₫` trong tiếng Anh.
 - Danh mục mặc định và ví đầu tiên của tài khoản mới được đặt tên theo ngôn ngữ của ứng dụng.
 - API trả lời bằng tiếng Anh kèm `code` cố định, và ứng dụng hiển thị bản dịch của mã đó.
@@ -800,7 +810,7 @@ ledgerling/
 │       ├── i18n/       cấu hình i18next
 │       ├── locales/    en.json (bản gốc) và các bản dịch
 │       ├── pages/      mỗi trang một file hoặc một thư mục
-│       ├── styles/     tokens.css: mọi màu, font và khoảng cách
+│       ├── styles/     palette, tokens, parts: mọi màu, font và khoảng cách
 │       ├── utils/      định dạng, ngày giờ Việt Nam, CSV, bộ phân tích nhập nhanh...
 │       ├── assets/     avatar, font và ảnh của trang giới thiệu
 │       └── test/       thiết lập cho test đơn vị
@@ -837,7 +847,7 @@ Câu hỏi và ý tưởng xin gửi vào [Issues](https://github.com/minhtriqn0
 
 - [React](https://react.dev), [Vite](https://vite.dev), [React Router](https://reactrouter.com),
   [TanStack Query](https://tanstack.com/query), [idb](https://github.com/jakearchibald/idb),
-  [Recharts](https://recharts.org), [i18next](https://www.i18next.com), [motion](https://motion.dev),
+  [i18next](https://www.i18next.com), [motion](https://motion.dev),
   [vite-plugin-pwa](https://vite-pwa-org.netlify.app) và [PapaParse](https://www.papaparse.com) ở phía client.
 - [Express](https://expressjs.com), [Mongoose](https://mongoosejs.com), [Socket.IO](https://socket.io),
   [zod](https://zod.dev), [pino](https://getpino.io), [helmet](https://helmet.js.org) và

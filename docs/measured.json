@@ -1,28 +1,28 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "node": "24.22.3",
   "server": {
-    "tests": 794,
-    "lines": 95.21,
-    "branches": 90.89
+    "tests": 1044,
+    "lines": 95.47,
+    "branches": 91.7
   },
   "client": {
-    "tests": 1557,
-    "lines": 81.98,
-    "utils": 94.99,
-    "hooks": 100
+    "tests": 2222,
+    "lines": 89.39,
+    "utils": 94.87,
+    "hooks": 99.33
   },
   "chrome": {
-    "passed": 397,
-    "skipped": 15
+    "passed": 531,
+    "skipped": 33
   },
   "smoke": {
-    "passed": 65,
+    "passed": 71,
     "skipped": 1
   },
   "build": {
-    "firstLoadKb": 274,
-    "precache": 113
+    "firstLoadKb": 183.6,
+    "precache": 207
   },
   "lighthouse": {
     "date": "2026-12-25",

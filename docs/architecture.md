@@ -74,7 +74,7 @@ sequenceDiagram
     autonumber
     participant UI as TransactionFormDialog (React)
     participant D as data/ (kept answers)
-    participant Ax as api/client.js
+    participant Ax as api/client.ts
     participant MW as app.ts middlewares
     participant M as mount.ts
     participant S as transactionService
@@ -108,7 +108,7 @@ sequenceDiagram
 ```
 
 1. The row is in the list before the API has answered, and the form is gone ([below](#why-nothing-has-to-be-waited-for)).
-   The page calls a function of `client/src/api/transactions.js`. Every call goes through `client/src/api/client.js`, a small
+   The page calls a function of `client/src/api/transactions.ts`. Every call goes through `client/src/api/client.ts`, a small
    layer on the browser's own `fetch`, which adds the token from `localStorage`, the id of this device's socket and the
    language the app shows (`X-Language`).
 2. `app.ts` runs the shared middlewares. The rate limit counts the visitor by Cloudflare's `CF-Connecting-IP` header on
@@ -133,34 +133,34 @@ sequenceDiagram
 The API is a small server that sleeps after 15 quiet minutes. The app is built so that a person does not notice.
 
 - **One place keeps every answer** (`client/src/data/`, TanStack Query). A page asks through `useAnswer(question)`, and every
-  question is written once, in `queries.js`. A page that was open before shows its numbers at once. While the live connection is
+  question is written once, in `queries.ts`. A page that was open before shows its numbers at once. While the live connection is
   up the app hears of every change of the person's own data, so an answer is good for ten minutes; without the connection a
   page asks again when it opens and its answer is older than 30 seconds.
-- **What a write changes is written once** (`changes.js`): a transaction changes the wallets, the budgets, the reports and so on.
+- **What a write changes is written once** (`changes.ts`): a transaction changes the wallets, the budgets, the reports and so on.
   The app looks there for its own writes (the header `X-Changed`) and for those of the other devices (`data:changed`). What is on
   the screen is asked for again in the background, the rest when it opens.
-- **A copy on the device** (`storage.js`, IndexedDB) holds the answers. One that is older than 7 days is not shown any more and
+- **A copy on the device** (`storage.ts`, IndexedDB) holds the answers. One that is older than 7 days is not shown any more and
   is deleted when the app opens. The app opens with the last numbers
   while the session is checked in the background, and a small line says "Updating" if that takes long. The copy belongs to one
   account: logging out, an ended session and another account delete it.
 - **Changes show at once.** A new, changed or deleted row is on the screen before the API has answered (`useSave`,
-  `useQuickChange`). Until then nothing in it can be pressed (`utils/locked.js`). Somebody who closes the app meanwhile is
-  asked first, and the request outlives the page (`utils/leaving.js`). Amounts that the server has to work out, like a payment of a debt or money for a savings goal, wait for the
-  answer. A deleted transaction can be brought back for 5 seconds, also from another page (`deletions.js`).
+  `useQuickChange`). Until then nothing in it can be pressed (`utils/locked.ts`). Somebody who closes the app meanwhile is
+  asked first, and the request outlives the page (`utils/leaving.ts`). Amounts that the server has to work out, like a payment of a debt or money for a savings goal, wait for the
+  answer. A deleted transaction can be brought back for 5 seconds, also from another page (`deletions.ts`).
 - **Few questions.** `GET /dashboard` answers everything the Dashboard shows, and `GET /lookups` the lists that the forms and the
   filters need. Pages do not know about them: questions that are asked in the same moment are put together
-  (`api/together.js`). A page opens with two questions at most (`client/e2e/speed.spec.js`), and the Dashboard costs at most 15
+  (`api/together.ts`). A page opens with two questions at most (`client/e2e/speed.spec.js`), and the Dashboard costs at most 15
   MongoDB commands (`server/src/modules/reports/dashboard.test.js`).
 - **Little code at first.** The first download is what every page needs (React, the router, the English texts, the kept
   answers), below the limit of `npm run size`. The frame of the app, every page, the dialogs, the charts, Socket.IO and the code
   that moves things come when they are needed, or a moment before: the menu gets a page ready while the mouse is on its way to
-  the link (`config/pages.js`). The small pieces that many pages share are one file (`client/scripts/sharedParts.js`): a hundred
+  the link (`config/pages.ts`). The small pieces that many pages share are one file (`client/scripts/sharedParts.js`): a hundred
   small files cost more time than they save.
 - **A download that fails takes little with it.** Without the code of a page the menu stays, without that of a dialog the press
   has failed, and without that of a chart only the drawing is missing. The page is loaded again by itself once there is a
-  network (`utils/codeReload.js`).
+  network (`utils/codeReload.ts`).
 - **Little drawing.** The React Compiler lets a component draw again only when something it shows has changed. It cannot see
-  that a text depends on the language, the theme or the day, so these empty its memory (`utils/compilerMemory.js`). ESLint
+  that a text depends on the language, the theme or the day, so these empty its memory (`utils/compilerMemory.ts`). ESLint
   refuses a component that the compiler would leave out. Only the layout that fits the screen is drawn, a list has at most 20
   rows per page, and nothing is blurred on a surface that moves.
 - **Nothing jumps.** A page that waits draws everything it knows already (titles, labels, buttons) and keeps the place of every
@@ -214,7 +214,7 @@ own way:
 - **Wallets** (`walletService.ts`) return three numbers: `balance` is the money really there, `saved` is the part set
   aside for goals, and `available` is the first minus the second. The app records what really happened, so money can
   leave a wallet beyond what is available, even beyond its balance: the numbers then go below zero, and the form warns
-  before saving (`overAvailable` in `client/src/utils/wallets.js`).
+  before saving (`overAvailable` in `client/src/utils/wallets.ts`).
 - **Savings** (`contributionService.ts`): a contribution and its savings line have the same `_id`, so one is always found from
   the other. At most the available money of the wallet can be set aside, and at most what the goal holds in that wallet
   can be taken back. The line cannot be edited on the Transactions page, and deleting it there takes the contribution
@@ -238,7 +238,7 @@ own way:
 - Rules that were due and notifications are made by the server itself, so all devices of the user hear of them.
 - A write that changes two lists announces both: savings and debts also make transactions, so `/goals` announces `goals`
   and `transactions`, and `/debts` announces `debts` and `transactions`. A transfer announces `wallets`.
-- On the client, `SocketContext.jsx` owns the connection while someone is signed in, and `data/useLiveAnswers.js` hands what
+- On the client, `SocketContext.tsx` owns the connection while someone is signed in, and `data/useLiveAnswers.ts` hands what
   it hears to the kept answers. Pages have nothing to do with it. On a new day in Vietnam every
   kept answer counts as out of date.
 - A device remembers the number of the last write it knows of (`seq`). When it connects again it names that number and hears what
@@ -247,7 +247,7 @@ own way:
   seconds to every device that names no number.
 - A tab in the background remembers what changed and asks when somebody looks at it again. When more than five devices are
   connected to one account (a class that tries the demo), the server collects the changes and announces them together.
-- The tabs of one browser share the token (`context/useTokenChanges.js`): a log out closes all of them, a session that expired
+- The tabs of one browser share the token (`context/useTokenChanges.ts`): a log out closes all of them, a session that expired
   says so in all of them, and a new token after a changed password is used by all of them.
 - "Log out of all devices", a new password, a disabled or deleted account call `disconnectUser`, which closes every open
   socket of that user.
@@ -288,14 +288,14 @@ remembers which ones it has had.
 
 ## Internationalization
 
-- `client/src/i18n/index.js` sets up i18next with `react-i18next`. It reads the choice from `localStorage`
+- `client/src/i18n/index.ts` sets up i18next with `react-i18next`. It reads the choice from `localStorage`
   (`ledgerling.language`), never the language of the browser. The signed-in user's preference is applied when the app opens, so the choice
   follows the account across devices.
 - `en.json` is part of the main bundle; the other languages are separate files loaded the first time they are
   chosen, which keeps the first page small.
 - `<html lang>` follows the language, and `:lang(zh-CN)`, `:lang(ja)`, `:lang(ko)` switch to a system font of that script. The
   app's own fonts are part of it (`src/styles/fonts.css`), so no other website is asked for them.
-- Dates, months and numbers go through `Intl` in `client/src/utils/format.js`. Money is always VND, written `2.000.000đ`
+- Dates, months and numbers go through `Intl` in `client/src/utils/format.ts`. Money is always VND, written `2.000.000đ`
   in Vietnamese and `2,000,000 ₫` in English.
 - The API writes `message` in English for people reading logs and Postman, and a stable `code` that the client
   translates (`errors.<code>` in each locale file).
@@ -308,19 +308,19 @@ remembers which ones it has had.
 
 | Folder | Job |
 |--------|-----|
-| `src/api/` | One file per resource on top of `client.js`; nothing else in the app sends a request |
+| `src/api/` | One file per resource on top of `client.ts`; nothing else in the app sends a request |
 | `src/data/` | The kept answers: the questions, what a write changes, changes that show at once, the copy on the device |
 | `src/context/` | Auth (token, user, session expired), theme, socket, toasts, unsaved changes |
 | `src/hooks/` | `useDialogs`, `useSave` (a form that closes at once), `useQuickChange`, `useModal`, `useOnline`, `useHotkeys`, `useTour` ... |
 | `src/pages/` | One page per route, each a file of its own that is downloaded when it opens |
 | `src/components/` | Shared UI written by hand: Form (its fields, and what is wrong with them), Button, Modal, ConfirmDialog, Drawer, Select, DatePicker, Switch, Toast, CommandPalette, Tour ... |
-| `src/config/` | `navItems.js` (menu), `pages.js` (the code and the questions of each page), breadcrumbs, the sections of Settings |
-| `src/styles/tokens.css` | Every color, font, radius, shadow and spacing as CSS variables; components never hardcode them |
+| `src/config/` | `navItems.ts` (menu), `pages.ts` (the code and the questions of each page), breadcrumbs, the sections of Settings |
+| `src/styles/palette.css`, `tokens.css`, `parts.css` | Every color, font, corner, shadow and space as CSS variables, in three layers; `scripts/design-check.js` finds a value that stands anywhere else |
 | `src/utils/` | Formatting, Vietnam dates, CSV, the quick-add parser, loading code when it is needed |
 
 ## Pages
 
-The routes of `client/src/App.jsx`. The pages from the Dashboard to the Admin pages need an account. Without one, `/`
+The routes of `client/src/App.tsx`. The pages from the Dashboard to the Admin pages need an account. Without one, `/`
 leads to `/welcome` and every other page to `/login`.
 
 <!-- facts:pages -->
@@ -348,6 +348,7 @@ leads to `/welcome` and every other page to `/login`.
 | `/admin` | `AdminPage` | Statistics of the whole app, for the admin role only |
 | `/admin/users` | `AdminUsersPage` | The accounts, for the admin role only |
 | `*` | `NotFoundPage` | Any other address |
+| `/showcase` | `ShowcasePage` | Every shared component in every state; not part of the build of the live site |
 
 <!-- /facts -->
 

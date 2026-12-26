@@ -91,7 +91,7 @@ data, click **Get started** and make an account (a name, an email and a password
   counts as income or expense.
 - **Admin and sessions.** Role-based Admin page, disabling an account, and "log out of all devices" through a token
   version stored in every JWT.
-- **Tested end to end.** <!-- facts:unit.tests -->2,351<!-- /facts --> unit and API tests, <!-- facts:chrome.tests -->412<!-- /facts --> Playwright tests on Chrome (desktop and phone), the main flows
+- **Tested end to end.** <!-- facts:unit.tests -->3,266<!-- /facts --> unit and API tests, <!-- facts:chrome.tests -->564<!-- /facts --> Playwright tests on Chrome (desktop and phone), the main flows
   again on Firefox and iPhone Safari, axe accessibility checks in both themes, CI on every pull request and every push
   to `main`, and a live smoke test after every deploy.
 
@@ -209,7 +209,12 @@ data, click **Get started** and make an account (a name, an email and a password
 - Quick add that understands text like `coffee 35k #work` or `salary 15tr yesterday`, and transaction templates.
 - Select several rows to move them to another category or to delete them (the app asks first). After deleting a single
   transaction, **Undo** is there for 5 seconds.
-- Command palette (`Ctrl+K`), keyboard shortcuts (`N` new transaction, `/` search, `?` the list of shortcuts) and breadcrumbs.
+- The transactions are a book: rows under the name of their day, with its sum. Change the note, the amount or the category in the
+  row, choose several with Shift, and see the details beside the list on a wide screen.
+- Command palette (`Ctrl+K`): pages, commands, transactions, categories and people. `coffee 35k` adds an expense and `350000/3`
+  is worked out; every amount field understands `45k+30k` too.
+- The keyboard does everything: `N` new transaction, `J` `K` through the list, `E` change, `G` and a letter for a page, `?` for
+  the whole list. A right click opens the same menu as the three dots.
 
 <details>
 <summary>Screenshot: command palette</summary>
@@ -245,6 +250,9 @@ data, click **Get started** and make an account (a name, an email and a password
 
 ### On a phone
 
+The places a thumb needs are at the bottom. Dialogs follow the finger, a row can be pulled to the side to change or delete it, a
+long press selects, and a chart takes the whole screen when the phone is turned.
+
 <p>
   <img src="docs/screenshots/dashboard-dark-390.jpg" alt="Dashboard on a phone, dark theme" width="180">
   <img src="docs/screenshots/transactions-dark-390.jpg" alt="Transactions on a phone, dark theme" width="180">
@@ -261,7 +269,7 @@ dark theme.
 
 | Part | Technology |
 |------|------------|
-| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules with design tokens, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
+| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) <br> CSS Modules with design tokens, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
 | **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> TypeScript run directly by Node.js, REST API, zod, JWT + bcryptjs, helmet, express-rate-limit, compression, pino, swagger-ui-express |
 | **Database** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Realtime** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) on the same server as the API |
@@ -641,6 +649,7 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 |------|----------|----------------|--------------|
 | `VITE_API_URL` | yes | `http://localhost:4000/api` | The API base URL, ending in `/api` |
 | `VITE_SITE_URL` | no | `https://ledgerling.example.com` | Public address for the canonical link and share cards; default: the address Vercel gives the build |
+| `VITE_SHOWCASE` | no | `true` | Keeps the page `/showcase`, with every shared component in every state, in a build; `npm run dev` always has it |
 
 <!-- /facts -->
 
@@ -690,21 +699,22 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 | client | `npm run og-image` | Makes the picture of a shared link |
 | client | `npm run screenshots` | Takes the pictures of the landing page again |
 | client | `npm run screenshots:docs` | Takes the pictures of `docs/screenshots` again |
+| client | `npm run typecheck` | Looks for wrong types (TypeScript) |
 
 <!-- /facts -->
 
 ## Testing
 
-| Kind | Tools | Result (<!-- facts:measured.date -->25 December 2026<!-- /facts -->) |
+| Kind | Tools | Result (<!-- facts:measured.date -->26 December 2026<!-- /facts -->) |
 |------|-------|--------------------------|
-| API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> tests** in <!-- facts:server.files -->61<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
-| API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->95.2%<!-- /facts --> lines, <!-- facts:server.branches -->90.9%<!-- /facts --> branches** (the run fails below 80%) |
-| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1,557<!-- /facts --> tests** in <!-- facts:client.files -->186<!-- /facts --> files |
-| Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->82%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60% / 80%) |
-| End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->397<!-- /facts --> passed, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
+| API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1,044<!-- /facts --> tests** in <!-- facts:server.files -->62<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
+| API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->95.5%<!-- /facts --> lines, <!-- facts:server.branches -->91.7%<!-- /facts --> branches** (the run fails below 80%) |
+| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2,222<!-- /facts --> tests** in <!-- facts:client.files -->204<!-- /facts --> files |
+| Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->89.4%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->94.9%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.3%<!-- /facts --> (fails below 60% / 80%) |
+| End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->531<!-- /facts --> passed, <!-- facts:chrome.skipped -->33<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->71<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
 | Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page (the signed-in ones in both themes), the user menu, the form of a transaction, the drawer, the tour and the command palette |
 | Live | Playwright against the deployed site | health, Swagger, the app and its headers, the demo, the rate limit and the main flow with one temporary account that is deleted at the end |
-| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,179<!-- /facts --> keys |
+| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,232<!-- /facts --> keys |
 
 The end-to-end tests start their own API with an in-memory database, so they never touch Atlas. How each suite is
 organised and how to run one file: [docs/testing.md](docs/testing.md).
@@ -712,7 +722,7 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 ## Performance
 
 - Every page is a file of its own, and so are the dialogs, the charts, the movements, the real-time connection and every
-  language but English. They come when they are needed or when the browser has nothing else to do: the first page needs about **<!-- facts:build.firstLoad -->274 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
+  language but English. They come when they are needed or when the browser has nothing else to do: the first page needs about **<!-- facts:build.firstLoad -->184 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
 - The answers of the API are kept, in memory and on the device (TanStack Query, IndexedDB; searches and the Admin pages in
   memory only). They are asked for again when something changed them, or after ten minutes (30 seconds without the live
   connection). The Dashboard is one request instead of six, and at most 15 MongoDB commands instead of 50.
@@ -754,7 +764,7 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 - The app speaks <!-- facts:languages -->8<!-- /facts --> languages: <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. English is the default and the source of the others.
 - i18next; a first visit is in English. The choice is kept in `localStorage` and in the user's preferences, and
   `<html lang>` follows it. Chinese, Japanese and Korean switch to a system font of that script.
-- Dates and numbers go through `Intl` (`client/src/utils/format.js`); amounts stay in VND, written `2.000.000đ` in
+- Dates and numbers go through `Intl` (`client/src/utils/format.ts`); amounts stay in VND, written `2.000.000đ` in
   Vietnamese and `2,000,000 ₫` in English.
 - The default categories and the Cash wallet of a new account are named in the language of the app.
 - The API answers in English with a stable `code`, and the app shows its own translation of that code.
@@ -803,7 +813,7 @@ ledgerling/
 │       ├── i18n/       i18next set-up
 │       ├── locales/    en.json (source) and its translations
 │       ├── pages/      one file or folder per page
-│       ├── styles/     tokens.css: every color, font and spacing
+│       ├── styles/     palette, tokens, parts: every color, font and space
 │       ├── utils/      formatting, Vietnam dates, CSV, quick add parser ...
 │       ├── assets/     the avatars, the fonts and the pictures of the landing page
 │       └── test/       set-up of the unit tests
@@ -840,7 +850,7 @@ Questions and ideas are welcome in [Issues](https://github.com/minhtriqn05/ledge
 
 - [React](https://react.dev), [Vite](https://vite.dev), [React Router](https://reactrouter.com),
   [TanStack Query](https://tanstack.com/query), [idb](https://github.com/jakearchibald/idb),
-  [Recharts](https://recharts.org), [i18next](https://www.i18next.com), [motion](https://motion.dev),
+  [i18next](https://www.i18next.com), [motion](https://motion.dev),
   [vite-plugin-pwa](https://vite-pwa-org.netlify.app) and [PapaParse](https://www.papaparse.com) on the client.
 - [Express](https://expressjs.com), [Mongoose](https://mongoosejs.com), [Socket.IO](https://socket.io),
   [zod](https://zod.dev), [pino](https://getpino.io), [helmet](https://helmet.js.org) and
