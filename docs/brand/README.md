@@ -43,12 +43,12 @@ An old Vietnamese coin, round outside and square inside, made of four glass L.
   (0.75° each), so it changes the screen 30 times a second whatever the refresh rate. The band of light is part of the
   SVG, which the browser moves on the main thread: it moves at the pace of a 60 Hz screen and it is the largest part of
   what an idle page still costs (Chromium with the GPU, 1440 px: about 10% of one processor core). Out of the window
-  the coin waits (`hooks/usePauseOffscreen.js`). Measurements: `docs/review/performance.md`.
+  the coin waits (`hooks/usePauseOffscreen.ts`). Measurements: `docs/review/performance.md`.
 
 ## Where it is used
 
 - `client/public/favicon.svg`: the coin, standing still, source of every PWA icon (`npm run generate-pwa-assets` in `/client`).
-- `client/src/components/Logo/Logo.jsx`: the coin + wordmark, in the sidebar, the landing page, the static pages and on
+- `client/src/components/Logo/Logo.tsx`: the coin + wordmark, in the sidebar, the landing page, the static pages and on
   Login / Register; large in the hero of the Dashboard.
 
 ## The earlier concepts

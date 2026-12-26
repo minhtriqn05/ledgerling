@@ -598,6 +598,7 @@ Auth: yes.
 | `page` | `2` | whole number ≥ 1, default `1` |
 | `limit` | `20` | whole number 1–100, default `20` |
 | `totals` | `true` | adds `meta.totals`, the numbers of the whole month whatever the other filters are; not with `from` / `to` (400) |
+| `days` | `true` | adds `meta.days`: for each day of this page, what came in minus what went out |
 
 - `month` cannot be sent together with `from` / `to` (400). `from` alone has no end, `to` alone has no start.
 - All the filters are combined (AND).
@@ -616,6 +617,8 @@ Auth: yes.
 ```
 With `totals=true`, `meta` also has `"totals": { "month": "2026-10", "totalIncome": 21500000, "totalExpense": 13600000,
 "actualExpense": 11600000, "savingExpense": 2000000, "balance": 7900000 }`: the same numbers as endpoint 15.
+With `days=true` it has `"days": [ { "day": "2026-10-25", "net": -45000 } ]`, newest first. A sum covers the whole day under the
+same filters, also when the day goes on on the next page.
 
 **Errors** (400)
 - `"Use either month or from/to, not both"`, `"Month must be in YYYY-MM format"`, `"Totals are for a month, not for from/to"`
@@ -798,7 +801,7 @@ Auth: yes. Used for the tag suggestions in the transaction form.
 ## Stats
 
 ### 15. GET /api/stats/summary
-Auth: yes. Data for the dashboard cards and charts (Recharts), computed with MongoDB aggregation.
+Auth: yes. Data for the dashboard cards and charts, computed with MongoDB aggregation.
 
 **Query** (all optional)
 
@@ -1462,11 +1465,12 @@ Auth: yes. Query: `month=YYYY-MM` (default: the current month in Vietnam time), 
       "_id": "6720c1b2c3d4e5f601234569", "amount": 1000000, "note": "Electricity", "date": "2025-10-10T02:00:00.000Z",
       "category": { "_id": "6720b1b2c3d4e5f601234568", "name": "Bills", "color": "#F19A52", "icon": "🧾" }
     },
+    "previousDailyExpense": [ 0, 35000 ],
     "topTags": [ { "tag": "work", "total": 200000, "count": 2 } ]
   }
 }
 ```
-(`dailyExpense` is shortened here: it has one entry for every day of the month.)
+(`dailyExpense` and `previousDailyExpense` are shortened here: they have one entry for every day of their month.)
 
 | Field | How it is calculated |
 |-------|----------------------|
@@ -1477,6 +1481,7 @@ Auth: yes. Query: `month=YYYY-MM` (default: the current month in Vietnam time), 
 | `averagePerDay` | Expense / days that have started, rounded to a whole number; 0 when more savings were taken back than was spent. A past month: all its days. The current month: up to and including today. A future month: 0 |
 | `noSpendDays` | Finished days without any expense (a day that only took savings back is one). Today is not counted (it may still get one). A future month: 0 |
 | `largestExpense` | The biggest single expense (the latest when two are equal), or `null` |
+| `previousDailyExpense` | The expense of every day of the month before, in order: the line a chart compares with |
 | `topTags` | Up to 5 tags with the most expense, `total` = sum of the transactions that carry the tag. A transaction with 2 tags counts in both |
 
 A month without transactions is **not** an error: totals are 0, `changes` are `null`, `topCategories` and `topTags` are
@@ -1495,15 +1500,16 @@ Auth: yes. Query: `year=YYYY` (1970-2100, default: the current year in Vietnam t
     "year": 2025,
     "currency": "VND",
     "months": [
-      { "month": "2025-01", "income": 0, "expense": 0, "balance": 0 },
-      { "month": "2025-10", "income": 21500000, "expense": 1250000, "balance": 20250000 }
+      { "month": "2025-01", "income": 0, "expense": 0, "balance": 0, "previousExpense": 0 },
+      { "month": "2025-10", "income": 21500000, "expense": 1250000, "balance": 20250000, "previousExpense": 980000 }
     ],
     "totals": { "income": 39500000, "expense": 2430000, "balance": 37070000 },
     "topExpenseMonth": { "month": "2025-10", "expense": 1250000 }
   }
 }
 ```
-(`months` is shortened here: it always has 12 entries, January first, and a month without transactions has 0.)
+(`months` is shortened here: it always has 12 entries, January first, and a month without transactions has 0.
+`previousExpense` is the expense of the same month a year before.)
 `topExpenseMonth` is the month with the most expense (the earlier month when two are equal), or `null` when the whole
 year has no expenses.
 

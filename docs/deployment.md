@@ -112,7 +112,7 @@ npm run migrate -- --apply                 # does it
 ## 6. Changing an address
 
 The public addresses of the app, the API and the repository belong to two files that have to agree:
-`client/src/config/links.js` and `server/src/core/links.ts` (Vercel and Render each get only their own folder). After a
+`client/src/config/links.ts` and `server/src/core/links.ts` (Vercel and Render each get only their own folder). After a
 change there:
 
 1. `npm run docs:sync` writes the new addresses into the documents and the three `package.json` files.
