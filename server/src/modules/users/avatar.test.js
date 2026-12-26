@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import User from "./User.ts";
 import { AVATAR_GROUPS, PRESET_AVATAR_IDS } from "./avatars.ts";
-import { AVATAR_GROUPS as CLIENT_GROUPS } from "../../../../client/src/utils/avatarCatalog.js";
+import { AVATAR_GROUPS as CLIENT_GROUPS } from "../../../../client/src/utils/avatarCatalog.ts";
 import { api, auth, registerUser } from "../../../tests/helpers.js";
 
 // Avatars: 32 ready-made ones (the id is stored) or an uploaded photo (a small data URL is stored).

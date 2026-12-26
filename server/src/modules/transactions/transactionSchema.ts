@@ -132,6 +132,11 @@ export const whichTransactions = z
       .optional()
       .transform((value) => value === "true")
       .meta({ example: "true", description: '"true" adds meta.totals, the numbers of the whole month (GET /stats/summary) whatever the other filters are. Not with from or to.' }),
+    days: z
+      .string()
+      .optional()
+      .transform((value) => value === "true")
+      .meta({ example: "true", description: '"true" adds meta.days, what came in minus what went out on each day of the page.' }),
     ...paging(20, 100),
   })
   .superRefine(onePeriod)
@@ -152,7 +157,19 @@ export const MonthTotals = z
   })
   .meta({ id: "MonthTotals", description: "The numbers of a whole month in VND, the same as in GET /stats/summary" });
 
-export const listMeta = paged.extend({ totals: MonthTotals.optional().meta({ description: "Only with totals=true" }) });
+const DayNet = z.strictObject({
+  day: z.string().meta({ example: "2026-10-27" }),
+  net: z.number().int().meta({
+    description:
+      "Income - expenses + debts borrowed or collected - debts lent or repaid, VND only, of everything the filters find on that day, also what is on another page",
+    example: -185000,
+  }),
+});
+
+export const listMeta = paged.extend({
+  totals: MonthTotals.optional().meta({ description: "Only with totals=true" }),
+  days: z.array(DayNet).optional().meta({ description: "Only with days=true: the days of this page, newest first" }),
+});
 
 // ----- The CSV import -----
 

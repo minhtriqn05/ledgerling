@@ -57,6 +57,9 @@ function withShares(spending: Spending[]) {
   }));
 }
 
+// What went out on a day: savings taken back lower the expense of the month, but they do not undo the spending of their day
+const wentOut = ({ total, saving }: { total: number; saving: number }) => total - Math.min(saving, 0);
+
 // How many of the first `completedDays` days had no expense. Today may still get one, so only finished days count. A day
 // whose only line took savings back (a total below 0) is one too.
 const countNoSpendDays = (days: { total: number; saving: number }[], completedDays: number) =>
@@ -103,14 +106,20 @@ export async function loadMonth(userId: string, { month, currency, today }: { mo
 
 export async function getMonthlyReport(userId: string, { month = currentMonth(), currency = VND }: WhichMonth) {
   const books = await openBooksOfToday(userId);
-  const [{ report }, tags] = await together(() => loadMonth(userId, { month, currency }, books), () => books.tags(month, currency));
-  return { ...report, topTags: tags.slice(0, TOP_LIMIT) };
+  const [{ report }, tags, before] = await together(
+    () => loadMonth(userId, { month, currency }, books),
+    () => books.tags(month, currency),
+    () => books.days(shiftMonth(month, -1), currency)
+  );
+  return { ...report, previousDailyExpense: before.map(wentOut), topTags: tags.slice(0, TOP_LIMIT) };
 }
 
-// Income and expense of the 12 months of a year, the totals of the year and the month with the most spending
+// Income and expense of the 12 months of a year (each with the expense of that month a year earlier), the totals of the year
+// and the month with the most spending
 export async function getYearlyReport(userId: string, { year = Number(currentYear()), currency = VND }: WhichYear) {
   const books = await openBooksOfToday(userId);
-  const months = (await books.totals(`${year}-12`, currency, 12)).map((one) => ({ month: one.month, ...withBalance(one) }));
+  const both = await books.totals(`${year}-12`, currency, 24);
+  const months = both.slice(12).map((one, index) => ({ month: one.month, ...withBalance(one), previousExpense: both[index]!.expense }));
   const sum = (field: "income" | "expense") => months.reduce((total, one) => total + one[field], 0);
   // The first month wins a tie
   const biggest = months.reduce((best, one) => (one.expense > best.expense ? one : best));

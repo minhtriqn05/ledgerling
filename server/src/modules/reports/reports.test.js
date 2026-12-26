@@ -89,6 +89,13 @@ describe("GET /api/reports/monthly", () => {
     });
   });
 
+  it("sends what went out on every day of the month before", async () => {
+    const { previousDailyExpense } = (await getMonthly("?month=2025-10")).body.data;
+
+    expect(previousDailyExpense).toHaveLength(30);
+    expect(previousDailyExpense.flatMap((total, index) => (total ? [[index + 1, total]] : []))).toEqual([[5, 800000], [10, 200000], [20, 100000]]);
+  });
+
   it("counts the 23:30 expense on the last day of the month in that month and day", async () => {
     const res = await getMonthly("?month=2025-10");
     const lastDay = res.body.data.dailyExpense.at(-1);
@@ -333,11 +340,11 @@ describe("GET /api/reports/yearly", () => {
     expect(res.body.data.months.map((m) => m.month)).toEqual(
       Array.from({ length: 12 }, (_, i) => `2025-${String(i + 1).padStart(2, "0")}`)
     );
-    expect(res.body.data.months[8]).toEqual({ month: "2025-09", income: 18000000, expense: 1100000, balance: 16900000 });
-    expect(res.body.data.months[9]).toEqual({ month: "2025-10", income: 21500000, expense: 1250000, balance: 20250000 });
+    expect(res.body.data.months[8]).toEqual({ month: "2025-09", income: 18000000, expense: 1100000, balance: 16900000, previousExpense: 0 });
+    expect(res.body.data.months[9]).toEqual({ month: "2025-10", income: 21500000, expense: 1250000, balance: 20250000, previousExpense: 0 });
     // 31 Dec 23:30 stays in December; 1 Jan 00:30 is in 2026
-    expect(res.body.data.months[11]).toEqual({ month: "2025-12", income: 0, expense: 10000, balance: -10000 });
-    expect(res.body.data.months[0]).toEqual({ month: "2025-01", income: 0, expense: 0, balance: 0 });
+    expect(res.body.data.months[11]).toEqual({ month: "2025-12", income: 0, expense: 10000, balance: -10000, previousExpense: 0 });
+    expect(res.body.data.months[0]).toEqual({ month: "2025-01", income: 0, expense: 0, balance: 0, previousExpense: 0 });
     expect(res.body.data.totals).toEqual({ income: 39500000, expense: 2430000, balance: 37070000 });
     expect(res.body.data.topExpenseMonth).toEqual({ month: "2025-10", expense: 1250000 });
   });
@@ -345,7 +352,10 @@ describe("GET /api/reports/yearly", () => {
   it("puts 00:30 on 1 January in the new year", async () => {
     const { data } = (await getYearly("?year=2026")).body;
 
-    expect(data.months[0]).toEqual({ month: "2026-01", income: 0, expense: 7000, balance: -7000 });
+    expect(data.months[0]).toEqual({ month: "2026-01", income: 0, expense: 7000, balance: -7000, previousExpense: 0 });
+    // What the same months cost a year earlier
+    expect(data.months[8].previousExpense).toBe(1100000);
+    expect(data.months[11].previousExpense).toBe(10000);
     expect(data.topExpenseMonth).toEqual({ month: "2026-01", expense: 7000 });
   });
 

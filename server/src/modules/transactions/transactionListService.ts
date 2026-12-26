@@ -4,10 +4,12 @@ import { writeCsv } from "../../core/csv.ts";
 import { together } from "../../core/db/change.ts";
 import { findPage } from "../../core/db/paging.ts";
 import { escapeRegex } from "../../core/regex.ts";
-import { currentMonth, dayStart, formatVietnamDateTime, monthRange, nextDayStart } from "../../core/time/month.ts";
+import { VND } from "../../core/money/currency.ts";
+import { currentMonth, dayStart, formatVietnamDateTime, monthRange, nextDayStart, vietnamDay } from "../../core/time/month.ts";
 import Category from "../categories/Category.ts";
 import { findOwnedCategory } from "../categories/categoryService.ts";
 import type { Books } from "../ledger/books.ts";
+import { linesOfTransaction, movementOf } from "../ledger/lines.ts";
 import { processDueRules } from "../recurring/dueRules.ts";
 import { getMonthTotals } from "../reports/statsService.ts";
 import { findOwnedWallet } from "../wallets/walletService.ts";
@@ -50,16 +52,38 @@ async function filterFor(userId: string, { type, categoryId, walletId, q, tag, .
   };
 }
 
+type Filter = Awaited<ReturnType<typeof filterFor>>;
+
+// What came in minus what went out on each day of a page, in VND, newest day first. A day can go on over the next page, so
+// it is added up from everything the filters find on it and not from the rows of the page.
+async function netPerDay(filter: Filter, items: { date: Date }[]) {
+  const days = [...new Set(items.map(({ date }) => vietnamDay(date)))].sort().reverse();
+  if (days.length === 0) return [];
+  // The page has these days, so they are within the period of the filters
+  const date = { $gte: dayStart(days.at(-1)!), $lt: nextDayStart(days[0]!) };
+  const found = await Transaction.find({ ...filter, date }).select("type debtKind goalId categoryId amount currency date").lean();
+
+  const net = new Map(days.map((day) => [day, 0]));
+  for (const line of found.flatMap(linesOfTransaction)) {
+    if (line.currency === VND && net.has(line.day)) net.set(line.day, net.get(line.day)! + movementOf(line));
+  }
+  return [...net].map(([day, amount]) => ({ day, net: amount }));
+}
+
 // The recurring transactions that are due are created first, so they are in the list. meta.totals: the income and the
-// expense of the whole month, whatever the other filters are, only when the query asks for them.
-export async function listTransactions(userId: string, { totals, page, limit, after, sort, ...filters }: z.output<typeof whichTransactions>) {
+// expense of the whole month, whatever the other filters are, only when the query asks for them;
+// meta.days: the same for the sum of each day.
+export async function listTransactions(userId: string, { totals, days, page, limit, after, sort, ...filters }: z.output<typeof whichTransactions>) {
   await processDueRules(userId);
   const filter = await filterFor(userId, filters);
   const [{ items, meta }, monthTotals] = await together(
     () => findPage(Transaction.find(filter).sort(SORTS[sort]).populate(RELATIONS), { page, limit, after }),
     () => (totals ? getMonthTotals(userId, { month: filters.month }) : undefined)
   );
-  return { items: await withDefaultWallet(userId, items), meta: { ...meta, ...(monthTotals && { totals: monthTotals }) } };
+  return {
+    items: await withDefaultWallet(userId, items),
+    meta: { ...meta, ...(monthTotals && { totals: monthTotals }), ...(days && { days: await netPerDay(filter, items) }) },
+  };
 }
 
 // The dashboard shows this many of the newest transactions of its month
