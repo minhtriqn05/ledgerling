@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseOption } from './helpers/controls.js';
 
 // Categories: create one, rename it, see that a category with transactions cannot be deleted, then delete one.
 const API_URL = 'http://localhost:4100/api';
@@ -57,4 +58,36 @@ test('create, rename and delete a category; one with transactions cannot be dele
   await confirmDelete(page, 'Pet care').click();
   await expect(page.getByText('Category deleted')).toBeVisible();
   await expect(card(page, 'Pet care')).toHaveCount(0);
+});
+
+test('the debt group: a default one can be renamed but not deleted, and a new one says how it works', async ({ page }, testInfo) => {
+  await register(page, testInfo);
+  await page.goto('/categories');
+  await page.getByRole('button', { name: /^Debt/ }).first().click();
+  for (const name of ['Lend', 'Borrow', 'Collect debt', 'Repay debt']) await expect(card(page, name)).toBeVisible();
+
+  // 1. The debts need these four: no delete button, but the name can change
+  await expect(page.getByRole('button', { name: 'Edit Lend' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Delete Lend' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Edit Lend' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Money I lent');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Category updated')).toBeVisible();
+  await expect(card(page, 'Money I lent')).toBeVisible();
+
+  // 2. A new debt category is refused until it says which of the four it works as
+  await page.getByRole('button', { name: 'New category' }).first().click();
+  await page.getByLabel('Name', { exact: true }).fill('Repay the bank');
+  await page.getByRole('button', { name: 'Create category' }).click();
+  await expect(page.getByText('Please choose how this debt category works.')).toBeVisible();
+  await chooseOption(page.getByLabel('Works as'), 'Repay debt');
+  await page.getByRole('button', { name: 'Create category' }).click();
+  await expect(page.getByText('Category added')).toBeVisible();
+  await expect(card(page, 'Repay the bank')).toBeVisible();
+
+  // 3. The user's own one can be deleted
+  await page.getByRole('button', { name: 'Delete Repay the bank' }).click();
+  await confirmDelete(page, 'Repay the bank').click();
+  await expect(page.getByText('Category deleted')).toBeVisible();
+  await expect(card(page, 'Repay the bank')).toHaveCount(0);
 });

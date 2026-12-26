@@ -6,7 +6,7 @@ import { isPhone } from './helpers/device.js';
 // ones to click on either screen.
 const API_URL = 'http://localhost:4100/api';
 const PASSWORD = 'secret123';
-const PAGES = ['/', '/transactions', '/categories', '/budgets', '/recurring', '/goals', '/reports', '/notifications', '/settings'];
+const PAGES = ['/', '/transactions', '/categories', '/budgets', '/recurring', '/savings', '/debts', '/reports', '/notifications', '/settings'];
 
 async function register(page, testInfo, label) {
   const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;

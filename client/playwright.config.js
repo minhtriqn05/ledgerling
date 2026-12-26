@@ -1,3 +1,4 @@
+import { availableParallelism, totalmem } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 
 // End-to-end tests (npm run test:e2e). Playwright starts both servers itself:
@@ -11,6 +12,11 @@ const APP_URL = 'http://localhost:5174';
 // tour already, so a test can click on the page right after signing in. e2e/ux-polish.spec.js empties this for the tour itself.
 const TOUR_SEEN = [{ name: 'ledgerling.tourSeen', value: '1' }];
 
+// Browsers at the same time: one for every two processors, like Playwright's own rule, but also at most one for every
+// 2 GB of memory. A laptop with 12 processors and 8 GB would open 6, run out of memory, and tests that need 10 seconds
+// would run out of their 30.
+const WORKERS = Math.max(1, Math.min(Math.floor(availableParallelism() / 2), Math.floor(totalmem() / 2 ** 31)));
+
 export default defineConfig({
   testDir: './e2e',
   outputDir: './test-results',
@@ -18,6 +24,7 @@ export default defineConfig({
   expect: { timeout: 10000 },
   // On the CI a forgotten test.only fails the run instead of quietly skipping every other test
   forbidOnly: Boolean(process.env.CI),
+  workers: WORKERS,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
     baseURL: APP_URL,

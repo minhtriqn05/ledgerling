@@ -87,7 +87,7 @@ test('Try the demo says the server is starting, then opens the Dashboard with da
   // The Food budget is over its limit, the Entertainment one is close
   await expect(page.getByText('Budget alerts')).toBeVisible();
   await expect(page.getByText(/Over by/)).toBeVisible();
-  await expect(page.getByText('Savings goals').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Savings', exact: true })).toBeVisible();
   await openMenuIfNeeded(page);
   await expect(page.getByTestId('account-name')).toHaveText('Demo User');
 });
@@ -118,9 +118,9 @@ test('Try the demo explains it when the demo account is not on the server (503),
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 });
 
-test('the footer names the course class', async ({ page }) => {
+test('the footer says whose project this is', async ({ page }) => {
   await page.goto('/welcome');
-  await expect(page.getByRole('contentinfo')).toContainText('UIT · CSBU109.R11.KHBC');
+  await expect(page.getByRole('contentinfo')).toContainText('An individual final project by Nguyễn Minh Trí');
 });
 
 test('the demo account has 4 months of transactions up to today and four recurring rules', async ({ page }) => {
@@ -131,7 +131,7 @@ test('the demo account has 4 months of transactions up to today and four recurri
   const all = await (await page.request.get(`${API_URL}/transactions?from=2000-01-01&limit=100`, { headers })).json();
   expect(all.meta.total).toBeGreaterThanOrEqual(78);
   const rules = await (await page.request.get(`${API_URL}/recurring`, { headers })).json();
-  expect(rules.data.map((rule) => rule.category.name).sort()).toEqual(['Entertainment', 'Rent', 'Salary', 'Tutoring']);
+  expect(rules.data.map((rule) => rule.category.name).sort()).toEqual(['Dạy thêm', 'Hưởng thụ', 'Lương', 'Nhà cửa']);
 });
 
 test('a signed-in user who opens /welcome stays there and sees Open app instead of Log in and Get started', async ({ page }) => {

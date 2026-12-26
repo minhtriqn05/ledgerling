@@ -134,7 +134,7 @@ test('Quick add: the default categories show their icons, and a field edited by 
   const dialog = page.getByRole('dialog', { name: 'Quick add' });
 
   await expect(dialog.getByRole('button', { name: 'Food' }).getByTestId('category-mark').locator('svg')).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Transport' }).getByTestId('category-mark').locator('svg')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Health' }).getByTestId('category-mark').locator('svg')).toBeVisible();
 
   await dialog.getByLabel('Quick text').fill('coffee 35k');
   await dialog.getByLabel('Amount').fill('50000');
@@ -160,7 +160,7 @@ test('a template chip saves a transaction in one click; "Save as template" makes
   await page.getByRole('button', { name: 'Add transaction' }).first().click();
   const form = page.getByRole('dialog', { name: 'Add transaction' });
   await form.getByLabel('Amount').fill('60000');
-  await form.getByRole('button', { name: 'Transport' }).click();
+  await form.getByRole('button', { name: 'Health' }).click();
   await form.getByLabel('Note').fill('Grab to work');
   await form.getByLabel('Save as template').check();
   await form.getByLabel('Template name').fill('Commute');
@@ -209,7 +209,7 @@ test('tick rows, change their category, then delete the ticked ones after confir
     { category: 'Food', amount: 10000, note: 'Lunch' },
     { category: 'Food', amount: 20000, note: 'Dinner' },
     { category: 'Food', amount: 30000, note: 'Snack' },
-    { category: 'Bills', amount: 40000, note: 'Water' },
+    { category: 'Home', amount: 40000, note: 'Water' },
   ]);
   await page.goto('/transactions');
   await expect(page.getByText('4 transactions', { exact: true })).toBeVisible();
@@ -223,14 +223,14 @@ test('tick rows, change their category, then delete the ticked ones after confir
   const bar = page.getByRole('region', { name: 'Bulk actions' });
   await expect(bar.getByText('2 selected')).toBeVisible();
 
-  // 3. Change category: the two rows move to Transport, the others stay
+  // 3. Change category: the two rows move to Health, the others stay
   await bar.getByRole('button', { name: 'Change category' }).click();
   const categoryDialog = page.getByRole('dialog', { name: 'Change category' });
-  await categoryDialog.getByRole('button', { name: 'Transport' }).click();
+  await categoryDialog.getByRole('button', { name: 'Health' }).click();
   await categoryDialog.getByRole('button', { name: 'Change category' }).click();
-  await expect(page.getByText('Moved 2 transactions to Transport')).toBeVisible();
+  await expect(page.getByText('Moved 2 transactions to Health')).toBeVisible();
   await expect(categoryDialog).toBeHidden();
-  await page.goto(`/transactions?category=${await categoryIdOf(page, 'Transport')}`);
+  await page.goto(`/transactions?category=${await categoryIdOf(page, 'Health')}`);
   await expect(page.getByText('2 transactions', { exact: true })).toBeVisible();
   await expect(visibleNotes(page, 'Lunch')).toBeVisible();
   await expect(visibleNotes(page, 'Dinner')).toBeVisible();

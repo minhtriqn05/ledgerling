@@ -193,3 +193,30 @@ test('the default wallet is locked; a wallet with a history can be archived, not
   await expect(page.getByText('Wallet deleted')).toBeVisible();
   await expect(cardOf(page, 'Empty')).toHaveCount(0);
 });
+
+test('an expense above what is available warns first, and can still be saved', async ({ page }, testInfo) => {
+  test.setTimeout(90000);
+  await register(page, testInfo, 'over');
+  // 1,000,000 ₫ in Cash, 700,000 ₫ of it set aside
+  const [cash] = await apiCall(page, 'GET', '/wallets');
+  await apiCall(page, 'PATCH', `/wallets/${cash._id}`, { initialBalance: 1000000 });
+  const goal = await apiCall(page, 'POST', '/goals', { name: 'Bike', targetAmount: 5000000, color: '#4A9FE3' });
+  await apiCall(page, 'POST', `/goals/${goal._id}/contributions`, { amount: 700000, walletId: cash._id });
+
+  await page.goto('/transactions');
+  await page.getByRole('button', { name: 'Add transaction' }).first().click();
+  const form = page.getByRole('dialog', { name: 'Add transaction' });
+  await expect(form.getByRole('combobox', { name: 'Wallet' })).toHaveText('Cash');
+  const warning = form.getByText(/more than what is available/);
+  await form.getByLabel('Amount').fill('300000');
+  await expect(warning).toHaveCount(0);
+  await form.getByLabel('Amount').fill('400000');
+  await expect(warning).toHaveText(/^This is 100,000\s₫ more than what is available in Cash \(300,000\s₫\)/);
+
+  await form.getByRole('button', { name: 'Food' }).click();
+  await form.getByRole('button', { name: 'Save transaction' }).click();
+  await expect(form).toBeHidden();
+  await page.goto('/wallets');
+  await expect(balanceOf(page, 'Cash')).toHaveText(/^600,000\s₫$/);
+  await expect(cardOf(page, 'Cash').getByTestId('wallet-available')).toHaveText(/^-100,000\s₫$/);
+});

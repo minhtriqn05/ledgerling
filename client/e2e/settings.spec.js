@@ -284,7 +284,7 @@ test('download my data: a JSON file with the profile and the data, never the pas
   expect(data.profile.email).toBe(email);
   expect(data.categories.length).toBeGreaterThan(0);
   expect(Object.keys(data)).toEqual(
-    expect.arrayContaining(['profile', 'categories', 'transactions', 'budgets', 'recurringRules', 'goals', 'templates'])
+    expect.arrayContaining(['profile', 'categories', 'transactions', 'budgets', 'recurringRules', 'goals', 'debts', 'templates'])
   );
   expect(text).not.toContain('passwordHash');
   await expect(page.getByText('Your data was downloaded.')).toBeVisible();

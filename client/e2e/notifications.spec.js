@@ -175,7 +175,9 @@ test('the Notifications page: pages of 10, unread filter, open, delete, mark all
   test.setTimeout(120000);
   await register(page, testInfo, 'page');
 
-  // 12 goals that are reached right away make 12 notifications
+  // 12 savings goals that are reached right away make 12 notifications. The money for them comes from the Cash wallet.
+  const [cash] = await apiCall(page, 'GET', '/wallets');
+  await apiCall(page, 'PATCH', `/wallets/${cash._id}`, { initialBalance: 12000 });
   for (let n = 1; n <= 12; n += 1) {
     const goal = await apiCall(page, 'POST', '/goals', { name: `Goal ${n}`, targetAmount: 1000, color: '#4A9FE3' });
     await apiCall(page, 'POST', `/goals/${goal._id}/contributions`, { amount: 1000 });
@@ -185,25 +187,25 @@ test('the Notifications page: pages of 10, unread filter, open, delete, mark all
   await page.goto('/notifications');
   await expect(page.getByText('12 notifications')).toBeVisible();
   await expect(page.getByText('Page 1 of 2')).toBeVisible();
-  await expect(page.getByText(/^Goal reached: Goal \d+$/)).toHaveCount(10);
-  await expect(page.getByText('Goal reached: Goal 12')).toBeVisible();
+  await expect(page.getByText(/^Savings goal reached: Goal \d+$/)).toHaveCount(10);
+  await expect(page.getByText('Savings goal reached: Goal 12')).toBeVisible();
   await expect(page.getByText('12 unread')).toBeVisible();
   await expect(bell(page, 12)).toBeVisible();
 
   // 2. The second page has the 2 oldest
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Page 2 of 2')).toBeVisible();
-  await expect(page.getByText(/^Goal reached: Goal \d+$/)).toHaveCount(2);
-  await expect(page.getByText('Goal reached: Goal 1', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Savings goal reached: Goal \d+$/)).toHaveCount(2);
+  await expect(page.getByText('Savings goal reached: Goal 1', { exact: true })).toBeVisible();
 
   // 3. Open one: it goes to its link and counts down
-  await page.getByRole('button', { name: /Goal reached: Goal 1 / }).click();
-  await expect(page).toHaveURL(/\/goals$/);
+  await page.getByRole('button', { name: /Savings goal reached: Goal 1 / }).click();
+  await expect(page).toHaveURL(/\/savings$/);
   await expect(bell(page, 11)).toBeVisible();
 
   // 4. Delete one (an unread one) with the trash button
   await page.goto('/notifications');
-  await page.getByRole('button', { name: 'Delete notification: Goal reached: Goal 12' }).click();
+  await page.getByRole('button', { name: 'Delete notification: Savings goal reached: Goal 12' }).click();
   await expect(page.getByText('Notification deleted')).toBeVisible();
   await expect(page.getByText('11 notifications')).toBeVisible();
   await expect(bell(page, 10)).toBeVisible();

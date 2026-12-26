@@ -185,7 +185,8 @@ test.describe('the way back', () => {
     const token = await page.evaluate(() => localStorage.getItem('token'));
     const headers = { Authorization: `Bearer ${token}` };
     const categories = (await (await page.request.get(`${API_URL}/categories`, { headers })).json()).data;
-    await page.request.post(`${API_URL}/transactions`, { headers, data: { categoryId: categories[0]._id, amount: 45000, note: 'Pho' } });
+    const food = categories.find((category) => category.name === 'Food');
+    await page.request.post(`${API_URL}/transactions`, { headers, data: { categoryId: food._id, amount: 45000, note: 'Pho' } });
 
     await page.goto('/transactions');
     await page.getByText('Pho').filter({ visible: true }).click();
@@ -662,7 +663,7 @@ test.describe('the small helpers', () => {
     await page.goto('/budgets');
     await expect(page.getByRole('heading', { name: 'Budgets', level: 1 })).toBeVisible();
     await openMenuIfNeeded(page);
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Goals' }).click();
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Savings' }).click();
 
     // The request is on its way and held back: the bar stays until it is let through
     await requestStarted;

@@ -63,7 +63,7 @@ const OCTOBER = [
   { category: 'Food', amount: 800000, date: '2025-09-10T12:00:00+07:00', note: 'September food' },
   { category: 'Salary', amount: 12000000, date: '2025-10-01T08:00:00+07:00', note: 'October salary' },
   { category: 'Food', amount: 1000000, date: '2025-10-10T19:00:00+07:00', note: 'Big dinner' },
-  { category: 'Transport', amount: 50000, date: '2025-10-31T23:30:00+07:00', note: 'Taxi late' },
+  { category: 'Entertainment', amount: 50000, date: '2025-10-31T23:30:00+07:00', note: 'Taxi late' },
 ];
 
 test('open Reports, switch the three tabs, click a day in the calendar and land on that day in Transactions', { tag: '@smoke' }, async ({ page }, testInfo) => {
@@ -76,7 +76,7 @@ test('open Reports, switch the three tabs, click a day in the calendar and land 
   await page.getByRole('link', { name: 'Reports' }).click();
   await expect(page.getByRole('heading', { name: 'Reports', level: 1 })).toBeVisible();
   await page.goto('/reports?month=2025-02');
-  await expect(page.getByRole('heading', { name: 'No transactions in February 2025' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No income or expenses in February 2025' })).toBeVisible();
 
   // 2. Monthly: the numbers match the hand-made ones, with the change from September
   await page.goto('/reports?month=2025-10');
@@ -116,7 +116,7 @@ test('open Reports, switch the three tabs, click a day in the calendar and land 
   await expect(page.getByText('Highest-spending month:').locator('..')).toContainText('October');
   // The year picker moves to an empty year
   await page.getByRole('button', { name: 'Previous year' }).click();
-  await expect(page.getByRole('heading', { name: 'No transactions in 2024' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No income or expenses in 2024' })).toBeVisible();
   await page.getByRole('button', { name: 'Next year' }).click();
   await expect(yearTotals).toBeVisible();
 
