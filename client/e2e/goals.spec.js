@@ -23,6 +23,8 @@ async function addGoal(page, { name, target, deadline }) {
   if (deadline) await pickDate(dialog, 'Deadline (optional)', deadline);
   await dialog.getByRole('button', { name: 'Save goal' }).click();
   await expect(dialog).toBeHidden();
+  // The card is there before the API has answered, and nothing in it can be pressed until then
+  await expect(page.locator('main [data-saving]')).toHaveCount(0);
 }
 
 // The card of one goal (each card is a list item)

@@ -1,4 +1,5 @@
 import { openDB } from 'idb';
+import { forgetEtags } from '../api/unchanged.js';
 import { whenIdle } from '../utils/whenIdle.js';
 import { within } from '../utils/within.js';
 import { KEEP_MS, queryClient } from './queryClient.js';
@@ -116,6 +117,7 @@ export async function forgetCopy() {
 
 export function forgetAnswers() {
   localStorage.removeItem(OWNER_KEY);
+  forgetEtags();
   queryClient.clear();
   return forgetCopy();
 }

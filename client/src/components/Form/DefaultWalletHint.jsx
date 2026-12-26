@@ -4,7 +4,7 @@ import { useAnswer } from '../../data/useAnswer.js';
 import { defaultWalletId } from '../../utils/wallets.js';
 import Hint from './Hint.jsx';
 
-// Which wallet the money goes in or out of where the form does not ask: a rule and the rows of a file use the default one
+// Which wallet the money goes in or out of where the form does not ask: the rows of a file use the default one
 export default function DefaultWalletHint() {
   const { t } = useTranslation();
   const wallets = useAnswer(allWallets).data ?? [];

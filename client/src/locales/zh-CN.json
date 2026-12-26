@@ -1089,7 +1089,6 @@
     "CATEGORY_NOT_FOUND": "找不到分类",
     "CATEGORY_REQUIRED": "请填写分类",
     "COLOR_INVALID": "请选择有效的颜色",
-    "CONFLICT": "这与你现有的数据冲突",
     "CONTRIBUTION_NOT_FOUND": "找不到该记录",
     "CURRENCY_INVALID": "货币必须是 3 个字母的 ISO 代码",
     "CURRENT_PASSWORD_REQUIRED": "请输入当前密码",
@@ -1120,7 +1119,6 @@
     "NEW_PASSWORD_TOO_SHORT": "新密码至少需要 8 个字符",
     "NOTE_TOO_LONG": "备注最多 200 个字符",
     "NOTIFICATION_NOT_FOUND": "找不到通知",
-    "NOT_FOUND": "未找到",
     "PASSWORD_REQUIRED": "请填写密码",
     "PASSWORD_TOO_LONG": "密码最多 72 个字符",
     "PASSWORD_TOO_SHORT": "密码至少需要 8 个字符",
@@ -1139,7 +1137,6 @@
     "TRANSACTION_NOT_FOUND": "找不到交易",
     "TYPE_INVALID": "类型必须是收入、支出或借贷",
     "TYPE_LOCKED": "类型无法更改",
-    "UNAUTHORIZED": "请登录后继续。",
     "UNKNOWN": "出错了。请重试。",
     "USER_NOT_FOUND": "未找到用户",
     "VALIDATION_ERROR": "请检查你输入的内容。",
@@ -1170,7 +1167,11 @@
     "IMPORT_TYPE_INVALID": "类型必须是收入或支出",
     "SAVINGS_IN_SELECTION": "所选内容包含储蓄记录。请取消选中它们：储蓄记录需要逐条删除",
     "LOCKED_IN_SELECTION": "借贷记录和储蓄记录的分类不能更改。请先取消选中它们",
-    "PAYMENT_BEFORE_DEBT": "还款日期不能早于借贷日期"
+    "PAYMENT_BEFORE_DEBT": "还款日期不能早于借贷日期",
+    "DATABASE_UNAVAILABLE": "服务器暂时无法读取数据，请稍后再试。",
+    "IDEMPOTENCY_KEY_INVALID": "应用发送的请求有误。请刷新页面后重试。",
+    "IDEMPOTENCY_KEY_REUSED": "此内容之前已用其他信息保存。请刷新页面后核对。",
+    "VERSION_CONFLICT": "此内容刚刚在另一台设备上被修改。请查看最新版本后再保存。"
   },
   "live": {
     "live": "实时",

@@ -15,7 +15,7 @@ export const DEBT_KIND_OF_PAYMENT = { repay: 'borrow', collect: 'lend' };
 export const PAYMENT_KIND_OF_DEBT = { borrow: 'repay', lend: 'collect' };
 
 // Interest is a transaction of its own: paid interest goes to the expense category "Ngân hàng", received interest to the
-// income category "Tiền lãi". These are their default names in the 8 languages (server/src/utils/defaultCategories.js),
+// income category "Tiền lãi". These are their default names in the 8 languages (server/src/modules/categories/defaultCategories.ts),
 // so the payment dialog can choose them first.
 export const INTEREST_CATEGORY_NAMES = {
   expense: ['Bank', 'Ngân hàng', 'Banque', 'Banco', '银行', '銀行', '은행'],

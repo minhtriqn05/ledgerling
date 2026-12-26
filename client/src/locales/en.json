@@ -1089,7 +1089,6 @@
     "CATEGORY_NOT_FOUND": "Category not found",
     "CATEGORY_REQUIRED": "Category is required",
     "COLOR_INVALID": "Please choose a valid color",
-    "CONFLICT": "This conflicts with something you already have",
     "CONTRIBUTION_NOT_FOUND": "Entry not found",
     "CURRENCY_INVALID": "Currency must be a 3-letter ISO code",
     "CURRENT_PASSWORD_REQUIRED": "Current password is required",
@@ -1120,7 +1119,6 @@
     "NEW_PASSWORD_TOO_SHORT": "New password must be at least 8 characters",
     "NOTE_TOO_LONG": "Note must be at most 200 characters",
     "NOTIFICATION_NOT_FOUND": "Notification not found",
-    "NOT_FOUND": "Not found",
     "PASSWORD_REQUIRED": "Password is required",
     "PASSWORD_TOO_LONG": "Password must be at most 72 characters",
     "PASSWORD_TOO_SHORT": "Password must be at least 8 characters",
@@ -1139,7 +1137,6 @@
     "TRANSACTION_NOT_FOUND": "Transaction not found",
     "TYPE_INVALID": "The type must be income, expense or debt",
     "TYPE_LOCKED": "Type cannot be changed",
-    "UNAUTHORIZED": "Please log in to continue.",
     "UNKNOWN": "Something went wrong. Please try again.",
     "USER_NOT_FOUND": "User not found",
     "VALIDATION_ERROR": "Please check the values you entered.",
@@ -1170,7 +1167,11 @@
     "IMPORT_TYPE_INVALID": "Type must be income or expense",
     "SAVINGS_IN_SELECTION": "The selection has savings lines. Untick them: they are deleted one at a time",
     "LOCKED_IN_SELECTION": "Debt transactions and savings lines keep their category. Untick them first",
-    "PAYMENT_BEFORE_DEBT": "A payment cannot be before the day of its debt"
+    "PAYMENT_BEFORE_DEBT": "A payment cannot be before the day of its debt",
+    "DATABASE_UNAVAILABLE": "The server cannot reach its data right now. Please try again in a moment.",
+    "IDEMPOTENCY_KEY_INVALID": "The app sent this in a wrong way. Please reload the page and try again.",
+    "IDEMPOTENCY_KEY_REUSED": "This was saved before with other details. Please reload the page and check it.",
+    "VERSION_CONFLICT": "This was changed on another device in the meantime. Check the newest version, then save again."
   },
   "live": {
     "live": "Live",

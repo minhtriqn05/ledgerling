@@ -151,7 +151,8 @@ test.describe('what opens over a page', () => {
     await page.getByRole('combobox', { name: 'Category' }).click();
     const list = page.getByRole('listbox');
     await expect(list).toBeVisible();
-    expect(await list.evaluate((box) => box.scrollHeight > box.clientHeight)).toBe(true);
+    // The categories can come a moment after the list has opened
+    await expect.poll(() => list.evaluate((box) => box.scrollHeight > box.clientHeight)).toBe(true);
     await expectNoSeriousViolations(page);
   });
 

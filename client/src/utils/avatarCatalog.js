@@ -1,5 +1,5 @@
 // The ready-made avatars. Each id is the name of a drawing in assets/avatars/<id>.svg (components/Avatar loads them).
-// Only the id is saved in the database. The server keeps the same list in server/src/utils/avatars.js;
+// Only the id is saved in the database. The server keeps the same list in server/src/modules/users/avatars.ts;
 // a server test checks that both lists stay the same. The group names are translated under "avatar.groups".
 export const AVATAR_GROUPS = {
   animals: ['cat', 'dog', 'panda', 'rabbit', 'fox', 'penguin', 'bear', 'tiger'],

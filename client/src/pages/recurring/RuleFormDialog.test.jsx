@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { answered } from '../../test/answers.js';
 import { pickDate } from '../../test/pickDate.js';
+
 import RuleFormDialog from './RuleFormDialog.jsx';
 import { createRecurringRule, updateRecurringRule } from '../../api/recurring.js';
 
@@ -69,6 +70,25 @@ describe('RuleFormDialog', () => {
       endDate: null,
     });
     expect(onSaved).toHaveBeenCalledWith(savedRule);
+  });
+
+  it('starts in the default wallet, offers those in use and sends the chosen one', async () => {
+    createRecurringRule.mockResolvedValue(savedRule);
+    const wallets = [
+      { _id: 'w1', name: 'Cash', isDefault: true, archived: false },
+      { _id: 'w2', name: 'Bank', archived: false },
+      { _id: 'w3', name: 'Old', archived: true },
+    ];
+    renderDialog(null, { wallets });
+    expect(screen.getByLabelText('Wallet')).toHaveTextContent('Cash');
+
+    await userEvent.type(screen.getByLabelText('Amount'), '1000');
+    await userEvent.click(screen.getByRole('button', { name: 'Bills' }));
+    await userEvent.click(screen.getByLabelText('Wallet'));
+    expect(screen.queryByRole('option', { name: 'Old' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('option', { name: 'Bank' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save rule' }));
+    expect(createRecurringRule).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'w2' }));
   });
 
   it('only offers the categories of the chosen type', async () => {

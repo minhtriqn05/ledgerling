@@ -1,4 +1,4 @@
-// The addresses of Ledgerling itself. server/src/config/links.js holds the same ones: Vercel and Render only get their
+// The addresses of Ledgerling itself. server/src/core/links.ts holds the same ones: Vercel and Render only get their
 // own folder of the repository, so neither side can import the other's. npm run docs:check compares the two, and every
 // address in the documents, with this file.
 export const APP_URL = 'https://ledgerling-ten.vercel.app';

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createWallet, updateWallet } from '../../api/wallets.js';
+import { seenVersion } from '../../api/versions.js';
 import { savedIn } from '../../data/patch.js';
 import { allWallets } from '../../data/queries.js';
 import { useSave } from '../../hooks/useSave.js';
@@ -31,7 +32,7 @@ export default function WalletFormDialog({ wallet, onSaved, onClose }) {
   function handleSubmit() {
     const initialBalance = Number(initial);
     const data = { name: name.trim(), type, color, initialBalance };
-    const request = () => (isEdit ? updateWallet(wallet._id, data) : createWallet(data));
+    const request = () => (isEdit ? updateWallet(wallet._id, { ...data, version: seenVersion(wallet) }) : createWallet(data));
     const { send, show } = savedIn(allWallets.key, { ...(wallet ?? newWallet(initialBalance)), ...data }, request);
     // Another starting balance changes the other numbers of a wallet with a history: only the API works those out
     const known = !isEdit || initialBalance === wallet.initialBalance;

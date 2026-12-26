@@ -3,7 +3,7 @@ import { openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
 
 // The Admin page and who may open it.
-// The API started by playwright.config.js (in-memory database) already holds one admin account (server/src/e2e.js).
+// The API started by playwright.config.js (in-memory database) already holds one admin account (server/src/e2e.ts).
 const ADMIN = { email: 'admin@e2e.test', password: 'secret123' };
 const PASSWORD = 'secret123';
 

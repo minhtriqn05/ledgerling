@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { createBudget, updateBudget } from '../../api/budgets.js';
+import { seenVersion } from '../../api/versions.js';
 import { budgetsInOrder } from '../../data/order.js';
 import { savedIn } from '../../data/patch.js';
 import { budgetsOf } from '../../data/queries.js';
@@ -38,7 +39,7 @@ export default function BudgetFormDialog({ budget, month, onSaved, onClose }) {
   function handleSubmit() {
     const limit = Number(amount);
     const item = isEdit ? { ...budget, amount: limit } : { category: chosen, amount: limit };
-    const request = () => (isEdit ? updateBudget(budget._id, limit) : createBudget({ categoryId, month, amount: limit }));
+    const request = () => (isEdit ? updateBudget(budget._id, { amount: limit, version: seenVersion(budget) }) : createBudget({ categoryId, month, amount: limit }));
     const { send, show } = savedIn(budgetsOf(month).key, item, request, budgetsInOrder);
     save(send, show);
   }

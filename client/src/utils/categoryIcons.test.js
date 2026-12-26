@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORY_ICON_NAMES } from '../../../server/src/utils/categoryIcons.js';
+import { CATEGORY_ICON_NAMES } from '../../../server/src/modules/categories/categoryIcons.ts';
 import {
   GENERIC_ICON_NAME,
   ICON_GROUPS,

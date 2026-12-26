@@ -1089,7 +1089,6 @@
     "CATEGORY_NOT_FOUND": "Không tìm thấy danh mục",
     "CATEGORY_REQUIRED": "Thiếu danh mục",
     "COLOR_INVALID": "Vui lòng chọn màu hợp lệ",
-    "CONFLICT": "Nội dung này xung đột với dữ liệu bạn đang có",
     "CONTRIBUTION_NOT_FOUND": "Không tìm thấy mục này",
     "CURRENCY_INVALID": "Mã tiền tệ phải gồm 3 chữ cái theo chuẩn ISO",
     "CURRENT_PASSWORD_REQUIRED": "Vui lòng nhập mật khẩu hiện tại",
@@ -1120,7 +1119,6 @@
     "NEW_PASSWORD_TOO_SHORT": "Mật khẩu mới phải có ít nhất 8 ký tự",
     "NOTE_TOO_LONG": "Ghi chú tối đa 200 ký tự",
     "NOTIFICATION_NOT_FOUND": "Không tìm thấy thông báo",
-    "NOT_FOUND": "Không tìm thấy",
     "PASSWORD_REQUIRED": "Thiếu mật khẩu",
     "PASSWORD_TOO_LONG": "Mật khẩu tối đa 72 ký tự",
     "PASSWORD_TOO_SHORT": "Mật khẩu phải có ít nhất 8 ký tự",
@@ -1139,7 +1137,6 @@
     "TRANSACTION_NOT_FOUND": "Không tìm thấy giao dịch",
     "TYPE_INVALID": "Loại phải là thu nhập, chi tiêu hoặc vay nợ",
     "TYPE_LOCKED": "Không thể đổi loại",
-    "UNAUTHORIZED": "Vui lòng đăng nhập để tiếp tục.",
     "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại.",
     "USER_NOT_FOUND": "Không tìm thấy người dùng",
     "VALIDATION_ERROR": "Vui lòng kiểm tra lại thông tin đã nhập.",
@@ -1170,7 +1167,11 @@
     "IMPORT_TYPE_INVALID": "Loại phải là thu nhập hoặc chi tiêu",
     "SAVINGS_IN_SELECTION": "Trong các mục đã chọn có dòng tiết kiệm. Hãy bỏ chọn chúng: dòng tiết kiệm phải xoá từng dòng một",
     "LOCKED_IN_SELECTION": "Giao dịch vay nợ và dòng tiết kiệm giữ nguyên danh mục. Hãy bỏ chọn chúng trước",
-    "PAYMENT_BEFORE_DEBT": "Ngày trả nợ không được trước ngày vay"
+    "PAYMENT_BEFORE_DEBT": "Ngày trả nợ không được trước ngày vay",
+    "DATABASE_UNAVAILABLE": "Máy chủ tạm thời chưa đọc được dữ liệu. Vui lòng thử lại sau giây lát.",
+    "IDEMPOTENCY_KEY_INVALID": "Ứng dụng gửi yêu cầu này chưa đúng. Vui lòng tải lại trang rồi thử lại.",
+    "IDEMPOTENCY_KEY_REUSED": "Mục này đã được lưu trước đó với nội dung khác. Vui lòng tải lại trang để kiểm tra.",
+    "VERSION_CONFLICT": "Mục này vừa được sửa trên thiết bị khác. Hãy xem lại bản mới nhất rồi lưu lại."
   },
   "live": {
     "live": "Trực tuyến",

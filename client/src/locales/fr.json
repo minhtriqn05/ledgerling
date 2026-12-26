@@ -1089,7 +1089,6 @@
     "CATEGORY_NOT_FOUND": "Catégorie introuvable",
     "CATEGORY_REQUIRED": "La catégorie est obligatoire",
     "COLOR_INVALID": "Veuillez choisir une couleur valide",
-    "CONFLICT": "Cela entre en conflit avec des données existantes",
     "CONTRIBUTION_NOT_FOUND": "Entrée introuvable",
     "CURRENCY_INVALID": "La devise doit être un code ISO à 3 lettres",
     "CURRENT_PASSWORD_REQUIRED": "Le mot de passe actuel est obligatoire",
@@ -1120,7 +1119,6 @@
     "NEW_PASSWORD_TOO_SHORT": "Le nouveau mot de passe doit contenir au moins 8 caractères",
     "NOTE_TOO_LONG": "La note ne doit pas dépasser 200 caractères",
     "NOTIFICATION_NOT_FOUND": "Notification introuvable",
-    "NOT_FOUND": "Introuvable",
     "PASSWORD_REQUIRED": "Le mot de passe est obligatoire",
     "PASSWORD_TOO_LONG": "Le mot de passe ne doit pas dépasser 72 caractères",
     "PASSWORD_TOO_SHORT": "Le mot de passe doit contenir au moins 8 caractères",
@@ -1139,7 +1137,6 @@
     "TRANSACTION_NOT_FOUND": "Transaction introuvable",
     "TYPE_INVALID": "Le type doit être revenu, dépense ou dette",
     "TYPE_LOCKED": "Le type ne peut pas être modifié",
-    "UNAUTHORIZED": "Veuillez vous connecter pour continuer.",
     "UNKNOWN": "Une erreur s’est produite. Veuillez réessayer.",
     "USER_NOT_FOUND": "Utilisateur introuvable",
     "VALIDATION_ERROR": "Veuillez vérifier les valeurs saisies.",
@@ -1170,7 +1167,11 @@
     "IMPORT_TYPE_INVALID": "Le type doit être revenu ou dépense",
     "SAVINGS_IN_SELECTION": "La sélection contient des lignes d’épargne. Décochez-les : elles se suppriment une par une",
     "LOCKED_IN_SELECTION": "Les opérations de dette et les lignes d’épargne gardent leur catégorie. Décochez-les d’abord",
-    "PAYMENT_BEFORE_DEBT": "Un remboursement ne peut pas être antérieur au jour de sa dette"
+    "PAYMENT_BEFORE_DEBT": "Un remboursement ne peut pas être antérieur au jour de sa dette",
+    "DATABASE_UNAVAILABLE": "Le serveur n'arrive pas à accéder à ses données pour le moment. Veuillez réessayer dans un instant.",
+    "IDEMPOTENCY_KEY_INVALID": "L'application a mal envoyé cette demande. Veuillez recharger la page puis réessayer.",
+    "IDEMPOTENCY_KEY_REUSED": "Ceci a déjà été enregistré avec d'autres informations. Veuillez recharger la page et vérifier.",
+    "VERSION_CONFLICT": "Ceci a été modifié entre-temps sur un autre appareil. Vérifiez la dernière version, puis enregistrez de nouveau."
   },
   "live": {
     "live": "En direct",

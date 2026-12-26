@@ -60,7 +60,7 @@ describe('BudgetFormDialog', () => {
     await userEvent.clear(screen.getByRole('textbox'));
     await userEvent.type(screen.getByRole('textbox'), '2500000');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
-    await waitFor(() => expect(updateBudget).toHaveBeenCalledWith('b-food', 2500000));
+    await waitFor(() => expect(updateBudget).toHaveBeenCalledWith('b-food', { amount: 2500000 }));
   });
 
   it('asks for a category and an amount, each at its own field', async () => {

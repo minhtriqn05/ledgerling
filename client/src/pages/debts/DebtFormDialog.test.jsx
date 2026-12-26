@@ -343,7 +343,7 @@ describe('DebtFormDialog', () => {
     it('saves the changes, without the kind, the day and the category that stayed the same', async () => {
       const updated = { ...debt, person: 'Chị Hoa', principal: 6000000 };
       updateDebt.mockResolvedValue(updated);
-      const { user, onSaved } = renderDialog({ debt });
+      const { user, onSaved } = renderDialog({ debt: { ...debt, version: 3 } });
 
       await fill(user, { Lender: 'Chị Hoa', Principal: '6000000' });
       await click(user, 'Save changes');
@@ -353,7 +353,7 @@ describe('DebtFormDialog', () => {
       const [id, changes] = updateDebt.mock.calls[0];
       expect(id).toBe('d1');
       // toStrictEqual: an untouched day must not be sent at all, so the debt keeps its original time
-      expect(changes).toStrictEqual({ person: 'Chị Hoa', amount: 6000000, walletId: 'w2', dueDate: '2026-12-20', note: 'Repairs' });
+      expect(changes).toStrictEqual({ person: 'Chị Hoa', amount: 6000000, walletId: 'w2', dueDate: '2026-12-20', note: 'Repairs', version: 3 });
       expect(createDebt).not.toHaveBeenCalled();
     });
 

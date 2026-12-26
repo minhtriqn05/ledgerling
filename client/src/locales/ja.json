@@ -1089,7 +1089,6 @@
     "CATEGORY_NOT_FOUND": "カテゴリが見つかりません",
     "CATEGORY_REQUIRED": "カテゴリは必須です",
     "COLOR_INVALID": "有効な色を選択してください",
-    "CONFLICT": "既存のデータと競合しています",
     "CONTRIBUTION_NOT_FOUND": "履歴が見つかりません",
     "CURRENCY_INVALID": "通貨は 3 文字の ISO コードで指定してください",
     "CURRENT_PASSWORD_REQUIRED": "現在のパスワードが必要です",
@@ -1120,7 +1119,6 @@
     "NEW_PASSWORD_TOO_SHORT": "新しいパスワードは 8 文字以上にしてください",
     "NOTE_TOO_LONG": "メモは 200 文字以内で入力してください",
     "NOTIFICATION_NOT_FOUND": "通知が見つかりません",
-    "NOT_FOUND": "見つかりません",
     "PASSWORD_REQUIRED": "パスワードは必須です",
     "PASSWORD_TOO_LONG": "パスワードは 72 文字以内で入力してください",
     "PASSWORD_TOO_SHORT": "パスワードは 8 文字以上で入力してください",
@@ -1139,7 +1137,6 @@
     "TRANSACTION_NOT_FOUND": "取引が見つかりません",
     "TYPE_INVALID": "種類は収入、支出、貸し借りのいずれかにしてください",
     "TYPE_LOCKED": "種類は変更できません",
-    "UNAUTHORIZED": "続けるにはログインしてください。",
     "UNKNOWN": "問題が発生しました。もう一度お試しください。",
     "USER_NOT_FOUND": "ユーザーが見つかりません",
     "VALIDATION_ERROR": "入力内容を確認してください。",
@@ -1170,7 +1167,11 @@
     "IMPORT_TYPE_INVALID": "種類は収入または支出にしてください",
     "SAVINGS_IN_SELECTION": "選択した中に貯蓄の記録があります。選択を外してください。貯蓄の記録は 1 件ずつ削除します",
     "LOCKED_IN_SELECTION": "貸し借りと貯蓄の記録のカテゴリは変更できません。先に選択を外してください",
-    "PAYMENT_BEFORE_DEBT": "返済日を貸し借りの日より前にはできません"
+    "PAYMENT_BEFORE_DEBT": "返済日を貸し借りの日より前にはできません",
+    "DATABASE_UNAVAILABLE": "サーバーが現在データを読み込めません。少し待ってからもう一度お試しください。",
+    "IDEMPOTENCY_KEY_INVALID": "アプリの送信内容に誤りがありました。ページを再読み込みしてもう一度お試しください。",
+    "IDEMPOTENCY_KEY_REUSED": "この内容は別の情報ですでに保存されています。ページを再読み込みして確認してください。",
+    "VERSION_CONFLICT": "この内容は別の端末で変更されました。最新の内容を確認してから、もう一度保存してください。"
   },
   "live": {
     "live": "ライブ",

@@ -33,6 +33,15 @@ vi.mock('../utils/whenIdle.js', () => ({ whenIdle: vi.fn() }));
 
 const expireSession = vi.fn();
 
+// What a socket says about itself when it connects
+const introduction = (socket) => {
+  let said;
+  socket.options.auth((answer) => {
+    said = answer;
+  });
+  return said;
+};
+
 function Listener({ onEvent }) {
   useSocketEvent('data:changed', (payload) => onEvent('data:changed', payload));
   useSocketEvent('reconnected', () => onEvent('reconnected'));
@@ -76,7 +85,7 @@ describe('SocketProvider', () => {
     await renderProvider();
     expect(sockets).toHaveLength(1);
     expect(sockets[0].address).toBe('http://api.test:4000');
-    expect(sockets[0].options.auth).toEqual({ token: 'token-1' });
+    expect(introduction(sockets[0])).toEqual({ token: 'token-1' });
   });
 
   it('does not connect without a token', async () => {
@@ -136,7 +145,7 @@ describe('SocketProvider', () => {
     );
     await codeLoaded();
     expect(sockets[0].close).toHaveBeenCalled();
-    expect(sockets[1].options.auth).toEqual({ token: 'token-2' });
+    expect(introduction(sockets[1])).toEqual({ token: 'token-2' });
   });
 
   it('shows the status: connecting at first, live, and reconnecting after losing the connection', async () => {
@@ -169,6 +178,24 @@ describe('SocketProvider', () => {
     act(() => sockets[0].fire('disconnect', 'transport close'));
     act(() => sockets[0].fire('connect'));
     expect(onEvent).toHaveBeenCalledWith('reconnected');
+  });
+
+  it('names the last change it has heard of, so the server only says what came after it', async () => {
+    const onEvent = vi.fn();
+    await renderProvider(onEvent);
+    act(() => sockets[0].fire('connect'));
+    act(() => sockets[0].fire('data:position', { seq: 7 }));
+    act(() => sockets[0].fire('disconnect', 'transport close'));
+    expect(introduction(sockets[0])).toEqual({ token: 'token-1', since: 7 });
+    act(() => sockets[0].fire('connect'));
+    expect(onEvent).not.toHaveBeenCalled();
+  });
+
+  it('says "reconnected" when the server cannot name what was missed any more', async () => {
+    const onEvent = vi.fn();
+    await renderProvider(onEvent);
+    act(() => sockets[0].fire('data:changed', { resource: 'everything' }));
+    expect(onEvent).toHaveBeenCalledExactlyOnceWith('reconnected');
   });
 
   it('says it as well when the first try failed: the first numbers are older than usual by then', async () => {

@@ -40,6 +40,11 @@ describe('RuleRow', () => {
     expect(screen.getByText('30 Nov 2026')).toBeInTheDocument();
   });
 
+  it('says which wallet the money goes in or out of, when the rule has one of its own', () => {
+    renderRow(makeRule({ wallet: { _id: 'w2', name: 'Bank' } }));
+    expect(screen.getByText('Bills · Bank')).toBeInTheDocument();
+  });
+
   it('shows an income rule with a plus', () => {
     renderRow(makeRule({ category: { _id: 'c2', name: 'Salary', color: '#3DB383', type: 'income' }, frequency: 'weekly' }));
 

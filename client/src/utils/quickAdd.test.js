@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATEGORIES } from '../../../server/src/utils/defaultCategories.js';
+import { DEFAULT_CATEGORIES } from '../../../server/src/modules/categories/defaultCategories.ts';
 import { LANGUAGES } from '../i18n/languages.js';
 import { KEYWORD_CATEGORIES, parseQuickAdd } from './quickAdd.js';
 

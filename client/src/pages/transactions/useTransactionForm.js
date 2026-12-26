@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { getErrorMessage } from '../../api/client.js';
 import { createTemplate } from '../../api/templates.js';
 import { createTransaction, updateTransaction } from '../../api/transactions.js';
+import { seenVersion } from '../../api/versions.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { joined } from '../../data/patch.js';
 import { allTags } from '../../data/queries.js';
@@ -105,7 +106,9 @@ export function useTransactionForm({ transaction, categories, wallets, onShow, o
     const data = toRequest(fields, transaction, Boolean(payment.kind));
     const { type, debtKind } = category;
     const row = { ...transaction, ...data, type, debtKind, category, wallet, debt: payment.debt ?? transaction?.debt };
-    const { send, show } = savedTransaction(row, () => (transaction ? updateTransaction(transaction._id, data) : createTransaction(data)));
+    const request = () =>
+      transaction ? updateTransaction(transaction._id, { ...data, version: seenVersion(transaction) }) : createTransaction(data);
+    const { send, show } = savedTransaction(row, request);
 
     async function sendAll() {
       const saved = await send();

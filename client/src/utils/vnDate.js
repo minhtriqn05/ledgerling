@@ -63,7 +63,7 @@ export function toDateInput(date) {
   return dayParts.format(new Date(date));
 }
 
-// The years the app works with: the API refuses days outside them (server/src/utils/validation.js)
+// The years the app works with: the API refuses days outside them (server/src/core/time/month.ts)
 export const MIN_YEAR = 1970;
 export const MAX_YEAR = 2100;
 
