@@ -38,7 +38,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: server/package-lock.json
+          cache-dependency-path: "**/package-lock.json"
+      # The tools of `npm run quality`, which follow the imports of both sides into their packages
+      - run: npm ci
+      - run: npm ci
+        working-directory: client
       # The documents are compared with the real routes and schemas, which need the packages of the server (not MongoDB)
       - run: npm ci
         working-directory: server
@@ -47,6 +51,9 @@ jobs:
       # Imports with the wrong letter case, lock files without the Linux packages, mistakes in these files, private data
       - run: npm run repo:check
       - run: npm run docs:check
+      - run: npm run lint
+      # Copied code, import cycles, code nothing uses, files that grew too long
+      - run: npm run quality
       - run: npm run test:scripts
 
   server:
