@@ -1,4 +1,4 @@
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { MongoMemoryReplSet } from "mongodb-memory-server";
 import mongoose from "mongoose";
 
 // Asks the database to end by itself. Ended from outside with the files of every test open, it needed more than 20 seconds on a
@@ -12,11 +12,12 @@ async function shutDown(uri) {
 
 // One MongoDB in memory for the whole run, started before the first test file and stopped after the last one.
 // tests/setup.js gives every file a database of its own on it, so the files can run at the same time.
+// It is a replica set of one, because only a replica set has transactions. Atlas always is one.
 export default async function startDatabase(project) {
-  const mongod = await MongoMemoryServer.create();
-  project.provide("mongoUri", mongod.getUri());
+  const database = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+  project.provide("mongoUri", database.getUri());
   return async () => {
-    await shutDown(mongod.getUri());
-    await mongod.stop();
+    await shutDown(database.getUri());
+    await database.stop();
   };
 }

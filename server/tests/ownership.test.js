@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import Notification from "../src/models/Notification.js";
-import { currentMonth } from "../src/utils/month.js";
+import Notification from "../src/modules/notifications/Notification.ts";
+import { currentMonth } from "../src/core/time/month.ts";
 import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
 // One table for every route that takes an id: user A (the intruder) uses the ids of user B (the owner) in the address,

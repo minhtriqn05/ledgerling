@@ -1,11 +1,11 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import express from "express";
 import mongoose from "mongoose";
 import request from "supertest";
-import User from "../src/models/User.js";
-import Notification from "../src/models/Notification.js";
-import { errorHandler } from "../src/middlewares/errorHandler.js";
-import { currentMonth } from "../src/utils/month.js";
+import User from "../src/modules/users/User.ts";
+import Notification from "../src/modules/notifications/Notification.ts";
+import { errorHandler } from "../src/core/http/errorHandler.ts";
+import { currentMonth } from "../src/core/time/month.ts";
 import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
 // No answer carries what only the server may know: the password hash, the token version, internal ids of the owner,
@@ -133,20 +133,15 @@ describe("error handler in production", () => {
   });
 
   it("keeps the details of a validation error outside production, where they help to debug", async () => {
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      const app = express();
-      app.get("/invalid", async () => {
-        await new Notification({ userId: new mongoose.Types.ObjectId(), type: "nope" }).validate();
-      });
-      app.use(errorHandler);
+    const app = express();
+    app.get("/invalid", async () => {
+      await new Notification({ userId: new mongoose.Types.ObjectId(), type: "nope" }).validate();
+    });
+    app.use(errorHandler);
 
-      const res = await request(app).get("/invalid");
+    const res = await request(app).get("/invalid");
 
-      expect(res.status).toBe(400);
-      expect(res.body.message).toContain("Notification validation failed");
-    } finally {
-      log.mockRestore();
-    }
+    expect(res.status).toBe(400);
+    expect(res.body.message).toContain("Notification validation failed");
   });
 });

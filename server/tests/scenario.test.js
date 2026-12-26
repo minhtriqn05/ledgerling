@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { currentMonth } from "../src/utils/month.js";
+import { currentMonth } from "../src/core/time/month.ts";
 import { api, auth, findCategory, registerUser } from "./helpers.js";
 
 // The check list of the debts and savings update, step by step, on one account that uses the app in Vietnamese:
