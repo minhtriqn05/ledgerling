@@ -30,10 +30,9 @@
 
 [![The Ledgerling landing page: the headline "Know where your money goes." above a preview of the Dashboard](docs/screenshots/welcome-1440.jpg)](https://ledgerling-ten.vercel.app/welcome)
 
-Ledgerling is my solo final project for the course *Phát triển ứng dụng web và cơ sở dữ liệu* (Web application and
-database development) at UIT. The name is *ledger* (the book where income and expenses are written down) plus *-ling*
-(small, as in *duckling*): a little ledger that keeps your money in order. I built the REST API, the database design and
-the React app myself, and deployed them on Render, MongoDB Atlas and Vercel.
+Ledgerling is an individual final project by Nguyễn Minh Trí. The name is *ledger* (the book where income and expenses
+are written down) plus *-ling* (small, as in *duckling*): a little ledger that keeps your money in order. The REST API,
+the database design and the React app are all built from scratch and deployed on Render, MongoDB Atlas and Vercel.
 
 ## Contents
 
@@ -49,7 +48,7 @@ the React app myself, and deployed them on Render, MongoDB Atlas and Vercel.
 - [Deployment](#deployment) · [CI/CD](#cicd)
 - [Project structure](#project-structure)
 - [Roadmap](#roadmap)
-- [Course](#course) · [Author](#author) · [Acknowledgements](#acknowledgements) · [License](#license)
+- [Author](#author) · [Acknowledgements](#acknowledgements) · [License](#license)
 
 More detail lives in [docs/](docs/README.md): architecture, database, API, testing and deployment.
 
@@ -57,7 +56,7 @@ More detail lives in [docs/](docs/README.md): architecture, database, API, testi
 
 1. Open **https://ledgerling-ten.vercel.app**.
 2. Click **Try the demo**. No sign-up: you land in a shared account with four months of sample data
-   (transactions, budgets, goals, wallets, recurring rules, notifications).
+   (transactions, budgets, savings, debts, wallets, recurring rules, notifications).
 3. Look around: add a transaction with `N`, open the command palette with `Ctrl+K`, switch the theme or the language.
 
 > [!NOTE]
@@ -75,15 +74,18 @@ data, click **Get started** and make an account (an email and a password, nothin
   network, and writing is locked until the connection is back, so nothing is lost or saved twice.
 - **8 languages.** English, Tiếng Việt, Français, Deutsch, Español, 简体中文, 日本語 and 한국어. Dates and numbers follow
   the language through `Intl`; the API sends stable error codes and the app translates them.
-- **Budgets and insights.** Monthly budgets per expense category with warnings at 80% and 100%, monthly and yearly
-  reports, a spending calendar and tips built from simple rules (no black box).
+- **Budgets and insights.** Monthly budgets per expense category with a warning from 80% and an alert above 100%,
+  monthly and yearly reports, a spending calendar and tips built from simple rules (no black box).
 - **Recurring transactions.** Weekly or monthly rules create real transactions when they are due, and a partial unique
   index makes sure a rule never creates two transactions for the same day, even when two requests race.
 - **Wallets and transfers.** Cash, bank and e-wallet balances are worked out from the transactions and transfers on
   every read, so they can never drift from the history.
+- **Savings and debts.** Money set aside for a savings goal stays in its wallet but no longer counts as available, so
+  every wallet shows its actual balance and what is available. Money you borrow or lend moves a wallet too, but it never
+  counts as income or expense.
 - **Admin and sessions.** Role-based Admin page, disabling an account, and "log out of all devices" through a token
   version stored in every JWT.
-- **Tested end to end.** 1,551 unit and API tests, 388 Playwright tests on Chrome (desktop and phone), the main flows
+- **Tested end to end.** 2,327 unit and API tests, 410 Playwright tests on Chrome (desktop and phone), the main flows
   again on Firefox and iPhone Safari, axe accessibility checks in both themes, CI on every push and a live smoke test
   after every deploy.
 
@@ -96,11 +98,14 @@ data, click **Get started** and make an account (an email and a password, nothin
   <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: month totals for income, expense and net, a search box, filters by category, wallet, sort and date range, and a list of transactions with category chips, tags and amounts">
 </picture>
 
-- Income and expense transactions with a category, a wallet, a note, up to 5 tags and a date. A "month" follows
-  Vietnam time (UTC+7); amounts are whole VND.
+- Income and expense transactions with a category, a wallet, a note, up to 5 tags and a date. The same form pays a debt
+  back or collects one. A "month" follows Vietnam time (UTC+7); amounts are whole VND.
 - Search, sort, filters (month, date range, type, category, wallet, tag) and pagination; the filters stay in the URL.
-- Categories with a color and an icon. A category that still has transactions or recurring rules cannot be deleted.
-- Wallets (cash, bank, e-wallet) with live balances, transfers between them and archiving.
+- Categories in three groups (expense, income and debt), each with a color and an icon. A new account starts with 19 of
+  them, named in the language of the app. A category that still has transactions or recurring rules cannot be deleted;
+  the four default debt categories can be renamed but never deleted.
+- Wallets (cash, bank, e-wallet) with live balances, transfers between them and archiving. Each one shows the money
+  available, the actual balance and what is set aside for savings.
 - CSV export and import (up to 500 rows: good rows are saved, bad rows are listed with the reason).
 
 <details>
@@ -110,7 +115,7 @@ data, click **Get started** and make an account (an email and a password, nothin
 
 ![Transaction details drawer: amount, category, wallet, date, tags and note of one transaction, with edit and delete buttons](docs/screenshots/transaction-drawer-1440.jpg)
 
-![Categories page: expense and income tabs, one card per category with its icon, and the form for a new category with a color and an icon picker](docs/screenshots/categories-1440.jpg)
+![Categories page: a tab for each group, one card per category with its icon, and the form for a new category with a color and an icon picker](docs/screenshots/categories-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/wallets-dark-1440.jpg">
@@ -119,28 +124,39 @@ data, click **Get started** and make an account (an email and a password, nothin
 
 </details>
 
-### Planning: budgets, recurring rules and goals
+### Planning: budgets, savings, debts and recurring rules
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/budgets-dark-1440.jpg">
   <img src="docs/screenshots/budgets-1440.jpg" alt="Budgets page: total budget, spent and left to spend for the month, and one card per category with a progress bar">
 </picture>
 
-- Budgets per expense category and month, with a warning at 80% and another at 100%; copy last month's budgets in one click.
+- Budgets per expense category and month, with a warning from 80% of the limit and an alert above 100%; copy last
+  month's budgets in one click.
+- Savings goals with deposits, withdrawals and a history. The money stays in its wallet but is no longer available
+  there: at most the available money can be set aside, and a goal can never go below zero. Each deposit is also a
+  savings line in the expenses, shown apart from what was really spent. Spending more than what is available stays
+  possible, with a warning in the form first.
+- Debts: money you borrowed or lent, with the person, a due date and what is still to pay back or to collect. A debt
+  moves money in a wallet but is neither income nor expense; interest is a transaction of its own.
 - Recurring rules (weekly or monthly) that create real transactions when they are due; turning a rule off or deleting
   it keeps the transactions it already made.
-- Savings goals with deposits, withdrawals and a history; the saved amount can never go below zero.
 
 <details>
-<summary>More screenshots: recurring rules, goals</summary>
+<summary>More screenshots: recurring rules, savings, debts</summary>
 
 <br>
 
-![Recurring page: the monthly Salary and Rent rules with their amount, next run date and an on/off switch](docs/screenshots/recurring-1440.jpg)
+![Recurring page: the rules with their amount, how often they run, the next run date and an on/off switch](docs/screenshots/recurring-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/goals-dark-1440.jpg">
-  <img src="docs/screenshots/goals-1440.jpg" alt="Goals page: two savings goals with a progress bar, the saved and target amounts, a deadline and Add money and Withdraw buttons">
+  <img src="docs/screenshots/goals-1440.jpg" alt="Savings page: the savings goals with a progress bar, the saved and target amounts, the deadline and the Add money and Withdraw buttons">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/debts-dark-1440.jpg">
+  <img src="docs/screenshots/debts-1440.jpg" alt="Debts page: what is still to pay back and to collect in total, and one card per debt with the person, the original amount, what was paid, what is left and the due date">
 </picture>
 
 </details>
@@ -149,12 +165,16 @@ data, click **Get started** and make an account (an email and a password, nothin
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark-1440.jpg">
-  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the balance of the month, total income and total expense, a capsule bar chart of the last six months, wallets and budget alerts">
+  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the money available in all wallets with the actual balance and what is set aside, the total income and total expense of the month, what is still to pay and to collect, the expense chart, the wallets and the budget alerts">
 </picture>
 
-- Dashboard: the month in numbers, charts, budget alerts, the nearest goals and rule-based insights.
+- Dashboard: the money available now, the income and the expense of the month, what is still to pay and to collect, your
+  wallets, the state of every budget, the nearest savings goals and rule-based insights.
+- Expense chart by month or by day: the chart by day shows what was spent and what was set aside, and a click on a day
+  lists its transactions.
 - Reports: a monthly report compared with the month before, a yearly report and a calendar of spending per day; printable.
-- In-app notifications for budgets, goals, recurring transactions and a weekly summary; each kind can be turned off.
+- In-app notifications for budgets, savings goals, recurring transactions and a weekly summary; each kind can be turned
+  off.
 
 <details>
 <summary>More screenshots: reports, calendar, notifications</summary>
@@ -224,7 +244,8 @@ data, click **Get started** and make an account (an email and a password, nothin
   <img src="docs/screenshots/reports-calendar-390.jpg" alt="Spending calendar on a phone, light theme" width="180">
 </p>
 
-Every page has a 390 px picture in [docs/screenshots](docs/screenshots/README.md), and the main pages are also there in the dark theme.
+More 390 px pictures are in [docs/screenshots](docs/screenshots/README.md), and the main pages are also there in the
+dark theme.
 
 ## Tech stack
 
@@ -272,7 +293,7 @@ turns errors into codes). The full walk of a request, the real-time flow, offlin
 
 ### Data model
 
-Ten collections; every document except a user belongs to one user through `userId`. Fields, indexes and the reasons
+Eleven collections; every document except a user belongs to one user through `userId`. Fields, indexes and the reasons
 behind them: [docs/database.md](docs/database.md).
 
 ```mermaid
@@ -284,6 +305,7 @@ erDiagram
     USER ||--o{ BUDGET : sets
     USER ||--o{ RECURRING_RULE : schedules
     USER ||--o{ GOAL : saves
+    USER ||--o{ DEBT : "borrows / lends"
     USER ||--o{ TRANSACTION_TEMPLATE : keeps
     USER ||--o{ NOTIFICATION : receives
     CATEGORY ||--o{ TRANSACTION : classifies
@@ -293,7 +315,10 @@ erDiagram
     WALLET |o--o{ TRANSACTION : keeps
     WALLET ||--o{ TRANSFER : "sends / receives"
     RECURRING_RULE |o--o{ TRANSACTION : creates
+    DEBT |o--o{ TRANSACTION : "opened and paid back by"
+    GOAL |o--o{ TRANSACTION : "savings lines"
     GOAL ||--o{ CONTRIBUTION : "holds (embedded)"
+    WALLET |o--o{ CONTRIBUTION : "sets money aside"
 
     USER {
         ObjectId _id PK
@@ -303,13 +328,16 @@ erDiagram
         string role "user | admin"
         string status "active | disabled"
         number tokenVersion
+        number dataVersion
         object preferences
         object avatar
     }
     CATEGORY {
         ObjectId userId FK
         string name "unique per user and type"
-        string type "income | expense"
+        string type "income | expense | debt | saving"
+        string debtKind "borrow | repay | lend | collect"
+        boolean system "cannot be deleted"
         string color
         string icon
     }
@@ -318,7 +346,10 @@ erDiagram
         ObjectId categoryId FK
         ObjectId walletId FK
         ObjectId recurringRuleId FK
-        string type
+        ObjectId debtId FK
+        ObjectId goalId FK
+        string type "income | expense | debt"
+        string debtKind
         number amount "whole VND"
         string currency
         string note
@@ -368,9 +399,16 @@ erDiagram
         string color
     }
     CONTRIBUTION {
+        ObjectId walletId FK
         number amount "+ deposit, - withdrawal"
         string note
         date date
+    }
+    DEBT {
+        ObjectId userId FK
+        string kind "borrow | lend"
+        string person
+        date dueDate
     }
     TRANSACTION_TEMPLATE {
         ObjectId userId FK
@@ -400,7 +438,7 @@ conventions, error codes, pagination and `curl` examples are in [docs/api.md](do
 answer in [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>All 71 endpoints</b> (click to open)</summary>
+<summary><b>All 77 endpoints</b> (click to open)</summary>
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -415,9 +453,9 @@ answer in [docs/api-plan.md](docs/api-plan.md).
 | POST | `/categories` | JWT | Create a category |
 | GET | `/categories/:id` | JWT | One category |
 | PATCH | `/categories/:id` | JWT | Change name, color or icon |
-| DELETE | `/categories/:id` | JWT | Delete (409 while transactions or rules use it) |
+| DELETE | `/categories/:id` | JWT | Delete (409 while transactions or rules use it, or for a default debt category) |
 | GET | `/transactions` | JWT | List with search, filters, sort and pages |
-| POST | `/transactions` | JWT | Create a transaction (type comes from the category) |
+| POST | `/transactions` | JWT | Create a transaction or a debt payment (type comes from the category) |
 | GET | `/transactions/export` | JWT | Download as CSV (same filters, no pages) |
 | POST | `/transactions/import` | JWT | Import CSV rows (up to 500) |
 | POST | `/transactions/bulk-delete` | JWT | Delete 1–200 transactions at once |
@@ -426,15 +464,16 @@ answer in [docs/api-plan.md](docs/api-plan.md).
 | PATCH | `/transactions/:id` | JWT | Update a transaction |
 | DELETE | `/transactions/:id` | JWT | Delete a transaction |
 | GET | `/tags` | JWT | My tags with how many transactions carry each |
-| GET | `/wallets` | JWT | My wallets with their balances |
+| GET | `/wallets` | JWT | My wallets: actual balance, set aside and available |
 | POST | `/wallets` | JWT | Create a wallet |
-| GET | `/wallets/:id` | JWT | One wallet with its balance |
+| GET | `/wallets/:id` | JWT | One wallet with the same three numbers |
 | PATCH | `/wallets/:id` | JWT | Update, archive or bring back a wallet |
 | DELETE | `/wallets/:id` | JWT | Delete (409 for the default wallet or one with history) |
 | GET | `/transfers` | JWT | My transfers, newest first, one page |
 | POST | `/transfers` | JWT | Move money between two of my wallets |
 | DELETE | `/transfers/:id` | JWT | Delete a transfer (the money goes back) |
 | GET | `/stats/summary` | JWT | Dashboard numbers of a month |
+| GET | `/stats/daily` | JWT | The expense of every day of a month, spent and set aside |
 | GET | `/budgets` | JWT | Budgets of a month, with what is spent |
 | POST | `/budgets` | JWT | Create a budget for an expense category |
 | POST | `/budgets/copy` | JWT | Copy budgets from one month to another |
@@ -449,9 +488,14 @@ answer in [docs/api-plan.md](docs/api-plan.md).
 | POST | `/goals` | JWT | Create a goal |
 | GET | `/goals/:id` | JWT | One goal with its history |
 | PUT | `/goals/:id` | JWT | Replace a goal |
-| DELETE | `/goals/:id` | JWT | Delete a goal and its history |
-| POST | `/goals/:id/contributions` | JWT | Deposit into or withdraw from a goal |
-| DELETE | `/goals/:id/contributions/:contributionId` | JWT | Delete a contribution |
+| DELETE | `/goals/:id` | JWT | Delete a goal, its history and its savings lines |
+| POST | `/goals/:id/contributions` | JWT | Set money aside from a wallet, or take it back |
+| DELETE | `/goals/:id/contributions/:contributionId` | JWT | Delete a contribution and its savings line |
+| GET | `/debts` | JWT | List my debts with what is left of each (`?status=&kind=`) |
+| POST | `/debts` | JWT | Borrow or lend money: a new debt and its first transaction |
+| GET | `/debts/:id` | JWT | One debt with its history |
+| PATCH | `/debts/:id` | JWT | Change a debt: person, amount, wallet, date, due date, note |
+| DELETE | `/debts/:id` | JWT | Delete a debt and all its transactions |
 | GET | `/reports/monthly` | JWT | One month compared with the month before |
 | GET | `/reports/yearly` | JWT | Income and expense of the 12 months |
 | GET | `/insights` | JWT | Up to 6 rule-based tips about a month |
@@ -559,16 +603,16 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 
 ## Testing
 
-| Kind | Tools | Result (19 November 2026) |
+| Kind | Tools | Result (25 December 2026) |
 |------|-------|--------------------------|
-| API tests | Vitest, Supertest, mongodb-memory-server | **672 tests** in 39 files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
-| API coverage | @vitest/coverage-v8 | **94.8% lines, 90.7% branches** (the run fails below 80%) |
-| Client unit tests | Vitest, React Testing Library, jsdom | **879 tests** in 106 files |
-| Client coverage | @vitest/coverage-v8 | **68.6% lines**; `src/utils` 94.2%, `src/hooks` 100% (fails below 60% / 80%) |
-| End-to-end | Playwright on the production build | **373 passed, 15 skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **59 passed** `@smoke` tests on Firefox + iPhone 14 Safari |
+| API tests | Vitest, Supertest, mongodb-memory-server | **794 tests** in 43 files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
+| API coverage | @vitest/coverage-v8 | **95.7% lines, 91.3% branches** (the run fails below 80%) |
+| Client unit tests | Vitest, React Testing Library, jsdom | **1,533 tests** in 131 files |
+| Client coverage | @vitest/coverage-v8 | **78.4% lines**; `src/utils` 95%, `src/hooks` 100% (fails below 60% / 80%) |
+| End-to-end | Playwright on the production build | **395 passed, 15 skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **65 passed** `@smoke` tests on Firefox + iPhone 14 Safari |
 | Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page, in light and dark, plus dialogs, drawer, tour and command palette |
 | Live | Playwright against the deployed site | health, Swagger, the app and its headers, the demo, the rate limit and the main flow with one temporary account that is deleted at the end |
-| Static | ESLint, `i18n:check` | 0 warnings on both sides; 8 languages × 969 keys |
+| Static | ESLint, `i18n:check` | 0 warnings on both sides; 8 languages × 1,153 keys |
 
 The end-to-end tests start their own API with an in-memory database, so they never touch Atlas. How each suite is
 organised and how to run one file: [docs/testing.md](docs/testing.md).
@@ -576,7 +620,7 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 ## Performance
 
 - Every page is its own chunk (`React.lazy`), and the seven non-English languages are loaded only when chosen: the first
-  page needs about **268 kB of gzip JavaScript** (down from 370 kB).
+  page needs about **275 kB of gzip JavaScript** (down from 370 kB).
 - The API compresses its answers (gzip), and every list and check reads through an index
   (`server/tests/indexes.test.js` checks the main queries with `explain()`).
 - Lighthouse, first visit of the live site (19 November 2026, 2–4 runs each): **97** performance on desktop for
@@ -588,7 +632,7 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 
 - axe-core runs on every page in both themes in the end-to-end suite: no serious or critical issue is allowed.
 - Every text color passes WCAG AA contrast (4.5:1) on the surface it sits on; color is never the only signal (amounts
-  carry `+` / `−`, statuses have icons).
+  carry `+` / `−`, statuses have an icon or a word, the savings in the daily chart are striped).
 - Full keyboard use: skip link, visible focus, focus returns to the button that opened a dialog, shortcuts.
 - All motion follows `prefers-reduced-motion`.
 
@@ -610,7 +654,9 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 - 8 languages: English (default and source), Tiếng Việt, Français, Deutsch, Español, 简体中文, 日本語, 한국어.
 - i18next with language detection; the choice is kept in `localStorage` and in the user's preferences, and `<html lang>`
   follows it. Chinese, Japanese and Korean switch to a system font of that script.
-- Dates and numbers go through `Intl` (`client/src/utils/format.js`); amounts stay in VND.
+- Dates and numbers go through `Intl` (`client/src/utils/format.js`); amounts stay in VND, written `2.000.000đ` in
+  Vietnamese and `2,000,000 ₫` in English.
+- The default categories and the Cash wallet of a new account are named in the language of the app.
 - The API answers in English with a stable `code`, and the app shows its own translation of that code.
 - `npm run i18n:check` fails when a key is missing in any language; a server test checks that every API error code has a
   translation.
@@ -678,26 +724,12 @@ ledgerling/
   transaction; a MongoDB transaction across the two collections would close that gap.
 - Email features: password reset and a weekly summary by email.
 
-## Course
-
-| | |
-|---|---|
-| **Course** | Phát triển ứng dụng web và cơ sở dữ liệu (Web application and database development) |
-| **Class** | CSBU109.R11.KHBC |
-| **University** | University of Information Technology (UIT), Vietnam National University Ho Chi Minh City (VNU-HCM) |
-| **Student** | Nguyễn Minh Trí (23560042) |
-| **Lecturer** | Nguyễn Thanh Bình |
-| **Type** | Individual project: the backend, the frontend, the database and the deployment are my own work |
+Questions and ideas are welcome in [Issues](https://github.com/minhtriqn05/ledgerling/issues); see
+[CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Author
 
-**Nguyễn Minh Trí**
-
-- GitHub: [@minhtriqn05](https://github.com/minhtriqn05)
-- LinkedIn: [nguyenminhtri-uit](https://www.linkedin.com/in/nguyenminhtri-uit)
-
-Questions and ideas are welcome in [Issues](https://github.com/minhtriqn05/ledgerling/issues); see
-[CONTRIBUTING.md](CONTRIBUTING.md) first.
+**Nguyễn Minh Trí** · [github.com/minhtriqn05/ledgerling](https://github.com/minhtriqn05/ledgerling)
 
 ## Acknowledgements
 

@@ -2,7 +2,7 @@
   "name": "ledgerling-client",
   "private": true,
   "version": "1.0.0",
-  "description": "Ledgerling web app: React 19 + Vite, installable PWA, 8 languages. Course project, Phát triển ứng dụng web và cơ sở dữ liệu (CSBU109.R11.KHBC), UIT",
+  "description": "Ledgerling web app: React 19 + Vite, installable PWA, 8 languages. An individual final project by Nguyễn Minh Trí.",
   "keywords": [
     "expense-tracker",
     "personal-finance",

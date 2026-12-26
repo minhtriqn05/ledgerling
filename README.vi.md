@@ -30,9 +30,9 @@
 
 [![The Ledgerling landing page: the headline "Know where your money goes." above a preview of the Dashboard](docs/screenshots/welcome-1440.jpg)](https://ledgerling-ten.vercel.app/welcome)
 
-Ledgerling là đồ án cuối kỳ cá nhân của mình cho môn *Phát triển ứng dụng web và cơ sở dữ liệu* tại UIT. Tên gọi ghép từ
-*ledger* (cuốn sổ ghi thu chi) và *-ling* (nhỏ nhắn, như trong *duckling*): một cuốn sổ nhỏ giúp giữ tiền bạc gọn gàng.
-Mình tự làm REST API, thiết kế cơ sở dữ liệu và ứng dụng React, rồi triển khai lên Render, MongoDB Atlas và Vercel.
+Ledgerling là đồ án cuối kỳ cá nhân của Nguyễn Minh Trí. Tên gọi ghép từ *ledger* (cuốn sổ ghi thu chi) và *-ling* (nhỏ
+nhắn, như trong *duckling*): một cuốn sổ nhỏ giúp giữ tiền bạc gọn gàng. REST API, thiết kế cơ sở dữ liệu và ứng dụng
+React đều được viết từ đầu, rồi triển khai lên Render, MongoDB Atlas và Vercel.
 
 ## Mục lục
 
@@ -48,15 +48,15 @@ Mình tự làm REST API, thiết kế cơ sở dữ liệu và ứng dụng Rea
 - [Triển khai](#triển-khai) · [CI/CD](#cicd)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
 - [Hướng phát triển](#hướng-phát-triển)
-- [Môn học](#môn-học) · [Tác giả](#tác-giả) · [Ghi nhận](#ghi-nhận) · [Giấy phép](#giấy-phép)
+- [Tác giả](#tác-giả) · [Ghi nhận](#ghi-nhận) · [Giấy phép](#giấy-phép)
 
 Tài liệu chi tiết (tiếng Anh) nằm trong [docs/](docs/README.md): kiến trúc, cơ sở dữ liệu, API, kiểm thử và triển khai.
 
 ## Dùng thử trong 30 giây
 
 1. Mở **https://ledgerling-ten.vercel.app**.
-2. Bấm **Try the demo**. Không cần đăng ký: bạn vào thẳng một tài khoản dùng chung có sẵn dữ liệu mẫu của ba tháng
-   (giao dịch, ngân sách, mục tiêu, ví, giao dịch định kỳ, thông báo).
+2. Bấm **Try the demo**. Không cần đăng ký: bạn vào thẳng một tài khoản dùng chung có sẵn dữ liệu mẫu của bốn tháng
+   (giao dịch, ngân sách, tiết kiệm, vay nợ, ví, giao dịch định kỳ, thông báo).
 3. Thử vài thứ: thêm giao dịch bằng phím `N`, mở bảng lệnh bằng `Ctrl+K`, đổi giao diện sáng/tối hoặc đổi ngôn ngữ.
 
 > [!NOTE]
@@ -74,15 +74,18 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
   còn việc ghi bị khoá đến khi có mạng lại, nên không mất dữ liệu và không lưu trùng.
 - **8 ngôn ngữ.** English, Tiếng Việt, Français, Deutsch, Español, 简体中文, 日本語 và 한국어. Ngày và số hiển thị theo
   ngôn ngữ qua `Intl`; API trả về mã lỗi cố định và ứng dụng tự dịch.
-- **Ngân sách và gợi ý.** Ngân sách theo tháng cho từng danh mục chi, cảnh báo ở mức 80% và 100%, báo cáo tháng và năm,
-  lịch chi tiêu theo ngày và các gợi ý dựa trên luật đơn giản (không phải hộp đen).
+- **Ngân sách và gợi ý.** Ngân sách theo tháng cho từng danh mục chi, nhắc từ mức 80% và cảnh báo khi vượt 100%, báo cáo
+  tháng và năm, lịch chi tiêu theo ngày và các gợi ý dựa trên luật đơn giản (không phải hộp đen).
 - **Giao dịch định kỳ.** Luật hằng tuần hoặc hằng tháng tự tạo giao dịch thật khi đến hạn, và một partial unique index
   bảo đảm một luật không bao giờ tạo hai giao dịch cho cùng một ngày, kể cả khi hai request chạy cùng lúc.
 - **Ví và chuyển tiền.** Số dư của ví tiền mặt, ngân hàng, ví điện tử được tính lại từ giao dịch và lần chuyển tiền mỗi
   khi đọc, nên không bao giờ lệch với lịch sử.
+- **Tiết kiệm và vay nợ.** Tiền để dành cho một khoản tiết kiệm vẫn nằm trong ví nhưng không còn tính là tiêu được, nên
+  ví nào cũng cho thấy số dư thực tế và số có thể sử dụng. Tiền đi vay hay cho vay cũng làm số dư của ví thay đổi, nhưng
+  không bao giờ tính là thu nhập hay chi tiêu.
 - **Quản trị và phiên đăng nhập.** Trang Admin theo vai trò, khoá tài khoản, và "đăng xuất mọi thiết bị" nhờ số phiên
   bản token lưu trong mỗi JWT.
-- **Kiểm thử đầu cuối.** 1.551 test đơn vị và API, 388 test Playwright trên Chrome (máy tính và điện thoại), các luồng
+- **Kiểm thử đầu cuối.** 2.327 test đơn vị và API, 410 test Playwright trên Chrome (máy tính và điện thoại), các luồng
   chính chạy lại trên Firefox và Safari của iPhone, kiểm tra khả năng truy cập bằng axe ở cả hai giao diện, CI cho mỗi
   lần push và test trên site thật sau mỗi lần deploy.
 
@@ -95,11 +98,14 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
   <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: month totals for income, expense and net, a search box, filters by category, wallet, sort and date range, and a list of transactions with category chips, tags and amounts">
 </picture>
 
-- Giao dịch thu và chi có danh mục, ví, ghi chú, tối đa 5 thẻ (tag) và ngày. "Tháng" tính theo giờ Việt Nam (UTC+7);
-  số tiền là VND nguyên.
+- Giao dịch thu và chi có danh mục, ví, ghi chú, tối đa 5 thẻ (tag) và ngày. Cũng form này dùng để trả nợ hoặc thu nợ.
+  "Tháng" tính theo giờ Việt Nam (UTC+7); số tiền là VND nguyên.
 - Tìm kiếm, sắp xếp, lọc (tháng, khoảng ngày, loại, danh mục, ví, thẻ) và phân trang; bộ lọc được giữ trên URL.
-- Danh mục có màu và biểu tượng. Danh mục còn giao dịch hoặc luật định kỳ thì không xoá được.
-- Ví (tiền mặt, ngân hàng, ví điện tử) có số dư trực tiếp, chuyển tiền giữa các ví và lưu trữ ví.
+- Danh mục chia thành ba nhóm (chi tiêu, thu nhập và vay nợ), mỗi danh mục có màu và biểu tượng. Tài khoản mới có sẵn
+  19 danh mục, đặt tên theo ngôn ngữ của ứng dụng. Danh mục còn giao dịch hoặc luật định kỳ thì không xoá được; bốn danh
+  mục vay nợ mặc định đổi tên được nhưng không xoá được.
+- Ví (tiền mặt, ngân hàng, ví điện tử) có số dư trực tiếp, chuyển tiền giữa các ví và lưu trữ ví. Mỗi ví cho thấy số có
+  thể sử dụng, số dư thực tế và số đã để dành.
 - Xuất và nhập CSV (tối đa 500 dòng: dòng đúng được lưu, dòng sai được liệt kê kèm lý do).
 
 <details>
@@ -109,7 +115,7 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
 
 ![Transaction details drawer: amount, category, wallet, date, tags and note of one transaction, with edit and delete buttons](docs/screenshots/transaction-drawer-1440.jpg)
 
-![Categories page: expense and income tabs, one card per category with its icon, and the form for a new category with a color and an icon picker](docs/screenshots/categories-1440.jpg)
+![Categories page: a tab for each group, one card per category with its icon, and the form for a new category with a color and an icon picker](docs/screenshots/categories-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/wallets-dark-1440.jpg">
@@ -118,28 +124,38 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
 
 </details>
 
-### Lập kế hoạch: ngân sách, giao dịch định kỳ và mục tiêu
+### Lập kế hoạch: ngân sách, tiết kiệm, vay nợ và giao dịch định kỳ
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/budgets-dark-1440.jpg">
   <img src="docs/screenshots/budgets-1440.jpg" alt="Budgets page: total budget, spent and left to spend for the month, and one card per category with a progress bar">
 </picture>
 
-- Ngân sách theo danh mục chi và theo tháng, cảnh báo ở 80% và ở 100%; chép ngân sách tháng trước chỉ với một cú bấm.
+- Ngân sách theo danh mục chi và theo tháng, nhắc từ 80% hạn mức và cảnh báo khi vượt 100%; chép ngân sách tháng trước
+  chỉ với một cú bấm.
+- Khoản tiết kiệm có trích vào, rút ra và lịch sử. Tiền vẫn nằm trong ví nhưng không còn dùng được ở đó: nhiều nhất chỉ
+  trích được số có thể sử dụng, và khoản tiết kiệm không bao giờ âm. Mỗi lần trích cũng là một dòng tiết kiệm trong chi
+  tiêu, tách riêng với phần chi thực tế. Vẫn chi được quá số có thể sử dụng, nhưng form cảnh báo trước.
+- Vay nợ: tiền đi vay hoặc cho vay, kèm tên người, hạn trả và số còn phải trả hay còn phải thu. Khoản nợ làm số dư của ví
+  thay đổi nhưng không phải thu nhập hay chi tiêu; tiền lãi là một giao dịch riêng.
 - Luật định kỳ (hằng tuần hoặc hằng tháng) tự tạo giao dịch thật khi đến hạn; tắt hoặc xoá luật vẫn giữ các giao dịch
   nó đã tạo.
-- Mục tiêu tiết kiệm có nạp, rút và lịch sử; số tiền đã tiết kiệm không bao giờ âm.
 
 <details>
-<summary>Thêm ảnh: giao dịch định kỳ, mục tiêu</summary>
+<summary>Thêm ảnh: giao dịch định kỳ, tiết kiệm, vay nợ</summary>
 
 <br>
 
-![Recurring page: the monthly Salary and Rent rules with their amount, next run date and an on/off switch](docs/screenshots/recurring-1440.jpg)
+![Recurring page: the rules with their amount, how often they run, the next run date and an on/off switch](docs/screenshots/recurring-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/goals-dark-1440.jpg">
-  <img src="docs/screenshots/goals-1440.jpg" alt="Goals page: two savings goals with a progress bar, the saved and target amounts, a deadline and Add money and Withdraw buttons">
+  <img src="docs/screenshots/goals-1440.jpg" alt="Savings page: the savings goals with a progress bar, the saved and target amounts, the deadline and the Add money and Withdraw buttons">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/debts-dark-1440.jpg">
+  <img src="docs/screenshots/debts-1440.jpg" alt="Debts page: what is still to pay back and to collect in total, and one card per debt with the person, the original amount, what was paid, what is left and the due date">
 </picture>
 
 </details>
@@ -148,12 +164,15 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark-1440.jpg">
-  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the balance of the month, total income and total expense, a capsule bar chart of the last six months, wallets and budget alerts">
+  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the money available in all wallets with the actual balance and what is set aside, the total income and total expense of the month, what is still to pay and to collect, the expense chart, the wallets and the budget alerts">
 </picture>
 
-- Dashboard: con số của tháng, biểu đồ, cảnh báo ngân sách, các mục tiêu gần nhất và gợi ý theo luật.
+- Dashboard: số tiền có thể sử dụng ngay lúc này, thu nhập và chi tiêu của tháng, số còn phải trả và còn phải thu, các ví,
+  tình trạng của mọi ngân sách, các khoản tiết kiệm gần nhất và gợi ý theo luật.
+- Biểu đồ chi tiêu theo tháng hoặc theo ngày: biểu đồ theo ngày tách phần chi thực tế và phần tiết kiệm, bấm vào một ngày
+  để xem các giao dịch của ngày đó.
 - Báo cáo: báo cáo tháng so với tháng trước, báo cáo năm và lịch chi tiêu theo ngày; in được.
-- Thông báo trong ứng dụng cho ngân sách, mục tiêu, giao dịch định kỳ và bản tóm tắt hằng tuần; tắt được từng loại.
+- Thông báo trong ứng dụng cho ngân sách, khoản tiết kiệm, giao dịch định kỳ và bản tóm tắt hằng tuần; tắt được từng loại.
 
 <details>
 <summary>Thêm ảnh: báo cáo, lịch, thông báo</summary>
@@ -223,7 +242,8 @@ riêng mình thì bấm **Get started** và tạo tài khoản (chỉ cần emai
   <img src="docs/screenshots/reports-calendar-390.jpg" alt="Spending calendar on a phone, light theme" width="180">
 </p>
 
-Trang nào cũng có ảnh ở khổ 390 px trong [docs/screenshots](docs/screenshots/README.md), các trang chính có thêm bản giao diện tối.
+Các ảnh khác ở khổ 390 px nằm trong [docs/screenshots](docs/screenshots/README.md), các trang chính có thêm bản giao diện
+tối.
 
 ## Công nghệ
 
@@ -270,7 +290,7 @@ gian thực, chế độ offline và i18n được giải thích trong [docs/arc
 
 ### Mô hình dữ liệu
 
-Mười collection; mọi document (trừ user) thuộc về một người dùng qua `userId`. Field, index và lý do thiết kế:
+Mười một collection; mọi document (trừ user) thuộc về một người dùng qua `userId`. Field, index và lý do thiết kế:
 [docs/database.md](docs/database.md).
 
 ```mermaid
@@ -282,6 +302,7 @@ erDiagram
     USER ||--o{ BUDGET : sets
     USER ||--o{ RECURRING_RULE : schedules
     USER ||--o{ GOAL : saves
+    USER ||--o{ DEBT : "borrows / lends"
     USER ||--o{ TRANSACTION_TEMPLATE : keeps
     USER ||--o{ NOTIFICATION : receives
     CATEGORY ||--o{ TRANSACTION : classifies
@@ -291,7 +312,10 @@ erDiagram
     WALLET |o--o{ TRANSACTION : keeps
     WALLET ||--o{ TRANSFER : "sends / receives"
     RECURRING_RULE |o--o{ TRANSACTION : creates
+    DEBT |o--o{ TRANSACTION : "opened and paid back by"
+    GOAL |o--o{ TRANSACTION : "savings lines"
     GOAL ||--o{ CONTRIBUTION : "holds (embedded)"
+    WALLET |o--o{ CONTRIBUTION : "sets money aside"
 
     USER {
         ObjectId _id PK
@@ -301,13 +325,16 @@ erDiagram
         string role "user | admin"
         string status "active | disabled"
         number tokenVersion
+        number dataVersion
         object preferences
         object avatar
     }
     CATEGORY {
         ObjectId userId FK
         string name "unique per user and type"
-        string type "income | expense"
+        string type "income | expense | debt | saving"
+        string debtKind "borrow | repay | lend | collect"
+        boolean system "cannot be deleted"
         string color
         string icon
     }
@@ -316,7 +343,10 @@ erDiagram
         ObjectId categoryId FK
         ObjectId walletId FK
         ObjectId recurringRuleId FK
-        string type
+        ObjectId debtId FK
+        ObjectId goalId FK
+        string type "income | expense | debt"
+        string debtKind
         number amount "whole VND"
         string currency
         string note
@@ -366,9 +396,16 @@ erDiagram
         string color
     }
     CONTRIBUTION {
+        ObjectId walletId FK
         number amount "+ deposit, - withdrawal"
         string note
         date date
+    }
+    DEBT {
+        ObjectId userId FK
+        string kind "borrow | lend"
+        string person
+        date dueDate
     }
     TRANSACTION_TEMPLATE {
         ObjectId userId FK
@@ -398,7 +435,7 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>Toàn bộ 71 endpoint</b> (bấm để mở)</summary>
+<summary><b>Toàn bộ 77 endpoint</b> (bấm để mở)</summary>
 
 | Method | Path | Auth | Mô tả |
 |--------|------|------|-------|
@@ -413,9 +450,9 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | POST | `/categories` | JWT | Tạo danh mục |
 | GET | `/categories/:id` | JWT | Một danh mục |
 | PATCH | `/categories/:id` | JWT | Đổi tên, màu hoặc biểu tượng |
-| DELETE | `/categories/:id` | JWT | Xoá (409 khi còn giao dịch hoặc luật định kỳ dùng nó) |
+| DELETE | `/categories/:id` | JWT | Xoá (409 khi còn giao dịch hoặc luật định kỳ dùng nó, hoặc với danh mục vay nợ mặc định) |
 | GET | `/transactions` | JWT | Danh sách có tìm kiếm, lọc, sắp xếp và phân trang |
-| POST | `/transactions` | JWT | Tạo giao dịch (loại lấy theo danh mục) |
+| POST | `/transactions` | JWT | Tạo giao dịch hoặc một lần trả nợ, thu nợ (loại lấy theo danh mục) |
 | GET | `/transactions/export` | JWT | Tải về CSV (cùng bộ lọc, không phân trang) |
 | POST | `/transactions/import` | JWT | Nhập các dòng CSV (tối đa 500) |
 | POST | `/transactions/bulk-delete` | JWT | Xoá 1–200 giao dịch một lần |
@@ -424,15 +461,16 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | PATCH | `/transactions/:id` | JWT | Sửa giao dịch |
 | DELETE | `/transactions/:id` | JWT | Xoá giao dịch |
 | GET | `/tags` | JWT | Các thẻ đã dùng và số giao dịch mang mỗi thẻ |
-| GET | `/wallets` | JWT | Danh sách ví kèm số dư |
+| GET | `/wallets` | JWT | Danh sách ví: số dư thực tế, đã để dành và có thể sử dụng |
 | POST | `/wallets` | JWT | Tạo ví |
-| GET | `/wallets/:id` | JWT | Một ví kèm số dư |
+| GET | `/wallets/:id` | JWT | Một ví với cùng ba con số đó |
 | PATCH | `/wallets/:id` | JWT | Sửa, lưu trữ hoặc khôi phục ví |
 | DELETE | `/wallets/:id` | JWT | Xoá (409 với ví mặc định hoặc ví đã có lịch sử) |
 | GET | `/transfers` | JWT | Các lần chuyển tiền, mới nhất trước, một trang |
 | POST | `/transfers` | JWT | Chuyển tiền giữa hai ví của mình |
 | DELETE | `/transfers/:id` | JWT | Xoá lần chuyển (tiền quay về ví cũ) |
 | GET | `/stats/summary` | JWT | Số liệu Dashboard của một tháng |
+| GET | `/stats/daily` | JWT | Chi tiêu từng ngày của một tháng, phần đã chi và phần để dành |
 | GET | `/budgets` | JWT | Ngân sách của một tháng, kèm số đã chi |
 | POST | `/budgets` | JWT | Tạo ngân sách cho một danh mục chi |
 | POST | `/budgets/copy` | JWT | Chép ngân sách từ tháng này sang tháng khác |
@@ -443,13 +481,18 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | PUT | `/recurring/:id` | JWT | Thay toàn bộ một luật |
 | PATCH | `/recurring/:id/toggle` | JWT | Bật hoặc tắt luật |
 | DELETE | `/recurring/:id` | JWT | Xoá luật (giữ các giao dịch đã tạo) |
-| GET | `/goals` | JWT | Danh sách mục tiêu tiết kiệm |
-| POST | `/goals` | JWT | Tạo mục tiêu |
-| GET | `/goals/:id` | JWT | Một mục tiêu kèm lịch sử |
-| PUT | `/goals/:id` | JWT | Thay toàn bộ một mục tiêu |
-| DELETE | `/goals/:id` | JWT | Xoá mục tiêu và lịch sử của nó |
-| POST | `/goals/:id/contributions` | JWT | Nạp vào hoặc rút ra khỏi mục tiêu |
-| DELETE | `/goals/:id/contributions/:contributionId` | JWT | Xoá một lần nạp/rút |
+| GET | `/goals` | JWT | Danh sách khoản tiết kiệm |
+| POST | `/goals` | JWT | Tạo khoản tiết kiệm |
+| GET | `/goals/:id` | JWT | Một khoản tiết kiệm kèm lịch sử |
+| PUT | `/goals/:id` | JWT | Thay toàn bộ một khoản tiết kiệm |
+| DELETE | `/goals/:id` | JWT | Xoá khoản tiết kiệm, lịch sử và các dòng tiết kiệm của nó |
+| POST | `/goals/:id/contributions` | JWT | Trích tiền từ một ví để dành, hoặc rút lại |
+| DELETE | `/goals/:id/contributions/:contributionId` | JWT | Xoá một lần trích hoặc rút cùng dòng tiết kiệm của nó |
+| GET | `/debts` | JWT | Danh sách khoản nợ kèm số còn lại (`?status=&kind=`) |
+| POST | `/debts` | JWT | Đi vay hoặc cho vay: khoản nợ mới và giao dịch đầu tiên của nó |
+| GET | `/debts/:id` | JWT | Một khoản nợ kèm lịch sử |
+| PATCH | `/debts/:id` | JWT | Sửa khoản nợ: tên người, số tiền, ví, ngày, hạn trả, ghi chú |
+| DELETE | `/debts/:id` | JWT | Xoá khoản nợ và mọi giao dịch của nó |
 | GET | `/reports/monthly` | JWT | Một tháng so với tháng trước |
 | GET | `/reports/yearly` | JWT | Thu và chi của 12 tháng |
 | GET | `/insights` | JWT | Tối đa 6 gợi ý theo luật về một tháng |
@@ -557,16 +600,16 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 
 ## Kiểm thử
 
-| Loại | Công cụ | Kết quả (19/11/2026) |
+| Loại | Công cụ | Kết quả (25/12/2026) |
 |------|---------|---------------------|
-| Test API | Vitest, Supertest, mongodb-memory-server | **672 test** trong 39 file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
-| Coverage API | @vitest/coverage-v8 | **94,8% dòng, 90,7% nhánh** (dưới 80% là fail) |
-| Test đơn vị client | Vitest, React Testing Library, jsdom | **879 test** trong 106 file |
-| Coverage client | @vitest/coverage-v8 | **68,6% dòng**; `src/utils` 94,2%, `src/hooks` 100% (dưới 60% / 80% là fail) |
-| End-to-end | Playwright trên bản build production | **373 pass, 15 bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **59 pass** test `@smoke` trên Firefox + Safari iPhone 14 |
+| Test API | Vitest, Supertest, mongodb-memory-server | **794 test** trong 43 file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
+| Coverage API | @vitest/coverage-v8 | **95,7% dòng, 91,3% nhánh** (dưới 80% là fail) |
+| Test đơn vị client | Vitest, React Testing Library, jsdom | **1.533 test** trong 131 file |
+| Coverage client | @vitest/coverage-v8 | **78,4% dòng**; `src/utils` 95%, `src/hooks` 100% (dưới 60% / 80% là fail) |
+| End-to-end | Playwright trên bản build production | **395 pass, 15 bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **65 pass** test `@smoke` trên Firefox + Safari iPhone 14 |
 | Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang, cả sáng và tối, kèm hộp thoại, drawer, tour và bảng lệnh |
 | Site thật | Playwright trên bản đã deploy | health, Swagger, ứng dụng và header của nó, demo, rate limit và luồng chính với một tài khoản tạm bị xoá khi xong |
-| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; 8 ngôn ngữ × 969 key |
+| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; 8 ngôn ngữ × 1.153 key |
 
 Test end-to-end tự khởi động API riêng với cơ sở dữ liệu trong bộ nhớ, nên không bao giờ đụng tới Atlas. Cách tổ chức
 từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/testing.md).
@@ -574,7 +617,7 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 ## Hiệu năng
 
 - Mỗi trang là một chunk riêng (`React.lazy`), và bảy ngôn ngữ ngoài tiếng Anh chỉ tải khi được chọn: trang đầu tiên chỉ
-  cần khoảng **268 kB JavaScript đã gzip** (trước đây 370 kB).
+  cần khoảng **275 kB JavaScript đã gzip** (trước đây 370 kB).
 - API nén response (gzip), và mọi danh sách, mọi phép kiểm tra đều đi qua index (`server/tests/indexes.test.js` kiểm tra
   các truy vấn chính bằng `explain()`).
 - Lighthouse, lần truy cập đầu trên site thật (19/11/2026, mỗi trang 2–4 lần): hiệu năng trên máy tính **97** cho
@@ -586,7 +629,7 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 
 - axe-core chạy trên mọi trang ở cả hai giao diện trong bộ test end-to-end: không cho phép lỗi mức serious hay critical.
 - Mọi màu chữ đạt tương phản WCAG AA (4.5:1) trên nền của nó; màu không bao giờ là tín hiệu duy nhất (số tiền có `+` /
-  `−`, trạng thái có biểu tượng).
+  `−`, trạng thái có biểu tượng hoặc chữ, phần tiết kiệm trong biểu đồ theo ngày có sọc).
 - Dùng được hoàn toàn bằng bàn phím: link bỏ qua menu, focus nhìn thấy được, focus quay về nút đã mở hộp thoại, phím tắt.
 - Mọi chuyển động tuân theo `prefers-reduced-motion`.
 
@@ -608,7 +651,9 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 - 8 ngôn ngữ: English (mặc định và là bản gốc), Tiếng Việt, Français, Deutsch, Español, 简体中文, 日本語, 한국어.
 - i18next có tự nhận diện ngôn ngữ; lựa chọn được lưu trong `localStorage` và trong tuỳ chọn của người dùng, `<html lang>`
   đổi theo. Tiếng Trung, Nhật, Hàn chuyển sang font hệ thống của chữ viết đó.
-- Ngày và số đi qua `Intl` (`client/src/utils/format.js`); số tiền luôn là VND.
+- Ngày và số đi qua `Intl` (`client/src/utils/format.js`); số tiền luôn là VND, viết `2.000.000đ` trong tiếng Việt và
+  `2,000,000 ₫` trong tiếng Anh.
+- Danh mục mặc định và ví đầu tiên của tài khoản mới được đặt tên theo ngôn ngữ của ứng dụng.
 - API trả lời bằng tiếng Anh kèm `code` cố định, và ứng dụng hiển thị bản dịch của mã đó.
 - `npm run i18n:check` báo lỗi khi thiếu key ở bất kỳ ngôn ngữ nào; một test phía server kiểm tra mọi mã lỗi API đều có
   bản dịch.
@@ -676,26 +721,12 @@ ledgerling/
   transaction của MongoDB trên hai collection sẽ xử lý được trường hợp này.
 - Tính năng email: đặt lại mật khẩu và gửi bản tóm tắt hằng tuần qua email.
 
-## Môn học
-
-| | |
-|---|---|
-| **Môn học** | Phát triển ứng dụng web và cơ sở dữ liệu |
-| **Lớp** | CSBU109.R11.KHBC |
-| **Trường** | Trường Đại học Công nghệ Thông tin (UIT), Đại học Quốc gia Thành phố Hồ Chí Minh (ĐHQG-HCM) |
-| **Sinh viên** | Nguyễn Minh Trí (23560042) |
-| **Giảng viên** | Nguyễn Thanh Bình |
-| **Hình thức** | Đồ án cá nhân: backend, frontend, cơ sở dữ liệu và triển khai đều do mình tự làm |
+Câu hỏi và ý tưởng xin gửi vào [Issues](https://github.com/minhtriqn05/ledgerling/issues); đọc
+[CONTRIBUTING.md](CONTRIBUTING.md) trước nhé.
 
 ## Tác giả
 
-**Nguyễn Minh Trí**
-
-- GitHub: [@minhtriqn05](https://github.com/minhtriqn05)
-- LinkedIn: [nguyenminhtri-uit](https://www.linkedin.com/in/nguyenminhtri-uit)
-
-Câu hỏi và ý tưởng xin gửi vào [Issues](https://github.com/minhtriqn05/ledgerling/issues); đọc
-[CONTRIBUTING.md](CONTRIBUTING.md) trước nhé.
+**Nguyễn Minh Trí** · [github.com/minhtriqn05/ledgerling](https://github.com/minhtriqn05/ledgerling)
 
 ## Ghi nhận
 
