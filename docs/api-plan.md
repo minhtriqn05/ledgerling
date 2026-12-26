@@ -1,11 +1,13 @@
 # Ledgerling – API Plan
 
-Base URL: `http://localhost:4000/api` (local), `https://ledgerling-api.onrender.com/api` (production).
+Base URL: `http://localhost:4000/api/v1` (local), `https://ledgerling-api.onrender.com/api/v1` (production). Every address also
+answers without the version, as `/api/...`, for everything that knew it before; that is how they are written below.
 Swagger UI: `/api-docs` (outside `/api`): https://ledgerling-api.onrender.com/api-docs.
 
-`server/tests/apiDocs.test.js` keeps this file honest: the endpoint table and the numbered sections below must list
-exactly the routes of the code and of the Swagger spec, and the error code table exactly the codes the code sends,
-under the same status.
+`server/src/core/http/apiDocs.test.js` keeps this file honest: the endpoint table and the numbered sections below must list
+exactly the routes of the code, and the error code table exactly the codes the code sends, under the same status. The page
+`/api-docs` needs no such test: it is written from the same schemas that check every request, and in the tests every answer
+is compared with it.
 
 ## Real-time events (Socket.IO)
 
@@ -17,10 +19,16 @@ Socket.IO runs on the same server and port as the API (`http://localhost:4000`, 
 
 | Event (server to client) | Payload | When |
 | --- | --- | --- |
-| `data:changed` | `{ resource }` | After any write that succeeded. `resource`: `transactions`, `categories`, `budgets`, `recurring`, `goals`, `templates`, `wallets` (a wallet or a transfer), `debts` or `notifications`. A write to `/goals` also sends `transactions` (its savings line), a write to `/debts` sends `debts` and `transactions`. Also when a recurring rule created transactions during a read (`transactions` and `recurring`), and when a notification was created (`notifications`). A socket that has just connected hears again what changed in the last 10 seconds, because the app asks for its first numbers before it connects. |
+| `data:changed` | `{ resource, seq }` | After any write that succeeded. `seq` is the number of this write among all the writes of the user. `resource`: `transactions`, `categories`, `budgets`, `recurring`, `goals`, `templates`, `wallets` (a wallet or a transfer), `debts` or `notifications`. A write to `/goals` also sends `transactions` (its savings line), a write to `/debts` sends `debts` and `transactions`. Also when a recurring rule created transactions during a read (`transactions` and `recurring`), and when a notification was created (`notifications`). |
+| `data:position` | `{ seq }` | Once, right after connecting: the number of the last write. |
 | `notification:new` | `{ id, type }` | A new notification was created. |
 
 The events hold no user data: a client that hears one asks the normal API again.
+
+**A device that was away** names the last number it knows when it connects: `io(url, { auth: { token, since: 42 } })`. It hears
+every kind of data that changed after that write, as normal `data:changed` events. The server remembers them for 14 days; to a
+device that was away longer it says `{ "resource": "everything" }`: load all of it again. A socket that names no number hears
+again what changed in the last 10 seconds, because the app asks for its first numbers before it connects.
 
 With more than five devices of one account (a class that tries the demo), `data:changed` is collected and sent to all of them
 together, after one second per device. So a change of one visitor never makes all the others ask at the same moment.
@@ -31,7 +39,7 @@ that made the change reads the same names in the answer instead: `X-Changed: goa
 **The server closes every socket of a user** after log out of all devices, a password change, disabling the account (admin)
 or deleting the account. A device with an old token is then refused with `TOKEN_INVALID`, and the client logs out.
 
-**Try it**: open the app in two browsers with one account and add a transaction in one of them. `server/tests/realtime.test.js` shows it from the client side.
+**Try it**: open the app in two browsers with one account and add a transaction in one of them. `server/src/core/events/realtime.test.js` shows it from the client side.
 
 ## Conventions
 
@@ -42,6 +50,21 @@ or deleting the account. A device with an old token is then refused with `TOKEN_
   logs); `code` is a stable identifier the client translates into the user's language (see [Error codes](#error-codes)).
 - **Ownership**: the user always comes from the token, never from the body. An item that belongs
   to another user is answered with 404, as if it did not exist.
+- **All or nothing**: a write is one MongoDB transaction. Everything it changes is saved, or nothing.
+- **Sending a request again**: every POST of a signed-in user can carry the header `Idempotency-Key`, 8 to 100 letters, digits,
+  `-` or `_` (the app takes a new UUID for each thing it makes). When its answer got lost, the same request with the same key
+  is not done a second time: it gets the first answer again, with the header `Idempotent-Replayed: true`. The answers are kept
+  for 24 hours. The same key for another address or body is refused (409 `IDEMPOTENCY_KEY_REUSED`). A new transaction can also
+  carry a `clientId`, a UUID that stays with it for good: a device that was offline for days can send it again and gets the one
+  that is there.
+- **Two devices, one object**: every saved object has a `version` that counts its changes (left out in the examples below). A
+  PATCH or PUT may name the one it was made from, `"version": 3`. When it was changed in the meantime, nothing is written: 409
+  `VERSION_CONFLICT`, with the newest object in `data`. Without a `version` the last change wins.
+- **Nothing new**: the answer to a GET of a signed-in user has an `ETag`. Send it back as `If-None-Match`: as long as this user
+  has not written anything, and the day, the language and the server are the same, the answer is 304 without a body, and the
+  database is not asked for the data. Nobody on the way may keep an answer (`Cache-Control: no-store`).
+- **Finding a request again**: every answer has an `X-Request-Id`. The log of the server has one line per request with this id,
+  the route, the status, the time and the number of MongoDB commands, without the address, the token or any data.
 - **Month filter**: `month=YYYY-MM` covers Vietnam time (UTC+7), from the 1st at 00:00 +07:00
   to the 1st of the next month at 00:00 +07:00.
   Example `2026-10` → `2026-09-30T17:00:00.000Z` ≤ date < `2026-10-31T17:00:00.000Z`.
@@ -65,36 +88,36 @@ or deleting the account. A device with an old token is then refused with `TOKEN_
 |------|------|
 | 200 | OK (read, update, delete) |
 | 201 | Created |
+| 304 | Nothing has changed since the `ETag` you sent |
 | 400 | Invalid input (validation failed, unknown field value, bad format, body that is not valid JSON → `"Invalid JSON body"`) |
 | 401 | Missing/invalid/expired token (also a token made before the password changed or "log out of all devices", or of a deleted account), wrong email or password at login |
 | 403 | Signed in but not allowed: not an admin on `/api/admin/*` (`FORBIDDEN`), a disabled account at login (`ACCOUNT_DISABLED`), an admin trying to disable himself or another admin, or the demo account changing its password, avatar, logging out of all devices or deleting itself (`DEMO_READ_ONLY`) |
 | 404 | Not found, belongs to another user, malformed `:id` in the URL, or unknown route (`"Route not found"`) |
-| 409 | Duplicate (email, category name, budget of the same category and month, two transactions of one recurring rule on the same date) or conflict (category still has transactions or recurring rules, a system category, a debt opening with payments, a savings line that is changed in Transactions) |
+| 409 | Duplicate (email, category name, budget of the same category and month, two transactions of one recurring rule on the same date) or conflict (category still has transactions or recurring rules, a system category, a debt opening with payments, a savings line that is changed in Transactions), a change made on an older version (`VERSION_CONFLICT`), an `Idempotency-Key` that was used for another request |
 | 413 | JSON body bigger than 100 kB (300 kB for the CSV import, 200 kB for an avatar photo), or a photo bigger than 120 kB → `PAYLOAD_TOO_LARGE` |
 | 429 | Too many requests from one IP address → `RATE_LIMITED` |
-| 503 | `POST /auth/demo` when the demo account has not been seeded → `DEMO_UNAVAILABLE` |
+| 503 | `POST /auth/demo` when the demo account has not been seeded → `DEMO_UNAVAILABLE`; any route when the database cannot be reached or needs more than 10 seconds → `DATABASE_UNAVAILABLE`, with the header `Retry-After` |
 | 500 | Server error (the answer never holds a stack trace; the details go to the server log) |
 
 ### Error codes
 
 Every error has a `code`. A code never changes meaning, so the client can show its own translation of
 `errors.<code>` (see `client/src/locales/*.json`); for a code it does not know it shows `message`.
-When the place that throws an error names no specific code, the status gives a default:
-400 `VALIDATION_ERROR`, 401 `UNAUTHORIZED`, 403 `FORBIDDEN`, 404 `NOT_FOUND`, 409 `CONFLICT`, 500 `INTERNAL_ERROR`. Any other
-4xx (for example 415 for an unsupported charset) gets `REQUEST_ERROR`. In production a database validation error answers
-400 `VALIDATION_ERROR` with the fixed message `"Invalid input"` (the schema's own text, which names models and paths, is only shown outside production).
+All of them, each with its status, are in `server/src/core/errors.ts`; a wrong value without a code of its own gets
+`VALIDATION_ERROR`. What the web server refuses before a route is asked (for example 415 for an unsupported charset) gets
+`REQUEST_ERROR`. In production a database validation error answers 400 `VALIDATION_ERROR` with the fixed message `"Invalid input"` (the schema's own text, which names models and paths, is only shown outside production).
 
 | Status | Codes |
 |--------|-------|
-| 400 | `VALIDATION_ERROR`, `INVALID_JSON`, `NAME_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_INVALID`, `PASSWORD_REQUIRED`, `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `CURRENT_PASSWORD_REQUIRED`, `NEW_PASSWORD_TOO_SHORT`, `PASSWORD_UNCHANGED`, `WRONG_PASSWORD`, `TYPE_INVALID`, `TYPE_LOCKED`, `COLOR_INVALID`, `ICON_INVALID`, `CATEGORY_REQUIRED`, `AMOUNT_INVALID`, `CURRENCY_INVALID`, `NOTE_TOO_LONG`, `DATE_INVALID`, `TAG_INVALID`, `TOO_MANY_TAGS`, `MONTH_INVALID`, `BUDGET_EXPENSE_ONLY`, `END_BEFORE_START`, `TARGET_INVALID`, `DEADLINE_IN_PAST`, `WITHDRAW_TOO_MUCH`, `DEPOSIT_IN_USE`, `IMPORT_TOO_MANY_ROWS`, `IMPORT_TYPE_INVALID`, `STATUS_INVALID`, `INVALID_INPUT`, `INVALID_AVATAR`, `INVALID_AVATAR_IMAGE`, `WALLET_TYPE_INVALID`, `WALLET_BALANCE_INVALID`, `TRANSFER_SAME_WALLET`, `CATEGORY_NOT_ALLOWED`, `DEBT_KIND_INVALID`, `DEBT_REQUIRED`, `DEBT_KIND_MISMATCH`, `PAYMENT_TOO_MUCH`, `PAYMENT_BEFORE_DEBT`, `DEBT_BELOW_PAID`, `DUE_BEFORE_DATE`, `SAVING_TOO_MUCH` |
-| 401 | `TOKEN_MISSING`, `TOKEN_INVALID`, `INVALID_CREDENTIALS`, `UNAUTHORIZED` |
+| 400 | `VALIDATION_ERROR`, `INVALID_JSON`, `NAME_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_INVALID`, `PASSWORD_REQUIRED`, `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `CURRENT_PASSWORD_REQUIRED`, `NEW_PASSWORD_TOO_SHORT`, `PASSWORD_UNCHANGED`, `WRONG_PASSWORD`, `TYPE_INVALID`, `TYPE_LOCKED`, `COLOR_INVALID`, `ICON_INVALID`, `CATEGORY_REQUIRED`, `AMOUNT_INVALID`, `CURRENCY_INVALID`, `NOTE_TOO_LONG`, `DATE_INVALID`, `TAG_INVALID`, `TOO_MANY_TAGS`, `MONTH_INVALID`, `BUDGET_EXPENSE_ONLY`, `END_BEFORE_START`, `TARGET_INVALID`, `DEADLINE_IN_PAST`, `WITHDRAW_TOO_MUCH`, `DEPOSIT_IN_USE`, `IMPORT_TOO_MANY_ROWS`, `IMPORT_TYPE_INVALID`, `STATUS_INVALID`, `INVALID_INPUT`, `INVALID_AVATAR`, `INVALID_AVATAR_IMAGE`, `WALLET_TYPE_INVALID`, `WALLET_BALANCE_INVALID`, `TRANSFER_SAME_WALLET`, `CATEGORY_NOT_ALLOWED`, `IDEMPOTENCY_KEY_INVALID`, `DEBT_KIND_INVALID`, `DEBT_REQUIRED`, `DEBT_KIND_MISMATCH`, `PAYMENT_TOO_MUCH`, `PAYMENT_BEFORE_DEBT`, `DEBT_BELOW_PAID`, `DUE_BEFORE_DATE`, `SAVING_TOO_MUCH` |
+| 401 | `TOKEN_MISSING`, `TOKEN_INVALID`, `INVALID_CREDENTIALS` |
 | 403 | `FORBIDDEN`, `ACCOUNT_DISABLED`, `CANNOT_DISABLE_SELF`, `CANNOT_DISABLE_ADMIN`, `DEMO_READ_ONLY` |
-| 404 | `NOT_FOUND`, `USER_NOT_FOUND`, `ROUTE_NOT_FOUND`, `CATEGORY_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `BUDGET_NOT_FOUND`, `RULE_NOT_FOUND`, `GOAL_NOT_FOUND`, `CONTRIBUTION_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `NOTIFICATION_NOT_FOUND`, `WALLET_NOT_FOUND`, `TRANSFER_NOT_FOUND`, `DEBT_NOT_FOUND` |
-| 409 | `EMAIL_TAKEN`, `CATEGORY_EXISTS`, `CATEGORY_IN_USE`, `CATEGORY_HAS_RULES`, `CATEGORY_LOCKED`, `BUDGET_EXISTS`, `WALLET_EXISTS`, `WALLET_ARCHIVED`, `WALLET_IN_USE`, `WALLET_DEFAULT_LOCKED`, `DEBT_HAS_PAYMENTS`, `TRANSACTION_LOCKED`, `SAVINGS_IN_SELECTION`, `LOCKED_IN_SELECTION`, `DUPLICATE_VALUE`, `CONFLICT` |
+| 404 | `USER_NOT_FOUND`, `ROUTE_NOT_FOUND`, `CATEGORY_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `BUDGET_NOT_FOUND`, `RULE_NOT_FOUND`, `GOAL_NOT_FOUND`, `CONTRIBUTION_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `NOTIFICATION_NOT_FOUND`, `WALLET_NOT_FOUND`, `TRANSFER_NOT_FOUND`, `DEBT_NOT_FOUND` |
+| 409 | `EMAIL_TAKEN`, `CATEGORY_EXISTS`, `CATEGORY_IN_USE`, `CATEGORY_HAS_RULES`, `CATEGORY_LOCKED`, `BUDGET_EXISTS`, `WALLET_EXISTS`, `WALLET_ARCHIVED`, `WALLET_IN_USE`, `WALLET_DEFAULT_LOCKED`, `DEBT_HAS_PAYMENTS`, `TRANSACTION_LOCKED`, `SAVINGS_IN_SELECTION`, `LOCKED_IN_SELECTION`, `DUPLICATE_VALUE`, `VERSION_CONFLICT`, `IDEMPOTENCY_KEY_REUSED` |
 | 413 | `PAYLOAD_TOO_LARGE` |
 | 429 | `RATE_LIMITED` |
 | 500 | `INTERNAL_ERROR` |
-| 503 | `DEMO_UNAVAILABLE` |
+| 503 | `DEMO_UNAVAILABLE`, `DATABASE_UNAVAILABLE` |
 | other 4xx | `REQUEST_ERROR` |
 
 Example: `{ "success": false, "message": "Email is already registered", "code": "EMAIL_TAKEN" }`.
@@ -113,7 +136,7 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | `debtKind` (debt category) | required for a debt category, refused for any other: `"lend"`, `"borrow"`, `"collect"` or `"repay"` (`DEBT_KIND_INVALID`); cannot be changed |
 | `language` (register) | optional, one of `en`, `vi`, `fr`, `de`, `es`, `zh-CN`, `ja`, `ko`: names the default categories and the Cash wallet. Left out: the `X-Language` header the app sends, else English |
 | `color` | hex `#RRGGBB` |
-| `icon` (category) | optional; an icon name from the app's icon set (e.g. `utensils`, `bus`, `receipt`, `banknote`; the full list is `server/src/utils/categoryIcons.js`) or, for older clients, exactly one emoji (e.g. `🍜`). `null` or `""` means no icon: the client then picks an icon from the name. Default categories get an icon name |
+| `icon` (category) | optional; an icon name from the app's icon set (e.g. `utensils`, `bus`, `receipt`, `banknote`; the full list is `server/src/modules/categories/categoryIcons.ts`) or, for older clients, exactly one emoji (e.g. `🍜`). `null` or `""` means no icon: the client then picks an icon from the name. Default categories get an icon name |
 | `categoryId` | valid ObjectId of one of the user's categories |
 | `amount` | JSON number, **whole VND from 1 to 999,999,999,999** (a string like `"45000"`, a decimal like `1000.5` or 13 digits are refused with `AMOUNT_INVALID`) |
 | `currency` (transaction body) | 3 letters (ISO 4217); lower case is converted to upper case; default `"VND"` |
@@ -143,6 +166,7 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | # | Method | Path | Auth | Description |
 |---|--------|------|------|-------------|
 | 1 | GET | `/api/health` | No | Server health check |
+| 80 | GET | `/api/ready` | No | Is the database there too? |
 | 71 | GET | `/api/` | No | Front page of the API: links to the docs, the health check and the code |
 | 2 | POST | `/api/auth/register` | No | Create an account, returns a token |
 | 3 | POST | `/api/auth/login` | No | Log in, returns a token |
@@ -239,6 +263,15 @@ Auth: no.
 ```
 `version` is the Git commit Render deployed (`RENDER_GIT_COMMIT`), or the time the server started when it runs
 elsewhere. The live smoke workflow waits until it shows the commit that was just merged. Never rate-limited.
+
+### 80. GET /api/ready
+Auth: no. `/health` says that the server runs, `/ready` that it can work: it asks the database.
+
+**200**
+```json
+{ "success": true, "data": { "database": "ready" } }
+```
+**Errors**: 503 `DATABASE_UNAVAILABLE` with `Retry-After: 5`.
 
 ### 71. GET /api/
 Auth: no. Also answers at `/api` without the slash. What a browser shows at the base URL.
@@ -398,7 +431,7 @@ reads the user and compares `tv` with `User.tokenVersion`. A different version, 
 A token made before this field existed has no `tv` and counts as version 0.
 
 The server remembers who a token belongs to for at most 60 seconds, so a page that sends several requests reads the user once.
-Every change of the account empties that memory (hooks in `server/src/models/User.js`), so all of the above still works at once.
+Every change of the account empties that memory (hooks in `server/src/modules/users/User.ts`), so all of the above still works at once.
 
 ---
 
@@ -847,9 +880,9 @@ Auth: yes. Everything the Dashboard shows of a month, with one request. `?month=
 | `recent` | `GET /transactions?month=&limit=5` (10), the items only |
 | `wallets`, `goals`, `debts` | `GET /wallets` (63), `GET /goals` (29), `GET /debts` (72) |
 
-`server/tests/dashboard.test.js` compares every part with its endpoint. The answer takes 13 MongoDB commands (15 with the
-session check and the look at the recurring rules, which the first request of a day makes): the services share what was read
-(`server/src/services/books.js`).
+`server/src/modules/reports/dashboard.test.js` compares every part with its endpoint. The answer takes 11 MongoDB commands (13 with
+the session check and the look at the recurring rules, which the first request of a day makes): the services share what was
+read (`server/src/modules/ledger/books.ts`), and no transaction is added up for it.
 
 **Errors**: 400 `"Month must be in YYYY-MM format"` (`MONTH_INVALID`).
 
@@ -978,11 +1011,12 @@ every category already has one in `toMonth`.
 
 A rule creates real transactions by itself, weekly or monthly. The rule has no currency: its transactions are in VND.
 
-Rule object (category populated):
+Rule object (category and wallet populated):
 ```json
 {
   "_id": "6720e1b2c3d4e5f601234590",
   "category": { "_id": "6720b1b2c3d4e5f601234571", "name": "Bills", "color": "#F19A52", "type": "expense" },
+  "wallet": { "_id": "6720f1b2c3d4e5f601234601", "name": "Vietcombank", "type": "bank", "color": "#4A9FE3", "archived": false },
   "amount": 3500000,
   "note": "Rent",
   "frequency": "monthly",
@@ -997,7 +1031,8 @@ Rule object (category populated):
 ```
 - All dates of a rule are stored at noon Vietnam time, so one day is always exactly one `Date`.
 - `ended` is computed: `true` when `nextRunDate` is after `endDate`, so the rule will not run again.
-- `userId` is not returned. Stored as `categoryId`, returned as `category`.
+- `userId` is not returned. Stored as `categoryId` and `walletId`, returned as `category` and `wallet`.
+- A rule without a `wallet` uses the default wallet. When a wallet is archived or deleted, its rules go on in the default one.
 
 ### How the transactions are created
 There is no cron job, because the free Render server sleeps when nobody is using it. Instead, the requests that show
@@ -1007,7 +1042,7 @@ transactions, or numbers made of them, first call `processDueRules(userId)`: `GE
 goes through the user's active rules once a day, and again after a rule has changed:
 - It creates a transaction for every date from `nextRunDate` up to today (Vietnam time), at most **60 per rule per request**.
   A rule with more due dates continues on the next request.
-- A created transaction gets `type` from the category, `note` and `amount` from the rule, `date` = the run date and
+- A created transaction gets `type` from the category, `note`, `amount` and wallet from the rule, `date` = the run date and
   `recurringRuleId` = the rule. `recurringRuleId` can never be set by a client. It stays after the rule is deleted.
 - A **monthly** rule always counts from the day of `startDate`: 31 Jan → 28 Feb → 31 Mar. A month that is too short uses its last day.
 - A **weekly** rule runs every 7 days.
@@ -1027,9 +1062,9 @@ Auth: yes.
 
 **Body**
 ```json
-{ "categoryId": "6720b1b2c3d4e5f601234571", "amount": 3500000, "note": "Rent", "frequency": "monthly", "startDate": "2026-08-31", "endDate": null }
+{ "categoryId": "6720b1b2c3d4e5f601234571", "walletId": "6720f1b2c3d4e5f601234601", "amount": 3500000, "note": "Rent", "frequency": "monthly", "startDate": "2026-08-31", "endDate": null }
 ```
-`note` and `endDate` are optional. A `startDate` in the past is allowed: the missed transactions are created on the next
+`walletId` (left out: the default wallet), `note` and `endDate` are optional. A `startDate` in the past is allowed: the missed transactions are created on the next
 call of one of the routes above.
 
 **201** – the rule, with `nextRunDate` = `startDate`.
@@ -1039,10 +1074,12 @@ call of one of the routes above.
 | Code | message |
 |------|---------|
 | 400 | `"Category id is invalid"`, `"Amount must be greater than 0"`, `"Frequency must be weekly or monthly"`, `"Start date must be a date in YYYY-MM-DD format"`, `"End date must be a date in YYYY-MM-DD format"`, `"End date must be after the start date"`, `"Note must be a string"`, `"Note must be at most 200 characters"`, `"This category cannot be used here"` (`CATEGORY_NOT_ALLOWED`: a rule repeats an income or an expense, never a debt) |
-| 404 | `"Category not found"` (does not exist or belongs to another user) |
+| 404 | `"Category not found"`, `"Wallet not found"` (does not exist or belongs to another user) |
+| 409 | `"Wallet is archived"` (`WALLET_ARCHIVED`) |
 
 ### 26. PUT /api/recurring/:id
-Auth: yes. Same body as POST. It replaces the whole rule: a missing `note` becomes empty, a missing `endDate` removes the end date.
+Auth: yes. Same body as POST. It replaces the whole rule: a missing `note` becomes empty, a missing `endDate` removes the end date,
+a missing `walletId` means the default wallet.
 
 Changing `frequency` or `startDate` recalculates `nextRunDate`: the first date of the new schedule **after the last
 transaction the rule created** (`startDate` if it has created none), so changing monthly to weekly does not create
@@ -1050,7 +1087,7 @@ every past week. When only the day moves, the next run is after the month (weekl
 transaction: a salary that came on the 5th and moves to the 10th is not booked twice this month. A `startDate` from today
 on is used as it is. Transactions already created are never changed.
 
-**200** – the updated rule. **Errors**: same 400 as POST; 404 `"Recurring rule not found"` or `"Category not found"`.
+**200** – the updated rule. **Errors**: same as POST; 404 `"Recurring rule not found"`.
 
 ### 27. PATCH /api/recurring/:id/toggle
 Auth: yes. A rule that is off creates nothing. Turning it back on skips the dates that passed while it was off:
@@ -1252,7 +1289,7 @@ Three numbers, over all time. Nothing is stored: every read adds them up.
 
 - Only VND transactions count, like the stats, so 10 USD is never added as 10 VND.
 - A transaction without a `walletId` counts in the default wallet: `$group` uses `{ $ifNull: ["$walletId", <default wallet id>] }`.
-- A recurring rule and a CSV import put their transactions in the default wallet.
+- A CSV import puts its transactions in the default wallet, and so does a recurring rule that names no wallet.
 - A wallet may go below 0.
 
 ### 63. GET /api/wallets

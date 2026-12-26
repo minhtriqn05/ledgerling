@@ -25,6 +25,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - API: `GET /api/dashboard` answers everything the Dashboard shows of a month in one request, and `GET /api/lookups` the lists
   that forms and filters choose from (categories, wallets, templates, tags). `GET /api/transactions?totals=true` sends the
   totals of the filtered month along.
+- A recurring rule can have a wallet of its own. Without one it uses the default wallet, as before. When its wallet is archived or
+  deleted, it goes on in the default one.
+- An edit that would overwrite a newer one from another device is refused, and the newest data is shown.
+- API: `/api/v1` (`/api` stays the same), `Idempotency-Key` for every POST, `version` for every edit, `ETag` and 304 for every
+  question, `X-Request-Id` in every answer, and `GET /api/ready`.
+- `npm run migrate` brings an existing database up to date, and `npm run perf:api` measures the API alone, with 5,000 and 50,000
+  transactions.
 - `npm run perf`: measures in a real browser, with 5,000 transactions, how quickly the app opens, saves, scrolls and types,
   on a computer and on a slow phone.
 - `npm run setup` and `npm run demo` in the root folder: the whole app with sample data on your own computer, without a
@@ -38,6 +45,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The server is written in TypeScript, which Node.js runs without a build step, and cut by feature. Every route is written down
+  once, with the zod schemas of what comes in and goes out; the checks and Swagger UI are made from that.
+- Every write is one MongoDB transaction: all of it is saved, or nothing. The database has to be a replica set, which every Atlas
+  cluster is.
+- The sums of each month are kept beside the transactions and made again by every write that touches the month, so pages stay
+  quick with tens of thousands of transactions.
+- A device that was away hears what it has missed instead of loading everything again.
 - Goals are now Savings, at `/savings` (the old `/goals` address leads there). Money is set aside from a wallet, at most
   what is available there; it stays in the wallet and shows as a "Savings" line in the expenses. Taking money back undoes
   both. Goals and contributions made before keep their amounts and count in the default wallet.

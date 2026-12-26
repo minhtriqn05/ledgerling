@@ -14,39 +14,56 @@ flowchart TB
         I18n["i18n/ + locales/"]
         SWC["service worker<br/>the files of the app<br/>(vite-plugin-pwa, Workbox)"]
     end
-    subgraph Server["server/ (Node.js 24, Express 5)"]
-        App["app.js<br/>helmet, compression, CORS,<br/>rate limits, JSON limits,<br/>operator filter"]
-        Routes["routes/<br/>path + Swagger + validation"]
-        Ctrl["controllers/"]
-        Svc["services/"]
-        Models["models/ (Mongoose)"]
-        RT["realtimeService<br/>(Socket.IO)"]
+    subgraph Server["server/ (Node.js 24, Express 5, TypeScript)"]
+        App["app.ts<br/>helmet, compression, CORS,<br/>rate limits, JSON limits,<br/>operator filter"]
+        Mount["core/http/mount.ts<br/>who asks, zod, ETag,<br/>one change per write"]
+        Svc["modules/*<br/>routes, schema, service, model"]
+        Ledger["modules/ledger<br/>the sums of every month"]
+        Events["core/events<br/>what a write means for others"]
+        RT["realtime.ts<br/>(Socket.IO)"]
     end
     DB[("MongoDB Atlas")]
 
     Pages --> Data --> ApiLayer
     Data <--> IDB
     Pages --> Ctx --> ApiLayer
-    ApiLayer -->|"REST, Bearer JWT"| App --> Routes --> Ctrl --> Svc --> Models --> DB
-    Svc --> RT
+    ApiLayer -->|"REST, Bearer JWT"| App --> Mount --> Svc --> DB
+    Svc --> Ledger --> DB
+    Mount --> Events --> RT
     RT -->|"data:changed, notification:new"| Ctx
     Ctx -->|what changed| Data
     SWC -.-> Pages
 ```
 
-## Server layers
+## The server
 
-| Layer | Folder | Job | Example |
-|-------|--------|-----|---------|
-| App | `server/src/app.js` | Middlewares for every request: security headers, gzip, CORS allow-list, rate limits, body size, refusing MongoDB operators | `createApp()` |
-| Route | `server/src/routes/` | The path, the Swagger comment and the chain of middlewares | `router.post("/", validateCreateTransaction, create)` |
-| Middleware | `server/src/middlewares/` | `requireAuth`, `requireRole("admin")`, `blockDemo`, one `validate*.js` per resource, `liveChanges`, `errorHandler` | `validateTransaction.js` |
-| Controller | `server/src/controllers/` | Reads `req`, calls one service, answers `{ success, data }` with the right status | `transactionController.create` |
-| Service | `server/src/services/` | Business rules: ownership, money checks, recurring rules, balances, savings, debts, notifications | `transactionService.createTransaction` |
-| Model | `server/src/models/` | Mongoose schemas and indexes | `Transaction.js` |
+It is written in TypeScript, and Node.js 24 runs the files as they are: there is no build step. `npm run typecheck` looks for
+mistakes, and only syntax that can be erased is allowed. The code is cut by feature, not by kind of file:
 
-Errors are made with `httpError(status, message, code)` (`server/src/utils/httpError.js`) in any layer and turned into
-`{ success: false, message, code }` by `errorHandler.js`. A stack trace never reaches the client.
+| Folder | Job |
+|--------|-----|
+| `server/src/app.ts`, `server.ts` | The Express app with what every request goes through, and the start of the real server |
+| `server/src/api.ts` | The list of all route groups |
+| `server/src/core/http/` | How a route is written down (`route.ts`), answered (`mount.ts`) and documented (`openapi.ts`) |
+| `server/src/core/db/` | The connection, `change()` for every write, the versions of documents, pages of a list |
+| `server/src/core/events/`, `core/jobs/` | What a write means for the other parts of the app, and work that nobody waits for |
+| `server/src/modules/<feature>/` | `...Routes.ts`, `...Schema.ts` (zod), `...Service.ts`, the Mongoose model and the tests of one feature |
+| `server/src/migrations/` | Steps that bring an existing database up to date |
+
+**A route is data.** It names its path, the zod schemas of what comes in and goes out, the errors it can give and the function
+that does the work:
+
+```ts
+post("/", { summary: "Create a recurring rule", body: newRule, status: 201, answer: RecurringRule, errors: WRONG },
+  ({ userId, body }) => rules.createRule(userId, body));
+```
+
+`mount.ts` answers from it and `openapi.ts` writes Swagger UI from it, so the two cannot disagree. In the tests every
+answer is compared with its documentation, and one that has an undocumented field or error code fails.
+
+Errors are made with `fail(code, message)` (`server/src/core/errors.ts`, which also knows the status of each code) and turned
+into `{ success: false, message, code }` by `errorHandler.ts`. A stack trace never reaches the client. The API answers under
+`/api/v1` and, for everything that knew it before it had a number, under `/api`.
 
 ## The walk of one request
 
@@ -58,31 +75,33 @@ sequenceDiagram
     participant UI as TransactionFormDialog (React)
     participant D as data/ (kept answers)
     participant Ax as api/client.js
-    participant MW as app.js middlewares
-    participant RA as requireAuth
-    participant V as validateTransaction
-    participant C as transactionController
+    participant MW as app.ts middlewares
+    participant M as mount.ts
     participant S as transactionService
+    participant L as ledger
     participant DB as MongoDB
     participant IO as Socket.IO
 
     UI->>D: show the new row at once, close the form
     UI->>Ax: createTransaction({ categoryId, amount, date, ... })
-    Ax->>MW: POST /api/transactions<br/>Authorization: Bearer token, X-Socket-Id, X-Language
+    Ax->>MW: POST /api/transactions<br/>Authorization: Bearer token, X-Socket-Id, X-Language, Idempotency-Key
     MW->>MW: helmet, CORS, rate limit, 100 kB JSON, no $ keys
-    MW->>RA: router
-    RA->>DB: find user by id from the token<br/>(remembered for 60 s)
-    RA-->>RA: same tokenVersion? account active?
-    RA->>V: req.user = { id, role, isDemo, language }
-    V-->>V: whole VND 1..999,999,999,999, real day, tags, drop unknown fields
-    V->>C: cleaned req.body
-    C->>S: createTransaction(req.user.id, body)
+    MW->>M: the route
+    M->>DB: find user by id from the token<br/>(remembered for 60 s)
+    M-->>M: same tokenVersion? account active?
+    M-->>M: zod: whole VND 1..999,999,999,999, real day, tags, drop unknown fields
+    M->>DB: start a transaction, count the write (seq + 1)
+    M->>DB: this Idempotency-Key was answered before? then the same answer again
+    M->>S: createTransaction(userId, body)
     S->>DB: category of this user? wallet of this user?
     S->>DB: insert transaction (type copied from the category)
-    S->>DB: budget level crossed? create notification (dedupeKey)
-    S-->>C: transaction
-    C-->>Ax: 201 { success: true, data }<br/>X-Changed: transactions
-    MW-)IO: liveChanges: data:changed { resource: "transactions" }<br/>to the user's other devices
+    S-->>M: transaction
+    M->>L: add up the months that were touched
+    L->>DB: the new sums, the events, the kept answer
+    M->>DB: commit: all of it, or nothing
+    M-)IO: data:changed { resource: "transactions", seq }<br/>to the user's other devices
+    M-)DB: budget level crossed? create notification
+    M-->>Ax: 201 { success: true, data }<br/>X-Changed: transactions
     Ax->>D: what shows transactions is out of date
     D->>Ax: the open page asks again, in the background
     Ax-->>UI: success toast
@@ -92,20 +111,19 @@ sequenceDiagram
    The page calls a function of `client/src/api/transactions.js`. Every call goes through `client/src/api/client.js`, a small
    layer on the browser's own `fetch`, which adds the token from `localStorage`, the id of this device's socket and the
    language the app shows (`X-Language`).
-2. `app.js` runs the shared middlewares. The rate limit counts the visitor by Cloudflare's `CF-Connecting-IP` header on
+2. `app.ts` runs the shared middlewares. The rate limit counts the visitor by Cloudflare's `CF-Connecting-IP` header on
    Render, or `req.ip` elsewhere.
 3. `requireAuth` verifies the JWT, then reads the user: the token's `tv` must equal the user's `tokenVersion`, and the account
-   must be `active`. The user is remembered for at most 60 seconds (`utils/memory.js`), and every change of the account makes the
-   server forget it (the hooks of `models/User.js`). So a changed password or a disabled account stops old tokens at once.
+   must be `active`. The user is remembered for at most 60 seconds (`core/memory.ts`), and every change of the account makes the
+   server forget it (the hooks of `modules/users/User.ts`). So a changed password or a disabled account stops old tokens at once.
    An account made by an older version of the app is brought up to date here
    ([see below](#accounts-made-by-an-older-version)).
-4. The validation middleware turns every field into the type it expects and refuses anything else with a stable code
+4. The zod schema of the route turns every field into the type it expects and refuses anything else with a stable code
    (`AMOUNT_INVALID`, `DATE_INVALID`, ...). Unknown fields are dropped, so a client can never set `userId` or `type`.
-5. The service checks that the category and the wallet belong to the same user (another user's id answers 404), saves the
-   transaction and may create a budget notification.
-6. When the answer is sent, `liveChanges` (mounted in front of the whole router) tells the user's other devices that
-   `transactions` changed. The device that made the change is skipped through `X-Socket-Id`: it reads the same from the header
-   `X-Changed` of the answer.
+5. The service checks that the category and the wallet belong to the same user (another user's id answers 404) and saves the
+   transaction. Everything a write saves is one MongoDB transaction ([below](#every-write-is-one-change)).
+6. When it is saved, the user's other devices hear that `transactions` changed, and the budgets are looked at. The device that
+   made the change is skipped through `X-Socket-Id`: it reads the same from the header `X-Changed` of the answer.
 7. A refused change is taken back on the screen, and a message says why, in the user's language from the `code` of the error
    (`translateApiError`). The form opens again with everything that was typed, as long as its page is still open. On a 401 the client drops the token and the app shows
    "Session expired".
@@ -132,7 +150,7 @@ The API is a small server that sleeps after 15 quiet minutes. The app is built s
 - **Few questions.** `GET /dashboard` answers everything the Dashboard shows, and `GET /lookups` the lists that the forms and the
   filters need. Pages do not know about them: questions that are asked in the same moment are put together
   (`api/together.js`). A page opens with two questions at most (`client/e2e/speed.spec.js`), and the Dashboard costs at most 15
-  MongoDB commands (`server/tests/dashboard.test.js`).
+  MongoDB commands (`server/src/modules/reports/dashboard.test.js`).
 - **Little code at first.** The first download is what every page needs (React, the router, the English texts, the kept
   answers), below the limit of `npm run size`. The frame of the app, every page, the dialogs, the charts, Socket.IO and the code
   that moves things come when they are needed, or a moment before: the menu gets a page ready while the mouse is on its way to
@@ -150,10 +168,37 @@ The API is a small server that sleeps after 15 quiet minutes. The app is built s
 
 `npm run perf` measures it on a real build with 5,000 transactions ([testing.md](testing.md)).
 
+## Every write is one change
+
+`change(userId, work)` (`server/src/core/db/change.ts`) is the only way to write something of a user. `mount.ts` opens one for
+every request that writes, so a service only does its work.
+
+- **All or nothing.** It is a MongoDB transaction: the transaction of a savings goal, its contribution, the sums, the events and
+  the kept answer are saved together. That needs a replica set, which Atlas always is.
+- **One after the other.** The first thing a change does is to count itself in the user's `AccountState` (`seq`). Two writes of
+  one user can therefore never run through each other: what depends on several documents (the available money of a wallet, what is
+  left of a debt) needs no second look.
+- **Nothing twice.** The app gives every POST an `Idempotency-Key`. When its answer got lost on the way and it is sent again, it
+  gets the first answer again and nothing is saved. Such a key is forgotten after a day; the `clientId` of a transaction is not.
+- **Nobody is overwritten.** Every document has a `version`. An edit says which one it had in front of it; when another device was
+  faster, it is refused (409 `VERSION_CONFLICT`), with the newest document in the answer.
+- **Nothing new, nothing sent.** `seq` is also the version of everything the user sees. A GET with an `If-None-Match` that is
+  still right gets a 304, for the price of one small read.
+
+**Events.** A service only says what happened (`say("spent", ...)`), in the same transaction. The notifications and the real-time
+news listen (`when("spent", ...)`) and run after the commit. One that fails does not take the write back; it is tried again, also
+by the next server when this one stops.
+
+**Jobs.** Work that nobody waits for stands in a small queue in the database (`core/jobs/jobs.ts`). One runs at a time, and a server
+that falls asleep in the middle leaves its job to the next one.
+
 ## How money is counted
 
-Wallet balances, month totals and what is left of a debt are not stored. The services add them up from the transactions,
-the transfers and the savings on every read, so they always agree with the history. Each kind of movement counts in its
+The transactions and the transfers are the truth. Their sums are kept per month in the **ledger** (`modules/ledger/`,
+`LedgerMonth`), so a page never adds up thousands of rows. Every write makes the sums of the months it touched again, whole, in its
+own transaction, with the same formula that makes them from nothing. Only `ledger/store.ts` may write transactions and transfers (a
+test looks for others), and after every deploy a job compares the kept sums of all accounts with the transactions. Balances, what
+is left of a debt and the state of a budget are worked out from these when they are read. Each kind of movement counts in its
 own way:
 
 | What happens | Saved as | Actual balance | Available | Income and expense |
@@ -166,39 +211,40 @@ own way:
 | Lending money, paying a debt back | transaction of type `debt` | goes down | goes down | not counted |
 | Transfer between two wallets | transfer | moves from one to the other | moves too | not counted |
 
-- **Wallets** (`walletService.js`) return three numbers: `balance` is the money really there, `saved` is the part set
+- **Wallets** (`walletService.ts`) return three numbers: `balance` is the money really there, `saved` is the part set
   aside for goals, and `available` is the first minus the second. The app records what really happened, so money can
   leave a wallet beyond what is available, even beyond its balance: the numbers then go below zero, and the form warns
   before saving (`overAvailable` in `client/src/utils/wallets.js`).
-- **Savings** (`contributionService.js`): a contribution and its savings line have the same `_id`, so one is always found from
+- **Savings** (`contributionService.ts`): a contribution and its savings line have the same `_id`, so one is always found from
   the other. At most the available money of the wallet can be set aside, and at most what the goal holds in that wallet
   can be taken back. The line cannot be edited on the Transactions page, and deleting it there takes the contribution
-  back. `utils/savingLines.js` says how much each line counts, and `matchLines` makes the stored lines agree with it
+  back. `savingLines.ts` says how much each line counts, and `matchLines` makes the stored lines agree with it
   after every change.
-- **Debts** (`debtService.js`): `POST /debts` makes the debt and the transaction that opens it. A payment is a normal
+- **Debts** (`debtService.ts`): `POST /debts` makes the debt and the transaction that opens it. A payment is a normal
   `POST /transactions` with a "Repay debt" or "Collect debt" category and the `debtId`, never more than what is left.
   What is paid, what is left and whether the debt is settled come from these transactions. Interest is an expense or an
   income of its own.
-- **Budgets** (`budgetService.js`) count the expenses of one category in a month: `ok` below 80% of the limit, `warning`
+- **Budgets** (`budgetService.ts`) count the expenses of one category in a month: `ok` below 80% of the limit, `warning`
   from 80% to 100%, `over` above 100%.
-- **Two requests at the same moment:** taking money back from a goal is checked and done in one atomic update. What depends
-  on more than one document (the available money of a wallet, what is left of a debt) is checked before a change and again
-  after it is saved: when another request passed the limit meanwhile, the change is undone and refused.
+- **Two requests at the same moment** of one user wait for each other ([above](#every-write-is-one-change)), so a limit that was
+  checked still holds when the change is saved.
 
 ## Real-time sync
 
-- `server/src/services/realtimeService.js` attaches Socket.IO to the HTTP server. The handshake sends the JWT and runs
+- `server/src/core/events/realtime.ts` attaches Socket.IO to the HTTP server. The handshake sends the JWT and runs
   the same checks as `requireAuth`. Each socket joins the room `user:<id>`, so an event can only reach its own user.
-- Events carry no data: `data:changed { resource }` and `notification:new { id, type }`. A client that hears one asks the
+- Events carry no data: `data:changed { resource, seq }` and `notification:new { id, type }`. A client that hears one asks the
   normal, protected API again. A bug in the socket code can therefore never leak data.
 - Rules that were due and notifications are made by the server itself, so all devices of the user hear of them.
 - A write that changes two lists announces both: savings and debts also make transactions, so `/goals` announces `goals`
   and `transactions`, and `/debts` announces `debts` and `transactions`. A transfer announces `wallets`.
 - On the client, `SocketContext.jsx` owns the connection while someone is signed in, and `data/useLiveAnswers.js` hands what
-  it hears to the kept answers. Pages have nothing to do with it. After a lost connection, and on a new day in Vietnam, every
+  it hears to the kept answers. Pages have nothing to do with it. On a new day in Vietnam every
   kept answer counts as out of date.
+- A device remembers the number of the last write it knows of (`seq`). When it connects again it names that number and hears what
+  it has missed. When the events do not reach back that far (they are kept for two weeks), it loads everything again.
 - The first numbers are on screen before the connection is there. The server therefore says again what changed in the last 10
-  seconds to every device that connects.
+  seconds to every device that names no number.
 - A tab in the background remembers what changed and asks when somebody looks at it again. When more than five devices are
   connected to one account (a class that tries the demo), the server collects the changes and announces them together.
 - The tabs of one browser share the token (`context/useTokenChanges.js`): a log out closes all of them, a session that expired
@@ -222,19 +268,23 @@ The free Render server sleeps, so a timer would not run. Instead, the requests t
 them, first call `processDueRules(userId)`, which creates the transactions that are due up to today (Vietnam time):
 `GET /auth/me` (the number on the bell), `/dashboard`, `/transactions`, `/stats/summary`, `/stats/daily`, `/budgets`,
 `/wallets`, `/lookups`, `/recurring`, `/reports/monthly`, `/reports/yearly` and `/insights`. The server remembers whom it has
-looked after today, so this happens once a day, and again after a rule has changed. Two guards make it safe when several
-requests arrive at once: a partial unique index on `(recurringRuleId, date)` and a conditional `findOneAndUpdate` that moves
-`nextRunDate` only from the value it read.
+looked after today, so this happens once a day, and again after a rule has changed. It is one change of the user, so
+several requests that arrive at once wait for each other, and a partial unique index on `(recurringRuleId, date)` is the last
+guard. The transactions go to the wallet of the rule, or to the default wallet when it names none.
 
 ## Accounts made by an older version
 
 New features can need new data, such as the four debt categories. An account made before them is brought up to date by
 the API itself, so a deploy needs no migration script. `User.dataVersion` says how far the account is. When it is too
-low, `requireAuth` calls `upgradeAccount` (`server/src/services/upgradeService.js`) once, on the first request that says
+low, `requireAuth` calls `upgradeAccount` (`server/src/modules/users/upgradeService.ts`) once, on the first request that says
 the language of the user (saved on the account, or in the `X-Language` header). The copy of the app a browser still has
 from before the update does not send that header, so it can never give a Vietnamese account English categories. The
-upgrade adds the default categories the account does not have yet and never changes or deletes what is there. Two
-requests at the same moment are safe: the unique indexes refuse a second copy.
+upgrade adds the default categories the account does not have yet and never changes or deletes what is there. The
+upgrade is one change, so two requests at the same moment are safe.
+
+Something that concerns the whole database, such as an index that is not needed any more, is a migration in
+`server/src/migrations/`. `npm run migrate` shows what it would do and `npm run migrate -- --apply` does it; the database
+remembers which ones it has had.
 
 ## Internationalization
 
@@ -305,9 +355,11 @@ leads to `/welcome` and every other page to `/login`.
 
 | Where | What |
 |-------|------|
-| `app.js` | helmet headers, CORS allow-list from `CLIENT_URL`, rate limits, body size limits, `query parser: simple` |
-| `middlewares/sanitizeInput.js` | refuses `$` keys and dotted keys in a body, `$` and `[` in a query |
-| `middlewares/requireAuth.js` | JWT signature, expiry, `tokenVersion`, account status (remembered for 60 seconds at most, forgotten when the account changes) |
-| `middlewares/requireRole.js`, `blockDemo.js` | admin-only routes, and what the shared demo account may not do |
-| `services/*` | every query filtered by `userId` from the token; another user's id answers 404 |
+| `app.ts` | helmet headers, CORS allow-list from `CLIENT_URL`, rate limits, body size limits, `query parser: simple` |
+| `core/http/rejectOperators.ts` | refuses `$` keys and dotted keys in a body, `$` and `[` in a query |
+| `core/auth/requireAuth.ts` | JWT signature, expiry, `tokenVersion`, account status (remembered for 60 seconds at most, forgotten when the account changes) |
+| `core/auth/requireAdmin.ts`, `blockDemo.ts` | admin-only routes, and what the shared demo account may not do |
+| `modules/*/*Schema.ts` | what comes in: only known fields, each of the right type and size |
+| `modules/*/*Service.ts` | every query filtered by `userId` from the token; another user's id answers 404 |
+| `core/log.ts`, `core/http/requestLog.ts` | one line of JSON per request, with its route and its `X-Request-Id`; never a token, a note or an amount |
 | `client/vercel.json` | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` |

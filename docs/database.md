@@ -1,6 +1,6 @@
 # Database
 
-MongoDB Atlas with Mongoose 9. <!-- facts:collections -->11<!-- /facts --> collections; every document except a user carries the `userId` of its owner, and
+MongoDB Atlas with Mongoose 9. <!-- facts:collections -->17<!-- /facts --> collections; every document except a user carries the `userId` of its owner, and
 every query of the API filters by the `userId` taken from the token. The complete ER diagram with every field is
 [erd.md](erd.md) (a test compares it with the schemas); this page explains the model and the choices behind it.
 
@@ -19,6 +19,7 @@ erDiagram
     CATEGORY ||--o{ TRANSACTION : classifies
     CATEGORY ||--o{ BUDGET : limits
     CATEGORY ||--o{ RECURRING_RULE : classifies
+    WALLET |o--o{ RECURRING_RULE : "pays or receives"
     CATEGORY ||--o{ TRANSACTION_TEMPLATE : prefills
     WALLET |o--o{ TRANSACTION : "keeps (none = default wallet)"
     WALLET ||--o{ TRANSFER : "from / to"
@@ -61,7 +62,7 @@ Every model has `_id`, `createdAt` and `updatedAt` (Mongoose `timestamps`). Amou
 | `icon` | String, optional | an icon name of the app's set (`utensils`, `bus` ...) or one emoji; `null` = guessed from the name |
 
 A new account gets 20 default categories with icons, named in the language of the app at sign-up
-(`server/src/utils/defaultCategories.js`): 9 for expenses, 6 for income, 4 for debts and the hidden savings one. An
+(`server/src/modules/categories/defaultCategories.ts`): 9 for expenses, 6 for income, 4 for debts and the hidden savings one. An
 account made before them keeps all its categories and gets the missing ones once.
 
 ### Transaction (`transactions`)
@@ -122,6 +123,7 @@ What a wallet holds is not stored. The API works out three numbers on each read:
 | Field | Type | Rules |
 |-------|------|-------|
 | `userId`, `categoryId` | ObjectId | the user and one of their income or expense categories |
+| `walletId` | ObjectId → Wallet, optional | the wallet of its transactions; none = the default wallet |
 | `amount`, `note` | Number, String | copied into each transaction |
 | `frequency` | `"weekly"` \| `"monthly"` | |
 | `startDate`, `nextRunDate` | Date | noon Vietnam time, so a day never slips across midnight |
@@ -143,7 +145,7 @@ What a wallet holds is not stored. The API works out three numbers on each read:
 Each contribution also makes a **savings line**: a transaction of type `expense` with the same `_id`, the `goalId` and
 the hidden savings category. It counts in the expenses of its month but not in the wallet balance, because the money is
 still there. A contribution without a `walletId` was made before savings lines existed and has none. Its money was never
-an expense, so the line of a withdrawal only has the part that takes back counted money (`utils/savingLines.js`).
+an expense, so the line of a withdrawal only has the part that takes back counted money (`savingLines.ts`).
 
 ### Debt (`debts`)
 
@@ -175,9 +177,22 @@ no `type`: a transaction made from it takes the type of the category.
 | `read` | Boolean | default false |
 | `dedupeKey` | String | unique per user: one notification per event |
 
+### What the server keeps for itself
+
+No route shows these documents.
+
+| Collection | One document per | What it holds |
+|------------|------------------|---------------|
+| `accountstates` | user (same `_id`) | `seq`: how many writes there were; `ledger`: with which formula the sums were made |
+| `ledgermonths` | user, month and currency | the sums of the month: totals, wallets, categories, days and tags. Made from the transactions, and made again by every write that touches the month |
+| `events` | thing a write did | `seq`, `type`, `data`, and whether it is `done`; deleted after two weeks |
+| `keptanswers` | `Idempotency-Key` of a user | the answer the request got; deleted after a day |
+| `jobs` | piece of work | `state`, `runAt`, `tries`, `error`; deleted a week after it is done |
+| `migrations` | migration | when it was applied to this database, and what it said |
+
 ## Indexes
 
-Every list and every check of the API reads through one of these; `server/tests/indexes.test.js` runs the main queries
+Every list and every check of the API reads through one of these; `server/src/core/db/indexes.test.js` runs the main queries
 with `explain()` and fails on a collection scan. Mongoose builds them on connect; one that cannot be built is logged by
 name and the server keeps running.
 
@@ -187,7 +202,7 @@ name and the server keeps running.
 | users | `(createdAt -1, _id -1)` | the account list of the Admin page |
 | categories | `(userId, type, name)` unique, case-insensitive collation | the name check |
 | categories | `(userId, type, debtKind)` unique, partial (only when `system` is `true`) | one system category of each kind per user |
-| transactions | `(userId, date -1)` | the list, month filters, stats, reports, insights |
+| transactions | `(userId, date -1, createdAt -1, _id -1)` | the list and its next page, month filters, stats, reports, insights |
 | transactions | `(userId, categoryId, date -1)` | the category filter, budgets, the check before a category is deleted |
 | transactions | `(userId, walletId, date -1)` | the wallet filter and the balances |
 | transactions | `(userId, tags)` | the tag filter and the tag list |
@@ -199,13 +214,19 @@ name and the server keeps running.
 | budgets | `(userId, month)` | the budgets of a month |
 | recurringrules | `(userId, active, nextRunDate)` | the rules that are due |
 | recurringrules | `(userId, categoryId)` | the check before a category is deleted |
-| goals, transactiontemplates | `userId` (+ `categoryId` for templates) | the lists, deleting with a category |
+| goals | `userId` | the list |
+| transactiontemplates | `(userId, createdAt)` | the list, deleting with a category |
 | debts | `(userId, createdAt -1)` | the list |
 | notifications | `(userId, dedupeKey)` unique | one notification per event, even when two requests race |
 | notifications | `(userId, read, createdAt -1)`, `(userId, createdAt -1)` | the unread count and the list |
 | wallets | `(userId, name)` unique, case-insensitive | the name check |
 | wallets | `(userId, isDefault)` unique, partial (only when `true`) | one default wallet per user |
-| transfers | `(userId, date -1)`, `(userId, fromWalletId)`, `(userId, toWalletId)` | the history and the balances |
+| transfers | `(userId, date -1)`, `(userId, fromWalletId)`, `(userId, toWalletId)` | the history and the check before a wallet is deleted |
+| ledgermonths | `(userId, month, currency)` unique | the sums of a month, of a year and of all time |
+| events | `(userId, seq)` | what a device has missed |
+| events | `at`, partial (only when `done` is `false`), and `at` with an end after 14 days | what is left to do, deleting old ones |
+| keptanswers | `(userId, key)` unique, and `at` with an end after a day | the answer to a repeated request |
+| jobs | `(state, runAt)`, `key` unique while it waits, and `doneAt` with an end after 7 days | the next job, the same one not twice |
 
 The full list, with the single-field indexes, is in [erd.md](erd.md#indexes).
 
@@ -215,16 +236,18 @@ The full list, with the single-field indexes, is in [erd.md](erd.md#indexes).
   filtered, sorted and paged. A separate collection with compound indexes on `userId` keeps those queries fast and keeps
   each user document small.
 - **Embedding for goal contributions.** A goal and its history are always read and changed together, and a goal has a
-  few dozen contributions at most. `savedAmount` changes only through one atomic update that `$inc`s the amount and
-  `$push`es or `$pull`s the contribution. Its condition never lets more money out than the goal holds in that wallet, so
-  no two requests can bring it below 0.
+  few dozen contributions at most.
 - **A savings line for each contribution.** The expenses of a month are read from the transactions, so money set aside
   is written there too, with the `_id` of its contribution. The wallets read the contributions and the expense totals
-  read the lines, so nothing is counted twice. If the line cannot be saved, the contribution is taken back. The lines
+  read the lines, so nothing is counted twice. Both are saved in one MongoDB transaction. The lines
   can always be worked out from the contributions, and every change of a goal ends with matching them again.
-- **Computed, not stored, values.** Wallet balances (`initialBalance + income − expense + debt in − debt out +
-  transfers in − transfers out`, without the savings lines), the amounts of a debt, budget progress and goal progress
-  are added up on every read. A stored total could drift from the history; a computed one cannot.
+- **One truth, and sums that can be thrown away.** The transactions and the transfers are the history. The sums of a month are
+  kept (`ledgermonths`) so that a page never adds up thousands of rows, but they are always made again as a whole from the
+  history, in the same MongoDB transaction as the write. Without them everything comes back exactly the same. Wallet balances
+  (`initialBalance + income − expense + debt in − debt out + transfers in − transfers out`, without the savings lines), the amounts
+  of a debt, budget progress and goal progress are worked out from there on every read.
+- **One writer per user.** Every write first raises `seq` in the user's `accountstates`, so two writes of one user never overlap,
+  and every document a person can edit has a `version`, so an edit never overwrites a newer one from another device.
 - **`type` copied onto each transaction.** Stats and reports group by `type` without a `$lookup` to categories, and a
   category's type cannot change, so the copy can never go stale. The same goes for `debtKind`.
 - **Debt transactions have a type of their own.** Borrowed money changes a wallet but was not earned, and lent money was

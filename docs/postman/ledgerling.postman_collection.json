@@ -310,6 +310,10 @@
     {
       "key": "debtNow",
       "value": ""
+    },
+    {
+      "key": "clientId",
+      "value": ""
     }
   ],
   "item": [
@@ -1663,11 +1667,11 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Lend, borrow, collect and repay, which the app needs', function () {",
-                  "  pm.expect(data.filter((c) => c.system).map((c) => c.debtKind)).to.have.members(['lend', 'borrow', 'collect', 'repay']);",
+                  "  pm.expect(answer.filter((c) => c.system).map((c) => c.debtKind)).to.have.members(['lend', 'borrow', 'collect', 'repay']);",
                   "});",
-                  "pm.collectionVariables.set('debtSystemCategoryId', data.find((c) => c.system)._id);"
+                  "pm.collectionVariables.set('debtSystemCategoryId', answer.find((c) => c.system)._id);"
                 ]
               }
             }
@@ -1783,11 +1787,11 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('debtCategoryId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('debtCategoryId', answer._id);",
                   "pm.test('Works as a borrow category', function () {",
-                  "  pm.expect(data.debtKind).to.eql('borrow');",
-                  "  pm.expect(data.system).to.eql(false);",
+                  "  pm.expect(answer.debtKind).to.eql('borrow');",
+                  "  pm.expect(answer.system).to.eql(false);",
                   "});"
                 ]
               }
@@ -2146,6 +2150,16 @@
           "name": "Create transaction (type and userId in body are ignored)",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The name the app gives a transaction before it is sent",
+                  "pm.collectionVariables.set('clientId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -2179,7 +2193,55 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"type\": \"income\",\n  \"userId\": \"000000000000000000000000\",\n  \"amount\": 5000,\n  \"currency\": \"usd\",\n  \"note\": \"  trimmed  \",\n  \"date\": \"2026-10-15T08:00:00Z\"\n}",
+              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"type\": \"income\",\n  \"userId\": \"000000000000000000000000\",\n  \"amount\": 5000,\n  \"currency\": \"usd\",\n  \"note\": \"  trimmed  \",\n  \"date\": \"2026-10-15T08:00:00Z\",\n  \"clientId\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            },
+            "description": "type and userId are not accepted from the body: type comes from the category (expense), the owner from the token. currency is upper-cased, note is trimmed. Saves the id into {{transactionId}}."
+          }
+        },
+        {
+          "name": "Create transaction (sent again: the same one, nothing is saved twice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('The answer is the transaction that is there already', function () {",
+                  "  pm.expect(pm.response.json().data._id).to.eql(pm.collectionVariables.get('transactionId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"type\": \"income\",\n  \"userId\": \"000000000000000000000000\",\n  \"amount\": 5000,\n  \"currency\": \"usd\",\n  \"note\": \"  trimmed  \",\n  \"date\": \"2026-10-15T08:00:00Z\",\n  \"clientId\": \"{{clientId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4912,8 +4974,8 @@
                   "});",
                   "",
                   "pm.test('Starts with the BOM and the header row', function () {",
-                  "  pm.expect(pm.response.text().charCodeAt(0)).to.eql(0xFEFF);",
-                  "  pm.expect(pm.response.text().slice(1).split('\\r\\n')[0]).to.eql('Date,Type,Category,Amount,Currency,Note,Tags');",
+                  "  pm.expect([...pm.response.stream.slice(0, 3)]).to.eql([0xEF, 0xBB, 0xBF]);",
+                  "  pm.expect(pm.response.text().replace(/^\\uFEFF/, '').split('\\r\\n')[0]).to.eql('Date,Type,Category,Amount,Currency,Note,Tags');",
                   "});"
                 ]
               }
@@ -5383,6 +5445,54 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"amount\": 5000,\n  \"date\": \"yesterday\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Create transaction (clientId is not a UUID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Message is \"clientId must be a UUID\"', function () {",
+                  "  pm.expect(pm.response.json().message).to.eql(\"clientId must be a UUID\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"amount\": 5000,\n  \"clientId\": \"coffee\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6793,11 +6903,11 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('One entry per day of March, a day without expenses at 0', function () {",
-                  "  pm.expect(data.days.length).to.eql(31);",
-                  "  pm.expect(data.days[0]).to.eql({ date: '2020-03-01', actual: 200000, saving: 0 });",
-                  "  pm.expect(data.days[1]).to.eql({ date: '2020-03-02', actual: 0, saving: 0 });",
+                  "  pm.expect(answer.days.length).to.eql(31);",
+                  "  pm.expect(answer.days[0]).to.eql({ date: '2020-03-01', actual: 200000, saving: 0 });",
+                  "  pm.expect(answer.days[1]).to.eql({ date: '2020-03-02', actual: 0, saving: 0 });",
                   "});"
                 ]
               }
@@ -7273,16 +7383,16 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Has every part of the page', function () {",
-                  "  pm.expect(data).to.have.all.keys('month', 'summary', 'daily', 'insights', 'budgets', 'recent', 'wallets', 'goals', 'debts');",
+                  "  pm.expect(answer).to.have.all.keys('month', 'summary', 'daily', 'insights', 'budgets', 'recent', 'wallets', 'goals', 'debts');",
                   "});",
                   "pm.test('The parts are about the same month', function () {",
-                  "  pm.expect(data.summary.month).to.eql(data.month);",
-                  "  pm.expect(data.daily.month).to.eql(data.month);",
+                  "  pm.expect(answer.summary.month).to.eql(answer.month);",
+                  "  pm.expect(answer.daily.month).to.eql(answer.month);",
                   "});",
                   "pm.test('At most 5 of the newest transactions', function () {",
-                  "  pm.expect(data.recent.length).to.be.at.most(5);",
+                  "  pm.expect(answer.recent.length).to.be.at.most(5);",
                   "});"
                 ]
               }
@@ -7384,13 +7494,13 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Only the two lists that were asked for', function () {",
-                  "  pm.expect(data).to.have.all.keys('categories', 'wallets');",
+                  "  pm.expect(answer).to.have.all.keys('categories', 'wallets');",
                   "});",
                   "pm.test('Every account has a wallet and categories', function () {",
-                  "  pm.expect(data.categories.length).to.be.above(0);",
-                  "  pm.expect(data.wallets.length).to.be.above(0);",
+                  "  pm.expect(answer.categories.length).to.be.above(0);",
+                  "  pm.expect(answer.wallets.length).to.be.above(0);",
                   "});"
                 ]
               }
@@ -10138,7 +10248,7 @@
                   "});",
                   "",
                   "pm.test('Header and a row with the tags joined by ;', function () {",
-                  "  const lines = pm.response.text().slice(1).split('\\r\\n');",
+                  "  const lines = pm.response.text().replace(/^\\uFEFF/, '').split('\\r\\n');",
                   "  pm.expect(lines[0]).to.eql('Date,Type,Category,Amount,Currency,Note,Tags');",
                   "  pm.expect(pm.response.text()).to.include('postman;replaced');",
                   "});"
@@ -10803,12 +10913,12 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('recurringRuleId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('recurringRuleId', answer._id);",
                   "pm.test('Active, not ended, first run is the start date', function () {",
-                  "  pm.expect(data.active).to.eql(true);",
-                  "  pm.expect(data.ended).to.eql(false);",
-                  "  pm.expect(data.nextRunDate).to.eql(data.startDate);",
+                  "  pm.expect(answer.active).to.eql(true);",
+                  "  pm.expect(answer.ended).to.eql(false);",
+                  "  pm.expect(answer.nextRunDate).to.eql(answer.startDate);",
                   "});"
                 ]
               }
@@ -11019,6 +11129,50 @@
           }
         },
         {
+          "name": "Create rule - a wallet that is not there (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Message', function () { pm.expect(pm.response.json().message).to.eql('Wallet not found'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{recurringCategoryId}}\",\n  \"amount\": 3500000,\n  \"note\": \"Rent\",\n  \"frequency\": \"monthly\",\n  \"startDate\": \"{{recurringStart}}\",\n  \"walletId\": \"000000000000000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/recurring",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "recurring"
+              ]
+            }
+          }
+        },
+        {
           "name": "Create rule - no token (401)",
           "event": [
             {
@@ -11075,14 +11229,14 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Exactly one transaction, marked with the rule', function () {",
-                  "  pm.expect(data.length).to.eql(1);",
-                  "  pm.expect(data[0].recurringRuleId).to.eql(pm.collectionVariables.get('recurringRuleId'));",
-                  "  pm.expect(data[0].note).to.eql('Rent');",
-                  "  pm.expect(data[0].type).to.eql('expense');",
+                  "  pm.expect(answer.length).to.eql(1);",
+                  "  pm.expect(answer[0].recurringRuleId).to.eql(pm.collectionVariables.get('recurringRuleId'));",
+                  "  pm.expect(answer[0].note).to.eql('Rent');",
+                  "  pm.expect(answer[0].type).to.eql('expense');",
                   "});",
-                  "pm.collectionVariables.set('recurringTransactionId', data[0]._id);"
+                  "pm.collectionVariables.set('recurringTransactionId', answer[0]._id);"
                 ]
               }
             }
@@ -11642,11 +11796,11 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('goalId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('goalId', answer._id);",
                   "pm.test('Starts empty', function () {",
-                  "  pm.expect(data.savedAmount).to.eql(0);",
-                  "  pm.expect(data.completed).to.eql(false);",
+                  "  pm.expect(answer.savedAmount).to.eql(0);",
+                  "  pm.expect(answer.completed).to.eql(false);",
                   "});"
                 ]
               }
@@ -11907,11 +12061,11 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('goalContributionId', data.contributions[0]._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('goalContributionId', answer.contributions[0]._id);",
                   "pm.test('Progress is 40', function () {",
-                  "  pm.expect(data.savedAmount).to.eql(400000);",
-                  "  pm.expect(data.progress).to.eql(40);",
+                  "  pm.expect(answer.savedAmount).to.eql(400000);",
+                  "  pm.expect(answer.progress).to.eql(40);",
                   "});"
                 ]
               }
@@ -12674,12 +12828,12 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Has the totals and 31 or fewer days', function () {",
-                  "  pm.expect(data.totals).to.have.keys([\"income\", \"expense\", \"balance\"]);",
-                  "  pm.expect(data.dailyExpense.length).to.be.within(28, 31);",
-                  "  pm.expect(data.topCategories.length).to.be.at.most(5);",
-                  "  pm.expect(data.topTags.length).to.be.at.most(5);",
+                  "  pm.expect(answer.totals).to.have.keys([\"income\", \"expense\", \"balance\"]);",
+                  "  pm.expect(answer.dailyExpense.length).to.be.within(28, 31);",
+                  "  pm.expect(answer.topCategories.length).to.be.at.most(5);",
+                  "  pm.expect(answer.topTags.length).to.be.at.most(5);",
                   "});"
                 ]
               }
@@ -12712,13 +12866,13 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Everything is 0 or empty', function () {",
-                  "  pm.expect(data.totals).to.eql({ income: 0, expense: 0, balance: 0 });",
-                  "  pm.expect(data.changes).to.eql({ income: null, expense: null, balance: null });",
-                  "  pm.expect(data.dailyExpense.length).to.eql(28);",
-                  "  pm.expect(data.topCategories).to.eql([]);",
-                  "  pm.expect(data.largestExpense).to.eql(null);",
+                  "  pm.expect(answer.totals).to.eql({ income: 0, expense: 0, balance: 0 });",
+                  "  pm.expect(answer.changes).to.eql({ income: null, expense: null, balance: null });",
+                  "  pm.expect(answer.dailyExpense.length).to.eql(28);",
+                  "  pm.expect(answer.topCategories).to.eql([]);",
+                  "  pm.expect(answer.largestExpense).to.eql(null);",
                   "});"
                 ]
               }
@@ -12837,15 +12991,15 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('12 months, January first', function () {",
-                  "  pm.expect(data.months.length).to.eql(12);",
-                  "  pm.expect(data.months[0].month).to.eql('2026-01');",
-                  "  pm.expect(data.months[11].month).to.eql('2026-12');",
+                  "  pm.expect(answer.months.length).to.eql(12);",
+                  "  pm.expect(answer.months[0].month).to.eql('2026-01');",
+                  "  pm.expect(answer.months[11].month).to.eql('2026-12');",
                   "});",
                   "pm.test('The totals are the sum of the months', function () {",
-                  "  const expense = data.months.reduce((sum, m) => sum + m.expense, 0);",
-                  "  pm.expect(data.totals.expense).to.eql(expense);",
+                  "  const expense = answer.months.reduce((sum, m) => sum + m.expense, 0);",
+                  "  pm.expect(answer.totals.expense).to.eql(expense);",
                   "});"
                 ]
               }
@@ -12884,10 +13038,10 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Zeros and no top month', function () {",
-                  "  pm.expect(data.totals).to.eql({ income: 0, expense: 0, balance: 0 });",
-                  "  pm.expect(data.topExpenseMonth).to.eql(null);",
+                  "  pm.expect(answer.totals).to.eql({ income: 0, expense: 0, balance: 0 });",
+                  "  pm.expect(answer.topExpenseMonth).to.eql(null);",
                   "});"
                 ]
               }
@@ -12964,10 +13118,10 @@
                   "  pm.response.to.have.status(200);",
                   "});",
                   "const insights = pm.response.json().data.insights;",
-                  "pm.test('At most 6, each with type, severity, message and link', function () {",
+                  "pm.test('At most 6, each with type, severity, code, params, message and link', function () {",
                   "  pm.expect(insights.length).to.be.at.most(6);",
                   "  insights.forEach((i) => {",
-                  "    pm.expect(i).to.have.keys(['type', 'severity', 'message', 'link']);",
+                  "    pm.expect(i).to.have.all.keys('type', 'severity', 'code', 'params', 'message', 'link');",
                   "    pm.expect(['info', 'warning', 'success']).to.include(i.severity);",
                   "  });",
                   "});"
@@ -13079,10 +13233,10 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('quickIconCategoryId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('quickIconCategoryId', answer._id);",
                   "pm.test('Has the icon', function () {",
-                  "  pm.expect(data.icon).to.eql('🏋️');",
+                  "  pm.expect(answer.icon).to.eql('🏋️');",
                   "});"
                 ]
               }
@@ -13220,11 +13374,11 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('templateId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('templateId', answer._id);",
                   "pm.test('Has the category with its icon', function () {",
-                  "  pm.expect(data.category._id).to.eql(pm.collectionVariables.get('quickCategoryId'));",
-                  "  pm.expect(data.category).to.have.property('icon');",
+                  "  pm.expect(answer.category._id).to.eql(pm.collectionVariables.get('quickCategoryId'));",
+                  "  pm.expect(answer.category).to.have.property('icon');",
                   "});"
                 ]
               }
@@ -14485,10 +14639,10 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('walletBankId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('walletBankId', answer._id);",
                   "pm.test('The balance starts at the starting balance', function () {",
-                  "  pm.expect(data.balance).to.eql(1000000);",
+                  "  pm.expect(answer.balance).to.eql(1000000);",
                   "});"
                 ]
               }
@@ -15032,9 +15186,9 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('repayCategoryId', data.find((c) => c.system && c.debtKind === 'repay')._id);",
-                  "pm.collectionVariables.set('collectCategoryId', data.find((c) => c.system && c.debtKind === 'collect')._id);"
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('repayCategoryId', answer.find((c) => c.system && c.debtKind === 'repay')._id);",
+                  "pm.collectionVariables.set('collectCategoryId', answer.find((c) => c.system && c.debtKind === 'collect')._id);"
                 ]
               }
             }
@@ -15064,12 +15218,12 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('debtId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('debtId', answer._id);",
                   "pm.test('Nothing is paid back yet', function () {",
-                  "  pm.expect(data.principal).to.eql(5000000);",
-                  "  pm.expect(data.remaining).to.eql(5000000);",
-                  "  pm.expect(data.status).to.eql('open');",
+                  "  pm.expect(answer.principal).to.eql(5000000);",
+                  "  pm.expect(answer.remaining).to.eql(5000000);",
+                  "  pm.expect(answer.status).to.eql('open');",
                   "});"
                 ]
               }
@@ -15261,10 +15415,10 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('debtPaymentId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('debtPaymentId', answer._id);",
                   "pm.test('A debt transaction, in no income or expense total', function () {",
-                  "  pm.expect(data.type).to.eql('debt');",
+                  "  pm.expect(answer.type).to.eql('debt');",
                   "});"
                 ]
               }
