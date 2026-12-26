@@ -6,7 +6,7 @@ import { useEffect, type RefObject } from 'react';
 // The attribute is set on the element itself, so React does not render again.
 //   const ref = useRef(null);
 //   usePauseOffscreen(ref);
-//   <span ref={ref} className={styles.aurora}>...</span>      CSS: .aurora[data-offscreen] .blob { animation-play-state: paused; }
+//   <span ref={ref} className={styles.logo}>...</span>      CSS: .logo[data-offscreen] .sheen { animation-play-state: paused; }
 // moves: false for one that stands still anyway
 export function usePauseOffscreen(ref: RefObject<Element | null>, moves = true) {
   useEffect(() => {

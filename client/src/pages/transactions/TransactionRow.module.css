@@ -116,7 +116,8 @@
 @container ledger (min-width: 620px) {
   .row {
     grid-template-areas: 'check mark note about tags amount buttons';
-    grid-template-columns: auto auto minmax(120px, 1.5fr) minmax(110px, 1fr) minmax(0, auto) minmax(110px, auto) auto;
+    /* Every row is a grid of its own: a column that is as wide as its content would stand somewhere else in each */
+    grid-template-columns: auto auto minmax(120px, 1.5fr) minmax(110px, 1fr) minmax(0, 0.8fr) minmax(120px, auto) auto;
     min-height: 56px;
     padding: var(--space-1) var(--space-3);
   }

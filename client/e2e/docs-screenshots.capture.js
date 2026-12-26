@@ -123,7 +123,7 @@ for (const size of SIZES) {
     });
     const landing = await visitor.newPage();
     await landing.goto('/welcome');
-    await expect(landing.getByRole('heading', { name: 'Know where your money goes.', level: 1 })).toBeVisible();
+    await expect(landing.getByRole('heading', { name: 'Where did all the money go?', level: 1 })).toBeVisible();
     await shoot(landing, `welcome-${size.name}`);
     await visitor.close();
 

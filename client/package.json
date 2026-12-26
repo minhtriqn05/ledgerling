@@ -45,7 +45,7 @@
     "generate-pwa-assets": "pwa-assets-generator",
     "i18n:check": "node scripts/i18n-check.js",
     "og-image": "node scripts/capture-og.mjs",
-    "screenshots": "playwright test -c playwright.screenshots.config.js --grep \"landing page pictures\"",
+    "terraces": "node scripts/terraces.mjs",
     "screenshots:docs": "playwright test -c playwright.screenshots.config.js docs-screenshots"
   },
   "engines": {

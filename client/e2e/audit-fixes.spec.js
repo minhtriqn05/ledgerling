@@ -325,9 +325,9 @@ test('a page nobody touches stops its endless decorations after 8 s, and they go
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   // The landing page: inside the app nothing moves without end
   await page.goto('/welcome');
-  const light = page.locator('main [aria-hidden="true"] > span[class*="blob"]').first();
-  await expect(light).toBeAttached();
-  const state = () => light.evaluate((el) => getComputedStyle(el).animationPlayState);
+  const turn = page.locator('header [data-testid="logo-coin"] > span > span');
+  await expect(turn).toBeAttached();
+  const state = () => turn.evaluate((el) => getComputedStyle(el).animationPlayState);
   const idle = () => page.evaluate(() => document.documentElement.hasAttribute('data-idle'));
 
   // Moving while the page is used
@@ -336,11 +336,11 @@ test('a page nobody touches stops its endless decorations after 8 s, and they go
   expect(await idle()).toBe(false);
   expect(await state()).toBe('running');
 
-  // No input for 8 s: the lights wait where they are
+  // No input for 8 s: the coin of the logo waits where it is
   await expect.poll(idle, { timeout: 12000, intervals: [1000] }).toBe(true);
   expect(await state()).toBe('paused');
 
-  // The next input: they go on
+  // The next input: it goes on
   if (isPhone(testInfo)) await page.touchscreen.tap(5, 320);
   else await page.mouse.move(420, 320);
   await expect.poll(idle).toBe(false);

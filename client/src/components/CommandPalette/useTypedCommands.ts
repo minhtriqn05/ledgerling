@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { allCategories, allWallets } from '../../data/queries.ts';
 import { useChoices } from '../../data/useAnswer.ts';
 import { useAddAtOnce } from '../../hooks/useAddAtOnce.ts';
-import { useOfflineLock } from '../../hooks/useOnline.ts';
 import { useSave } from '../../hooks/useSave.ts';
 import { amountOf, needsMath } from '../../utils/amountMath.ts';
 import { formatDate, formatVnd } from '../../utils/format.ts';
@@ -28,11 +27,10 @@ function useSum(typed: string, onQuickAdd: (text: string) => void): PaletteComma
   };
 }
 
-// "coffee 35k" is a transaction. When its words name a category it is added with one press; otherwise, and without a
-// network, Quick add opens with the same words and asks for the rest.
+// "coffee 35k" is a transaction. When its words name a category it is added with one press; otherwise
+// Quick add opens with the same words and asks for the rest.
 function useLine(typed: string, onQuickAdd: (text: string) => void): PaletteCommand | null {
   const { t, i18n } = useTranslation();
-  const { locked } = useOfflineLock();
   const { save } = useSave(nothing);
   const add = useAddAtOnce(save);
   const enabled = /\d/.test(typed);
@@ -53,7 +51,7 @@ function useLine(typed: string, onQuickAdd: (text: string) => void): PaletteComm
     label: t('commandPalette.addLine', { note }),
     detail: parts.filter(Boolean).join(' · '),
     run() {
-      if (!category || locked) return onQuickAdd(typed);
+      if (!category) return onQuickAdd(typed);
       const entry = { category, wallet, amount, note, tags, date: fromDateInput(date ?? todayInput()) };
       add(entry, t('transactions.added'));
     },

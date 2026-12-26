@@ -5,7 +5,8 @@
  * The decisions behind each value are documented in docs/ui-style.md.
  * :root holds Porcelain. Noir (the block further down) replaces the colors.
  */
-:root {
+:root,
+[data-tone='porcelain'] {
   color-scheme: light;
 
   /* Controls are ink on Porcelain, pearl on Noir. Color belongs to the data and the hero. */

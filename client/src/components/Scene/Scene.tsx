@@ -24,19 +24,20 @@ interface SceneProps {
   side?: 'left' | 'below'; // where the text stands, and so where the shade is
   panel?: boolean; // the high half of a page instead of a strip
   light?: Daylight;
+  lazy?: boolean; // further down a page: it is loaded when somebody comes near it
   shown?: number; // from 0 to 1: how much of it is there, over another scene
 }
 
 // The rice terraces under the light of this hour in Vietnam, behind what stands on them: the head of the Dashboard and the
 // login. It is a still picture that says nothing a screen reader has to know. The shade over it keeps the text readable.
-export default function Scene({ side = 'left', panel = false, light = daylight(), shown }: SceneProps) {
+export default function Scene({ side = 'left', panel = false, light = daylight(), lazy = false, shown }: SceneProps) {
   const pictures = PICTURES[light];
   const [width, height] = panel ? [1080, 1240] : [2000, 640];
   return (
     <div className={`${styles.scene} ${styles[side]}`} data-light={light} style={{ opacity: shown }} aria-hidden="true">
       <picture>
         <source media="(max-width: 767px)" srcSet={pictures.tall} width="900" height="780" />
-        <img src={panel ? pictures.panel : pictures.wide} width={width} height={height} alt="" decoding="async" fetchPriority="high" />
+        <img src={panel ? pictures.panel : pictures.wide} width={width} height={height} alt="" decoding="async" {...(lazy ? { loading: 'lazy' } : { fetchPriority: 'high' })} />
       </picture>
     </div>
   );

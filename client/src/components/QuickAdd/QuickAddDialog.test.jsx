@@ -9,7 +9,10 @@ import { deleteTemplate, getTemplates } from '../../api/templates.ts';
 import { getWallets } from '../../api/wallets.ts';
 import { createTransaction } from '../../api/transactions.ts';
 import { queryClient } from '../../data/queryClient.ts';
+import { waitingEntries } from '../../outbox/outbox.ts';
+import { withWaiting } from '../../outbox/overlay.ts';
 import i18n from '../../i18n/index.ts';
+import { asNew, KEPT, signIn, signOut } from '../../test/signedIn.js';
 import { fromDateInput, todayInput } from '../../utils/vnDate.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
@@ -55,19 +58,25 @@ async function renderReady() {
 // The page behind the dialog: the newest transactions, as an answer it keeps (recentOf in data/queries.ts)
 const RECENT = ['transactions', { month: todayInput().slice(0, 7), limit: 5 }];
 const openPage = () => queryClient.setQueryData(RECENT, { items: [], meta: { total: 0 } });
-const onPage = () => queryClient.getQueryData(RECENT).items;
+const onPage = () => withWaiting(RECENT, queryClient.getQueryData(RECENT), queryClient.getQueryState(RECENT).dataUpdatedAt, waitingEntries()).items;
+// How the API answers: the transaction as it is saved
+const SAVED = { _id: 'new', type: 'expense', category: categories[0], amount: 35000, note: 'coffee', tags: [], date: fromDateInput(todayInput()), version: 1 };
+
+const REFUSED = { response: { status: 404, data: { message: 'Category not found' } } };
 
 const amountBox = () => screen.getByLabelText('Amount');
 const quickText = () => screen.getByLabelText('Quick text');
 const chip = (name) => screen.getByRole('button', { name });
 
+afterEach(signOut);
 beforeEach(() => {
+  signIn();
   vi.clearAllMocks();
   getCategories.mockResolvedValue(categories);
   getTemplates.mockResolvedValue([]);
   getTags.mockResolvedValue([]);
   getWallets.mockResolvedValue([]);
-  createTransaction.mockResolvedValue({ _id: 'new' });
+  createTransaction.mockResolvedValue(SAVED);
 });
 
 describe('QuickAddDialog: the text line', () => {
@@ -90,14 +99,14 @@ describe('QuickAddDialog: the text line', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith({
+    expect(createTransaction).toHaveBeenCalledWith(asNew({
       categoryId: 'food',
       amount: 35000,
       note: 'coffee',
       tags: ['work'],
       date: fromDateInput(todayInput()),
-    });
-    expect(onPage()).toEqual([{ _id: 'new' }]);
+    }), KEPT);
+    expect(onPage()).toEqual([SAVED]);
     expect(toast.success).toHaveBeenCalledWith('Transaction added');
   });
 
@@ -112,7 +121,7 @@ describe('QuickAddDialog: the text line', () => {
     expect(onPage()).toEqual([expect.objectContaining({ category: categories[0], amount: 35000, note: 'coffee', saving: true })]);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    await act(async () => refuse({ response: { data: { message: 'Category not found' } } }));
+    await act(async () => refuse(REFUSED));
     expect(toast.error).toHaveBeenCalledWith('Category not found');
     expect(onPage()).toEqual([]);
     expect(onClose).not.toHaveBeenCalled();
@@ -123,7 +132,8 @@ describe('QuickAddDialog: the text line', () => {
   });
 
   it('has its own fields when it is opened again while the first transaction is still being saved', async () => {
-    createTransaction.mockReturnValue(new Promise(() => {}));
+    let answer;
+    createTransaction.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     openPage();
     await renderReady();
     await userEvent.type(quickText(), 'coffee 35k');
@@ -137,6 +147,7 @@ describe('QuickAddDialog: the text line', () => {
     const fields = screen.getAllByLabelText('Amount');
     expect(fields.map(({ value }) => value)).toEqual(['35,000', '80,000']);
     expect(new Set(fields.map(({ id }) => id)).size).toBe(2);
+    await act(async () => answer(SAVED));
   });
 
   it('Enter in the text line saves too', async () => {
@@ -145,9 +156,7 @@ describe('QuickAddDialog: the text line', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     // "salary" is in the income category of the same name
-    expect(createTransaction).toHaveBeenCalledWith(
-      expect.objectContaining({ categoryId: 'salary', amount: 15000000, note: 'salary' })
-    );
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'salary', amount: 15000000, note: 'salary' }), KEPT);
   });
 
   it('reads "yesterday" into the date field', async () => {
@@ -202,13 +211,13 @@ describe('QuickAddDialog: the fields', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith({
+    expect(createTransaction).toHaveBeenCalledWith(asNew({
       categoryId: 'transport',
       amount: 120000,
       note: 'Bus pass',
       tags: [],
       date: fromDateInput(todayInput()),
-    });
+    }), KEPT);
   });
 
   it('asks for an amount before calling the API', async () => {
@@ -230,7 +239,7 @@ describe('QuickAddDialog: the fields', () => {
   });
 
   it('keeps the dialog open and shows the error when the API fails', async () => {
-    createTransaction.mockRejectedValue({ response: { data: { message: 'Category not found' } } });
+    createTransaction.mockRejectedValue(REFUSED);
     const { onClose } = await renderReady();
     await userEvent.type(quickText(), 'coffee 35k');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
@@ -331,13 +340,13 @@ describe('QuickAddDialog: templates', () => {
     await userEvent.click(await screen.findByRole('button', { name: /^Morning coffee/ }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith({
+    expect(createTransaction).toHaveBeenCalledWith(asNew({
       categoryId: 'food',
       amount: 35000,
       note: 'Coffee',
       date: fromDateInput(todayInput()),
-    });
-    expect(onPage()).toEqual([{ _id: 'new' }]);
+    }), KEPT);
+    expect(onPage()).toEqual([SAVED]);
     expect(toast.success).toHaveBeenCalledWith('Added "Morning coffee"');
   });
 
@@ -394,7 +403,7 @@ describe('QuickAddDialog: templates', () => {
   });
 
   it('keeps the message of the form after a click on a template that fails', async () => {
-    createTransaction.mockRejectedValue(new Error('offline'));
+    createTransaction.mockRejectedValue(REFUSED);
     renderDialog();
     const template = await screen.findByRole('button', { name: /^Morning coffee/ });
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
@@ -493,7 +502,7 @@ describe('QuickAddDialog: the wallet', () => {
     await userEvent.type(quickText(), 'coffee 35k');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'cash' }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'cash' }), KEPT);
   });
 
   it('saves in the wallet that was chosen', async () => {
@@ -505,7 +514,7 @@ describe('QuickAddDialog: the wallet', () => {
     await userEvent.type(quickText(), 'coffee 35k');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'bank' }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'bank' }), KEPT);
   });
 
   it('a template goes to the chosen wallet too', async () => {
@@ -517,7 +526,7 @@ describe('QuickAddDialog: the wallet', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /^Morning coffee/ }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', walletId: 'bank' }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', walletId: 'bank' }), KEPT);
   });
 
   it('still works when the wallets cannot be loaded', async () => {

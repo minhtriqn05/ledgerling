@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '../../i18n/index.ts';
 import { updateTransaction } from '../../api/transactions.ts';
+import { KEPT, signIn, signOut } from '../../test/signedIn.js';
 import TransactionList from './TransactionList.tsx';
 
 vi.mock('../../api/transactions.ts', async (original) => ({ ...(await original()), updateTransaction: vi.fn() }));
@@ -34,7 +35,11 @@ const savingRow = {
   goal: { _id: 'g1', name: 'Macbook' },
 };
 
-afterEach(() => vi.clearAllMocks());
+beforeEach(signIn);
+afterEach(async () => {
+  vi.clearAllMocks();
+  await signOut();
+});
 
 function renderList(transactions, props = {}) {
   const handlers = { onOpen: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), onTagClick: vi.fn() };
@@ -181,7 +186,7 @@ describe('TransactionList: changing a value in the row', () => {
     const box = screen.getByRole('textbox', { name: 'Note of Lunch' });
     await userEvent.clear(box);
     await userEvent.type(box, 'Late lunch{Enter}');
-    expect(updateTransaction).toHaveBeenCalledExactlyOnceWith('t1', { note: 'Late lunch', version: 3 });
+    expect(updateTransaction).toHaveBeenCalledExactlyOnceWith('t1', { note: 'Late lunch', version: 3 }, KEPT);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
@@ -199,7 +204,7 @@ describe('TransactionList: changing a value in the row', () => {
     await userEvent.dblClick(screen.getByText('−45,000 ₫'));
     await userEvent.clear(screen.getByRole('textbox', { name: 'Amount of Lunch' }));
     await userEvent.type(screen.getByRole('textbox'), '45k+30k{Enter}{Enter}');
-    expect(updateTransaction).toHaveBeenCalledExactlyOnceWith('t1', { amount: 75000, version: 3 });
+    expect(updateTransaction).toHaveBeenCalledExactlyOnceWith('t1', { amount: 75000, version: 3 }, KEPT);
 
     updateTransaction.mockClear();
     await userEvent.dblClick(screen.getByText('−45,000 ₫'));
@@ -216,7 +221,7 @@ describe('TransactionList: changing a value in the row', () => {
     expect(await screen.findByRole('menuitem', { name: 'Groceries' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Salary' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('menuitem', { name: 'Groceries' }));
-    expect(updateTransaction).toHaveBeenCalledExactlyOnceWith('t1', { categoryId: 'c9', version: 3 });
+    expect(updateTransaction).toHaveBeenCalledExactlyOnceWith('t1', { categoryId: 'c9', version: 3 }, KEPT);
   });
 
   it('offers nothing of it for a savings line, and only the note for a debt', async () => {

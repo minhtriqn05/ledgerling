@@ -28,6 +28,11 @@ export default function TransactionDialogs({ dialogs, list, onDelete, onMoved }:
     onDelete(transaction);
   };
 
+  function savedMessage(isEdit: boolean, waiting?: boolean) {
+    if (waiting) return t('outbox.kept');
+    return t(isEdit ? 'transactions.updated' : 'transactions.added');
+  }
+
   function movedMessage({ updated, category: { name } }: Moved) {
     return updated === 0 ? t('transactions.alreadyIn', { name }) : t('transactions.bulkMoved', { count: updated, name });
   }
@@ -52,7 +57,7 @@ export default function TransactionDialogs({ dialogs, list, onDelete, onMoved }:
           categories={categories}
           wallets={wallets.data ?? []}
           onShow={follow}
-          onSaved={() => done(t(transaction ? 'transactions.updated' : 'transactions.added'))}
+          onSaved={({ waiting }) => done(savedMessage(Boolean(transaction), waiting))}
           onClose={close}
           onDelete={deleteAndClose(close)}
         />

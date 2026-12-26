@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { answered } from '../../test/answers.js';
 import { chooseOption } from '../../test/chooseOption.js';
 import { pickDate } from '../../test/pickDate.js';
+import { asNew, KEPT, signIn, signOut } from '../../test/signedIn.js';
 import TransactionFormDialog from './TransactionFormDialog.tsx';
 import { createTransaction, updateTransaction } from '../../api/transactions.ts';
 import { createTemplate } from '../../api/templates.ts';
@@ -127,6 +128,7 @@ const save = () => user.click(button('Save transaction'));
 const saveChanges = () => user.click(button('Save changes'));
 
 beforeEach(() => {
+  signIn();
   vi.clearAllMocks();
   // No pause after every key and click: the tests of this dialog have many steps, and on a busy computer the pauses add up
   user = userEvent.setup({ delay: null });
@@ -135,12 +137,13 @@ beforeEach(() => {
   getTags.mockResolvedValue([]);
   getDebts.mockResolvedValue(debts);
   createTransaction.mockResolvedValue(saved);
-  updateTransaction.mockResolvedValue(saved);
+  updateTransaction.mockImplementation(async (id) => ({ ...saved, _id: id }));
   createTemplate.mockResolvedValue({ _id: 'template' });
 });
 
-afterEach(() => {
+afterEach(async () => {
   vi.useRealTimers();
+  await signOut();
 });
 
 describe('TransactionFormDialog: more than what is available', () => {
@@ -169,7 +172,7 @@ describe('TransactionFormDialog: more than what is available', () => {
     await user.click(button('Food'));
     await save();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ amount: 1200000, walletId: 'cash' }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ amount: 1200000, walletId: 'cash' }), KEPT);
   });
 
   it('follows the wallet and the type', async () => {
@@ -218,14 +221,14 @@ describe('TransactionFormDialog: an expense or an income', () => {
 
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved));
     expect(createTransaction).toHaveBeenCalledTimes(1);
-    expect(createTransaction).toHaveBeenCalledWith({
+    expect(createTransaction).toHaveBeenCalledWith(asNew({
       categoryId: 'food',
       amount: 185000,
       note: '',
       tags: [],
       walletId: 'cash',
       date: '2026-10-28T12:00:00+07:00',
-    });
+    }), KEPT);
     // The API refuses a debt on a usual transaction, and nobody asked for a template
     expect(createTransaction.mock.calls[0][0]).not.toHaveProperty('debtId');
     expect(createTemplate).not.toHaveBeenCalled();
@@ -242,14 +245,14 @@ describe('TransactionFormDialog: an expense or an income', () => {
     await user.type(screen.getByLabelText('Tags'), 'Job{Enter}');
     await save();
 
-    expect(createTransaction).toHaveBeenCalledWith({
+    expect(createTransaction).toHaveBeenCalledWith(asNew({
       categoryId: 'salary',
       amount: 18500000,
       note: 'October pay',
       tags: ['job'],
       walletId: 'vcb',
       date: '2026-10-05T12:00:00+07:00',
-    });
+    }), KEPT);
   });
 
   it('starts in the default wallet and does not offer an archived one', async () => {
@@ -265,7 +268,7 @@ describe('TransactionFormDialog: an expense or an income', () => {
     await user.type(amountBox(), '45000');
     await user.click(button('Food'));
     await save();
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', amount: 45000 }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', amount: 45000 }), KEPT);
     expect(createTransaction.mock.calls[0][0]).not.toHaveProperty('walletId');
   });
 
@@ -311,7 +314,7 @@ describe('TransactionFormDialog: an expense or an income', () => {
     await user.click(await screen.findByRole('button', { name: /^#family/ }));
     await save();
 
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ tags: ['family'] }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ tags: ['family'] }), KEPT);
   });
 
   it('still saves an expense when the tags and the debts cannot be loaded', async () => {
@@ -517,7 +520,7 @@ describe('TransactionFormDialog: a debt payment', () => {
     expect(screen.queryByRole('combobox', { name: 'Debt to pay back' })).not.toBeInTheDocument();
     await save();
 
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', amount: 500000 }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', amount: 500000 }), KEPT);
     expect(createTransaction.mock.calls[0][0]).not.toHaveProperty('debtId');
   });
 
@@ -557,14 +560,14 @@ describe('TransactionFormDialog: editing an expense or an income', () => {
     await retypeAmount('60000');
     await saveChanges();
 
-    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ ...saved, _id: 't1' }));
     expect(updateTransaction).toHaveBeenCalledWith('t1', {
       categoryId: 'food',
       amount: 60000,
       note: 'Lunch',
       tags: ['work'],
       walletId: 'vcb',
-    });
+    }, KEPT);
     // The API would replace the time of day, so an untouched date is not sent
     expect(updateTransaction.mock.calls[0][1]).not.toHaveProperty('date');
     expect(createTransaction).not.toHaveBeenCalled();
@@ -575,7 +578,7 @@ describe('TransactionFormDialog: editing an expense or an income', () => {
     await pickDate('Date', '2026-10-24', user);
     await saveChanges();
 
-    expect(updateTransaction).toHaveBeenCalledWith('t1', expect.objectContaining({ date: '2026-10-24T12:00:00+07:00' }));
+    expect(updateTransaction).toHaveBeenCalledWith('t1', expect.objectContaining({ date: '2026-10-24T12:00:00+07:00' }), KEPT);
   });
 
   it('can become an income, but never a debt payment', async () => {
@@ -586,7 +589,7 @@ describe('TransactionFormDialog: editing an expense or an income', () => {
     expect(offeredCategories()).toEqual(['Salary']);
     await user.click(button('Salary'));
     await saveChanges();
-    expect(updateTransaction).toHaveBeenCalledWith('t1', expect.objectContaining({ categoryId: 'salary' }));
+    expect(updateTransaction).toHaveBeenCalledWith('t1', expect.objectContaining({ categoryId: 'salary' }), KEPT);
   });
 
   it('keeps the archived wallet it is in', async () => {
@@ -595,7 +598,7 @@ describe('TransactionFormDialog: editing an expense or an income', () => {
 
     expect(await chooseOption('Wallet', 'Old card', user)).toEqual(['Vietcombank', 'Cash', 'Old card']);
     await saveChanges();
-    expect(updateTransaction).toHaveBeenCalledWith('t1', expect.objectContaining({ walletId: 'old' }));
+    expect(updateTransaction).toHaveBeenCalledWith('t1', expect.objectContaining({ walletId: 'old' }), KEPT);
   });
 
   it('has a Delete button that hands the transaction to the page', async () => {

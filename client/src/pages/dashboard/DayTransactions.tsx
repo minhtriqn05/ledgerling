@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { transactionsWith } from '../../data/queries.ts';
-import { useTransactionList } from '../../data/useTransactionList.ts';
+import { useAnswer } from '../../data/useAnswer.ts';
 import LoadingState from '../../components/LoadingState/LoadingState.tsx';
 import CardNote from './CardNote.tsx';
 import TransactionRows from './TransactionRows.tsx';
@@ -13,7 +13,7 @@ const LIMIT = 100;
 // day: 'YYYY-MM-DD'
 export default function DayTransactions({ day }: { day: string }) {
   const { t } = useTranslation();
-  const { data, loading, error, reload } = useTransactionList(transactionsWith({ from: day, to: day, limit: LIMIT }));
+  const { data, loading, error, reload } = useAnswer(transactionsWith({ from: day, to: day, limit: LIMIT }));
 
   if (loading) return <LoadingState skeleton="rows" count={2}>{t('dashboard.dayLoading')}</LoadingState>;
   if (error) return <CardNote text={t('dashboard.dayFailed')} onRetry={reload} />;

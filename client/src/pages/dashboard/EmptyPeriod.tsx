@@ -11,7 +11,7 @@ export default function EmptyPeriod({ title, text }: { title: string; text: stri
 
   return (
     <EmptyState title={title} text={text}>
-      <Button needsNetwork icon="plus" onClick={layout?.openQuickAdd}>
+      <Button icon="plus" onClick={layout?.openQuickAdd}>
         {t('transactions.add')}
       </Button>
     </EmptyState>

@@ -12,8 +12,10 @@ export async function waitUntilStill(page) {
       quiet = 0;
     });
     changes.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true });
-    // An endless animation (a spinning logo) never ends, so it is not waited for
-    const ends = (animation) => animation.playState === 'running' && animation.effect?.getComputedTiming().endTime !== Infinity;
+    // An endless animation (a spinning logo) never ends, so it is not waited for. One that follows the scrolling stands still
+    // as long as nobody scrolls.
+    const ends = (animation) =>
+      animation.timeline === document.timeline && animation.playState === 'running' && animation.effect?.getComputedTiming().endTime !== Infinity;
     const hidden = () => {
       const heading = document.querySelector('h1');
       return Boolean(heading?.checkVisibility()) && !heading.checkVisibility({ opacityProperty: true });

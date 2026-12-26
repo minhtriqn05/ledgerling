@@ -11,6 +11,7 @@ import { updatePreferences } from '../../api/users.ts';
 import { getWallets } from '../../api/wallets.ts';
 import { ThemeProvider } from '../../context/ThemeContext.tsx';
 import { queryClient } from '../../data/queryClient.ts';
+import { KEPT, signIn, signOut } from '../../test/signedIn.js';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
 
@@ -46,8 +47,10 @@ function renderPalette() {
 
 const input = () => screen.getByTestId('command-input');
 
+afterEach(signOut);
 beforeEach(() => {
   localStorage.clear();
+  signIn();
   onClose.mockReset();
   onQuickAdd.mockReset();
   updatePreferences.mockClear();
@@ -294,7 +297,7 @@ describe('CommandPalette', () => {
     await user.keyboard('{Enter}');
 
     expect(createTransaction).toHaveBeenCalledTimes(1);
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', walletId: 'cash', amount: 35000, note: 'coffee' }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', walletId: 'cash', amount: 35000, note: 'coffee' }), KEPT);
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Transaction added'));
     expect(onQuickAdd).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledTimes(1);

@@ -61,6 +61,8 @@ export default function TransactionFormDialog(
       saving={saving}
       away={form.away}
       problems={form.problems}
+      needsNetwork={form.needsNetwork}
+      whyNetwork={t('offline.debtWhy')}
       submitLabel={transaction ? t('common.saveChanges') : t('transactions.save')}
       onSubmit={form.submit}
       onDelete={transaction ? () => onDelete(transaction) : undefined}

@@ -23,7 +23,7 @@ export default function WalletsHeader({ data, onOpen }: { data: ReturnType<typeo
     >
       {/* With one wallet there is nothing to transfer between; the card of the transfers says so (TransferHistory.tsx) */}
       {(!ready || canTransfer) && (
-        <Button needsNetwork variant="secondary" icon="transfer" disabled={!canTransfer} onClick={() => onOpen('transfer')}>
+        <Button variant="secondary" icon="transfer" disabled={!canTransfer} onClick={() => onOpen('transfer')}>
           {t('wallets.transfer.open')}
         </Button>
       )}

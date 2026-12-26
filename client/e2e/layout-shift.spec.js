@@ -62,7 +62,8 @@ test('the Dashboard of somebody who has just signed up does not jump either', as
     window.__layoutShift = 0;
   });
   await waitUntilStill(page);
-  expect((await firstSteps.boundingBox()).y).toBe(top);
+  // Less than half a pixel is the page still coming to rest
+  expect((await firstSteps.boundingBox()).y).toBeCloseTo(top, 0);
   expect(await layoutShift(page)).toBeLessThan(LARGEST_SHIFT);
 });
 

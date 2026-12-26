@@ -38,7 +38,7 @@ export default function NoTransactions({ filters, onClearSearch, onClearFilters,
           {t('transactions.clearFilters')}
         </Button>
       )}
-      <Button needsNetwork icon="plus" onClick={onAdd}>
+      <Button icon="plus" onClick={onAdd}>
         {t('transactions.add')}
       </Button>
     </EmptyState>

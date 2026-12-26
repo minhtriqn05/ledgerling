@@ -119,8 +119,8 @@
 }
 
 /* Nobody has touched the page for a while (utils/idleDecorations.ts): the coin waits where it is */
-:global(html[data-idle]) .drift,
-:global(html[data-idle]) .cruise {
+:global(html[data-idle]) .logo .drift,
+:global(html[data-idle]) .logo .cruise {
   animation-play-state: paused;
 }
 

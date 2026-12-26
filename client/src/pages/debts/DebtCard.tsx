@@ -69,7 +69,7 @@ export default function DebtCard({ debt, today, onPay, onHistory, onEdit, onDele
           name={name}
           size={16}
           tools={[
-            !settled && { ...pay, menuOnly: true, needsNetwork: true, onClick: () => onPay(debt) },
+            !settled && { ...pay, menuOnly: true, onClick: () => onPay(debt) },
             { icon: 'history', text: t('common.history'), label: t('debts.historyOf', { name }), onClick: () => onHistory(debt) },
             { icon: 'edit', text: t('common.edit'), label: t('common.editName', { name }), needsNetwork: true, onClick: () => onEdit(debt) },
             { icon: 'trash', text: t('common.delete'), label: t('common.deleteName', { name }), danger: true, needsNetwork: true, onClick: () => onDelete(debt) },
@@ -101,7 +101,7 @@ export default function DebtCard({ debt, today, onPay, onHistory, onEdit, onDele
       <DebtFacts debt={debt} today={today} />
 
       {!settled && (
-        <Button needsNetwork icon={pay.icon} className={styles.payButton} onClick={() => onPay(debt)}>
+        <Button icon={pay.icon} className={styles.payButton} onClick={() => onPay(debt)}>
           {pay.text}
         </Button>
       )}

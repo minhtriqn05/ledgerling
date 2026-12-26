@@ -79,6 +79,7 @@ export default function PaymentDialog({
       problems={form.problems}
       submitLabel={t(borrowed ? 'debts.payBack' : 'debts.collect')}
       canSubmit={Boolean(categories)}
+      whyNetwork={t('offline.debtWhy')}
       onSubmit={form.submit}
       onClose={onClose}
     >

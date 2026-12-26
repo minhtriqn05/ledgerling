@@ -167,11 +167,11 @@ describe('DebtCard', () => {
     expect(handlers.onPay).not.toHaveBeenCalled();
   });
 
-  it('locks the buttons that change something while offline, but not the one of the history', () => {
+  it('locks the buttons that change something while offline, but not the history and the payment, whose form says why', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     renderCard(makeDebt());
 
-    expect(screen.getByRole('button', { name: 'Pay back' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pay back' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Edit Anh Nam' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Delete Anh Nam' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'History of Anh Nam' })).toBeEnabled();

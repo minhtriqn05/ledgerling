@@ -16,7 +16,7 @@ const FIRST_ANSWERS: QueryFilters = { type: 'active', predicate: (query: Query) 
 // to be saved, or for the code of a page (utils/requestTracker.ts).
 export function useTopProgress() {
   const empty = useIsFetching(FIRST_ANSWERS, queryClient);
-  const active = useSyncExternalStore(subscribeToRequests, getActiveRequests);
+  const active = useSyncExternalStore(subscribeToRequests, getActiveRequests, () => 0);
   const [visible, setVisible] = useState(false);
   const busy = empty + active > 0;
 

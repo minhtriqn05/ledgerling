@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkCode, checkStyles } from '../../scripts/design-check.js';
+import { checkCode, checkStyles, namedTwice } from '../../scripts/design-check.js';
 
 const wrong = (declaration) => checkStyles(`.box {\n  ${declaration}\n}`).map(({ line, text }) => [line, text.split(':')[0]]);
 
@@ -37,5 +37,17 @@ describe('the design check', () => {
   it('finds a color in the code of a component, but not in a comment or an address', () => {
     expect(checkCode("const a = 1;\nconst line = '#4a9fe3';")).toEqual([{ line: 2, text: 'a color that is not a token' }]);
     expect(checkCode("// cssVar('--x') -> '#4a9fe3'\nconst to = '#main';\nconst ref = `url(#${id})`;")).toEqual([]);
+  });
+});
+
+describe('namedTwice', () => {
+  it('finds a name that two of the three files give a value, and lets one file change its own names on a phone', () => {
+    const palette = ':root {\n  --font-size-lead: 5rem;\n}';
+    const parts = ':root {\n  --bar: 60px;\n}\n@media (max-width: 767px) {\n  :root {\n    --bar: 64px;\n  }\n}';
+
+    expect(namedTwice([['styles/palette.css', palette], ['styles/parts.css', parts]])).toEqual([]);
+    expect(namedTwice([['styles/palette.css', palette], ['styles/parts.css', ':root {\n  --font-size-lead: 1rem;\n}']])).toEqual([
+      'src/styles/parts.css: --font-size-lead has a value in styles/palette.css already',
+    ]);
   });
 });

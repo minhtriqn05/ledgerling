@@ -21,6 +21,7 @@ interface TransactionDetailsProps {
 export default function TransactionDetails({ transaction, onEdit, onDelete, autoFocus }: TransactionDetailsProps) {
   const { t } = useTranslation();
   const saving = isSavingLine(transaction);
+  const isPayment = transaction.type === 'debt';
 
   return (
     <>
@@ -37,7 +38,7 @@ export default function TransactionDetails({ transaction, onEdit, onDelete, auto
       <div className={styles.actions}>
         {!saving && (
           <Button
-            needsNetwork
+            needsNetwork={isPayment}
             variant="secondary"
             icon="edit"
             block
@@ -47,7 +48,7 @@ export default function TransactionDetails({ transaction, onEdit, onDelete, auto
             {t('common.edit')}
           </Button>
         )}
-        <Button needsNetwork variant="danger" icon="trash" block onClick={() => onDelete(transaction)}>
+        <Button needsNetwork={isPayment} variant="danger" icon="trash" block onClick={() => onDelete(transaction)}>
           {t('common.delete')}
         </Button>
       </div>

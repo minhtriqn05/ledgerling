@@ -52,6 +52,7 @@ export default function TransferDialog({ wallets, onSaved, onClose }: TransferDi
       problems={problems}
       submitLabel={t('wallets.transfer.save')}
       submitIcon="transfer"
+      whyNetwork={t('offline.transferWhy')}
       onSubmit={handleSubmit}
       onClose={onClose}
     >

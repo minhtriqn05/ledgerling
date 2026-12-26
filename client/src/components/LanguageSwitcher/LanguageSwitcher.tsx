@@ -29,6 +29,7 @@ export default function LanguageSwitcher({ className = '' }: { className?: strin
         options={OPTIONS}
         onChange={(code) => i18n.changeLanguage(code)}
         data-testid="language-select"
+        data-early="language"
       />
     </div>
   );
