@@ -30,7 +30,7 @@ export function useCommands({ mode, query, onQuickAdd, onChangeLanguage }) {
   }));
   const pages = pageCommands(user, t).map((command) => ({ ...command, run: () => navigate(command.path) }));
   const actions = [
-    { id: 'action:add', group: 'actions', icon: 'plus', label: t('transactions.add'), run: onQuickAdd },
+    { id: 'action:add', group: 'actions', icon: 'plus', label: t('quickAdd.title'), also: t('transactions.add'), run: onQuickAdd },
     { id: 'action:theme', group: 'actions', icon: 'moon', label: t('commandPalette.toggleTheme'), run: toggle },
     { id: 'action:language', group: 'actions', icon: 'globe', label: t('commandPalette.changeLanguage'), run: onChangeLanguage, keepOpen: true },
   ];

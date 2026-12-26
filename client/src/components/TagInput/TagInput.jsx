@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAX_TAGS, isTag } from '../../utils/tags.js';
+import FieldProblem from '../Form/FieldProblem.jsx';
+import { problemId } from '../Form/useField.js';
 import RemovableChip from '../RemovableChip/RemovableChip.jsx';
 import styles from './TagInput.module.css';
 
@@ -9,6 +11,13 @@ const MAX_SUGGESTIONS = 6;
 // Typed text -> the tag it means: trimmed, lower case, without a leading #  ("#Work " -> "work")
 export function cleanTag(text) {
   return text.trim().replace(/^#/, '').toLowerCase();
+}
+
+// The whole box looks like one field, so a press beside the text goes to the text
+function handleBoxPress(event) {
+  if (event.target !== event.currentTarget) return;
+  event.preventDefault();
+  event.currentTarget.querySelector('input').focus();
 }
 
 // The chosen tags, each with a button that takes it away
@@ -89,7 +98,7 @@ export default function TagInput({ id, value, onChange, suggestions = [], disabl
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.box}>
+      <div className={error ? `${styles.box} ${styles.wrong}` : styles.box} onMouseDown={handleBoxPress}>
         <ChosenTags tags={value} onRemove={removeTag} disabled={disabled} />
         <input
           id={id}
@@ -101,15 +110,13 @@ export default function TagInput({ id, value, onChange, suggestions = [], disabl
           placeholder={full ? t('tags.upTo', { max: MAX_TAGS }) : value.length === 0 ? t('tags.placeholder') : ''}
           maxLength={21}
           autoComplete="off"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? problemId(id) : undefined}
           disabled={disabled || full}
         />
       </div>
 
-      {error && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
+      {error && <FieldProblem fieldId={id}>{error}</FieldProblem>}
 
       {!full && (
         <Suggestions suggestions={suggestions} chosen={value} typed={cleanTag(text)} onChoose={addTag} disabled={disabled} />

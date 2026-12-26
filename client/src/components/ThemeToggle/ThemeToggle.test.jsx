@@ -6,7 +6,7 @@ import { updatePreferences } from '../../api/users.js';
 import { ThemeProvider } from '../../context/ThemeContext.jsx';
 
 vi.mock('../../api/users.js', () => ({ updatePreferences: vi.fn(async () => ({ name: 'Tri' })) }));
-vi.mock('../../api/axios.js', () => ({ getErrorMessage: () => 'failed' }));
+vi.mock('../../api/client.js', () => ({ getErrorMessage: () => 'failed' }));
 vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ updateUser: vi.fn() }) }));
 vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ error: vi.fn() }) }));
 

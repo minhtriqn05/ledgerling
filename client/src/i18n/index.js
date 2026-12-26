@@ -1,13 +1,10 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
 import en from '../locales/en.json';
+import { forgetDrawn } from '../utils/compilerMemory.js';
 import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_STORAGE_KEY } from './languages.js';
 
 // i18next setup. In a component: const { t } = useTranslation(); outside React (helpers): import i18n and call i18n.t().
-// The choice is kept in localStorage. The detector looks only there, not at the browser language,
-// so a first visit is always in English.
-
 // English is in the main file of the build: it is the first language of every visitor and the fallback of the others.
 // Every other language is a file of its own, downloaded the first time i18n.changeLanguage() needs it (this "backend"),
 // so a visitor does not download seven languages to read one. The service worker keeps them all for offline use.
@@ -28,8 +25,29 @@ export const languageBackend = {
   },
 };
 
+// The choice is kept on this device. Only that is looked at, not the language of the browser, so a first visit is always in
+// English. Without localStorage (blocked storage) a choice lasts until the page is closed.
+export const languageChoice = {
+  type: 'languageDetector',
+  init() {},
+  detect() {
+    try {
+      return localStorage.getItem(LANGUAGE_STORAGE_KEY) ?? undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  cacheUserLanguage(language) {
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    } catch {
+      // Nothing to do: see above
+    }
+  },
+};
+
 i18n
-  .use(LanguageDetector)
+  .use(languageChoice)
   .use(languageBackend)
   .use(initReactI18next)
   .init({
@@ -40,11 +58,6 @@ i18n
     fallbackLng: DEFAULT_LANGUAGE,
     load: 'currentOnly', // 'zh-CN' stays 'zh-CN' and is not looked up as 'zh'
     initAsync: false, // English is bundled, so the first render already has it
-    detection: {
-      order: ['localStorage'],
-      lookupLocalStorage: LANGUAGE_STORAGE_KEY,
-      caches: ['localStorage'],
-    },
     interpolation: { escapeValue: false }, // React already escapes what it renders
   });
 
@@ -60,5 +73,7 @@ function syncHtmlLang(language) {
 }
 syncHtmlLang(i18n.resolvedLanguage ?? DEFAULT_LANGUAGE);
 i18n.on('languageChanged', syncHtmlLang);
+// Amounts and dates are written another way now (utils/format.js, utils/vnDate.js)
+i18n.on('languageChanged', forgetDrawn);
 
 export default i18n;

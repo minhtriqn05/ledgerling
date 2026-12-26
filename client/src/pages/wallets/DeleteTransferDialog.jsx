@@ -3,8 +3,9 @@ import { deleteTransfer } from '../../api/wallets.js';
 import { formatVnd } from '../../utils/format.js';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog.jsx';
 
-// "Are you sure?" step before a transfer is deleted: the money goes back. onDeleted(transfer) runs after the API said OK.
-export default function DeleteTransferDialog({ transfer, onDeleted, onClose }) {
+// "Are you sure?" step before a transfer is deleted: the money goes back. show() takes it out of the list at once (see
+// ConfirmDialog); onDeleted() runs after the API said OK.
+export default function DeleteTransferDialog({ transfer, show, onDeleted, onClose }) {
   const { t } = useTranslation();
   return (
     <ConfirmDialog
@@ -13,7 +14,8 @@ export default function DeleteTransferDialog({ transfer, onDeleted, onClose }) {
       details={formatVnd(transfer.amount)}
       text={t('wallets.transfer.deleteText', { from: transfer.from.name })}
       action={() => deleteTransfer(transfer._id)}
-      onDone={() => onDeleted(transfer)}
+      show={show}
+      onDone={onDeleted}
       onClose={onClose}
     />
   );

@@ -13,14 +13,14 @@ export default function LoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { busy, error, setError, run } = useRequest({ leaves: true });
+  const { busy, error, run } = useRequest({ leaves: true });
+  const problems = {
+    email: isValidEmail(email) ? '' : t('auth.enterValidEmail'),
+    password: password ? '' : t('auth.enterPassword'),
+  };
   useDocumentTitle(t('auth.logIn'));
 
   function handleSubmit() {
-    // Basic checks first; the server validates again.
-    if (!isValidEmail(email)) return setError(t('auth.enterValidEmail'));
-    if (!password) return setError(t('auth.enterPassword'));
-
     // On success AuthContext stores the user and AuthLayout moves us to the Dashboard
     // (or to the page we were sent away from), so nothing else to do here.
     run(() => login(email.trim(), password));
@@ -32,6 +32,7 @@ export default function LoginPage() {
       subtitle={t('auth.loginSubtitle')}
       busy={busy}
       error={error}
+      problems={problems}
       submitLabel={t('auth.logIn')}
       busyLabel={t('auth.loggingIn')}
       onSubmit={handleSubmit}
@@ -39,6 +40,7 @@ export default function LoginPage() {
     >
       <EmailField value={email} onChange={setEmail} />
       <TextField
+        name="password"
         label={t('auth.password')}
         icon="lock"
         type="password"

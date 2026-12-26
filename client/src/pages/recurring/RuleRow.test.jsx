@@ -23,9 +23,9 @@ function makeRule(overrides = {}) {
   };
 }
 
-function renderRow(rule, props = {}) {
+function renderRow(rule) {
   const handlers = { onToggle: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() };
-  render(<RuleRow rule={rule} toggling={false} {...handlers} {...props} />);
+  render(<RuleRow rule={rule} {...handlers} />);
   return handlers;
 }
 
@@ -79,8 +79,16 @@ describe('RuleRow', () => {
     expect(onDelete).toHaveBeenCalledWith(rule);
   });
 
-  it('locks the switch while the API is working', () => {
-    renderRow(makeRule(), { toggling: true });
-    expect(screen.getByRole('switch')).toBeDisabled();
+  // It stands in the list before the API has answered (savedIn in data/patch.js)
+  it('locks a rule that is still being saved, and leaves out the day only the API can work out', async () => {
+    const { onToggle, onEdit, onDelete } = renderRow({ ...makeRule(), saving: true });
+    expect(screen.getByText('Rent').closest('li')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByText('30 Nov 2026')).not.toBeInTheDocument();
+
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(screen.getByRole('switch'));
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Rent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Rent' }));
+    for (const handler of [onToggle, onEdit, onDelete]) expect(handler).not.toHaveBeenCalled();
   });
 });

@@ -6,6 +6,7 @@ export default function EmailField({ value, onChange }) {
   const { t } = useTranslation();
   return (
     <TextField
+      name="email"
       label={t('auth.email')}
       icon="mail"
       type="email"

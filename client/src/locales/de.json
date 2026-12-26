@@ -2,7 +2,6 @@
   "common": {
     "actions": "Aktionen",
     "amount": "Betrag",
-    "balance": "Saldo",
     "cancel": "Abbrechen",
     "cannotUndo": "Das kann nicht rückgängig gemacht werden.",
     "category": "Kategorie",
@@ -38,7 +37,12 @@
     "viewAll": "Alle anzeigen",
     "back": "Zurück",
     "skipToContent": "Zum Inhalt springen",
-    "debt": "Schulden"
+    "debt": "Schulden",
+    "notSaved": "Deine Änderung wurde nicht gespeichert. {{reason}}",
+    "showMore": "{{count}} weitere anzeigen",
+    "chartFailed": "Das Diagramm konnte nicht geladen werden.",
+    "net": "Einnahmen minus Ausgaben",
+    "total": "Summe"
   },
   "nav": {
     "admin": "Admin",
@@ -68,7 +72,7 @@
   },
   "breadcrumb": {
     "label": "Brotkrümelnavigation",
-    "transactionDetails": "Transaktionsdetails",
+    "transactionDetails": "Buchungsdetails",
     "home": "Startseite"
   },
   "language": {
@@ -77,7 +81,8 @@
   "apiStatus": {
     "checking": "Server wird geprüft…",
     "connected": "Server verbunden",
-    "unreachable": "Server nicht erreichbar"
+    "unreachable": "Server nicht erreichbar",
+    "updating": "Wird aktualisiert…"
   },
   "picker": {
     "nextMonth": "Nächster Monat",
@@ -130,7 +135,8 @@
       "shopping": "Einkaufen",
       "transport": "Verkehr",
       "travel": "Reisen"
-    }
+    },
+    "nameInGroup": "{{group}}, Symbol {{number}}"
   },
   "tags": {
     "invalid": "Ein Schlagwort hat 1–20 Buchstaben, Ziffern oder Bindestriche.",
@@ -147,7 +153,7 @@
     "search": "Buchungen durchsuchen",
     "title": "Tastenkürzel",
     "sidebar": "Seitenleiste ein- oder ausklappen",
-    "palette": "Befehlspalette öffnen"
+    "palette": "Suche öffnen"
   },
   "errorPage": {
     "reload": "Neu laden",
@@ -174,14 +180,15 @@
     "loginSubtitle": "Melde dich an und behalte deine Ausgaben im Blick.",
     "newHere": "Neu bei Ledgerling?",
     "password": "Passwort",
-    "passwordShort": "Das Passwort muss mindestens 6 Zeichen haben.",
+    "passwordShort": "Das Passwort muss mindestens 8 Zeichen haben.",
     "pitchHeadline": "Wisse, wohin dein Geld fließt.",
     "pitchLead": "Einnahmen und Ausgaben entspannt und einfach im Blick behalten.",
     "registerSubtitle": "Erfasse ab jetzt deine Einnahmen und Ausgaben.",
     "savedThisMonth": "Diesen Monat gespart",
     "showPassword": "Passwort anzeigen",
     "thisWeek": "Diese Woche",
-    "welcomeBack": "Willkommen zurück"
+    "welcomeBack": "Willkommen zurück",
+    "passwordHint": "Mindestens 8 Zeichen"
   },
   "dashboard": {
     "barLabel": "Ausgaben der letzten 6 Monate",
@@ -190,7 +197,7 @@
     "createBudget": "Budget erstellen",
     "createGoal": "Sparziel erstellen",
     "donutLabel": "Ausgaben nach Kategorie, gesamt {{total}}",
-    "dueFirst": "Bald fällig",
+    "dueFirst": "Früheste Frist zuerst",
     "emptyText": "Füge deine erste Einnahme oder Ausgabe hinzu, dann füllt sich die Übersicht.",
     "expenseByMonth": "Ausgaben pro Monat",
     "goalsDone": "Alle Sparziele erreicht",
@@ -203,19 +210,17 @@
     "noDeadline": "Keine Frist",
     "noExpenses": "Keine Ausgaben im {{month}}.",
     "savingsGoals": "Sparen",
-    "spent": "ausgegeben",
     "spendingByCategory": "Ausgaben nach Kategorie",
     "subtitle": "So läuft der {{month}}.",
-    "recent": "Letzte Transaktionen",
-    "recentFailed": "Die letzten Transaktionen konnten nicht geladen werden.",
+    "recent": "Letzte Buchungen",
+    "recentFailed": "Die letzten Buchungen konnten nicht geladen werden.",
     "greeting": {
       "night": "Noch wach, {{name}}",
       "morning": "Guten Morgen, {{name}}",
       "afternoon": "Guten Tag, {{name}}",
       "evening": "Guten Abend, {{name}}"
     },
-    "notSpent": "{{percent}} der Einnahmen nicht ausgegeben",
-    "monthNet": "Einnahmen minus Ausgaben",
+    "notSpent": "{{percent}} der Einnahmen behalten, Erspartes mitgezählt",
     "spentPart": "Tatsächlich ausgegeben",
     "seeDebts": "Jede Schuld ansehen",
     "nothingPayable": "Du schuldest gerade nichts.",
@@ -240,7 +245,13 @@
       "warning": "Fast am Limit"
     },
     "expenseByDay": "Ausgaben pro Tag",
-    "dayOthers": "Weitere Buchungen des Tages (nicht in der Summe)"
+    "dayOthers": "Weitere Buchungen des Tages (nicht in der Summe)",
+    "now": {
+      "available": "Aktuell verfügbar",
+      "payable": "Aktuell noch zu zahlen",
+      "receivable": "Aktuell noch zu erhalten"
+    },
+    "manage": "Verwalten"
   },
   "transactions": {
     "add": "Buchung hinzufügen",
@@ -277,7 +288,6 @@
     "moveHint": "Beim Wechsel in eine Einnahmenkategorie wird eine Ausgabe zur Einnahme und umgekehrt.",
     "moveTo_one": "{{count}} ausgewählte Buchung verschieben nach:",
     "moveTo_other": "{{count}} ausgewählte Buchungen verschieben nach:",
-    "net": "Netto",
     "noMatch": "Keine Buchungen zu „{{q}}“ gefunden",
     "noMatchFilters": "Keine Buchungen zu diesen Filtern gefunden",
     "noMatchFiltersText": "Versuche einen anderen Zeitraum, eine andere Kategorie oder ein anderes Schlagwort – oder füge eine Buchung hinzu.",
@@ -347,7 +357,12 @@
       "deposit": "Eine Sparbuchung lässt sich nicht bearbeiten: lösche sie und lege sie neu an. Ist diese gelöscht, ist das Geld in der Geldbörse wieder verfügbar.",
       "withdrawal": "Eine Sparbuchung lässt sich nicht bearbeiten: lösche sie und lege sie neu an. Ist diese Auszahlung gelöscht, liegt das Geld wieder im Sparziel."
     },
-    "savingNote": "Die Ausgaben enthalten {{amount}}, die zum Sparen zurückgelegt wurden."
+    "savingNote": "Die Ausgaben enthalten {{amount}}, die zum Sparen zurückgelegt wurden.",
+    "results_one": "{{count}} Treffer",
+    "results_other": "{{count}} Treffer",
+    "filters": "Filter",
+    "activeFilters_one": "{{count}} Filter aktiv",
+    "activeFilters_other": "{{count}} Filter aktiv"
   },
   "import": {
     "action_one": "{{count}} Zeile importieren",
@@ -381,7 +396,9 @@
     "title": "CSV importieren",
     "tooBig": "Diese Datei ist zu groß. Wähle eine aus Ledgerling exportierte CSV-Datei.",
     "tooManyRows": "Die Datei hat {{count}} Zeilen. Du kannst höchstens {{max}} Zeilen auf einmal importieren.",
-    "unreadable": "Die Datei konnte nicht gelesen werden."
+    "unreadable": "Die Datei konnte nicht gelesen werden.",
+    "actionWithoutFile": "Importieren",
+    "chooseFile": "CSV-Datei auswählen"
   },
   "quickAdd": {
     "deleteTemplate": "Vorlage {{name}} löschen",
@@ -395,12 +412,14 @@
     "templatesHint": "Vorlagen · ein Klick speichert",
     "text": "Schnelleingabe",
     "title": "Schnell hinzufügen",
-    "tooltip": "Schnell hinzufügen (N)"
+    "tooltip": "Schnell hinzufügen (N)",
+    "deleteQuestion": "Diese Vorlage löschen?",
+    "deleteText": "Die Buchungen, die damit angelegt wurden, bleiben erhalten."
   },
   "categories": {
     "added": "Kategorie hinzugefügt",
     "create": "Kategorie erstellen",
-    "deleteQuestion": "„{{name}}“ löschen?",
+    "deleteQuestion": "Diese Kategorie löschen?",
     "deleted": "Kategorie gelöscht",
     "edit": "Kategorie bearbeiten",
     "editSubtitle": "Name, Farbe oder Symbol ändern",
@@ -443,7 +462,8 @@
     "worksAs": "Funktioniert wie: {{kind}}",
     "system": "Standard",
     "systemHint": "Wird für die Schulden gebraucht: Sie kann umbenannt, aber nicht gelöscht werden.",
-    "loadFailed": "Die Kategorien konnten nicht geladen werden."
+    "loadFailed": "Die Kategorien konnten nicht geladen werden.",
+    "deleteText": "Nur eine Kategorie ohne Buchungen kann gelöscht werden. Ihre Budgets und Vorlagen verschwinden mit ihr. Das kann nicht rückgängig gemacht werden."
   },
   "budgets": {
     "add": "Budget hinzufügen",
@@ -456,7 +476,7 @@
     "count_one": "{{count}} Budget",
     "count_other": "{{count}} Budgets",
     "deleteName": "Budget {{name}} löschen",
-    "deleteQuestion": "Budget „{{name}}“ löschen?",
+    "deleteQuestion": "Dieses Budget löschen?",
     "deleteText": "Deine Buchungen bleiben unverändert. Das kann nicht rückgängig gemacht werden.",
     "deleted": "Budget gelöscht",
     "edit": "Budget bearbeiten",
@@ -473,7 +493,8 @@
     "updated": "Budget aktualisiert",
     "totalLimit": "Gesamtbudget",
     "totalSpent": "Ausgegeben",
-    "totalLeft": "Noch verfügbar"
+    "totalLeft": "Noch verfügbar",
+    "forMonth": "Budget für {{month}}"
   },
   "recurring": {
     "active": "Aktiv: {{name}}",
@@ -571,20 +592,20 @@
     "withdrawUpTo": "Bis zu {{amount}} können zurückgeholt werden.",
     "depositMax": "Du kannst höchstens {{amount}} zurücklegen – so viel ist in dieser Geldbörse verfügbar.",
     "depositHint": "Das Geld bleibt in der Geldbörse, ist dort aber nicht mehr verfügbar. Es erscheint auch als Sparbuchung in deinen Ausgaben.",
-    "inWallets": "Zurückgelegt auf: {{list}}"
+    "inWallets": "Zurückgelegt auf: {{list}}",
+    "deleteEntryQuestion": "Diesen Eintrag löschen?",
+    "deleteEntryText": "Der gesparte Betrag und die Ausgaben werden ohne ihn neu berechnet. Das kann nicht rückgängig gemacht werden."
   },
   "reports": {
     "averagePerDay": "Durchschnitt pro Tag",
-    "calendarHint": "Klicke auf einen Tag, um seine Buchungen zu sehen.",
     "calendarOf": "Kalender für {{month}}",
     "calendarTitle": "Ausgabenkalender",
+    "change": "Änderung",
     "dailyChartLabel": "Ausgaben pro Tag im {{month}}",
     "dailyExpense": "Tägliche Ausgaben",
     "dayNoSpending": "{{day}}: keine Ausgaben",
     "daySpent": "{{day}}: {{amount}} ausgegeben",
-    "daysWithoutExpense_one": "Tag ohne Ausgabe",
-    "daysWithoutExpense_other": "Tage ohne Ausgabe",
-    "downFromLastMonth": "{{size}} weniger als im Vormonat",
+    "downFromLastMonth": "{{size}} weniger als im selben Zeitraum des Vormonats",
     "emptyText": "Füge deine erste Einnahme oder Ausgabe hinzu, dann füllt sich dieser Bericht.",
     "expenseByTag": "Ausgaben nach Schlagwort",
     "highestMonth": "Monat mit den höchsten Ausgaben:",
@@ -596,9 +617,10 @@
     "month": "Monat",
     "monthByMonth": "Monat für Monat",
     "more": "Mehr",
-    "noChange": "Keine Änderung gegenüber dem Vormonat",
-    "noDataLastMonth": "Keine Daten im Vormonat",
-    "noExpensesThisMonth": "Keine Ausgaben in diesem Monat",
+    "newThisMonth": "Neu",
+    "noChange": "Keine Änderung gegenüber demselben Zeitraum im Vormonat",
+    "noDataLastMonth": "Nichts im selben Zeitraum des Vormonats",
+    "noExpensesThisMonth": "Keine Ausgaben",
     "noneInMonth": "Keine Einnahmen oder Ausgaben im {{month}}",
     "noneInYear": "Keine Einnahmen oder Ausgaben im Jahr {{year}}",
     "noSpendDays": "Tage ohne Ausgaben",
@@ -607,10 +629,10 @@
     "quickFacts": "Kurzfakten",
     "share": "Anteil",
     "spent": "Ausgegeben",
-    "spentThisMonth": "Diesen Monat ausgegeben:",
+    "spentThisMonth": "Ausgaben des Monats gesamt:",
     "subtitle": {
       "calendar": "Sieh, an welchen Tagen du am meisten ausgegeben hast. Ein Klick öffnet die Buchungen des Tages.",
-      "monthly": "Der {{month}} im Vergleich zum Vormonat.",
+      "monthly": "Der {{month}} im Vergleich zum selben Zeitraum des Vormonats.",
       "yearly": "Einnahmen und Ausgaben jedes Monats von {{year}}."
     },
     "tabs": {
@@ -621,8 +643,8 @@
     "topCategories": "Top-Kategorien",
     "topTags": "Top-Schlagwörter",
     "type": "Berichtsart",
-    "upFromLastMonth": "{{size}} mehr als im Vormonat",
-    "vsLastMonth": "ggü. Vormonat",
+    "upFromLastMonth": "{{size}} mehr als im selben Zeitraum des Vormonats",
+    "vsLastMonth": "ggü. demselben Zeitraum im Vormonat",
     "whereMoneyWent": "Wohin das Geld geflossen ist",
     "yearlyChartLabel": "Einnahmen und Ausgaben jedes Monats von {{year}}"
   },
@@ -630,14 +652,14 @@
     "codes": {
       "BUDGET_FORECAST": "Bei diesem Tempo gibst du bis Monatsende etwa {{projected}} für {{category}} aus und überschreitest dein Budget von {{budget}}.",
       "BUDGET_OVER": "Dein Budget für {{category}} ist bereits überschritten ({{spent}} von {{budget}}).",
-      "CATEGORY_DOWN": "Gut gemacht! Du hast {{amount}} ({{percent}} %) weniger für {{category}} ausgegeben als im Vormonat.",
-      "CATEGORY_UP": "Du hast {{amount}} ({{percent}} %) mehr für {{category}} ausgegeben als im Vormonat.",
+      "CATEGORY_DOWN": "Gut gemacht! Du hast {{amount}} ({{percent}} %) weniger für {{category}} ausgegeben als im selben Zeitraum des Vormonats.",
+      "CATEGORY_UP": "Du hast {{amount}} ({{percent}} %) mehr für {{category}} ausgegeben als im selben Zeitraum des Vormonats.",
       "LARGEST_EXPENSE": "Deine größte Ausgabe war {{amount}} für {{category}} ({{day}}).",
       "NO_SPEND_DAYS_one": "Du hattest im {{month}} {{count}} Tag ohne Ausgaben.",
       "NO_SPEND_DAYS_other": "Du hattest im {{month}} {{count}} Tage ohne Ausgaben.",
       "NO_SPEND_NONE": "Du hast im {{month}} bisher jeden Tag Geld ausgegeben. Probier mal einen Tag ohne Ausgaben.",
-      "SAVINGS_GOOD": "Super! Im {{month}} hast du {{rate}} % deiner Einnahmen nicht ausgegeben.",
-      "SAVINGS_LOW": "Im {{month}} hast du {{rate}} % deiner Einnahmen nicht ausgegeben. Peile {{target}} % oder mehr an.",
+      "SAVINGS_GOOD": "Super! Im {{month}} hast du {{rate}} % deiner Einnahmen behalten, Erspartes mitgezählt.",
+      "SAVINGS_LOW": "Im {{month}} hast du {{rate}} % deiner Einnahmen behalten, Erspartes mitgezählt. Peile {{target}} % oder mehr an.",
       "SAVINGS_NEGATIVE": "Du hast im {{month}} {{amount}} mehr ausgegeben als eingenommen.",
       "SAVINGS_NO_INCOME": "Du hast im {{month}} {{amount}} ausgegeben, aber keine Einnahmen erfasst."
     },
@@ -769,7 +791,7 @@
     },
     "data": {
       "title": "Deine Daten",
-      "text": "Lade alles, was du in Ledgerling hast, als eine JSON-Datei herunter: Profil, Kategorien, Transaktionen, Budgets, Daueraufträge, Schulden, Sparziele und Vorlagen. Dein Passwort ist nie enthalten.",
+      "text": "Lade alles, was du in Ledgerling hast, als eine JSON-Datei herunter: Profil, Geldbörsen, Überweisungen, Kategorien, Buchungen, Budgets, Daueraufträge, Schulden, Sparziele und Vorlagen. Dein Passwort ist nie enthalten.",
       "download": "Meine Daten herunterladen",
       "working": "Wird vorbereitet…",
       "done": "Deine Daten wurden heruntergeladen."
@@ -785,7 +807,7 @@
     },
     "install": {
       "title": "App installieren",
-      "text": "Lege Ledgerling auf deinem Startbildschirm oder Desktop ab. Die App öffnet sich in einem eigenen Fenster und hat eine Verknüpfung zum Hinzufügen einer Transaktion.",
+      "text": "Lege Ledgerling auf deinem Startbildschirm oder Desktop ab. Die App öffnet sich in einem eigenen Fenster und hat eine Verknüpfung zum Hinzufügen einer Buchung.",
       "button": "App installieren",
       "manual": "Dein Browser hat keine Installationsschaltfläche. Auf iPhone oder iPad: Tippe auf Teilen, dann auf Zum Home-Bildschirm. Auf Android: Öffne das Browsermenü und wähle Zum Startbildschirm hinzufügen.",
       "installed": "Ledgerling ist auf diesem Gerät installiert."
@@ -798,7 +820,7 @@
       },
       "security": {
         "label": "Sicherheit",
-        "description": "Passwort und angemeldete Geräte"
+        "description": "Passwort und Sitzungen"
       },
       "appearance": {
         "label": "Darstellung",
@@ -892,15 +914,15 @@
     "stats": {
       "activeUsers": "Aktiv in den letzten 7 Tagen",
       "label": "Gesamtzahlen der Website",
-      "totalTransactions": "Transaktionen",
+      "totalTransactions": "Buchungen",
       "totalUsers": "Nutzer"
     },
     "charts": {
       "last30": "Letzte 30 Tage",
       "newUsers": "Neue Nutzer",
       "newUsersLabel": "Liniendiagramm: neue Nutzer pro Tag in den letzten 30 Tagen",
-      "transactions": "Transaktionen",
-      "transactionsLabel": "Liniendiagramm: Transaktionen pro Tag in den letzten 30 Tagen"
+      "transactions": "Buchungen",
+      "transactionsLabel": "Liniendiagramm: Buchungen pro Tag in den letzten 30 Tagen"
     },
     "users": {
       "title": "Nutzer",
@@ -916,7 +938,7 @@
         "role": "Rolle",
         "status": "Status",
         "joined": "Beigetreten",
-        "transactions": "Transaktionen",
+        "transactions": "Buchungen",
         "actions": "Aktionen"
       },
       "roles": {
@@ -958,7 +980,7 @@
     "featuresTitle": "Alles, was du brauchst, um dein Geld im Griff zu haben",
     "features": {
       "transactions": {
-        "title": "Jede Transaktion im Blick",
+        "title": "Jede Buchung im Blick",
         "text": "Erfasse Einnahmen und Ausgaben in Sekunden – mit Kategorien, Tags und einer Schnelleingabe wie „Kaffee 35k #work“."
       },
       "budgets": {
@@ -989,8 +1011,8 @@
         "caption": "Dashboard"
       },
       "transactions": {
-        "alt": "Die Transaktionsliste mit Suche, Filtern und Kategorie-Symbolen",
-        "caption": "Transaktionen"
+        "alt": "Die Buchungsliste mit Suche, Filtern und Kategorie-Symbolen",
+        "caption": "Buchungen"
       },
       "budgets": {
         "alt": "Die Budgetseite mit Fortschrittsbalken, ein Budget ist überschritten",
@@ -1029,7 +1051,7 @@
     },
     "closing": {
       "title": "Dein Geld, endlich ruhig an einem Ort.",
-      "text": "Erstelle in unter einer Minute ein Konto und trage noch heute deine erste Transaktion ein."
+      "text": "Erstelle in unter einer Minute ein Konto und trage noch heute deine erste Buchung ein."
     }
   },
   "onboarding": {
@@ -1040,7 +1062,7 @@
     "todo": "Offen",
     "steps": {
       "transaction": {
-        "title": "Erste Transaktion hinzufügen",
+        "title": "Erste Buchung hinzufügen",
         "text": "Erfasse eine Ausgabe oder eine Einnahme."
       },
       "budget": {
@@ -1062,8 +1084,8 @@
     "CANNOT_DISABLE_ADMIN": "Du kannst keinen anderen Admin sperren",
     "CANNOT_DISABLE_SELF": "Du kannst dein eigenes Konto nicht sperren",
     "CATEGORY_EXISTS": "Diese Kategorie existiert bereits",
-    "CATEGORY_HAS_RULES": "Diese Kategorie hat noch Daueraufträge",
-    "CATEGORY_IN_USE": "Diese Kategorie hat noch Buchungen",
+    "CATEGORY_HAS_RULES": "Diese Kategorie hat noch Daueraufträge. Ändere oder lösche sie zuerst.",
+    "CATEGORY_IN_USE": "Diese Kategorie hat noch Buchungen. Verschiebe sie zuerst in eine andere Kategorie.",
     "CATEGORY_NOT_FOUND": "Kategorie nicht gefunden",
     "CATEGORY_REQUIRED": "Die Kategorie fehlt",
     "COLOR_INVALID": "Bitte wähle eine gültige Farbe",
@@ -1101,7 +1123,7 @@
     "NOT_FOUND": "Nicht gefunden",
     "PASSWORD_REQUIRED": "Das Passwort fehlt",
     "PASSWORD_TOO_LONG": "Das Passwort darf höchstens 72 Zeichen haben",
-    "PASSWORD_TOO_SHORT": "Das Passwort muss mindestens 6 Zeichen haben",
+    "PASSWORD_TOO_SHORT": "Das Passwort muss mindestens 8 Zeichen haben",
     "PASSWORD_UNCHANGED": "Das neue Passwort muss sich vom aktuellen unterscheiden",
     "PAYLOAD_TOO_LARGE": "Die gesendeten Daten sind zu groß.",
     "RATE_LIMITED": "Zu viele Anfragen. Bitte warte ein paar Minuten und versuche es erneut.",
@@ -1126,7 +1148,7 @@
     "WALLET_NOT_FOUND": "Geldbörse nicht gefunden",
     "WALLET_EXISTS": "Du hast bereits eine Geldbörse mit diesem Namen",
     "WALLET_ARCHIVED": "Diese Geldbörse ist archiviert",
-    "WALLET_IN_USE": "Diese Geldbörse hat noch Transaktionen oder Überweisungen. Archiviere sie stattdessen.",
+    "WALLET_IN_USE": "Diese Geldbörse hat noch Buchungen oder Überweisungen. Archiviere sie stattdessen.",
     "WALLET_DEFAULT_LOCKED": "Die Standard-Geldbörse kann weder archiviert noch gelöscht werden",
     "WALLET_TYPE_INVALID": "Wähle eine Art für die Geldbörse",
     "WALLET_BALANCE_INVALID": "Der Anfangsbestand muss eine ganze Zahl in VND sein, 0 oder mehr",
@@ -1184,7 +1206,7 @@
     "steps": {
       "quickAdd": {
         "title": "Schnell hinzufügen",
-        "text": "Füge von jeder Seite eine Buchung hinzu, mit dieser Schaltfläche oder der Taste N. Probiere „Kaffee 35k #arbeit“."
+        "text": "Füge von jeder Seite mit dieser Schaltfläche eine Buchung hinzu. Probiere „Kaffee 35k #arbeit“."
       },
       "dashboard": {
         "title": "Übersicht",
@@ -1204,13 +1226,13 @@
       },
       "account": {
         "title": "Dein Konto",
-        "text": "Öffne dieses Menü, um das Design zu ändern, Tastenkürzel zu sehen, dich abzumelden oder den Rundgang zu wiederholen."
+        "text": "Öffne dieses Menü, um das Design zu ändern, dich abzumelden oder den Rundgang zu wiederholen."
       }
     }
   },
   "commandPalette": {
     "open": "Suchen…",
-    "title": "Springen zu",
+    "title": "Suche",
     "placeholder": "Seite, Befehl oder Buchungsnotiz eingeben",
     "searchLanguage": "Sprache eingeben",
     "results": "Ergebnisse",
@@ -1248,7 +1270,7 @@
       },
       "built": {
         "title": "Wie es gebaut ist",
-        "text": "React im Client, Node.js mit Express für die API und MongoDB für die Daten. Der Quellcode liegt auf GitHub."
+        "text": "React im Client, Node.js mit Express für die API und MongoDB für die Daten. Der Quellcode liegt auf <a>GitHub</a>."
       }
     },
     "privacy": {
@@ -1256,11 +1278,11 @@
       "lead": "Was Ledgerling über dich speichert, in einfachen Worten.",
       "collect": {
         "title": "Was gespeichert wird",
-        "text": "Dein Name, deine E-Mail, dein Avatar, eine verschlüsselte Form deines Passworts (bcrypt, nie das Passwort selbst) und alles, was du eingibst: Buchungen, Kategorien, Budgets, Regeln, Schulden und Sparziele. Es gibt keine Werbung und keine Analysewerkzeuge."
+        "text": "Dein Name, deine E-Mail, dein Avatar, eine verschlüsselte Form deines Passworts (bcrypt, nie das Passwort selbst) und alles, was du eingibst: Geldbörsen, Überweisungen, Buchungen, Kategorien, Budgets, Regeln, Vorlagen, Schulden und Sparziele. Es gibt keine Werbung und keine Analysewerkzeuge."
       },
       "where": {
         "title": "Wo es liegt",
-        "text": "Die Daten liegen in einer MongoDB-Atlas-Datenbank; die Website läuft auf Vercel und Render. Die Schrift kommt von Google Fonts. Dein Browser speichert dein Anmelde-Token und deine Auswahl wie Design und Sprache."
+        "text": "Die Daten liegen in einer MongoDB-Atlas-Datenbank; die Website läuft auf Vercel und Render. Dein Browser speichert dein Anmelde-Token, deine Auswahl wie Design und Sprache und eine Kopie dessen, was du zuletzt gesehen hast, damit die App sofort da ist. Was in dieser Kopie älter als 7 Tage ist, wird nicht mehr angezeigt und beim nächsten Öffnen der App gelöscht; beim Abmelden wird die ganze Kopie sofort gelöscht."
       },
       "control": {
         "title": "Was du tun kannst",
@@ -1288,7 +1310,7 @@
     "wallet": "Geldbörse",
     "all": "Alle Geldbörsen",
     "yours": "Deine Geldbörsen",
-    "subtitle": "Wo dein Geld gerade liegt.",
+    "subtitle": "Wo dein Geld gerade liegt",
     "totalAll": "Alle Geldbörsen zusammen",
     "count_one": "{{count}} Geldbörse",
     "count_other": "{{count}} Geldbörsen",
@@ -1312,16 +1334,15 @@
     },
     "namePlaceholder": "z. B. Vietcombank",
     "initialBalance": "Anfangsbestand",
-    "initialHint": "Das Geld in dieser Geldbörse vor deiner ersten Transaktion hier.",
+    "initialHint": "Das Geld in dieser Geldbörse vor deiner ersten Buchung hier.",
     "defaultBadge": "Standard",
-    "defaultHint": "Eine Transaktion ohne Geldbörse landet hier. Diese Geldbörse kann weder archiviert noch gelöscht werden.",
+    "defaultHint": "Eine Buchung ohne Geldbörse landet hier. Diese Geldbörse kann weder archiviert noch gelöscht werden.",
     "archivedTitle": "Archiviert",
-    "archivedHint": "Sie behalten ihren Bestand und nehmen keine neuen Transaktionen oder Überweisungen an.",
+    "archivedHint": "Sie behalten ihren Bestand und nehmen keine neuen Buchungen oder Überweisungen an.",
     "moneyIn": "Ein",
     "moneyOut": "Aus",
     "startedWith": "Start: {{amount}}",
     "deleteQuestion": "Diese Geldbörse löschen?",
-    "deleteText": "Das kann nicht rückgängig gemacht werden. Eine Geldbörse mit Transaktionen oder Überweisungen lässt sich nicht löschen: archiviere sie stattdessen.",
     "transfer": {
       "open": "Geld überweisen",
       "title": "Geld überweisen",
@@ -1352,7 +1373,15 @@
       "saved": "Das sind {{over}} mehr, als in {{wallet}} verfügbar ist ({{available}}), und greift zurückgelegtes Geld an. Du kannst trotzdem speichern.",
       "empty": "Das sind {{over}} mehr, als in {{wallet}} verfügbar ist ({{available}}): Der Kontostand fällt unter null. Du kannst trotzdem speichern.",
       "after": "In {{wallet}} ist der verfügbare Betrag jetzt negativ: {{available}}."
-    }
+    },
+    "others": "Andere Geldbörsen",
+    "goesToDefault": "Die Buchungen landen in der Standard-Geldbörse: {{wallet}}.",
+    "actualByWallet": "Kontostand je Geldbörse",
+    "archive": "Geldbörse archivieren",
+    "archiving": "Wird archiviert…",
+    "inUseTitle": "Diese Geldbörse lässt sich nicht löschen",
+    "inUseText": "Sie hat schon Buchungen oder Überweisungen. Du kannst sie archivieren: Sie behält ihren Bestand und nimmt nichts Neues an.",
+    "inUseArchived": "Sie hat Buchungen oder Überweisungen und bleibt deshalb im Archiv."
   },
   "debts": {
     "added": "Schuld hinzugefügt",
@@ -1366,7 +1395,7 @@
     "deleteText_one": "Die Schuld und {{count}} Buchung werden gelöscht, die Stände der Geldbörsen werden ohne sie neu berechnet. Das kann nicht rückgängig gemacht werden.",
     "deleteText_other": "Die Schuld und ihre {{count}} Buchungen werden gelöscht, die Stände der Geldbörsen werden ohne sie neu berechnet. Das kann nicht rückgängig gemacht werden.",
     "dueDate": "Fällig",
-    "emptyText": "Trage geliehenes oder verliehenes Geld ein, zahle es in einer oder mehreren Raten zurück und behalte den Rest im Blick.",
+    "emptyText": "Trage verliehenes oder geliehenes Geld und jede Rückzahlung ein und sieh, was noch offen ist.",
     "emptyTitle": "Noch keine Schulden",
     "filter": {
       "all": "Alle",
@@ -1385,7 +1414,10 @@
       "borrower": "Schuldner",
       "dueDate": "Fälligkeit (optional)",
       "edit": "Schuld bearbeiten",
-      "enterPerson": "Bitte gib an, um wen es geht.",
+      "enterPerson": {
+        "borrow": "Bitte gib den Geldgeber an.",
+        "lend": "Bitte gib den Schuldner an."
+      },
       "kind": "Art",
       "kindHint": {
         "borrow": "Das Geld kommt in die Geldbörse, und was du noch zahlen musst, steigt.",
@@ -1403,6 +1435,8 @@
     "history": {
       "deleted": "Zahlung gelöscht",
       "deletePayment": "Zahlung über {{amount}} löschen",
+      "deleteQuestion": "Diese Zahlung löschen?",
+      "deleteText": "Der Rest der Schuld und der Stand der Geldbörse werden ohne sie neu berechnet. Das kann nicht rückgängig gemacht werden.",
       "loading": "Verlauf wird geladen…",
       "summaryBorrow": "{{paid}} von {{principal}} zurückgezahlt",
       "summaryLend": "{{paid}} von {{principal}} erhalten",

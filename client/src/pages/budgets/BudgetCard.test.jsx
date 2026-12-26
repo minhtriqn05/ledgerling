@@ -77,26 +77,13 @@ describe('BudgetCard', () => {
     expect(onEdit).toHaveBeenCalledWith(budget);
   });
 
-  it('asks before deleting, and Cancel keeps the budget', async () => {
+  // The page asks "Are you sure?" (BudgetsPage.test.jsx)
+  it('tells the page which budget to delete', async () => {
     const onDelete = vi.fn();
-    renderCard(makeBudget(), { onDelete });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Delete the Food budget' }));
-    expect(screen.getByText('Delete the "Food" budget?')).toBeInTheDocument();
-    expect(onDelete).not.toHaveBeenCalled();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(onDelete).not.toHaveBeenCalled();
-  });
-
-  it('deletes only after the confirmation', async () => {
-    const onDelete = vi.fn().mockResolvedValue();
     const budget = makeBudget();
     renderCard(budget, { onDelete });
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete the Food budget' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(onDelete).toHaveBeenCalledWith(budget);
   });
 });

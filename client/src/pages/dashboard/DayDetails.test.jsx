@@ -107,9 +107,9 @@ describe('DayDetails', () => {
     getTransactions.mockResolvedValue(answerWith(lunch, { ...setAside, amount: -500000, note: 'Back from the laptop' }));
     renderDetails({ actual: 45000, saving: -500000 });
 
-    expect(screen.getByTestId('day-total')).toHaveTextContent(/^-455,000 ₫$/);
+    expect(screen.getByTestId('day-total')).toHaveTextContent(/^−455,000 ₫$/);
     expect(amountOf('Actually spent')).toHaveTextContent(/^45,000 ₫$/);
-    expect(amountOf('Savings')).toHaveTextContent(/^-500,000 ₫$/);
+    expect(amountOf('Savings')).toHaveTextContent(/^−500,000 ₫$/);
     // It stays with the expenses it lowers, as money that came back
     const row = (await screen.findByText('Back from the laptop')).closest('li');
     expect(within(row).getByText('+500,000 ₫')).toBeInTheDocument();

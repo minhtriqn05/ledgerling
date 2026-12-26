@@ -13,7 +13,7 @@ export default function WelcomeHeader() {
   return (
     <header className={styles.header}>
       <Link to="/welcome" className={styles.brand}>
-        <Logo size={32} />
+        <Logo size={32} turning />
       </Link>
       <div className={styles.headerActions}>
         <LanguageSwitcher />

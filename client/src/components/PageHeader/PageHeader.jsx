@@ -6,7 +6,7 @@ import PageTitle from '../PageTitle/PageTitle.jsx';
 import styles from './PageHeader.module.css';
 
 // Top of every signed-in page: the one dark, softly lit hero of the page, in both themes (data-tone="noir").
-// icon: a name from components/Icon.jsx, shown in a large glass tile. logo: the spinning logo in its place.
+// icon: a name from components/Icon.jsx, shown in a large glass tile. logo: the logo in its place.
 // eyebrow: a small line above the title.
 // The title and subtitle are on the left, the page's main actions (children) on the right.
 // stats: the numbers the page leads with, in a row under the title.

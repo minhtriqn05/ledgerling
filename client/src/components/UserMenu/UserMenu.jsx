@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { settingsPath } from '../../config/settingsSections.js';
+import { NARROW_SCREEN, useMediaQuery } from '../../hooks/useMediaQuery.js';
 import Icon from '../Icon.jsx';
 import Popover from '../Popover/Popover.jsx';
 import AccountButton from './AccountButton.jsx';
@@ -18,15 +19,16 @@ function MenuItem({ icon, onClick, children }) {
 }
 
 // The account at the bottom of the sidebar and its menu: Profile, Settings, a quick switch of the theme, Keyboard
-// shortcuts, the tour and Log out.
+// shortcuts (not on a phone, which has no keyboard), the tour and Log out.
 // onLeave: an item that opens a page was chosen (the phone menu closes then).
 export default function UserMenu({ user, onShortcuts, onTour, onLogout, onLeave }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const menu = useMenu();
+  const narrow = useMediaQuery(NARROW_SCREEN);
+  const { triggerRef, menuRef, open, toggle, close, closeAndReturnFocus, handleKeyDown } = useMenu();
 
   function run(action) {
-    menu.closeAndReturnFocus();
+    closeAndReturnFocus();
     action();
   }
 
@@ -39,10 +41,10 @@ export default function UserMenu({ user, onShortcuts, onTour, onLogout, onLeave 
 
   return (
     <>
-      <AccountButton ref={menu.triggerRef} user={user} open={menu.open} onClick={menu.toggle} />
+      <AccountButton ref={triggerRef} user={user} open={open} onClick={toggle} />
 
-      <Popover anchorRef={menu.triggerRef} open={menu.open} onClose={menu.close} className={styles.panel}>
-        <div ref={menu.menuRef} role="menu" aria-label={t('userMenu.label')} className={styles.menu} onKeyDown={menu.handleKeyDown}>
+      <Popover anchorRef={triggerRef} open={open} onClose={close} className={styles.panel}>
+        <div ref={menuRef} role="menu" aria-label={t('userMenu.label')} className={styles.menu} onKeyDown={handleKeyDown}>
           <MenuItem icon="user" onClick={() => goTo(settingsPath('profile'))}>
             {t('userMenu.profile')}
           </MenuItem>
@@ -54,9 +56,11 @@ export default function UserMenu({ user, onShortcuts, onTour, onLogout, onLeave 
           <ThemeRow />
           <div className={styles.separator} role="separator" />
 
-          <MenuItem icon="keyboard" onClick={() => run(onShortcuts)}>
-            {t('shortcuts.title')}
-          </MenuItem>
+          {!narrow && (
+            <MenuItem icon="keyboard" onClick={() => run(onShortcuts)}>
+              {t('shortcuts.title')}
+            </MenuItem>
+          )}
           <MenuItem icon="compass" onClick={() => run(onTour)}>
             {t('tour.open')}
           </MenuItem>

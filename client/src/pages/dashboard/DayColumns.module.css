@@ -47,7 +47,6 @@
   flex-shrink: 1;
   width: min(100% - 4px, 22px);
   min-height: 3px; /* a small amount next to a large one still shows */
-  transition: height var(--duration-base) var(--ease-out);
 }
 
 .spent {

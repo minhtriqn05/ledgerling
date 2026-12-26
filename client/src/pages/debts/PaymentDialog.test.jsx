@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { pickDate } from '../../test/pickDate.js';
@@ -50,13 +50,6 @@ function renderDialog(debt, props = {}) {
 const type = (user, label, text) => user.type(screen.getByLabelText(label), text);
 const click = (user, name) => user.click(screen.getByRole('button', { name }));
 
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
-
 beforeEach(() => {
   vi.resetAllMocks();
   createTransaction.mockResolvedValue({ _id: 't1' });
@@ -70,8 +63,8 @@ afterEach(() => {
 
 describe('PaymentDialog', () => {
   it.each([
-    ['borrowed', borrowed, 'Pay back Anh Nam', 'still to pay back', '3,000,000 ₫'],
-    ['lent', lent, 'Collect from Chị Hoa', 'still to collect', '1,000,000 ₫'],
+    ['borrowed', borrowed, 'Pay back Anh Nam', 'Still to pay', '3,000,000 ₫'],
+    ['lent', lent, 'Collect from Chị Hoa', 'Still to collect', '1,000,000 ₫'],
   ])('says whose debt it is and what is left of it (%s)', (_kind, debt, title, caption, remaining) => {
     renderDialog(debt);
 
@@ -239,16 +232,20 @@ describe('PaymentDialog', () => {
     it.each([
       ['borrow', borrowed, 'Ngân hàng'],
       ['lend', lent, 'Tiền lãi'],
-    ])('starts with the right category for an account with Vietnamese names (%s)', (_kind, debt, name) => {
+    ])('starts with the right category for an account with Vietnamese names (%s)', async (_kind, debt, name) => {
       const vietnamese = [
         { _id: 'v1', name: 'Ăn uống', type: 'expense' },
         { _id: 'v2', name: 'Ngân hàng', type: 'expense' },
         { _id: 'v3', name: 'Lương', type: 'income' },
         { _id: 'v4', name: 'Tiền lãi', type: 'income' },
       ];
-      renderDialog(debt, { categories: vietnamese });
+      const { user } = renderDialog(debt, { categories: vietnamese });
+      // Without interest nobody is asked where it goes
+      const category = () => screen.queryByRole('combobox', { name: 'Category of the interest' });
+      expect(category()).not.toBeInTheDocument();
 
-      expect(screen.getByRole('combobox', { name: 'Category of the interest' })).toHaveTextContent(name);
+      await type(user, debt === borrowed ? INTEREST_PAID : INTEREST_RECEIVED, '50000');
+      expect(category()).toHaveTextContent(name);
     });
 
     it('can put it in another expense category, never in an income or a debt one', async () => {
@@ -334,10 +331,8 @@ describe('PaymentDialog', () => {
     const { user } = renderDialog(borrowed, { categories: null });
     expect(screen.getByText('Loading categories…')).toBeInTheDocument();
 
-    await type(user, PAID_BACK, '1000000');
-    await click(user, 'Pay back');
-
-    expect(screen.getByRole('alert')).toHaveTextContent('Loading categories…');
+    await type(user, PAID_BACK, '1000000{Enter}');
+    expect(screen.getByRole('button', { name: 'Pay back' })).toBeDisabled();
     expect(createTransaction).not.toHaveBeenCalled();
   });
 
@@ -346,9 +341,8 @@ describe('PaymentDialog', () => {
     const { user } = renderDialog(borrowed, { categories: null, categoriesFailed: true, onReloadCategories });
     expect(screen.getByText('Categories could not be loaded.')).toBeInTheDocument();
 
-    await type(user, PAID_BACK, '1000000');
-    await click(user, 'Pay back');
-    expect(screen.getByRole('alert')).toHaveTextContent('Categories could not be loaded.');
+    await type(user, PAID_BACK, '1000000{Enter}');
+    expect(screen.getByRole('button', { name: 'Pay back' })).toBeDisabled();
     expect(createTransaction).not.toHaveBeenCalled();
 
     await click(user, 'Try again');

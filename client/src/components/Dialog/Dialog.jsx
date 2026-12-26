@@ -1,62 +1,63 @@
-import { useEffect, useId, useRef } from 'react';
-import { motion, useReducedMotion, usePresence } from 'motion/react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { usePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useTranslation } from 'react-i18next';
-import { useRestoreFocus } from '../../hooks/useRestoreFocus.js';
+import { useModal } from '../../hooks/useModal.js';
 import IconButton from '../IconButton/IconButton.jsx';
 import { EASE_OUT } from '../Motion/ease.js';
+import { useStill } from '../Motion/useStill.js';
 import styles from './Dialog.module.css';
 
-function useOpenDialog(dialogRef) {
-  // The focus goes back to what opened it (a button) when it is gone
-  useRestoreFocus();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    // StrictMode runs effects twice in dev; showModal() on an open dialog would throw.
-    if (!dialog.open) dialog.showModal();
-    // React's autoFocus runs before the dialog is open, so it does not work here. An element marked with
-    // data-autofocus gets the focus instead; without one, the browser focuses the first button (the X).
-    dialog.querySelector('[data-autofocus]')?.focus();
-
-    // The page behind must not scroll while the dialog is open.
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [dialogRef]);
-}
-
-// To play the closing animation, the page renders a dialog inside <AnimatePresence>: usePresence tells it that it is
-// leaving, and safeToRemove() lets React remove it once the animation has finished.
-function useLeaving(exitSeconds) {
+// A dialog leaves in one of two ways, both with the closing animation:
+// - the page takes it away. It renders a dialog inside <AnimatePresence>: usePresence says that it is leaving, and
+//   safeToRemove() lets React remove it once the animation is over;
+// - away is true: it only goes out of sight, with everything that was typed in it, and it can come back.
+function useLeaving(away, exitSeconds) {
   const [isPresent, safeToRemove] = usePresence();
+  const [outOfSight, setOutOfSight] = useState(false);
+  const leaving = away || !isPresent;
+  if (!leaving && outOfSight) setOutOfSight(false);
+
   useEffect(() => {
-    if (isPresent) return undefined;
-    const timer = setTimeout(safeToRemove, exitSeconds * 1000);
+    if (!leaving) return undefined;
+    const timer = setTimeout(isPresent ? () => setOutOfSight(true) : safeToRemove, exitSeconds * 1000);
     return () => clearTimeout(timer);
-  }, [isPresent, safeToRemove, exitSeconds]);
-  return !isPresent;
+  }, [leaving, isPresent, safeToRemove, exitSeconds]);
+  return { leaving, outOfSight };
 }
 
-// What Modal (a box in the middle) and Drawer (a panel on the right) have in common. It uses the browser's own <dialog>
-// element: showModal() keeps the keyboard focus inside, closes on Escape and makes the page behind unclickable.
+// What Modal (a box in the middle) and Drawer (a panel on the right) have in common, on the browser's own <dialog> element
+// (hooks/useModal.js). It is closed as soon as it leaves: the page behind can be used while the panel still fades. By then
+// it is an ordinary element, so it stands directly in <body>, where no card of the page can cut or move it.
 // - onClose is called for Escape, the X button and a click on the dimmed area. `busy` (e.g. while saving) stops all three,
 //   so a request in progress is not abandoned by accident.
 // - panelMotion: { from, rest, to } where the panel starts, stays and leaves to, and { enter, exit } in seconds.
 // - above: shown at the top of the panel, over the title.
-export default function Dialog({ title, onClose, busy = false, className, panelClassName, panelMotion, above, children, ...rest }) {
+export default function Dialog({
+  title, onClose, busy = false, away = false, className, panelClassName, panelMotion, above, children, ...rest
+}) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
   const titleId = useId();
-  const reduced = useReducedMotion();
-  const leaving = useLeaving(reduced ? 0 : panelMotion.exit);
-  useOpenDialog(dialogRef);
+  const still = useStill();
+  const { leaving, outOfSight } = useLeaving(away, still ? 0 : panelMotion.exit);
+  useModal(dialogRef, !leaving);
 
-  // Escape fires "cancel". We close through onClose (the page unmounts the dialog) instead of the browser.
+  // Escape fires "cancel". We close through onClose (the page unmounts the dialog) instead of the browser. A file field inside
+  // fires one too, when no file was chosen: that is not about the dialog.
   function handleCancel(event) {
+    if (event.target !== dialogRef.current) return;
     event.preventDefault();
     if (!busy) onClose();
+  }
+
+  // Escape cannot be refused for ever: the third one in a row closes the dialog without asking. While something is being
+  // saved it opens again, or what was typed would stand on the page without its frame.
+  function handleClosed(event) {
+    if (event.target !== dialogRef.current || leaving || dialogRef.current.open) return;
+    if (busy) dialogRef.current.showModal();
+    else onClose();
   }
 
   // The <dialog> itself is the dimmed area; the panel inside is the box.
@@ -64,23 +65,26 @@ export default function Dialog({ title, onClose, busy = false, className, panelC
     if (event.target === dialogRef.current && !busy) onClose();
   }
 
-  const transition = reduced ? { duration: 0 } : { duration: leaving ? panelMotion.exit : panelMotion.enter, ease: EASE_OUT };
+  const transition = still ? { duration: 0 } : { duration: leaving ? panelMotion.exit : panelMotion.enter, ease: EASE_OUT };
 
-  return (
-    <motion.dialog
+  return createPortal(
+    <m.dialog
       ref={dialogRef}
       className={`${styles.overlay} ${className}`}
       aria-labelledby={titleId}
+      inert={leaving}
+      hidden={outOfSight}
       onCancel={handleCancel}
+      onClose={handleClosed}
       onClick={handleClick}
-      initial={reduced ? false : { opacity: 0 }}
+      initial={still ? false : { opacity: 0 }}
       animate={{ opacity: leaving ? 0 : 1 }}
       transition={transition}
       {...rest}
     >
-      <motion.div
+      <m.div
         className={`${styles.panel} ${panelClassName}`}
-        initial={reduced ? false : panelMotion.from}
+        initial={still ? false : panelMotion.from}
         animate={leaving ? panelMotion.to : panelMotion.rest}
         transition={transition}
       >
@@ -92,7 +96,8 @@ export default function Dialog({ title, onClose, busy = false, className, panelC
           <IconButton icon="x" label={t('common.close')} onClick={onClose} disabled={busy} />
         </div>
         {children}
-      </motion.div>
-    </motion.dialog>
+      </m.div>
+    </m.dialog>,
+    document.body
   );
 }

@@ -1,62 +1,88 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { BreadcrumbProvider } from '../../context/BreadcrumbContext.jsx';
-import { NotificationsProvider } from '../../context/NotificationsContext.jsx';
 import { SocketProvider } from '../../context/SocketContext.jsx';
+import { useLiveAnswers } from '../../data/useLiveAnswers.js';
 import { useHotkeys } from '../../hooks/useHotkeys.js';
-import { NARROW_SCREEN, TABLET_SCREEN, useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useSpotlight } from '../../hooks/useSpotlight.js';
-import { useStoredBoolean } from '../../hooks/useStoredBoolean.js';
 import { useTour } from '../../hooks/useTour.js';
 import ApiStatus from '../ApiStatus/ApiStatus.jsx';
 import Breadcrumbs from '../Breadcrumbs/Breadcrumbs.jsx';
+import { lazyDialogs } from '../Dialog/lazyDialogs.jsx';
+import { lazyPart } from '../LazyPart/lazyPart.jsx';
 import OfflineBanner from '../OfflineBanner/OfflineBanner.jsx';
 import QuickAddButton from '../QuickAdd/QuickAddButton.jsx';
-import Tour from '../Tour/Tour.jsx';
+import UpdatingPill from '../UpdatingPill/UpdatingPill.jsx';
 import PageArea from './PageArea.jsx';
-import SharedDialogs from './SharedDialogs.jsx';
 import Sidebar from './Sidebar.jsx';
 import TopBar from './TopBar.jsx';
+import { useLeftDeletions } from './useLeftDeletions.js';
 import { useSharedDialogs } from './useSharedDialogs.js';
+import { useSidebar } from './useSidebar.js';
 import styles from './AppLayout.module.css';
 
-const SIDEBAR_KEY = 'ledgerling.sidebarCollapsed';
+const SharedDialogs = lazyDialogs(() => import('./SharedDialogs.jsx'));
+const Tour = lazyPart(() => import('../Tour/Tour.jsx'));
 
 // Shared layout for signed-in pages. On wide screens: a dark floating sidebar on the left, and a top bar over the page with
 // the breadcrumb, the search, the theme and the bell. Below 768px: one floating bar with the logo, the bell and a menu button.
 // It also holds what every signed-in page shares: the "+" button / N key (Quick add), the shortcuts / and ? and [,
 // the command palette (Ctrl+K), the guided tour and the "Session expired" dialog.
 
-// The bell needs the number of unread notifications, which lives in NotificationsProvider.
 // SocketProvider opens the real-time connection; this layout is only on screen for a signed-in user.
 export default function AppLayout() {
+  useLeftDeletions();
   return (
     <SocketProvider>
-      <NotificationsProvider>
-        <BreadcrumbProvider>
-          <Layout />
-        </BreadcrumbProvider>
-      </NotificationsProvider>
+      <BreadcrumbProvider>
+        <Layout />
+      </BreadcrumbProvider>
     </SocketProvider>
   );
 }
 
-function Layout() {
+function Footer({ onShortcuts }) {
   const { t } = useTranslation();
+  return (
+    <footer className={styles.footer}>
+      <ApiStatus />
+      <button type="button" className={styles.shortcutsLink} onClick={onShortcuts}>
+        <kbd>?</kbd> {t('shortcuts.title')}
+      </button>
+    </footer>
+  );
+}
+
+// The guided tour. On a phone it opens the menu for the steps that point into it.
+function LayoutTour({ tour, narrow, menuOpen, setMenuOpen }) {
+  function close() {
+    tour.finish();
+    if (narrow) setMenuOpen(false);
+  }
+
+  if (!tour.open) return null;
+  return (
+    <Tour
+      wanted
+      onFail={tour.cancel}
+      onClose={close}
+      menuOpen={menuOpen}
+      onStepChange={(step) => narrow && setMenuOpen(Boolean(step.inMenu))}
+    />
+  );
+}
+
+function Layout() {
   const navigate = useNavigate();
-  const narrow = useMediaQuery(NARROW_SCREEN);
-  const [collapsedChoice, setCollapsedChoice] = useStoredBoolean(SIDEBAR_KEY);
-  const collapsed = collapsedChoice && !narrow; // a phone has the top bar instead of a sidebar
-  const fold = () => setCollapsedChoice((value) => !value);
-  // The breadcrumb goes above the page, as on a phone, where the top bar has no room for it: a phone, or a tablet with
-  // the sidebar open (it was cut to "R… › M…" there). A tablet with the sidebar closed keeps it in the top bar.
-  const tablet = useMediaQuery(TABLET_SCREEN);
-  const crumbsInPage = narrow || (tablet && !collapsed);
-  const [menuOpen, setMenuOpen] = useState(false); // only matters on narrow screens
-  const [pageKey, setPageKey] = useState(0);
+  const { narrow, collapsed, fold, crumbsInPage, menuOpen, setMenuOpen } = useSidebar();
+  const { sessionExpired } = useAuth();
   const dialogs = useSharedDialogs();
+  const { open } = dialogs;
+  const openQuickAdd = () => open('quickAdd');
+  const openShortcuts = () => open('shortcuts');
   const tour = useTour();
+  useLiveAnswers();
   useSpotlight();
 
   // "/" jumps to the search box of the Transactions page (and opens that page first if it is not the one shown)
@@ -69,12 +95,7 @@ function Layout() {
 
   function openPalette() {
     setMenuOpen(false);
-    dialogs.show('palette');
-  }
-
-  function closeTour() {
-    tour.finish();
-    if (narrow) setMenuOpen(false);
+    open('palette');
   }
 
   return (
@@ -86,7 +107,7 @@ function Layout() {
         menuOpen={menuOpen}
         onMenuChange={setMenuOpen}
         onSearch={openPalette}
-        onShortcuts={() => dialogs.show('shortcuts')}
+        onShortcuts={openShortcuts}
         onTour={tour.start}
       />
 
@@ -95,19 +116,15 @@ function Layout() {
         <main id="main" className={styles.main}>
           <OfflineBanner />
           {crumbsInPage && <Breadcrumbs />}
-          <PageArea reloadKey={pageKey} />
+          <PageArea openQuickAdd={openQuickAdd} />
         </main>
-        <footer className={styles.footer}>
-          <ApiStatus />
-          <button type="button" className={styles.shortcutsLink} onClick={() => dialogs.show('shortcuts')}>
-            <kbd>?</kbd> {t('shortcuts.title')}
-          </button>
-        </footer>
+        <Footer onShortcuts={openShortcuts} />
       </div>
 
-      <QuickAddButton onClick={() => dialogs.show('quickAdd')} />
-      <SharedDialogs {...dialogs} onAdded={() => setPageKey((key) => key + 1)} />
-      {tour.open && <Tour onClose={closeTour} menuOpen={menuOpen} onStepChange={(step) => narrow && setMenuOpen(Boolean(step.inMenu))} />}
+      <UpdatingPill />
+      <QuickAddButton onClick={openQuickAdd} />
+      <SharedDialogs wanted={dialogs.any || sessionExpired} dialogs={dialogs} />
+      <LayoutTour tour={tour} narrow={narrow} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
     </div>
   );
 }

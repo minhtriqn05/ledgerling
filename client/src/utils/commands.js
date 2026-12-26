@@ -14,16 +14,16 @@ export function normalizeText(text) {
     .toLowerCase();
 }
 
-// The commands whose label holds every word that was typed; a label that starts with the text comes first.
-// Without any text, all of them in their own order.
+// The commands whose label holds every word that was typed; a label that starts with the text comes first. A command can
+// have more words that find it (also). Without any text, all of them in their own order.
 export function filterCommands(commands, query) {
   const wanted = normalizeText(query).trim();
   if (!wanted) return commands;
   const words = wanted.split(/\s+/);
 
   const found = commands.filter((command) => {
-    const label = normalizeText(command.label);
-    return words.every((word) => label.includes(word));
+    const text = normalizeText(`${command.label} ${command.also ?? ''}`);
+    return words.every((word) => text.includes(word));
   });
   const startsWith = (command) => (normalizeText(command.label).startsWith(wanted) ? 0 : 1);
   return found.map((command, index) => ({ command, index })).sort((a, b) => startsWith(a.command) - startsWith(b.command) || a.index - b.index).map(({ command }) => command);

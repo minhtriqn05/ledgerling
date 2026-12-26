@@ -1,12 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { getErrorMessage } from '../../api/axios.js';
-import { getTags } from '../../api/tags.js';
+import { getErrorMessage } from '../../api/client.js';
 import { createTemplate } from '../../api/templates.js';
 import { createTransaction, updateTransaction } from '../../api/transactions.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import { joined } from '../../data/patch.js';
+import { allTags } from '../../data/queries.js';
+import { savedTransaction } from '../../data/transactions.js';
+import { useAnswer } from '../../data/useAnswer.js';
 import { useFields } from '../../hooks/useFields.js';
-import { useLoad } from '../../hooks/useLoad.js';
 import { useSave } from '../../hooks/useSave.js';
+import { chosenIn } from '../../utils/chosen.js';
 import { amountTone, moneyDirection } from '../../utils/transactionKinds.js';
 import { fromDateInput, toDateInput, todayInput } from '../../utils/vnDate.js';
 import { defaultWalletId } from '../../utils/wallets.js';
@@ -36,26 +39,51 @@ function takenOutOf(walletId, transaction) {
   return moneyDirection(transaction) === 'in' ? -transaction.amount : transaction.amount;
 }
 
+// The fields as the API wants them
+function toRequest({ categoryId, debtId, walletId, amount, date, note, tags }, transaction, isPayment) {
+  const data = { categoryId, amount: Number(amount), note: note.trim(), tags };
+  if (walletId) data.walletId = walletId;
+  // A new payment names its debt; an edit sends it only when it moves to another debt
+  if (isPayment && debtId !== transaction?.debt?._id) data.debtId = debtId;
+  // An edit sends the date only if it changed, so an untouched date keeps its original time.
+  if (!transaction || date !== toDateInput(transaction.date)) data.date = fromDateInput(date);
+  return data;
+}
+
+// Keeps a saved transaction as a chip of Quick add. When that fails it must not look like the transaction failed.
+function useAddTemplate() {
+  const { t } = useTranslation();
+  const toast = useToast();
+
+  return async function addTemplate(name, { categoryId, amount, note }) {
+    try {
+      await createTemplate({ name: name.slice(0, MAX_TEMPLATE_NAME), categoryId, amount, note });
+      toast.success(t('transactions.templateSaved'));
+    } catch (err) {
+      toast.error(t('transactions.templateFailed', { reason: getErrorMessage(err) }));
+    }
+  };
+}
+
 // The state of TransactionFormDialog: the fields, their checks and the requests.
 // - change({ note: 'Lunch' }) changes one or more fields. The type and the category have a function of their own, because
 //   other fields depend on them.
 // - wallet is the chosen one, takenBefore what the edited transaction already took out of it (see OverAvailableNote).
 // - payment: which debt is paid back, for a debt payment (see useDebtPayment).
 // - canBeTemplate: whether "Save as template" is offered.
-export function useTransactionForm({ transaction, categories, wallets, onSaved }) {
+export function useTransactionForm({ transaction, categories, wallets, onShow, onSaved }) {
   const { t } = useTranslation();
-  const toast = useToast();
-  const { saving, error, setError, save } = useSave(onSaved);
+  const addTemplate = useAddTemplate();
+  const { saving, away, save } = useSave(onSaved);
   const [chosen, change] = useFields(() => startFields(transaction));
   // A new transaction is in the default wallet until the user chooses one (the list can arrive later than the dialog)
   const fields = { ...chosen, walletId: chosen.walletId ?? defaultWalletId(wallets) };
 
-  const category = categories.find((option) => option._id === fields.categoryId);
-  const wallet = wallets.find((option) => option._id === fields.walletId);
+  const category = chosenIn(categories.data, fields.categoryId, transaction?.category);
+  const wallet = chosenIn(wallets, fields.walletId, transaction?.wallet);
   const payment = useDebtPayment({ transaction, category, debtId: fields.debtId });
   // The tags used before, offered as suggestions. If they cannot be loaded the box simply has none.
-  const { data } = useLoad(() => getTags().catch(() => []), []);
-  const knownTags = data ?? [];
+  const knownTags = useAnswer(allTags).data ?? [];
   // A template makes an income or an expense with one click: a debt payment needs its debt, so it has none
   const canBeTemplate = transaction?.type !== 'debt' && category?.type !== 'debt';
 
@@ -66,44 +94,32 @@ export function useTransactionForm({ transaction, categories, wallets, onSaved }
 
   // Between two debt categories the chosen debt stays; a usual category has none
   function chooseCategory(categoryId) {
-    const isDebt = categories.some((option) => option._id === categoryId && option.type === 'debt');
+    const isDebt = chosenIn(categories.data, categoryId)?.type === 'debt';
     change(isDebt ? { categoryId } : { categoryId, debtId: '' });
   }
 
-  // The transaction is saved by now. A template that fails must not look like the transaction failed.
-  async function addTemplate(saved, { categoryId, amount, note }) {
-    try {
-      const name = fields.templateName.trim() || note || saved.category.name;
-      await createTemplate({ name: name.slice(0, MAX_TEMPLATE_NAME), categoryId, amount, note });
-      toast.success(t('transactions.templateSaved'));
-    } catch (err) {
-      toast.error(t('transactions.templateFailed', { reason: getErrorMessage(err) }));
-    }
-  }
+  const problems = { categoryId: category ? '' : t('form.chooseCategory'), ...payment.problemsOf(Number(fields.amount), fields.date) };
+  if (!Number(fields.amount)) problems.amount = t('form.enterAmount');
 
   function submit() {
-    const { categoryId, debtId, walletId, date, note, tags } = fields;
-    const amount = Number(fields.amount);
-    // Basic checks first; the server validates again.
-    if (!amount) return setError(t('form.enterAmount'));
-    if (!categoryId) return setError(t('form.chooseCategory'));
-    const problem = payment.problem(amount, date);
-    if (problem) return setError(problem);
+    const data = toRequest(fields, transaction, Boolean(payment.kind));
+    const { type, debtKind } = category;
+    const row = { ...transaction, ...data, type, debtKind, category, wallet, debt: payment.debt ?? transaction?.debt };
+    const { send, show } = savedTransaction(row, () => (transaction ? updateTransaction(transaction._id, data) : createTransaction(data)));
 
-    const data = { categoryId, amount, note: note.trim(), tags };
-    if (walletId) data.walletId = walletId;
-    // A new payment names its debt; an edit sends it only when it moves to another debt
-    if (payment.kind && debtId !== transaction?.debt?._id) data.debtId = debtId;
-    // An edit sends the date only if it changed, so an untouched date keeps its original time.
-    if (!transaction || date !== toDateInput(transaction.date)) data.date = fromDateInput(date);
-
-    save(async () => {
-      const saved = await (transaction ? updateTransaction(transaction._id, data) : createTransaction(data));
-      if (fields.saveTemplate && canBeTemplate) await addTemplate(saved, data);
+    async function sendAll() {
+      const saved = await send();
+      if (fields.saveTemplate && canBeTemplate) await addTemplate(fields.templateName.trim() || data.note || category.name, data);
       return saved;
+    }
+    save(sendAll, () => {
+      const goBack = onShow(row);
+      return joined(show(), goBack);
     });
   }
 
   const takenBefore = takenOutOf(fields.walletId, transaction);
-  return { fields, change, changeType, chooseCategory, wallet, takenBefore, payment, knownTags, canBeTemplate, submit, saving, error };
+  return {
+    fields, change, changeType, chooseCategory, wallet, takenBefore, payment, knownTags, canBeTemplate, problems, submit, saving, away,
+  };
 }

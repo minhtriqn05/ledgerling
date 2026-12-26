@@ -1,10 +1,10 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import api from '../api/axios.js';
+import api from '../api/client.js';
 import { AuthProvider, useAuth } from './AuthContext.jsx';
 
-vi.mock('../api/axios.js', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
-vi.mock('../utils/apiCache.js', () => ({ clearApiCache: vi.fn() }));
+vi.mock('../api/client.js', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('idb', () => import('../test/memoryDb.js'));
 
 let auth;
 function Probe() {

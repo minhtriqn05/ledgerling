@@ -1,7 +1,7 @@
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TOUR_STEPS } from '../../utils/tour.js';
-import { useRestoreFocus } from '../../hooks/useRestoreFocus.js';
+import { useModal } from '../../hooks/useModal.js';
 import Button from '../Button/Button.jsx';
 import { useTourPlace } from './useTourPlace.js';
 import styles from './Tour.module.css';
@@ -9,7 +9,7 @@ import styles from './Tour.module.css';
 // The dark page with a hole where the element is, or all dark when the element is not on screen
 function Shade({ hole }) {
   if (!hole) return <span className={styles.dim} aria-hidden="true" />;
-  const box = { top: hole.top - 6, left: hole.left - 6, width: hole.width + 12, height: hole.height + 12 };
+  const box = { width: hole.width + 12, height: hole.height + 12, transform: `translate(${hole.left - 6}px, ${hole.top - 6}px)` };
   return <span className={styles.spot} style={box} aria-hidden="true" />;
 }
 
@@ -25,15 +25,8 @@ export default function Tour({ onClose, onStepChange, menuOpen }) {
   const [index, setIndex] = useState(0);
   const step = TOUR_STEPS[index];
   const isLast = index === TOUR_STEPS.length - 1;
-  // The focus goes back to where it was when the tour ends
-  useRestoreFocus();
-
-  // A layout effect too, and before the one that measures the card: inside a closed <dialog> the card has no size yet
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    // StrictMode runs effects twice in dev; showModal() on an open dialog would throw.
-    if (!dialog.open) dialog.showModal();
-  }, []);
+  // Before the effect that measures the card: inside a closed <dialog> the card has no size yet
+  useModal(dialogRef);
   const { spot, place } = useTourPlace(step, menuOpen, cardRef);
 
   const tellStep = useEffectEvent(() => onStepChange?.(step));

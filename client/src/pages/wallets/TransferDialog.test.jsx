@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TransferDialog from './TransferDialog.jsx';
@@ -30,13 +30,6 @@ async function choose(label, option) {
   // The list closes with a short animation; the next list must not meet this one
   await waitFor(() => expect(screen.queryByRole('option')).not.toBeInTheDocument());
 }
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStoredBoolean } from '../../hooks/useStoredBoolean.js';
 import Card, { CardHeader } from '../Card/Card.jsx';
@@ -9,15 +9,21 @@ import styles from './CollapsibleCard.module.css';
 // id: unique on the site, for example 'dashboard.budgetAlerts'. icon, tone, title, subtitle: as in CardHeader.
 // actions: what is shown on the right of the title (a button, a legend). Anything else goes to the Card.
 // The content stays mounted while it is folded (`inert` keeps the keyboard out), so a chart does not load or draw again.
-// The movement is a CSS transition of a grid row, which the rule in global.css turns off with prefers-reduced-motion.
 export default function CollapsibleCard({ id, icon, tone, title, subtitle, actions, className = '', children, ...rest }) {
   const { t } = useTranslation();
   const bodyId = useId();
   const [collapsed, setCollapsed] = useStoredBoolean(`ledgerling.card.${id}`);
+  const [touched, setTouched] = useState(false);
   const toggleLabel = t(collapsed ? 'card.expand' : 'card.collapse', { title });
+  const state = collapsed ? styles.collapsed : touched && styles.opened;
+
+  function toggle() {
+    setTouched(true);
+    setCollapsed((value) => !value);
+  }
 
   return (
-    <Card className={`${styles.card} ${collapsed ? styles.collapsed : ''} ${className}`} data-collapsed={collapsed} data-card={id} {...rest}>
+    <Card className={`${styles.card} ${state || ''} ${className}`} data-collapsed={collapsed} data-card={id} {...rest}>
       <div className={styles.header}>
         <CardHeader icon={icon} tone={tone} title={title} subtitle={subtitle}>
           {actions}
@@ -30,7 +36,7 @@ export default function CollapsibleCard({ id, icon, tone, title, subtitle, actio
           title={toggleLabel}
           aria-expanded={!collapsed}
           aria-controls={bodyId}
-          onClick={() => setCollapsed((value) => !value)}
+          onClick={toggle}
         />
       </div>
       <div id={bodyId} className={styles.body}>

@@ -1,8 +1,8 @@
-import api from './axios.js';
+import api from './client.js';
 
 // Calls to the /recurring endpoints (docs/api-plan.md, endpoints 24–28).
 // Each function returns the `data` part of the API answer ({ success: true, data }).
-// When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
+// A request that fails throws: show the error with getErrorMessage() from ./client.js.
 
 // Returns my rules, active ones first. Each one has `category` ({ _id, name, color, type }), `amount`, `note`,
 // `frequency` ('weekly' | 'monthly'), `startDate`, `nextRunDate`, `endDate` (or null), `active` and `ended`.
@@ -23,9 +23,9 @@ export async function updateRecurringRule(id, rule) {
   return response.data.data;
 }
 
-// Turns the rule on or off. Returns the rule with its new `active` and `nextRunDate`.
-export async function toggleRecurringRule(id) {
-  const response = await api.patch(`/recurring/${id}/toggle`);
+// Turns the rule on (active: true) or off. Returns the rule with its new `active` and `nextRunDate`.
+export async function toggleRecurringRule(id, active) {
+  const response = await api.patch(`/recurring/${id}/toggle`, { active });
   return response.data.data;
 }
 

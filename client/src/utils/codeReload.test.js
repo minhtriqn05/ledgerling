@@ -3,6 +3,7 @@ import { reloadWhenCodeFails } from './codeReload.js';
 
 const codeFails = () => window.dispatchEvent(new Event('vite:preloadError'));
 const leavePage = () => window.dispatchEvent(new Event('beforeunload'));
+let isNeeded = true; // somebody opened the page the code is for
 
 describe('reloadWhenCodeFails', () => {
   let reload;
@@ -12,7 +13,8 @@ describe('reloadWhenCodeFails', () => {
     vi.useFakeTimers({ now: new Date('2026-12-25T10:00:00+07:00') });
     sessionStorage.clear();
     reload = vi.fn();
-    stop = reloadWhenCodeFails(window, reload);
+    isNeeded = true;
+    stop = reloadWhenCodeFails(window, reload, () => isNeeded);
   });
 
   afterEach(() => {
@@ -32,6 +34,12 @@ describe('reloadWhenCodeFails', () => {
     vi.advanceTimersByTime(1000);
     codeFails();
     expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('does nothing when the download was only made in advance', () => {
+    isNeeded = false;
+    codeFails();
+    expect(reload).not.toHaveBeenCalled();
   });
 
   it('waits for the network when there is none', () => {

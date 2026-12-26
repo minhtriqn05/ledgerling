@@ -1,18 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getErrorMessage } from '../../api/axios.js';
-import { copyBudgets, deleteBudget, getBudgets } from '../../api/budgets.js';
-import { getCategories } from '../../api/categories.js';
+import { copyBudgets } from '../../api/budgets.js';
+import { allCategories, budgetsOf } from '../../data/queries.js';
+import { preload, useAnswer, useShown } from '../../data/useAnswer.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
-import { useLoad } from '../../hooks/useLoad.js';
+import { useRequest } from '../../hooks/useRequest.js';
 import { currentMonth, formatMonth, isAppMonth, shiftMonth } from '../../utils/vnDate.js';
-
-// Same order as the API: by category name, ignoring upper / lower case.
-function sortByCategory(list) {
-  return [...list].sort((a, b) => a.category.name.localeCompare(b.category.name, 'en'));
-}
 
 // The month on screen: the one of the link (a notification links here with ?month=2026-10), or this month. Then the arrows
 // of the page change it.
@@ -23,80 +17,48 @@ function useMonth() {
   const [month, setMonth] = useState(() => linkedMonth || currentMonth());
 
   // Another notification link while this page is already open
-  useEffect(() => {
+  const [followed, setFollowed] = useState(linkedMonth);
+  if (linkedMonth !== followed) {
+    setFollowed(linkedMonth);
     if (linkedMonth) setMonth(linkedMonth);
-  }, [linkedMonth]);
+  }
 
   return [month, setMonth];
 }
 
-// The budgets of one month, and the categories that can still get one in it
+// The budgets of one month. shown: the month of the budgets on screen, while those of another month are on their way (changing).
 export function useBudgets() {
   const { t } = useTranslation();
   const toast = useToast();
   const [month, setMonth] = useMonth();
-  const categories = useLoad(getCategories, []);
-  const budgets = useLoad(() => getBudgets(month), [month]);
-  const [copying, setCopying] = useState(false);
+  const { data, loading, error, reload, changing } = useAnswer(budgetsOf(month), { keepPrevious: true });
+  const shown = useShown(month, changing);
+  const { busy: copying, run } = useRequest();
+  // For the form that adds one: they are there when it opens (useFreeCategories.js)
+  useEffect(() => preload([allCategories]), []);
 
-  // Another device changed something: an expense moves the progress bars, deleting a category removes its budgets
-  useLiveRefresh(['budgets', 'transactions'], budgets.refresh);
-  useLiveRefresh('categories', () => {
-    categories.refresh();
-    budgets.refresh();
-  });
-
-  function reload() {
-    categories.reload();
-    budgets.reload();
-  }
-
-  function showSaved(saved) {
-    budgets.change((current) => sortByCategory([...current.filter((budget) => budget._id !== saved._id), saved]));
-  }
-
-  // Copies last month's budgets into the month on screen, then loads the list again.
-  async function copyLastMonth() {
+  // Copies last month's budgets into the month on screen
+  function copyLastMonth() {
     const lastMonth = shiftMonth(month, -1);
-    setCopying(true);
-    try {
+    run(async () => {
       const { copied } = await copyBudgets(lastMonth, month);
-      if (copied === 0) {
-        toast.error(t('budgets.nothingToCopy', { month: formatMonth(lastMonth) }));
-        return;
-      }
-      toast.success(t('budgets.copied', { count: copied }));
-      budgets.reload();
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setCopying(false);
-    }
+      if (copied === 0) toast.error(t('budgets.nothingToCopy', { month: formatMonth(lastMonth) }));
+      else toast.success(t('budgets.copied', { count: copied }));
+    }, toast.error);
   }
 
-  // Called by the card after its own "Are you sure?" step. Errors are shown here as a toast.
-  async function remove(budget) {
-    try {
-      await deleteBudget(budget._id);
-      toast.success(t('budgets.deleted'));
-      budgets.change((current) => current.filter((other) => other._id !== budget._id));
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    }
-  }
-
-  // The page waits for the budgets only. The categories just fill the "Add budget" dialog, so an error there never hides
-  // the budgets: a device that is offline may have the saved budgets (the Dashboard shows them too) but no categories.
-  const { loading, error } = budgets;
-  const list = budgets.data ?? [];
-  // Only expense categories without a budget in this month can get a new one.
-  const budgeted = new Set(list.map((budget) => budget.category._id));
-  const available = categories.data?.filter((category) => category.type === 'expense' && !budgeted.has(category._id));
-  const formProps = {
-    availableCategories: available ?? null,
-    categoriesFailed: Boolean(categories.error),
-    onReloadCategories: categories.reload,
+  const list = data ?? [];
+  return {
+    month,
+    setMonth,
+    shown,
+    changing,
+    list,
+    // "No budgets in October" is not true for the month that is on its way, and its buttons would act on that one
+    loading: loading || (changing && list.length === 0),
+    error,
+    reload,
+    copying,
+    copyLastMonth,
   };
-
-  return { month, setMonth, list, loading, error, reload, formProps, copying, copyLastMonth, showSaved, remove };
 }

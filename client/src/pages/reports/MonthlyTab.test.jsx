@@ -50,7 +50,20 @@ beforeEach(() => {
 });
 
 describe('MonthlyTab', () => {
-  it('shows the three cards with the change from last month', async () => {
+  it('has all its cards while the report loads, without a number and without a word about the month before', () => {
+    getMonthlyReport.mockReturnValue(new Promise(() => {}));
+    renderTab();
+
+    expect(screen.getByText('Loading report…')).toBeInTheDocument();
+    const totals = screen.getByRole('region', { name: 'Totals for October 2026' });
+    expect(totals).toHaveTextContent(/^IncomeExpenseIncome minus expense$/);
+    for (const title of ['Average per day', 'Largest expense', 'Daily expense', 'Top categories', 'Top tags']) {
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+    }
+    expect(screen.queryByText(/₫|—|last month/)).not.toBeInTheDocument();
+  });
+
+  it('shows the three cards with the change from the same period last month, for the balance in money', async () => {
     getMonthlyReport.mockResolvedValue(makeReport());
     renderTab();
 
@@ -58,17 +71,22 @@ describe('MonthlyTab', () => {
     expect(within(totals).getByText('21,500,000 ₫')).toBeInTheDocument();
     expect(within(totals).getByText('1,250,000 ₫')).toBeInTheDocument();
     expect(within(totals).getByText('20,250,000 ₫')).toBeInTheDocument();
-    expect(within(totals).getByText('Up 19.4% from last month')).toBeInTheDocument();
-    expect(within(totals).getByText('Up 13.6% from last month')).toBeInTheDocument();
-    expect(within(totals).getByText('Up 19.8% from last month')).toBeInTheDocument();
+    expect(within(totals).getByText('Up 19.4% from the same period last month')).toBeInTheDocument();
+    expect(within(totals).getByText('Up 13.6% from the same period last month')).toBeInTheDocument();
+    expect(within(totals).getByText('Up 3,350,000 ₫ from the same period last month')).toBeInTheDocument();
   });
 
-  it('shows "No data last month" when the change is null', async () => {
-    getMonthlyReport.mockResolvedValue(makeReport({ changes: { income: null, expense: null, balance: null } }));
+  it('only says so when there was nothing in the same period last month', async () => {
+    getMonthlyReport.mockResolvedValue(
+      makeReport({
+        changes: { income: null, expense: null, balance: null },
+        previousTotals: { income: 0, expense: 0, balance: 0 },
+      })
+    );
     renderTab();
 
     const totals = await screen.findByRole('region', { name: 'Totals for October 2026' });
-    expect(within(totals).getAllByText('No data last month')).toHaveLength(6); // 3 cards x (visible + screen reader text)
+    expect(within(totals).getAllByText('Nothing in the same period last month')).toHaveLength(3);
   });
 
   it('shows the facts: average per day, no-spend days and the largest expense', async () => {
@@ -89,10 +107,10 @@ describe('MonthlyTab', () => {
     const bills = (await screen.findByRole('rowheader', { name: 'Bills' })).closest('tr');
     expect(within(bills).getByText('1,000,000 ₫')).toBeInTheDocument();
     expect(within(bills).getByText('80%')).toBeInTheDocument();
-    expect(within(bills).getByText('Up 25% from last month')).toBeInTheDocument();
+    expect(within(bills).getByText('Up 25% from the same period last month')).toBeInTheDocument();
 
     const transport = screen.getByRole('rowheader', { name: 'Transport' }).closest('tr');
-    expect(within(transport).getByText('No data last month', { selector: '[data-testid]' })).toBeInTheDocument();
+    expect(within(transport).getByText('Nothing in the same period last month')).toBeInTheDocument();
 
     expect(screen.getByText('#work')).toBeInTheDocument();
     expect(screen.getByText('2 transactions')).toBeInTheDocument();
@@ -138,7 +156,7 @@ describe('MonthlyTab', () => {
 
     expect(await screen.findByText('No expenses in October 2026.')).toBeInTheDocument();
     expect(screen.getByText('No tags used on expenses in October 2026.')).toBeInTheDocument();
-    expect(screen.getByText('No expenses this month')).toBeInTheDocument();
+    expect(screen.getByText('No expenses')).toBeInTheDocument();
   });
 
   it('shows an error with a retry button', async () => {

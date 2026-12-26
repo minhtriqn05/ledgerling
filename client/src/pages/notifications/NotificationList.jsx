@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import Card from '../../components/Card/Card.jsx';
+import Changing from '../../components/Changing/Changing.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import ErrorState from '../../components/ErrorState/ErrorState.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
@@ -11,9 +12,17 @@ import styles from './NotificationList.module.css';
 // data: what useNotificationList gives.
 export default function NotificationList({ data }) {
   const { t } = useTranslation();
-  const { list, filter, setPage, open, remove } = data;
+  const { list, filter, open, remove } = data;
 
-  if (list.loading) return <LoadingState skeleton="rows">{t('notifications.loading')}</LoadingState>;
+  if (list.loading) {
+    return (
+      <Card className={styles.listCard}>
+        <LoadingState skeleton="rows" count={5} height="86px">
+          {t('notifications.loading')}
+        </LoadingState>
+      </Card>
+    );
+  }
   if (list.error) return <ErrorState message={list.error} onRetry={list.reload} />;
 
   const { items, meta } = list.data;
@@ -30,7 +39,7 @@ export default function NotificationList({ data }) {
   }
 
   return (
-    <>
+    <Changing busy={list.changing}>
       <Card className={styles.listCard}>
         <ul className={styles.list}>
           {items.map((notification) => (
@@ -38,7 +47,7 @@ export default function NotificationList({ data }) {
           ))}
         </ul>
       </Card>
-      <Pager meta={meta} onPage={setPage} countKey="notifications.count" />
-    </>
+      <Pager meta={meta} onPage={list.setPage} countKey="notifications.count" />
+    </Changing>
   );
 }

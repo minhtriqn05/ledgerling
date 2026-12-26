@@ -12,7 +12,6 @@
   transition:
     border-color var(--duration-fast) var(--ease-out),
     background var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out),
     transform var(--duration-base) var(--ease-out);
 }
 
@@ -64,6 +63,11 @@
   background: var(--color-surface);
   color: var(--color-primary-text);
   box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.dragging .icon {
+  transform: translateY(-4px) scale(1.08);
 }
 
 .fileIcon {

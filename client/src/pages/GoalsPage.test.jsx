@@ -6,6 +6,8 @@ import { chooseOption } from '../test/chooseOption.js';
 import GoalsPage from './GoalsPage.jsx';
 import { addContribution, getGoals } from '../api/goals.js';
 import { getWallets } from '../api/wallets.js';
+import { markChanged } from '../data/changes.js';
+import { patch } from '../data/patch.js';
 
 const data = vi.hoisted(() => {
   const goal = (id, name) => ({ _id: id, name, targetAmount: 5000000, savedAmount: 0, progress: 0, remaining: 5000000, completed: false, deadline: null, color: '#4A9FE3' });
@@ -16,13 +18,6 @@ vi.mock('../api/goals.js', () => ({ getGoals: vi.fn(), addContribution: vi.fn() 
 vi.mock('../api/wallets.js', () => ({ getWallets: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
-// The page asks for its list again when another device changed something; here the test decides when
-const live = vi.hoisted(() => ({}));
-vi.mock('../hooks/useLiveRefresh.js', () => ({
-  useLiveRefresh: (resources, refetch) => {
-    live[[].concat(resources).join(',')] = refetch;
-  },
-}));
 // These tests are about the page, not about what happens inside its cards and dialogs: a card shows the name, the form
 // saves Bike at once, and the history and the delete dialog confirm at once too. Only the money dialog is the real one,
 // because the page decides what it offers: the savings goals and the accounts with their available money.
@@ -36,14 +31,20 @@ vi.mock('./goals/GoalCard.jsx', () => ({
   ),
 }));
 vi.mock('./goals/GoalFormDialog.jsx', () => ({
-  default: ({ onSaved }) => <button onClick={() => onSaved(data.BIKE)}>Save the form</button>,
+  default: ({ onSaved }) => <button onClick={() => afterWrite(() => onSaved(data.BIKE))}>Save the form</button>,
 }));
 vi.mock('./goals/HistoryDialog.jsx', () => ({
-  default: ({ goal, onChanged }) => <button onClick={() => onChanged(goal)}>Delete an entry</button>,
+  default: () => <button onClick={() => afterWrite(() => {})}>Delete an entry</button>,
 }));
 vi.mock('./goals/DeleteGoalDialog.jsx', () => ({
-  default: ({ goal, onDeleted }) => <button onClick={() => onDeleted(goal)}>Confirm the delete</button>,
+  default: ({ goal, onDeleted }) => <button onClick={() => afterWrite(() => onDeleted(goal))}>Confirm the delete</button>,
 }));
+
+// The answer to a write says what changed (api/client.js), before the dialog hears of it
+function afterWrite(done) {
+  markChanged(['goals', 'transactions']);
+  done();
+}
 
 // The account of the user: 300,000 ₫ of its 1,500,000 ₫ is already set aside
 const CASH = { _id: 'w1', name: 'Cash', balance: 1500000, saved: 300000, available: 1200000, isDefault: true, archived: false };
@@ -56,17 +57,12 @@ function renderPage() {
   );
 }
 
-const click = (name) => userEvent.click(screen.getByRole('button', { name }));
+const click = async (name) => userEvent.click(await screen.findByRole('button', { name }));
 // The two numbers of the hero
 const totals = () => screen.queryByRole('region', { name: 'Savings' });
 
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
-
+// The code of the dialogs comes with the first one that opens. Loading it here keeps that wait out of the tests.
+beforeAll(() => import('./goals/GoalDialogs.jsx'), 60000);
 beforeEach(() => {
   vi.resetAllMocks();
   getWallets.mockResolvedValue([CASH]);
@@ -86,10 +82,11 @@ describe('GoalsPage', () => {
     let answerRefresh;
     getGoals.mockReturnValueOnce(new Promise((resolve) => (answerRefresh = resolve)));
     getGoals.mockResolvedValue([data.BIKE, data.TRIP]);
-    act(() => live['goals,transactions']());
+    act(() => void markChanged(['goals']));
+    expect(getGoals).toHaveBeenCalledTimes(2);
 
-    await userEvent.click(screen.getByRole('button', { name: 'New savings goal' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save the form' }));
+    await click('New savings goal');
+    await click('Save the form');
     expect(await screen.findByRole('heading', { name: 'Bike' })).toBeInTheDocument();
 
     await act(async () => answerRefresh([data.TRIP]));
@@ -123,13 +120,13 @@ describe('GoalsPage', () => {
     expect(await screen.findByRole('heading', { name: 'No savings goals yet' })).toBeInTheDocument();
     expect(totals()).not.toBeInTheDocument();
     // Nothing can receive money yet
-    expect(screen.getByRole('button', { name: 'Set money aside' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Set money aside' })).not.toBeInTheDocument();
 
     // The second button of that name is the one under the text; the first is in the header, as always
     const buttons = screen.getAllByRole('button', { name: 'New savings goal' });
     expect(buttons).toHaveLength(2);
     await userEvent.click(buttons[1]);
-    expect(screen.getByRole('button', { name: 'Save the form' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Save the form' })).toBeInTheDocument();
   });
 
   it('says that the savings are loading, with nothing to add yet', async () => {
@@ -138,7 +135,8 @@ describe('GoalsPage', () => {
     renderPage();
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading savings…');
-    expect(totals()).not.toBeInTheDocument();
+    // The labels are there, the numbers are not
+    expect(totals()).toHaveTextContent(/^Saved so far ?All targets together$/);
     expect(screen.getByRole('button', { name: 'Set money aside' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'New savings goal' })).toBeDisabled();
 
@@ -171,7 +169,7 @@ describe('GoalsPage: Set money aside', () => {
     await screen.findByRole('heading', { name: 'Trip' });
 
     await click('Set money aside');
-    const dialog = screen.getByRole('dialog', { name: 'Add money' });
+    const dialog = await screen.findByRole('dialog', { name: 'Add money' });
     expect(within(dialog).getByRole('combobox', { name: 'From the wallet' })).toHaveTextContent('Cash · 1,200,000 ₫ available');
     const offered = await chooseOption('Savings goal that gets the money', 'Bike');
     expect(offered).toEqual(['Choose a savings goal', 'Trip', 'Bike']);
@@ -184,16 +182,31 @@ describe('GoalsPage: Set money aside', () => {
     expect(totals()).toHaveTextContent(/Saved so far ?400,000 ₫/);
   });
 
+  it('does not offer a goal that is still being saved: the API does not know its id yet', async () => {
+    getGoals.mockResolvedValue([data.TRIP]);
+    renderPage();
+    await screen.findByRole('heading', { name: 'Trip' });
+    await act(async () => void patch(['goals'], (list) => [...list, { ...data.BIKE, _id: 'new-1', saving: true }]));
+    expect(screen.getByRole('heading', { name: 'Bike' })).toBeInTheDocument();
+
+    await click('Set money aside');
+    await screen.findByRole('dialog', { name: 'Add money' });
+    expect(await chooseOption('Savings goal that gets the money', 'Trip')).toEqual(['Choose a savings goal', 'Trip']);
+  });
+
   it('offers what is left in the account after money was set aside', async () => {
     getGoals.mockResolvedValue([data.TRIP]);
     getWallets.mockResolvedValueOnce([CASH]);
     getWallets.mockResolvedValue([{ ...CASH, saved: 700000, available: 800000 }]);
-    addContribution.mockResolvedValue({ ...data.TRIP, savedAmount: 400000 });
+    addContribution.mockImplementation(async () => {
+      afterWrite(() => {});
+      return { ...data.TRIP, savedAmount: 400000 };
+    });
     renderPage();
     await screen.findByRole('heading', { name: 'Trip' });
 
     await click('Set money aside');
-    expect(screen.getByText('Up to 1,200,000 ₫ can be set aside.')).toBeInTheDocument();
+    expect(await screen.findByText('Up to 1,200,000 ₫ can be set aside.')).toBeInTheDocument();
     await chooseOption('Savings goal that gets the money', 'Trip');
     await userEvent.type(screen.getByLabelText('Amount'), '400000');
     await click('Add to savings');
@@ -210,7 +223,7 @@ describe('GoalsPage: Set money aside', () => {
     await screen.findByRole('heading', { name: 'Trip' });
 
     await click('Set money aside');
-    expect(screen.getByText('Wallets could not be loaded.')).toBeInTheDocument();
+    expect(await screen.findByText('Wallets could not be loaded.')).toBeInTheDocument();
     // Not that there is no account: the user has one
     expect(screen.queryByText(/There is no account/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add to savings' })).toBeDisabled();
@@ -228,7 +241,7 @@ describe('GoalsPage: Set money aside', () => {
     await screen.findByRole('heading', { name: 'Trip' });
 
     await click('Set money aside');
-    expect(screen.getByText('Loading wallets…')).toBeInTheDocument();
+    expect(await screen.findByText('Loading wallets…')).toBeInTheDocument();
     await act(async () => answer([CASH]));
     expect(screen.getByRole('combobox', { name: 'From the wallet' })).toHaveTextContent('Cash');
   });
@@ -259,7 +272,7 @@ describe('GoalsPage: Set money aside', () => {
         await click('Confirm the delete');
       },
     ],
-    ['something changed on another device', async () => act(() => live['wallets,transactions']())],
+    ['something changed on another device', async () => act(() => void markChanged(['wallets', 'transactions']))],
   ])('offers the money that is back in the account after %s', async (_change, change) => {
     getGoals.mockResolvedValue([data.TRIP, data.BIKE]);
     getWallets.mockResolvedValueOnce([CASH]);

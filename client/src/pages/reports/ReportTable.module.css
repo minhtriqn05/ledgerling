@@ -27,7 +27,10 @@
   text-align: left;
 }
 
+/* A name of a column may be longer than the numbers below it: then it takes a second line, not a wider table */
 .table thead th {
+  vertical-align: bottom;
+  white-space: normal;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
@@ -36,4 +39,25 @@
 .table tbody tr:last-child th,
 .table tbody tr:last-child td {
   border-bottom: none;
+}
+
+/* On a phone the last column has to be on the screen too: smaller, closer together, and a long name takes a second line */
+@media screen and (max-width: 767px) {
+  .table {
+    font-size: var(--font-size-xs);
+  }
+
+  .table th,
+  .table td {
+    padding-inline: var(--space-1);
+  }
+
+  .table :is(th, td):first-child {
+    padding-left: 0;
+    white-space: normal;
+  }
+
+  .table :is(th, td):last-child {
+    padding-right: 0;
+  }
 }

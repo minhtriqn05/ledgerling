@@ -75,7 +75,7 @@ describe('WalletCard', () => {
 
   it('a balance below 0 shows its minus', () => {
     renderCard({ ...bank, balance: -2500 });
-    expect(screen.getByTestId('wallet-balance')).toHaveTextContent('-2,500');
+    expect(screen.getByTestId('wallet-balance')).toHaveTextContent('−2,500');
   });
 });
 
@@ -104,8 +104,8 @@ describe('WalletCard: available, actual balance and set aside', () => {
     expect(screen.getByTestId('wallet-saved')).toHaveTextContent(/^0 ₫$/);
   });
 
-  it('counts the whole balance as available in an answer kept offline from before savings', () => {
-    // bank has no `saved` and no `available`, like a wallet this device stored with an older version of the app
+  it('counts the whole balance as available when the API is still older than the app', () => {
+    // bank has no `saved` and no `available`
     renderCard(bank);
 
     expect(screen.getByTestId('wallet-available')).toHaveTextContent(/^1,150,000 ₫$/);
@@ -115,7 +115,7 @@ describe('WalletCard: available, actual balance and set aside', () => {
   it('shows a minus when more is set aside than the wallet still holds', () => {
     renderCard({ ...bank, balance: 300000, saved: 400000, available: -100000 });
 
-    expect(screen.getByTestId('wallet-available')).toHaveTextContent(/^-100,000 ₫$/);
+    expect(screen.getByTestId('wallet-available')).toHaveTextContent(/^−100,000 ₫$/);
     expect(screen.getByTestId('wallet-balance')).toHaveTextContent(/^300,000 ₫$/);
   });
 

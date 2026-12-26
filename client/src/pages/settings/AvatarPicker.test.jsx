@@ -5,7 +5,7 @@ import AvatarPicker from './AvatarPicker.jsx';
 import { removeAvatar, setAvatar } from '../../api/users.js';
 
 vi.mock('../../api/users.js', () => ({ setAvatar: vi.fn(), removeAvatar: vi.fn() }));
-vi.mock('../../api/axios.js', () => ({
+vi.mock('../../api/client.js', () => ({
   getErrorMessage: (error) => error.response?.data?.message ?? 'Cannot reach the server.',
 }));
 const auth = vi.hoisted(() => ({ user: null, updateUser: vi.fn() }));
@@ -56,6 +56,13 @@ describe('AvatarPicker', () => {
     expect(setAvatar).toHaveBeenCalledWith({ type: 'preset', value: 'fox' });
     await waitFor(() => expect(auth.updateUser).toHaveBeenCalledWith(saved));
     expect(toast.success).toHaveBeenCalledWith('Avatar updated');
+  });
+
+  it('asks nothing of the server when the avatar that is chosen already is clicked again', async () => {
+    render(<AvatarPicker />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Cat' }));
+    expect(setAvatar).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('shows the error when the avatar cannot be saved, and keeps the old one', async () => {

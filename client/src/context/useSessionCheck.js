@@ -1,16 +1,22 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { getMe } from '../api/auth.js';
+import { markAllChanged } from '../data/changes.js';
 
-// On first load: if a token is stored, ask the API who it belongs to. onUser(user) gets the answer, onRefused() runs when
-// the token is no longer good.
-export function useSessionCheck({ onUser, onRefused }) {
-  const acceptUser = useEffectEvent(onUser);
+// The API did not answer: it is asked again after 1, 2, 4, 8, then every 10 seconds
+const waitAfter = (tries) => Math.min(1000 * 2 ** (tries - 1), 10000);
+
+// On first load: if a token is stored, ask the API who it belongs to. onAnswer({ user, unread }) gets the answer, onRefused()
+// runs when the token is no longer good. known: this device knows the person from the last visit, so the app is open
+// already and the check goes on behind it.
+export function useSessionCheck({ known, onAnswer, onRefused }) {
+  const accept = useEffectEvent(onAnswer);
   const refuseToken = useEffectEvent(onRefused);
-  // True while the stored token is being checked. Without a token there is nothing to wait for.
-  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')));
+  // True while nobody can say who the stored token belongs to. Without a token there is nothing to wait for.
+  const [loading, setLoading] = useState(() => !known && Boolean(localStorage.getItem('token')));
   // The stored token could not be checked: no answer at all (offline, the free server is down or restarting) or a server
   // error. The token says nothing yet, so it is kept and checked again; ProtectedRoute shows a "waiting" screen meanwhile.
   const [unreachable, setUnreachable] = useState(false);
+  const [checked, setChecked] = useState(false);
   const [checkKey, setCheckKey] = useState(0);
 
   useEffect(() => {
@@ -18,41 +24,49 @@ export function useSessionCheck({ onUser, onRefused }) {
 
     let cancelled = false; // StrictMode runs effects twice in dev; ignore the first run's answer
     let timer = null;
-    let attempt = 0;
+    let tries = 0;
 
-    function check() {
+    function handleAnswer(answer) {
+      accept(answer);
+      setChecked(true);
+      setUnreachable(false);
+      // What the open page asked for in the meantime had no answer either
+      if (tries > 0) markAllChanged();
+    }
+
+    function handleError(error) {
+      const status = error.response?.status;
+      // Invalid, expired or unknown token
+      if (status === 401) {
+        refuseToken();
+        setUnreachable(false);
+        return;
+      }
+      // No answer, or the server failed: the app opens by itself once the server is back. Any other answer (403, 404) is final.
+      if (error.response && status < 500) return;
+      setUnreachable(true);
+      tries += 1;
+      timer = setTimeout(check, waitAfter(tries));
+    }
+
+    async function check() {
+      const token = localStorage.getItem('token');
       // Logged out meanwhile: nothing to check any more
-      if (!localStorage.getItem('token')) {
+      if (!token) {
         setUnreachable(false);
         setLoading(false);
         return;
       }
-      getMe()
-        .then((me) => {
-          if (cancelled) return;
-          acceptUser(me);
-          setUnreachable(false);
-        })
-        .catch((error) => {
-          if (cancelled) return;
-          const status = error.response?.status;
-          // Invalid, expired or unknown token
-          if (status === 401) {
-            refuseToken();
-            setUnreachable(false);
-            return;
-          }
-          // No answer, or the server failed: ask again a little later (1, 2, 4, 8, then every 10 seconds), so the app
-          // opens by itself once the server is back. Any other answer (403, 404) is final.
-          if (!error.response || status >= 500) {
-            setUnreachable(true);
-            attempt += 1;
-            timer = setTimeout(check, Math.min(1000 * 2 ** (attempt - 1), 10000));
-          }
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
-        });
+      const [answer, error] = await getMe().then((me) => [me], (failure) => [null, failure]);
+      if (cancelled) return;
+      // Somebody logged out or signed in while the server was thinking: this answer is about the token before
+      if (localStorage.getItem('token') !== token) {
+        check();
+        return;
+      }
+      if (error) handleError(error);
+      else handleAnswer(answer);
+      setLoading(false);
     }
     check();
 
@@ -67,5 +81,5 @@ export function useSessionCheck({ onUser, onRefused }) {
     setCheckKey((key) => key + 1);
   }
 
-  return { loading, unreachable, retryCheck };
+  return { loading, checked, unreachable, retryCheck };
 }

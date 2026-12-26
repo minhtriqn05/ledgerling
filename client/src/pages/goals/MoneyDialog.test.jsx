@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { pickDate } from '../../test/pickDate.js';
@@ -35,13 +35,6 @@ function renderDialog(mode, props = {}) {
   render(<MoneyDialog goal={goal} wallets={[cash, bank, closed]} mode={mode} {...handlers} {...props} />);
   return handlers;
 }
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 beforeEach(() => {
   vi.clearAllMocks();

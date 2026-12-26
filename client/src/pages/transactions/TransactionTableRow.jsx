@@ -1,9 +1,11 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useJustAdded } from '../../hooks/useJustAdded.js';
 import { formatDateDMY } from '../../utils/format.js';
+import { lockedWhile } from '../../utils/locked.js';
 import { categoryName, isSavingLine, transactionTitle } from '../../utils/transactionKinds.js';
 import CategoryMark from '../../components/CategoryMark/CategoryMark.jsx';
 import IconButton from '../../components/IconButton/IconButton.jsx';
-import Reveal from '../../components/Motion/Reveal.jsx';
 import SelectionBox from './SelectionBox.jsx';
 import TagChips from './TagChips.jsx';
 import TransactionAmount from './TransactionAmount.jsx';
@@ -23,10 +25,11 @@ function RowActions({ transaction, title, onEdit, onDelete }) {
   );
 }
 
-// One transaction of the table; TransactionList explains the props. index: its place in the list.
-export default function TransactionTableRow({ transaction, index, selected, onOpen, onEdit, onDelete, onTagClick, onToggle }) {
+// One transaction of the table; TransactionList explains the props. It is locked while it is being saved (data/patch.js).
+function TransactionTableRow({ transaction, selected, onOpen, onEdit, onDelete, onTagClick, onToggle }) {
   const { t } = useTranslation();
-  const { _id, note, debt, category, date, tags } = transaction;
+  const justAdded = useJustAdded(transaction);
+  const { _id, note, debt, category, date, tags, saving } = transaction;
   const title = transactionTitle(t, transaction);
 
   function handleClick(event) {
@@ -35,11 +38,11 @@ export default function TransactionTableRow({ transaction, index, selected, onOp
   }
 
   return (
-    <Reveal
-      as="tr"
-      index={index}
+    <tr
       className={`${styles.row} ${selected ? styles.selected : ''}`}
       data-testid="transaction-row"
+      data-fresh={justAdded || undefined}
+      {...lockedWhile(saving)}
       onClick={handleClick}
     >
       {onToggle && (
@@ -76,6 +79,8 @@ export default function TransactionTableRow({ transaction, index, selected, onOp
       <td className={styles.alignRight}>
         <RowActions transaction={transaction} title={title} onEdit={onEdit} onDelete={onDelete} />
       </td>
-    </Reveal>
+    </tr>
   );
 }
+
+export default memo(TransactionTableRow);

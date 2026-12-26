@@ -1,56 +1,95 @@
 import { useTranslation } from 'react-i18next';
-import { formatPercent, formatVnd } from '../../utils/format.js';
+import { formatPercent } from '../../utils/format.js';
 import { walletTotals } from '../../utils/wallets.js';
+import LargeAmount from '../../components/Amount/LargeAmount.jsx';
+import Vnd from '../../components/Amount/Vnd.jsx';
 import Legend from '../../components/Chart/Legend.jsx';
-import LargeAmount from './LargeAmount.jsx';
+import Skeleton, { WaitingText } from '../../components/Skeleton/Skeleton.jsx';
 import styles from './WalletsTotal.module.css';
 
-// A thin bar with how the balance is split: one piece per wallet that holds money, and its share in words below
-function Split({ wallets }) {
-  const held = wallets.reduce((sum, wallet) => sum + wallet.balance, 0);
+const MOST_PIECES = 4;
+
+const sumOf = (pieces) => pieces.reduce((sum, { amount }) => sum + amount, 0);
+
+// The largest first. With many wallets the small ones are one piece together: a bar of ten colors says nothing.
+function piecesOf(wallets, othersName) {
+  const pieces = wallets
+    .map(({ _id, name, color, balance }) => ({ key: _id, name, color, amount: balance }))
+    .sort((a, b) => b.amount - a.amount);
+  if (pieces.length <= MOST_PIECES) return pieces;
+  const others = pieces.splice(MOST_PIECES - 1);
+  return [...pieces, { key: 'others', name: othersName, color: 'var(--color-hero-text-soft)', amount: sumOf(others) }];
+}
+
+// The money that is really there (Số dư thực tế), not the big number beside it: so the split has a title of its own
+function SplitBox({ children }) {
+  const { t } = useTranslation();
   return (
     <div className={styles.split}>
-      <span className={styles.bar} aria-hidden="true">
-        {wallets.map((wallet) => (
-          <i key={wallet._id} style={{ flexGrow: wallet.balance, background: wallet.color }} />
-        ))}
-      </span>
-      <Legend
-        items={wallets.map(({ _id, name, color, balance }) => ({
-          key: _id,
-          name,
-          color,
-          value: <b>{formatPercent(Math.round((balance / held) * 100))}</b>,
-        }))}
-      />
+      <span className="eyebrow">{t('wallets.actualByWallet')}</span>
+      {children}
     </div>
   );
 }
 
+// A thin bar with how the balance is split between the wallets that hold money, and their shares in words below
+function Split({ wallets }) {
+  const { t } = useTranslation();
+  const pieces = piecesOf(wallets, t('wallets.others'));
+  const held = sumOf(pieces);
+  return (
+    <SplitBox>
+      <span className={styles.bar} aria-hidden="true">
+        {pieces.map(({ key, color, amount }) => (
+          <i key={key} style={{ flexGrow: amount, background: color }} />
+        ))}
+      </span>
+      <Legend
+        compact
+        items={pieces.map(({ amount, ...piece }) => ({ ...piece, value: <b>{formatPercent(Math.round((amount / held) * 100))}</b> }))}
+      />
+    </SplitBox>
+  );
+}
+
+const WAITING = [{ key: 'waiting', name: <WaitingText width="9em" /> }];
+
+// The place of the split while the wallets load
+function WaitingSplit() {
+  return (
+    <SplitBox>
+      <Skeleton height="10px" round />
+      <Legend compact aria-hidden="true" items={WAITING} />
+    </SplitBox>
+  );
+}
+
 // The numbers of the Wallets page: the money that can be used in all the wallets together, the two numbers behind it (the
-// balance and what is set aside for savings), and how the balance is split between the wallets
+// balance and what is set aside for savings), and how the balance is split between the wallets.
+// wallets: null while they load, then only the numbers are missing.
 export default function WalletsTotal({ wallets }) {
   const { t } = useTranslation();
-  const totals = walletTotals(wallets);
-  const holding = wallets.filter((wallet) => wallet.balance > 0);
+  const totals = wallets ? walletTotals(wallets) : {};
+  const holding = wallets?.filter((wallet) => wallet.balance > 0);
 
   return (
     <section className={styles.total} aria-label={t('wallets.totalAll')}>
       <div className={styles.numbers}>
         <span className="eyebrow">{t('wallets.availableAll')}</span>
         <strong data-testid="wallets-available">
-          <LargeAmount value={totals.available} />
+          {wallets ? <LargeAmount value={totals.available} /> : <WaitingText />}
         </strong>
         <span className={styles.details}>
           <span>
-            {t('wallets.actual')} <b data-testid="wallets-total">{formatVnd(totals.balance)}</b>
+            {t('wallets.actual')} <b data-testid="wallets-total"><Vnd value={totals.balance} /></b>
           </span>
           <span>
-            {t('wallets.saved')} <b data-testid="wallets-saved">{formatVnd(totals.saved)}</b>
+            {t('wallets.saved')} <b data-testid="wallets-saved"><Vnd value={totals.saved} /></b>
           </span>
         </span>
       </div>
-      {holding.length > 0 && <Split wallets={holding} />}
+      {!wallets && <WaitingSplit />}
+      {holding?.length > 0 && <Split wallets={holding} />}
     </section>
   );
 }

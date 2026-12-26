@@ -6,26 +6,27 @@ import DebtsPage from './DebtsPage.jsx';
 import { getDebts } from '../api/debts.js';
 import { getWallets } from '../api/wallets.js';
 import { getCategories } from '../api/categories.js';
+import { markChanged } from '../data/changes.js';
 
 vi.mock('../api/debts.js', () => ({ getDebts: vi.fn() }));
 vi.mock('../api/wallets.js', () => ({ getWallets: vi.fn() }));
 vi.mock('../api/categories.js', () => ({ getCategories: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
-// The page asks for its data again when another device changed something; here the test decides when
-const live = vi.hoisted(() => ({}));
-vi.mock('../hooks/useLiveRefresh.js', () => ({
-  useLiveRefresh: (resources, refetch) => {
-    live[[].concat(resources).join(',')] = refetch;
-  },
-}));
+// The answer to a write says what changed (api/client.js), before the dialog hears of it
+const DEBT_CHANGED = ['debts', 'transactions'];
+function afterWrite(done) {
+  markChanged(DEBT_CHANGED);
+  done();
+}
+
 // The dialogs have their own tests: here each one says what it was opened with, and its first button is done at once
 vi.mock('./debts/DebtFormDialog.jsx', () => ({
   default: ({ debt, kind, wallets, categories, onSaved, onClose }) => (
     <div role="dialog" aria-label={debt ? `Edit ${debt.person}` : `New debt: ${kind}`}>
       <p>Accounts: {wallets.map((wallet) => wallet.name).join(', ') || 'none'}</p>
       <p>Categories: {categories.map((category) => category.name).join(', ') || 'none'}</p>
-      <button onClick={() => onSaved({})}>Save the form</button>
+      <button onClick={() => afterWrite(() => onSaved({}))}>Save the form</button>
       <button onClick={onClose}>Close the form</button>
     </div>
   ),
@@ -35,14 +36,14 @@ vi.mock('./debts/PaymentDialog.jsx', () => ({
     <div role="dialog" aria-label={`Payment for ${debt.person}`}>
       <p>Accounts: {wallets.map((wallet) => wallet.name).join(', ')}</p>
       <p>Categories: {categories.map((category) => category.name).join(', ')}</p>
-      <button onClick={() => onSaved()}>Save the payment</button>
+      <button onClick={() => afterWrite(onSaved)}>Save the payment</button>
     </div>
   ),
 }));
 vi.mock('./debts/DebtHistoryDialog.jsx', () => ({
-  default: ({ debt, onChanged, onClose }) => (
+  default: ({ debt, onClose }) => (
     <div role="dialog" aria-label={`History of ${debt.person}`}>
-      <button onClick={() => onChanged()}>Delete a payment</button>
+      <button onClick={() => afterWrite(() => {})}>Delete a payment</button>
       <button onClick={onClose}>Close the history</button>
     </div>
   ),
@@ -50,7 +51,7 @@ vi.mock('./debts/DebtHistoryDialog.jsx', () => ({
 vi.mock('./debts/DeleteDebtDialog.jsx', () => ({
   default: ({ debt, onDeleted }) => (
     <div role="dialog" aria-label={`Delete ${debt.person}`}>
-      <button onClick={() => onDeleted(debt)}>Confirm the delete</button>
+      <button onClick={() => afterWrite(() => onDeleted(debt))}>Confirm the delete</button>
     </div>
   ),
 }));
@@ -99,14 +100,15 @@ function renderPage(address = '/debts') {
 async function openPage(debts, address) {
   getDebts.mockResolvedValueOnce(debts);
   renderPage(address);
-  await screen.findByRole('group', { name: 'Show' });
+  await waitFor(() => expect(screen.queryByText('Loading debts…')).not.toBeInTheDocument());
 }
 
 // The people of the cards on screen, in order
 const people = () => screen.queryAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
 // The buttons of one card
 const card = (person) => within(screen.getByRole('heading', { name: person }).closest('li'));
-const click = (name) => userEvent.click(screen.getByRole('button', { name }));
+const click = async (name) => userEvent.click(await screen.findByRole('button', { name }));
+const dialog = (name) => screen.findByRole('dialog', { name });
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -124,7 +126,10 @@ describe('DebtsPage', () => {
     expect(screen.getByRole('button', { name: 'Borrow' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Lend' })).toBeDisabled();
     // Neither "0 ₫" nor "No debts yet" while nobody knows
-    expect(screen.queryByText('Still to pay')).not.toBeInTheDocument();
+    expect(screen.getByText('Still to pay')).toBeInTheDocument();
+    expect(screen.getByTestId('debts-payable')).toHaveTextContent(/^$/);
+    expect(screen.getByTestId('debts-receivable')).toHaveTextContent(/^$/);
+    expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument();
     expect(screen.queryByText('No debts yet')).not.toBeInTheDocument();
   });
 
@@ -133,9 +138,7 @@ describe('DebtsPage', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'No debts yet' })).toBeInTheDocument();
-    expect(
-      screen.getByText('Record money you borrow or lend, then pay it back in one or more payments and follow what is left.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Write down the money you lend or borrow and every payment, and see what is left.')).toBeInTheDocument();
     expect(screen.getByTestId('debts-payable')).toHaveTextContent(/^0 ₫$/);
     expect(screen.getByTestId('debts-receivable')).toHaveTextContent(/^0 ₫$/);
     // There is nothing to filter
@@ -145,7 +148,7 @@ describe('DebtsPage', () => {
     const buttons = screen.getAllByRole('button', { name: 'Borrow' });
     expect(buttons).toHaveLength(2);
     await userEvent.click(buttons[1]);
-    expect(screen.getByRole('dialog', { name: 'New debt: borrow' })).toBeInTheDocument();
+    expect(await dialog('New debt: borrow')).toBeInTheDocument();
   });
 
   it('adds up what is left of the borrowed debts and of the lent ones, each on its own', async () => {
@@ -232,7 +235,7 @@ describe('DebtsPage', () => {
 
       await click(button);
 
-      const form = within(screen.getByRole('dialog', { name: `New debt: ${kind}` }));
+      const form = within(await dialog(`New debt: ${kind}`));
       expect(form.getByText('Accounts: Cash')).toBeInTheDocument();
       expect(form.getByText('Categories: Borrow')).toBeInTheDocument();
     });
@@ -256,7 +259,7 @@ describe('DebtsPage', () => {
       getDebts.mockResolvedValue([{ ...NAM, person: 'Anh Nam (Huế)' }, HOA]);
 
       await click('Edit Anh Nam');
-      expect(screen.getByRole('dialog', { name: 'Edit Anh Nam' })).toBeInTheDocument();
+      expect(await dialog('Edit Anh Nam')).toBeInTheDocument();
       await click('Save the form');
 
       expect(toast.success).toHaveBeenCalledWith('Debt updated');
@@ -269,7 +272,7 @@ describe('DebtsPage', () => {
       getDebts.mockResolvedValue([NAM, { ...TUAN, paid: 500000, remaining: 0, status: 'settled' }]);
 
       await userEvent.click(card('Anh Tuấn').getByRole('button', { name: 'Pay back' }));
-      const payment = within(screen.getByRole('dialog', { name: 'Payment for Anh Tuấn' }));
+      const payment = within(await dialog('Payment for Anh Tuấn'));
       expect(payment.getByText('Accounts: Cash')).toBeInTheDocument();
       expect(payment.getByText('Categories: Borrow')).toBeInTheDocument();
       await click('Save the payment');
@@ -287,7 +290,7 @@ describe('DebtsPage', () => {
       getDebts.mockResolvedValue([NAM, { ...HOA, paid: 200000, remaining: 1000000 }]);
 
       await userEvent.click(card('Chị Hoa').getByRole('button', { name: 'Collect' }));
-      expect(screen.getByRole('dialog', { name: 'Payment for Chị Hoa' })).toBeInTheDocument();
+      expect(await dialog('Payment for Chị Hoa')).toBeInTheDocument();
       await click('Save the payment');
 
       expect(toast.success).toHaveBeenCalledWith('Money collected');
@@ -361,7 +364,7 @@ describe('DebtsPage', () => {
     expect(people()).toEqual(['Anh Nam']);
     // The API then uses the default account and the default category
     await click('Borrow');
-    expect(screen.getByText('Accounts: none')).toBeInTheDocument();
+    expect(await screen.findByText('Accounts: none')).toBeInTheDocument();
     expect(screen.getByText('Categories: none')).toBeInTheDocument();
   });
 
@@ -373,7 +376,7 @@ describe('DebtsPage', () => {
       await click('Borrow');
 
       // A payment on the phone: the debts and the wallet balances are asked for again
-      act(() => live['debts,transactions,wallets']());
+      act(() => void markChanged(DEBT_CHANGED));
       expect(getDebts).toHaveBeenCalledTimes(2);
       expect(getWallets).toHaveBeenCalledTimes(2);
       // The cards stay on screen until the answer is here
@@ -390,7 +393,7 @@ describe('DebtsPage', () => {
       await openPage([NAM]);
       getDebts.mockRejectedValue(new Error('no network'));
 
-      await act(async () => live['debts,transactions,wallets']());
+      await act(async () => void markChanged(DEBT_CHANGED));
 
       expect(getDebts).toHaveBeenCalledTimes(2);
       expect(people()).toEqual(['Anh Nam']);
@@ -400,10 +403,10 @@ describe('DebtsPage', () => {
     it('gives an open form the category that was made on another device', async () => {
       await openPage([NAM]);
       await click('Borrow');
-      expect(screen.getByText('Categories: Borrow')).toBeInTheDocument();
+      expect(await screen.findByText('Categories: Borrow')).toBeInTheDocument();
       getCategories.mockResolvedValue([{ ...BORROW, _id: 'c2', name: 'Bank loan', system: false }, BORROW]);
 
-      act(() => live.categories());
+      act(() => void markChanged(['categories']));
 
       expect(await screen.findByText('Categories: Bank loan, Borrow')).toBeInTheDocument();
     });

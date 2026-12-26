@@ -1,62 +1,59 @@
-import { changesToShow } from './transactionFilters.js';
-import { useSearchText } from './useSearchText.js';
-import { useTransactionData } from './useTransactionData.js';
+import { useEffect, useState } from 'react';
+import { allCategories, allWallets } from '../../data/queries.js';
+import { useChoices, useShown } from '../../data/useAnswer.js';
+import { useTransactionList } from '../../data/useTransactionList.js';
+import { changesToShow, questionOf } from './transactionFilters.js';
 import { useTransactionFilters } from './useTransactionFilters.js';
+
+const NOTHING = { items: [], meta: {} };
 
 // The list of the Transactions page: its filters, its rows with everything around them, and what can change them.
 // The parts of the page get this object as `list`.
+// - rows: the transactions on screen. meta: { page, limit, total, totalPages, totals }, where totals are those of the whole
+//   month; there are none with a date range.
+// - The next answer (another filter, month or page) leaves the rows on screen until it is there. changing is true meanwhile,
+//   and shown holds the filters of those rows.
+// - categories and wallets: what useChoices gives for them.
 export function useTransactions() {
-  const { filters, apiFilters, change } = useTransactionFilters();
-  const [searchText, setSearchText] = useSearchText(filters.q, change);
-  const { startLoading, refresh, refreshCategories, ...data } = useTransactionData({ filters, apiFilters, change });
+  const { filters, change, follow } = useTransactionFilters();
+  const { page } = filters;
+  const { data, loading, error, reload, changing } = useTransactionList(questionOf(filters), { keepPrevious: true });
+  const shown = useShown(filters, changing);
+  const categories = useChoices(allCategories);
+  const wallets = useChoices(allWallets);
+  const { items: rows, meta } = data ?? NOTHING;
+  const empty = rows.length === 0;
 
-  function reload() {
-    startLoading();
-    refresh();
-  }
+  // There is no such page (any more): its last row was deleted, or the link was edited. The last one there is opens.
+  const { totalPages } = meta;
+  const beyond = data !== null && empty && !changing && page > 1;
+  useEffect(() => {
+    if (beyond) change({ page: Math.min(page - 1, Math.max(totalPages, 1)) }, { replace: true });
+  }, [beyond, page, totalPages, change]);
 
-  // "Try again": the message can be about the categories too
-  function retry() {
-    refreshCategories();
-    reload();
-  }
-
-  // Writes the changes to the address (and so goes back to page 1, see withChanges); the list loads by itself then.
-  // (Search and page changes keep the old rows on screen until the new ones arrive.) What is chosen already, like the tag
-  // the list is filtered by, loads nothing, so no answer would come to end "Loading…".
-  function changeFilters(changes) {
-    if (change(changes)) startLoading();
-  }
-
-  function clearSearch() {
-    setSearchText('');
-    change({ q: '' });
-  }
-
+  // "Clear filters" also drops what was typed a moment ago and is not in the address yet: a new number makes a new box
+  const [searchBox, setSearchBox] = useState(0);
   function clearFilters() {
-    setSearchText('');
-    changeFilters({ q: '', category: '', wallet: '', tag: '', sort: '', from: '', to: '' });
-  }
-
-  // Follows a transaction that was just saved. When that leaves the address as it was, only the refresh loads the list again.
-  function showSaved(transaction) {
-    setSearchText('');
-    startLoading();
-    change(changesToShow(transaction, filters));
-    refresh();
+    setSearchBox((number) => number + 1);
+    change({ q: '', category: '', wallet: '', tag: '', sort: '', from: '', to: '' });
   }
 
   return {
-    ...data,
-    ready: !data.loading && !data.error,
     filters,
-    apiFilters,
-    search: { text: searchText, setText: setSearchText, clear: clearSearch },
-    changeFilters,
-    clearFilters,
-    changePage: (page) => change({ page }),
-    showSaved,
+    shown,
+    changing,
+    rows,
+    meta,
+    // An empty list says "No transactions" only when that is the answer to these filters
+    loading: loading || beyond || (changing && empty),
+    error,
     reload,
-    retry,
+    categories,
+    wallets,
+    searchBox,
+    change,
+    clearFilters,
+    // Goes to where a transaction that was just added or changed can be seen, and returns what goes back
+    follow: (transaction) => follow(changesToShow(transaction, filters)),
   };
 }

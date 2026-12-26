@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { pickDate } from '../../test/pickDate.js';
@@ -62,13 +62,6 @@ async function fill(user, fields) {
 }
 
 const click = (user, name) => user.click(screen.getByRole('button', { name }));
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -153,13 +146,16 @@ describe('DebtFormDialog', () => {
       expect(createDebt).toHaveBeenCalledWith(expect.objectContaining({ kind: 'lend', categoryId: 'c-lend' }));
     });
 
-    it('asks who it is, and does not take spaces for a name', async () => {
-      const { user, onSaved } = renderDialog({ kind: 'borrow' });
+    it.each([
+      ['borrow', 'Lender', 'Please enter the lender.'],
+      ['lend', 'Borrower', 'Please enter the borrower.'],
+    ])('asks who it is, and does not take spaces for a name (%s)', async (kind, field, message) => {
+      const { user, onSaved } = renderDialog({ kind });
 
-      await fill(user, { Lender: '  ', Principal: '5000000' });
+      await fill(user, { [field]: '  ', Principal: '5000000' });
       await click(user, 'Save debt');
 
-      expect(screen.getByRole('alert')).toHaveTextContent('Please enter who it is.');
+      expect(screen.getByRole('alert')).toHaveTextContent(message);
       expect(createDebt).not.toHaveBeenCalled();
       expect(onSaved).not.toHaveBeenCalled();
     });

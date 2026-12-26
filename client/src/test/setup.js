@@ -3,6 +3,7 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { queryClient, setLive } from '../data/queryClient.js';
 import i18n from '../i18n/index.js';
 import { LANGUAGES } from '../i18n/languages.js';
 
@@ -21,9 +22,25 @@ window.matchMedia = (query) => ({
   removeListener: () => {},
 });
 
+// The answers of the API that one test left behind are not there in the next one (data/queryClient.js)
 afterEach(() => {
   cleanup();
+  queryClient.clear();
+  setLive(false);
 });
+
+// jsdom knows the <dialog> element but cannot open or close it. This is the part of a browser's dialog that the app counts
+// on: opening gives the focus to the first button inside, closing gives it back to what had it before.
+const openedFrom = new WeakMap();
+HTMLDialogElement.prototype.showModal = function showModal() {
+  openedFrom.set(this, document.activeElement);
+  this.open = true;
+  this.querySelector('button, input, select, textarea, a[href]')?.focus();
+};
+HTMLDialogElement.prototype.close = function close() {
+  this.open = false;
+  openedFrom.get(this)?.focus();
+};
 
 // jsdom hides every [popover] but has no showPopover() to open one. The panels of Select and DatePicker are
 // only rendered while open, so here they are simply shown.

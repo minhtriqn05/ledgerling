@@ -5,9 +5,10 @@ import { updatePreferences } from '../api/users.js';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
 
 vi.mock('../api/users.js', () => ({ updatePreferences: vi.fn() }));
-vi.mock('../api/axios.js', () => ({ getErrorMessage: () => 'Cannot reach the server.' }));
+vi.mock('../api/client.js', () => ({ getErrorMessage: () => 'Cannot reach the server.' }));
 const updateUser = vi.fn();
-vi.mock('../context/AuthContext.jsx', () => ({ useAuth: () => ({ updateUser }) }));
+let user;
+vi.mock('../context/AuthContext.jsx', () => ({ useAuth: () => ({ user, updateUser }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
 
@@ -18,6 +19,7 @@ beforeEach(() => {
   localStorage.clear();
   localStorage.setItem('ledgerling.theme', 'system');
   document.documentElement.removeAttribute('data-theme');
+  user = { name: 'Tri' };
   updatePreferences.mockReset();
   updateUser.mockReset();
   toast.error.mockReset();
@@ -34,6 +36,14 @@ describe('useThemeChoice', () => {
     expect(localStorage.getItem('ledgerling.theme')).toBe('dark');
     expect(updatePreferences).toHaveBeenCalledWith({ theme: 'dark' });
     expect(updateUser).toHaveBeenCalledWith({ name: 'Tri' });
+  });
+
+  it('stays on this device in the demo: the account belongs to all its visitors', async () => {
+    user = { name: 'Demo', isDemo: true };
+    const { result } = setup();
+    await act(() => result.current.choose('dark'));
+    expect(result.current.theme).toBe('dark');
+    expect(updatePreferences).not.toHaveBeenCalled();
   });
 
   it('asks nothing when the same theme is chosen again', async () => {

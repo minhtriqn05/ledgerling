@@ -1,6 +1,7 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { getAppReady } from '../../config/pages.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { formatSignedVnd, formatVnd } from '../../utils/format.js';
 import Aurora from '../Aurora/Aurora.jsx';
@@ -18,6 +19,7 @@ export default function AuthLayout() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const location = useLocation();
+  useEffect(getAppReady, []);
 
   // Already signed in (or just signed in): leave the login pages.
   // Go back to the page ProtectedRoute remembered in `state.from`, otherwise to the Dashboard.
@@ -28,9 +30,9 @@ export default function AuthLayout() {
   return (
     <main id="main" className={styles.page} data-tone="noir">
       <section className={styles.visual}>
-        <Aurora className={styles.aurora} />
+        <Aurora drifting className={styles.aurora} />
         <Link to="/welcome" className={styles.brand}>
-          <Logo size={36} />
+          <Logo size={36} turning />
         </Link>
 
         <div className={styles.pitch}>

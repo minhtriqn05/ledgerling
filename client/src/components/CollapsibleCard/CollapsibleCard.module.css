@@ -14,10 +14,6 @@
   padding-right: var(--space-6);
 }
 
-.header > * {
-  transition: margin-bottom var(--duration-base) var(--ease-out);
-}
-
 .collapsed .header > * {
   margin-bottom: 0;
 }
@@ -43,7 +39,7 @@
   transform: rotate(-90deg);
 }
 
-/* A grid row can move between 1fr and 0fr, which "height: auto" cannot */
+/* A grid row can be 0fr, which leaves the content its own size: a chart in a folded card is not drawn again */
 .body {
   display: grid;
   flex: 1; /* fills the card next to a taller one, like the content of a plain Card */
@@ -51,33 +47,34 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr;
   min-width: 0;
-  transition: grid-template-rows var(--duration-base) var(--ease-out);
 }
 
 .collapsed .body {
   grid-template-rows: 0fr;
 }
 
-/* Open: nothing is cut off (a chart tooltip, a focus ring), except during the movement itself */
+/* A flex column like a plain Card: a chart with flex: 1 takes the height that is left */
 .inner {
-  /* A flex column like a plain Card: a chart with flex: 1 takes the height that is left */
   display: flex;
   flex-direction: column;
   min-width: 0;
-  animation: clip-while-moving var(--duration-base);
 }
 
 .collapsed .inner {
   min-height: 0;
   overflow: hidden;
   visibility: hidden;
-  transition: visibility 0s linear var(--duration-base);
 }
 
-@keyframes clip-while-moving {
-  from,
-  to {
-    overflow: hidden;
+/* Somebody opened the card: the content comes down from the title. Not when the page opens. */
+.opened .inner {
+  animation: open var(--duration-fast) var(--ease-out);
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }
 

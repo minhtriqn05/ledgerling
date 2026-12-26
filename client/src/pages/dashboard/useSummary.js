@@ -1,58 +1,22 @@
 import { useEffect, useState } from 'react';
-import { getErrorMessage } from '../../api/axios.js';
-import { getSummary } from '../../api/stats.js';
-import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
+import { dashboardOf, summaryOf } from '../../data/queries.js';
+import { isStarted } from '../../data/started.js';
+import { preload, useAnswer } from '../../data/useAnswer.js';
 import { currentMonth } from '../../utils/vnDate.js';
 
-// The month of the Dashboard and its numbers: the hero, the monthly chart and the categories come from this one request.
-// It does not use useLoad, which still shows the old numbers for a moment after a change: every card below would load its
-// data for the new month twice.
+// The API says which account has no transaction at all: totals of 0 do not (a debt that was borrowed and paid back adds up
+// to 0). An older API does not send the flag yet.
+const anyTransaction = ({ hasTransactions, byMonth }) => hasTransactions ?? byMonth.some((m) => m.income !== 0 || m.expense !== 0);
+
+// The month of the Dashboard and its numbers: the hero, the monthly chart and the categories. Everything else on the page is
+// asked for in the same moment, also what is drawn a little later, so it all comes in one request.
+// started: the account has transactions. Before the numbers are there, this is what the answer to signing in said.
 export function useSummary() {
   const [month, setMonth] = useState(currentMonth);
-  const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  // A new number runs the effect below again
-  const [reloadKey, setReloadKey] = useState(0);
-  const loadAgain = () => setReloadKey((key) => key + 1);
+  const [startedBefore] = useState(isStarted);
+  const { data: summary, loading, error, changing } = useAnswer(summaryOf(month), { keepPrevious: true });
+  useEffect(() => preload(dashboardOf(month)), [month]);
 
-  useEffect(() => {
-    let cancelled = false; // StrictMode runs effects twice in dev; ignore an outdated answer
-    getSummary(month)
-      .then((data) => {
-        if (cancelled) return;
-        setSummary(data);
-        setError('');
-      })
-      .catch((err) => {
-        if (!cancelled) setError(getErrorMessage(err));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [month, reloadKey]);
-
-  // Another device changed something: the numbers change in place, without a loading state
-  useLiveRefresh(['transactions', 'categories', 'budgets', 'goals', 'debts', 'wallets', 'recurring'], loadAgain);
-
-  // Shows "Loading…" again and clears an old error
-  function startLoading() {
-    setLoading(true);
-    setError('');
-  }
-
-  function changeMonth(nextMonth) {
-    startLoading();
-    setMonth(nextMonth);
-  }
-
-  function retry() {
-    startLoading();
-    loadAgain();
-  }
-
-  return { month, changeMonth, summary, loading, error, retry };
+  const started = summary ? anyTransaction(summary) : startedBefore;
+  return { month, setMonth, summary, started, loading, error, changing, retry: () => preload(dashboardOf(month)) };
 }

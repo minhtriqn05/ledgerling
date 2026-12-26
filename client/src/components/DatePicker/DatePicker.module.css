@@ -20,10 +20,6 @@
   transform: scale(1.08);
 }
 
-.value {
-  font-variant-numeric: tabular-nums;
-}
-
 .placeholder {
   color: var(--color-text-muted);
 }

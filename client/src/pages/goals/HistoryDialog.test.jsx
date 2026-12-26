@@ -1,8 +1,9 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HistoryDialog from './HistoryDialog.jsx';
 import { deleteContribution, getGoal } from '../../api/goals.js';
+import { queryClient } from '../../data/queryClient.js';
 
 vi.mock('../../api/goals.js', () => ({ getGoal: vi.fn(), deleteContribution: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -19,8 +20,12 @@ const deposit = { _id: 'e1', amount: 500000, note: 'October bonus', date: '2026-
 const card = { _id: 'g1', name: 'New laptop', targetAmount: 2000000, savedAmount: 400000 };
 const withHistory = (savedAmount, contributions) => ({ ...card, savedAmount, contributions });
 
+// The page has its cards already, and they are the answer it keeps (allGoals in data/queries.js)
+const cards = () => queryClient.getQueryData(['goals']);
+
 function renderDialog() {
-  const handlers = { onChanged: vi.fn(), onClose: vi.fn() };
+  queryClient.setQueryData(['goals'], [card]);
+  const handlers = { onClose: vi.fn() };
   render(<HistoryDialog goal={card} {...handlers} />);
   return handlers;
 }
@@ -29,13 +34,12 @@ function renderDialog() {
 const DELETE_DEPOSIT = /^Delete deposit of 500,000\s₫$/;
 const DELETE_WITHDRAWAL = /^Delete withdrawal of 100,000\s₫$/;
 const findDelete = (name) => screen.findByRole('button', { name });
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
+// "Are you sure?", over the history
+const question = () => screen.queryByRole('dialog', { name: 'Delete this entry?' });
+async function deleteEntry(name) {
+  await userEvent.click(await findDelete(name));
+  await userEvent.click(within(question()).getByRole('button', { name: 'Delete' }));
+}
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -105,19 +109,33 @@ describe('HistoryDialog', () => {
 });
 
 describe('HistoryDialog: deleting an entry', () => {
-  it('takes a deposit back: the list and the saved amount follow, and the page gets the new goal', async () => {
+  it('asks first, and says which one', async () => {
+    getGoal.mockResolvedValue(withHistory(400000, [withdrawal, deposit]));
+    renderDialog();
+
+    await userEvent.click(await findDelete(DELETE_DEPOSIT));
+    expect(within(question()).getByText('Deposit +500,000 ₫')).toBeInTheDocument();
+    expect(within(question()).getByText('28 Oct 2026 · Cash · October bonus')).toBeInTheDocument();
+
+    await userEvent.click(within(question()).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(question()).not.toBeInTheDocument());
+    expect(deleteContribution).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('takes a deposit back: the list and the saved amount follow, and so does the card behind the dialog', async () => {
     getGoal.mockResolvedValue(withHistory(700000, [{ ...deposit, _id: 'e3', amount: 200000 }, deposit]));
     const updated = withHistory(200000, [{ ...deposit, _id: 'e3', amount: 200000 }]);
     deleteContribution.mockResolvedValue(updated);
-    const { onChanged } = renderDialog();
+    renderDialog();
 
-    await userEvent.click(await findDelete(DELETE_DEPOSIT));
+    await deleteEntry(DELETE_DEPOSIT);
     expect(deleteContribution).toHaveBeenCalledWith('g1', 'e1');
     expect(await screen.findByText('200,000 ₫ saved of 2,000,000 ₫')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.getByText('+200,000 ₫')).toBeInTheDocument();
     expect(toast.success).toHaveBeenCalledWith('Entry deleted');
-    expect(onChanged).toHaveBeenCalledWith(updated);
+    expect(cards()).toEqual([updated]);
   });
 
   it('takes a withdrawal back: its money is set aside again', async () => {
@@ -125,7 +143,7 @@ describe('HistoryDialog: deleting an entry', () => {
     deleteContribution.mockResolvedValue(withHistory(500000, [deposit]));
     renderDialog();
 
-    await userEvent.click(await findDelete(DELETE_WITHDRAWAL));
+    await deleteEntry(DELETE_WITHDRAWAL);
     expect(deleteContribution).toHaveBeenCalledWith('g1', 'e2');
     expect(await screen.findByText('500,000 ₫ saved of 2,000,000 ₫')).toBeInTheDocument();
     expect(screen.queryByText('Withdrawal')).not.toBeInTheDocument();
@@ -136,7 +154,7 @@ describe('HistoryDialog: deleting an entry', () => {
     deleteContribution.mockResolvedValue(withHistory(0, []));
     renderDialog();
 
-    await userEvent.click(await findDelete(DELETE_DEPOSIT));
+    await deleteEntry(DELETE_DEPOSIT);
     expect(await screen.findByText('No money added yet. Use Add money to start saving.')).toBeInTheDocument();
   });
 
@@ -151,27 +169,28 @@ describe('HistoryDialog: deleting an entry', () => {
   ])('keeps the entry and says why when %s', async (_why, button, code, text) => {
     getGoal.mockResolvedValue(withHistory(400000, [withdrawal, deposit]));
     deleteContribution.mockRejectedValue({ response: { data: { message: 'Refused', code } } });
-    const { onChanged } = renderDialog();
+    renderDialog();
 
-    await userEvent.click(await findDelete(button));
+    await deleteEntry(button);
     expect(toast.error).toHaveBeenCalledWith(text);
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getByText('400,000 ₫ saved of 2,000,000 ₫')).toBeInTheDocument();
-    expect(onChanged).not.toHaveBeenCalled();
+    expect(cards()).toEqual([card]);
     // Another try is possible
-    expect(await findDelete(button)).toBeEnabled();
+    expect(within(question()).getByRole('button', { name: 'Delete' })).toBeEnabled();
   });
 
-  it('locks every button of the dialog until the delete has an answer', async () => {
+  it('locks every button of the question until the delete has an answer', async () => {
     let answer;
     getGoal.mockResolvedValue(withHistory(400000, [withdrawal, deposit]));
     deleteContribution.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     renderDialog();
 
-    await userEvent.click(await findDelete(DELETE_WITHDRAWAL));
-    for (const button of screen.getAllByRole('button')) expect(button).toBeDisabled();
+    await deleteEntry(DELETE_WITHDRAWAL);
+    for (const button of within(question()).getAllByRole('button')) expect(button).toBeDisabled();
 
     await act(async () => answer(withHistory(500000, [deposit])));
+    await waitFor(() => expect(question()).not.toBeInTheDocument());
     for (const button of screen.getAllByRole('button')) expect(button).toBeEnabled();
   });
 });

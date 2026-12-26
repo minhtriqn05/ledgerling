@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import WalletFormDialog from './WalletFormDialog.jsx';
@@ -17,13 +17,6 @@ function renderDialog(wallet) {
   return handlers;
 }
 
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
-
 beforeEach(() => {
   vi.clearAllMocks();
   createWallet.mockResolvedValue({ _id: 'new' });
@@ -40,6 +33,12 @@ describe('WalletFormDialog', () => {
 
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ _id: 'new' }));
     expect(createWallet).toHaveBeenCalledWith({ name: 'Vietcombank', type: 'bank', color: '#000003', initialBalance: 5000000 });
+  });
+
+  it('takes as many digits for the starting balance as the API does', async () => {
+    renderDialog();
+    await userEvent.type(screen.getByLabelText('Starting balance'), '1234567890123');
+    expect(screen.getByLabelText('Starting balance')).toHaveValue('123,456,789,012');
   });
 
   it('asks for a name and sends nothing', async () => {

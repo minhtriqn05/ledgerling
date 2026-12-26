@@ -15,7 +15,7 @@
     var(--color-hero-base);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 12%, transparent), 0 30px 50px -36px color-mix(in srgb, var(--glass-shade) 95%, transparent);
   color: var(--color-text);
-  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
 /* While the mouse is in its list item (which does not move), the card stays up: no bounce on its bottom edge */
@@ -34,14 +34,14 @@ li:hover > .card {
   left: -60%;
   width: 40%;
   background: linear-gradient(100deg, transparent 0%, color-mix(in srgb, var(--glass-light) 9%, transparent) 50%, transparent 100%);
-  transform: skewX(-14deg);
+  transform: translateX(0) skewX(-14deg);
   pointer-events: none;
 }
 
 .card:hover::before,
 li:hover > .card::before {
-  left: 130%;
-  transition: left 700ms var(--ease-out);
+  transform: translateX(475%) skewX(-14deg);
+  transition: transform 700ms var(--ease-out);
 }
 
 .archived {
@@ -74,12 +74,15 @@ li:hover > .card::before {
   min-width: 0;
 }
 
+/* A long name takes a second line; only what does not fit there either is cut */
 .name {
+  display: -webkit-box;
   overflow: hidden;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .type {
@@ -100,11 +103,19 @@ li:hover > .card::before {
   font-weight: var(--font-weight-medium);
 }
 
-/* Pulled into the corner so the icons line up with the top of the name. */
+/* Pulled into the corner so the icons line up with the top of the name, and close to the name: they have space of their own */
 .actions {
   display: flex;
   flex-shrink: 0;
-  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+  margin: calc(var(--space-2) * -1);
+  margin-bottom: 0;
+}
+
+/* A mouse hits smaller buttons too, and the name gets the room */
+@media (hover: hover) {
+  .actions {
+    --icon-button: 32px;
+  }
 }
 
 .balance {
@@ -122,7 +133,6 @@ li:hover > .card::before {
   font-weight: var(--font-weight-regular);
   line-height: 1.1;
   letter-spacing: var(--letter-spacing-display);
-  white-space: nowrap;
 }
 
 .balance small {
@@ -160,11 +170,12 @@ li:hover > .card::before {
   color: var(--color-income-text);
 }
 
-/* Số dư thực tế and Đã để dành, under the money that can be used */
+/* Số dư thực tế and Đã để dành, under the money that can be used. A line each, whatever the amounts are: every card has
+   them in the same place. */
 .split {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
+  flex-direction: column;
+  gap: var(--space-1);
   font-size: var(--font-size-sm);
 }
 
@@ -178,6 +189,12 @@ li:hover > .card::before {
 .started {
   color: var(--color-hero-text-soft);
   font-size: var(--font-size-xs);
+}
+
+@media (max-width: 767px) {
+  .card {
+    padding: var(--space-4);
+  }
 }
 
 @media print {

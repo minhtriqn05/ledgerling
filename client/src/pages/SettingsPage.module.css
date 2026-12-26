@@ -18,6 +18,13 @@
   flex-direction: column;
   gap: var(--space-5);
   min-width: 0;
+  animation: section-in var(--duration-fast) var(--ease-out);
+}
+
+@keyframes section-in {
+  from {
+    transform: translateY(6px);
+  }
 }
 
 @media (max-width: 959px) {
@@ -37,4 +44,8 @@
   background: var(--color-primary-soft);
   color: var(--color-primary-text);
   font-weight: var(--font-weight-medium);
+}
+
+.demoNote > svg {
+  flex-shrink: 0;
 }

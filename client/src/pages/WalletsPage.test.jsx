@@ -3,24 +3,23 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import WalletsPage from './WalletsPage.jsx';
 import { getTransfers, getWallets, updateWallet } from '../api/wallets.js';
+import { markChanged } from '../data/changes.js';
+import { patch } from '../data/patch.js';
 
 vi.mock('../api/wallets.js', () => ({ getWallets: vi.fn(), getTransfers: vi.fn(), updateWallet: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
-// The page asks for its data again when another device changed something; here the test decides when
-const live = vi.hoisted(() => ({}));
-vi.mock('../hooks/useLiveRefresh.js', () => ({
-  useLiveRefresh: (resources, refetch) => {
-    live[[].concat(resources).join(',')] = refetch;
-  },
-}));
 // These tests are about the page, not about what happens inside its dialogs: the form saves at once, the others stay empty
-vi.mock('./wallets/WalletFormDialog.jsx', () => ({
-  default: ({ onSaved }) => <button onClick={() => onSaved({})}>Save the form</button>,
-}));
-vi.mock('./wallets/TransferDialog.jsx', () => ({ default: () => null }));
+vi.mock('./wallets/WalletFormDialog.jsx', () => ({ default: ({ onSaved }) => <button onClick={() => afterSave(onSaved)}>Save the form</button> }));
+vi.mock('./wallets/TransferDialog.jsx', () => ({ default: ({ wallets }) => <p>From {wallets.map(({ name }) => name).join(' or ')}</p> }));
 vi.mock('./wallets/DeleteWalletDialog.jsx', () => ({ default: () => null }));
 vi.mock('./wallets/DeleteTransferDialog.jsx', () => ({ default: () => null }));
+
+// The answer to a write says what changed (api/client.js), before the dialog hears of it
+function afterSave(onSaved) {
+  markChanged(['wallets']);
+  onSaved({});
+}
 
 // A wallet as the API returns it: balance is the money really there, saved the part of it that is set aside for savings
 // goals, available what is left to use
@@ -84,7 +83,7 @@ describe('WalletsPage totals', () => {
     getWallets.mockResolvedValue([CASH, BANK, OLD_CARD]);
     render(<WalletsPage />);
 
-    expect(sharesIn(await findTotals())).toEqual(['Cash24%', 'Vietcombank72%', 'Old card4%']);
+    expect(sharesIn(await findTotals())).toEqual(['Vietcombank72%', 'Cash24%', 'Old card4%']);
   });
 
   it('a wallet below 0 lowers the totals, but has no share of the money', async () => {
@@ -113,7 +112,7 @@ describe('WalletsPage totals', () => {
 
     let answer;
     getWallets.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
-    act(() => live['wallets,transactions']());
+    act(() => void markChanged(['goals', 'transactions']));
     // The numbers stay on screen while the new ones are on their way
     expect(screen.getByTestId('wallets-available')).toHaveTextContent(/^1,000,000 ₫$/);
 
@@ -130,7 +129,7 @@ describe('WalletsPage totals', () => {
     await findTotals();
 
     await userEvent.click(screen.getByRole('button', { name: 'New wallet' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save the form' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Save the form' }));
 
     expect(toast.success).toHaveBeenCalledWith('Wallet added');
     expect(await screen.findByRole('heading', { name: 'Vietcombank' })).toBeInTheDocument();
@@ -161,7 +160,9 @@ describe('WalletsPage states', () => {
 
     expect(screen.getByRole('heading', { name: 'Wallets', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Loading wallets…');
-    expect(screen.queryByRole('region', { name: 'All wallets together' })).not.toBeInTheDocument();
+    for (const number of ['wallets-available', 'wallets-total', 'wallets-saved']) {
+      expect(screen.getByTestId(number)).toHaveTextContent(/^$/);
+    }
     expect(screen.getByRole('button', { name: 'New wallet' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Transfer money' })).toBeDisabled();
 
@@ -188,14 +189,26 @@ describe('WalletsPage states', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('needs two wallets in use to move money, and says so', async () => {
+  it('moves no money to a wallet that is still being saved: the API does not know its id yet', async () => {
+    getWallets.mockResolvedValue([CASH]);
+    render(<WalletsPage />);
+    await findTotals();
+    await act(async () => void patch(['wallets'], (list) => [...list, { ...BANK, _id: 'new-1', saving: true }]));
+    expect(screen.getByRole('heading', { name: 'Vietcombank' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Transfer money' })).not.toBeInTheDocument();
+
+    await act(async () => void patch(['wallets'], () => [CASH, BANK]));
+    await userEvent.click(screen.getByRole('button', { name: 'Transfer money' }));
+    expect(await screen.findByText('From Cash or Vietcombank')).toBeInTheDocument();
+  });
+
+  it('offers to move money only between two wallets in use', async () => {
     // The second one is archived, so it takes no transfers
     getWallets.mockResolvedValue([CASH, OLD_CARD]);
     render(<WalletsPage />);
     await findTotals();
 
-    const transfer = screen.getByRole('button', { name: 'Transfer money' });
-    expect(transfer).toBeDisabled();
-    expect(transfer).toHaveAttribute('title', 'You need at least two wallets to move money.');
+    expect(screen.getByRole('button', { name: 'New wallet' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Transfer money' })).not.toBeInTheDocument();
   });
 });

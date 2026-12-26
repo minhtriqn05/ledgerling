@@ -1,10 +1,9 @@
-/* A row of its own in the filter bar */
 .search {
-  flex: 1 1 100%;
+  flex: 1;
   min-width: 0;
 }
 
-/* The browser's own clear button is hidden; ours (.clear) fades in while there is text. */
+/* The browser's own clear button is hidden; ours (.clear) shows while there is text. */
 .search input::-webkit-search-cancel-button {
   appearance: none;
 }

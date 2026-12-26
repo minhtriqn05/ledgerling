@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { createDebt, updateDebt } from '../../api/debts.js';
+import { debtsInOrder } from '../../data/order.js';
+import { savedIn } from '../../data/patch.js';
+import { allDebts } from '../../data/queries.js';
 import { useFields } from '../../hooks/useFields.js';
 import { useSave } from '../../hooks/useSave.js';
 import { formatVnd } from '../../utils/format.js';
@@ -26,7 +29,7 @@ const startFields = (debt, kind) => ({
 export function useDebtForm({ debt, kind: startKind, wallets, categories, onSaved }) {
   const { t } = useTranslation();
   const [chosen, change] = useFields(() => startFields(debt, startKind));
-  const { saving, error, setError, save } = useSave(onSaved);
+  const { saving, save } = useSave(onSaved);
 
   const kindCategories = categories.filter((category) => category.debtKind === chosen.kind);
   // A new debt has the default wallet and the system category until the user chooses others. While the lists load, or when
@@ -42,25 +45,27 @@ export function useDebtForm({ debt, kind: startKind, wallets, categories, onSave
     change({ kind, categoryId: undefined });
   }
 
+  const amount = Number(fields.amount);
+  const belowPaid = debt && amount < debt.paid ? t('debts.form.belowPaid', { amount: formatVnd(debt.paid) }) : '';
+  const problems = {
+    person: fields.person.trim() ? '' : t(`debts.form.enterPerson.${fields.kind}`),
+    amount: amount ? belowPaid : t('form.enterAmount'),
+    // Same format, so comparing the strings compares the days
+    dueDate: fields.dueDate && fields.dueDate < fields.date ? t('errors.DUE_BEFORE_DATE') : '',
+  };
+
   function submit() {
     const { kind, person, walletId, categoryId, date, dueDate, note } = fields;
-    const amount = Number(fields.amount);
-    // Basic checks first; the server validates again.
-    if (!person.trim()) return setError(t('debts.form.enterPerson'));
-    if (!amount) return setError(t('form.enterAmount'));
-    if (debt && amount < debt.paid) return setError(t('debts.form.belowPaid', { amount: formatVnd(debt.paid) }));
-    // Same format, so comparing the strings compares the days
-    if (dueDate && dueDate < date) return setError(t('errors.DUE_BEFORE_DATE'));
-
     const data = { person: person.trim(), amount, note: note.trim(), dueDate: dueDate || null };
     if (walletId) data.walletId = walletId;
     if (categoryId && categoryId !== debt?.category?._id) data.categoryId = categoryId;
     // An edit sends the date only if it changed, so an untouched date keeps its original time.
     if (!debt || date !== toDateInput(debt.date)) data.date = fromDateInput(date);
-    save(() => (debt ? updateDebt(debt._id, data) : createDebt({ ...data, kind })));
+    const request = () => (debt ? updateDebt(debt._id, data) : createDebt({ ...data, kind }));
+    save(savedIn(allDebts.key, debt ?? {}, request, debtsInOrder).send);
   }
 
   const wallet = wallets.find((option) => option._id === fields.walletId);
   const takenBefore = debt && debt.wallet?._id === fields.walletId ? debt.principal : 0;
-  return { fields, change, changeKind, kindCategories, wallet, takenBefore, submit, saving, error };
+  return { fields, change, changeKind, kindCategories, wallet, takenBefore, problems, submit, saving };
 }

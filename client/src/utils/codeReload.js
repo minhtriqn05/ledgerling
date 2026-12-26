@@ -1,6 +1,10 @@
+import { isCodeNeeded } from './codeLoading.js';
+import { reloadWhenFree } from './leaving.js';
+
 // The code of a page is downloaded the first time the page opens (App.jsx). When that download fails (no network yet,
 // or a new deploy replaced the files of the open version), the error screen shows; the page is then loaded again by
 // itself: at once when the network is there (once a minute at most, so a real error cannot loop), else when it comes back.
+// A download in advance may fail without a word: nobody has opened that page yet.
 const RELOAD_KEY = 'ledgerling.reloadedForCode';
 const RELOAD_PAUSE = 60000;
 
@@ -9,7 +13,7 @@ const RELOAD_PAUSE = 60000;
 const LEAVING_TIME = 10000;
 
 // Returns a function that stops listening.
-export function reloadWhenCodeFails(win = window, reload = () => win.location.reload()) {
+export function reloadWhenCodeFails(win = window, reload = reloadWhenFree, isNeeded = isCodeNeeded) {
   let leavingAt = -Infinity;
   let timer = null;
 
@@ -39,11 +43,15 @@ export function reloadWhenCodeFails(win = window, reload = () => win.location.re
     reload();
   }
 
+  function handleError() {
+    if (isNeeded()) handleFailure();
+  }
+
   win.addEventListener('beforeunload', handleLeaving);
-  win.addEventListener('vite:preloadError', handleFailure);
+  win.addEventListener('vite:preloadError', handleError);
   return () => {
     clearTimeout(timer);
     win.removeEventListener('beforeunload', handleLeaving);
-    win.removeEventListener('vite:preloadError', handleFailure);
+    win.removeEventListener('vite:preloadError', handleError);
   };
 }

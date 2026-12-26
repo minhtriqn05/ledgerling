@@ -78,7 +78,7 @@ export default function Sidebar({ narrow, collapsed, onFold, menuOpen, onMenuCha
           <Link to="/welcome" className={styles.logoLink} title={t('nav.toWelcome')} data-testid="sidebar-logo">
             <Logo size={34} showName={!collapsed} />
           </Link>
-          <LiveStatus />
+          <LiveStatus className={styles.live} />
         </div>
         {narrow && <PhoneBar menuOpen={menuOpen} onToggleMenu={() => onMenuChange(!menuOpen)} />}
       </div>

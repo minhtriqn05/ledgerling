@@ -20,7 +20,6 @@
   font-weight: var(--font-weight-light);
   line-height: 1.04;
   letter-spacing: var(--letter-spacing-display);
-  white-space: nowrap;
 }
 
 .numbers small {
@@ -45,12 +44,15 @@
 }
 
 /* ---------- The split ---------- */
+/* container-type: the legend reads the width of this box (Legend.module.css) */
 .split {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
   padding-bottom: var(--space-2);
+  color: var(--color-hero-text-soft);
 
   --legend-text: var(--color-hero-text-soft);
   --legend-value: var(--color-hero-text);
@@ -68,9 +70,17 @@
   border-radius: var(--radius-full);
 }
 
-@media (max-width: 960px) {
+/* The sidebar takes its part of the window: next to the numbers there is no room left for the names */
+@media (max-width: 1200px) {
   .total {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A line each, whatever the amounts are, so nothing moves when they come */
+@media (max-width: 560px) {
+  .details {
+    flex-direction: column;
   }
 }
 
@@ -78,7 +88,8 @@
   .numbers,
   .numbers strong,
   .numbers small,
-  .details b {
+  .details b,
+  .split {
     color: var(--color-text);
   }
 

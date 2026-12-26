@@ -152,7 +152,7 @@ describe('GoalCard: where the money is set aside', () => {
 
   it.each([
     ['no money is set aside yet', { savedAmount: 0, progress: 0, remaining: 3000000, wallets: [] }],
-    // An answer kept offline by an older version of the app has no accounts
+    // For some minutes after a deploy the API can be older than the app
     ['the answer names no accounts', { wallets: undefined }],
   ])('has no such line when %s', (_when, overrides) => {
     renderCard(makeGoal(overrides));

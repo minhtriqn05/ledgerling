@@ -1,104 +1,65 @@
-import { useState } from 'react';
-import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
-import { formatMonth, vietnamHour } from '../utils/vnDate.js';
+import { useDialogs } from '../hooks/useDialogs.js';
+import { formatMonth, partOfDay } from '../utils/vnDate.js';
+import Changing from '../components/Changing/Changing.jsx';
+import { lazyDialogs } from '../components/Dialog/lazyDialogs.jsx';
 import ErrorState from '../components/ErrorState/ErrorState.jsx';
-import LoadingState from '../components/LoadingState/LoadingState.jsx';
 import MonthPicker from '../components/MonthPicker/MonthPicker.jsx';
 import Page from '../components/Page/Page.jsx';
 import PageHeader from '../components/PageHeader/PageHeader.jsx';
-import BudgetAlerts from './dashboard/BudgetAlerts.jsx';
-import CategorySpending from './dashboard/CategorySpending.jsx';
+import SrOnly from '../components/SrOnly/SrOnly.jsx';
+import { DashboardCards, FirstSteps } from './dashboard/DashboardCards.jsx';
 import DashboardHero from './dashboard/DashboardHero.jsx';
-import DebtListDialog from './dashboard/DebtListDialog.jsx';
-import EmptyPeriod from './dashboard/EmptyPeriod.jsx';
-import GetStarted from './dashboard/GetStarted.jsx';
-import RecentTransactions from './dashboard/RecentTransactions.jsx';
-import SavingsGoals from './dashboard/SavingsGoals.jsx';
-import SpendingChart from './dashboard/SpendingChart.jsx';
-import WalletsCard from './dashboard/WalletsCard.jsx';
 import { useSummary } from './dashboard/useSummary.js';
-import InsightsCard from './reports/InsightsCard.jsx';
+import { waitingSummary } from './dashboard/waitingSummary.js';
 import styles from './DashboardPage.module.css';
 
-// The first words of the hero, by the hour in Vietnam (keys in dashboard.greeting)
-function greetingKey(hour) {
-  if (hour < 5) return 'night';
-  if (hour < 12) return 'morning';
-  if (hour < 18) return 'afternoon';
-  return 'evening';
-}
+const DashboardDialogs = lazyDialogs(() => import('./dashboard/DashboardDialogs.jsx'));
 
-// Header: the hero with the money now, the income and the expense of the month, and the debts (DashboardHero.jsx).
-// Below it two columns: the charts and the newest transactions on the left, a narrower rail with the wallets, budget alerts,
-// savings and insights on the right. The numbers of the hero, the monthly chart and the categories come from
-// GET /api/stats/summary. The other cards load their own data.
+// The money in the wallets shows as soon as there is some, also before the first transaction
+const anyMoney = ({ accounts }) => Boolean(accounts?.balance || accounts?.saved);
+
+// Header: the hero with the money now, the income and the expense of the month, and the debts (DashboardHero.jsx). Below it
+// the cards (DashboardCards.jsx). While the numbers load, both are there without them, so nothing jumps when they come.
+// An account without a single transaction gets the first steps instead of the charts.
 export default function DashboardPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { month, changeMonth, summary, loading, error, retry } = useSummary();
-  // The list of debts that is open: null, 'borrow' (still to pay back) or 'lend' (still to collect)
-  const [debtList, setDebtList] = useState(null);
-
-  const ready = !loading && !error;
-  // An account without a single transaction gets the first steps instead of the charts. The API says which one that is:
-  // totals of 0 do not (a debt that was borrowed and paid back adds up to 0). An older API does not send the flag yet.
-  const hasTransactions = ready && (summary.hasTransactions ?? summary.byMonth.some((m) => m.income !== 0 || m.expense !== 0));
-  // The money in the wallets shows as soon as there is some, also before the first transaction
-  const hasMoney = ready && Boolean(summary.accounts?.balance || summary.accounts?.saved);
-
-  // The part under the hero shows one of four states: loading, error, empty or the two columns.
-  function renderContent() {
-    if (loading) return <LoadingState skeleton="cards">{t('dashboard.loading')}</LoadingState>;
-    if (error) return <ErrorState message={error} onRetry={retry} />;
-
-    if (!hasTransactions) {
-      // The "Get started" card shows the first steps and ticks the budget and savings steps by itself. Budgets can be there
-      // before the first expense, and their card shows every budget of the month.
-      return (
-        <>
-          <GetStarted />
-          <EmptyPeriod title={t('transactions.noneInMonth', { month: formatMonth(month) })} text={t('dashboard.emptyText')} />
-          <BudgetAlerts month={month} onlyWithBudgets />
-        </>
-      );
-    }
-
-    return (
-      <div className={styles.columns}>
-        <div className={styles.mainColumn}>
-          <SpendingChart month={month} byMonth={summary.byMonth} />
-          <CategorySpending month={month} expenseByCategory={summary.expenseByCategory} />
-          <RecentTransactions month={month} />
-        </div>
-        <div className={styles.rail}>
-          <WalletsCard />
-          <section className={styles.railGroup}>
-            <BudgetAlerts month={month} />
-            <SavingsGoals />
-          </section>
-          <InsightsCard month={month} />
-        </div>
-      </div>
-    );
-  }
+  const { month, setMonth, summary, started, loading, error, changing, retry } = useSummary();
+  const dialogs = useDialogs();
+  const { open } = dialogs;
+  // While the numbers of another month are on their way, those on screen keep the name of their own
+  const shown = summary?.month ?? month;
+  const numbers = loading ? waitingSummary(month) : summary;
 
   return (
     <Page tight>
       <PageHeader
         logo
-        eyebrow={user?.name ? t(`dashboard.greeting.${greetingKey(vietnamHour())}`, { name: user.name }) : undefined}
+        eyebrow={user?.name ? t(`dashboard.greeting.${partOfDay()}`, { name: user.name }) : undefined}
         title={t('nav.dashboard')}
-        subtitle={t('dashboard.subtitle', { month: formatMonth(month) })}
-        stats={hasTransactions || hasMoney ? <DashboardHero month={month} summary={summary} onOpenDebts={setDebtList} /> : null}
+        subtitle={t('dashboard.subtitle', { month: formatMonth(shown) })}
+        stats={
+          numbers && (started || anyMoney(numbers)) ? (
+            <Changing busy={changing}>
+              <DashboardHero month={shown} summary={numbers} onOpenDebts={(kind) => open('debts', { kind })} />
+            </Changing>
+          ) : null
+        }
       >
-        <MonthPicker month={month} onChange={changeMonth} />
+        <MonthPicker month={month} onChange={setMonth} />
       </PageHeader>
 
-      {renderContent()}
+      <SrOnly role="status">{loading && t('dashboard.loading')}</SrOnly>
+      {error && <ErrorState message={error} onRetry={retry} />}
+      {numbers && (
+        <Changing busy={changing} className={styles.content}>
+          {started ? <DashboardCards month={shown} summary={numbers} /> : <FirstSteps month={shown} />}
+        </Changing>
+      )}
 
-      <AnimatePresence>{debtList && <DebtListDialog key={debtList} kind={debtList} onClose={() => setDebtList(null)} />}</AnimatePresence>
+      <DashboardDialogs dialogs={dialogs} />
     </Page>
   );
 }

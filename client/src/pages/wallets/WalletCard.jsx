@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { formatSignedVnd, formatVnd } from '../../utils/format.js';
+import { lockedWhile } from '../../utils/locked.js';
 import { availableIn, walletIcon } from '../../utils/wallets.js';
+import LargeAmount from '../../components/Amount/LargeAmount.jsx';
 import Icon from '../../components/Icon.jsx';
 import IconButton from '../../components/IconButton/IconButton.jsx';
-import LargeAmount from './LargeAmount.jsx';
 import styles from './WalletCard.module.css';
 
 // What came in or went out in total. Nothing at all has no plus or minus sign and no color.
@@ -20,6 +21,7 @@ function Flow({ label, amount, type }) {
 // The default wallet cannot be archived or deleted, so those buttons are not there. An archived wallet can only come back.
 // It leads with the money that can be used (Có thể sử dụng): the balance (Số dư thực tế, the money really there) minus
 // what is set aside for savings goals (Đã để dành). Money in and out counts debts too (borrowed, collected / lent, paid back).
+// While it is being saved (data/patch.js) it is locked, like a Card.
 export default function WalletCard({ wallet, onEdit, onArchive, onRestore, onDelete }) {
   const { t } = useTranslation();
   const { name } = wallet;
@@ -30,6 +32,7 @@ export default function WalletCard({ wallet, onEdit, onArchive, onRestore, onDel
       style={{ '--tone': wallet.color }}
       data-tone="noir"
       data-testid="wallet-card"
+      {...lockedWhile(wallet.saving)}
     >
       <div className={styles.top}>
         <span className={styles.tile} aria-hidden="true">

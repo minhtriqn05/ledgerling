@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { reportOfMonth, reportOfYear } from '../data/queries.js';
+import { useAnswer, useShown } from '../data/useAnswer.js';
 import { formatMonth } from '../utils/vnDate.js';
 import Page from '../components/Page/Page.jsx';
 import PageHeader from '../components/PageHeader/PageHeader.jsx';
@@ -12,14 +14,25 @@ import ReportTabs from './reports/ReportTabs.jsx';
 import { useReportParams } from './reports/useReportParams.js';
 import styles from './ReportsPage.module.css';
 
+// The period of the report on screen, which stays there while that of another period is on its way. The tab below asks the same
+// question, so this costs no request. The month and the year have a memory of their own: a change of tab changes neither.
+function useShownPeriod({ tab, month, year }) {
+  const yearly = tab === 'yearly';
+  const ofMonth = useAnswer(reportOfMonth(month), { keepPrevious: true, enabled: !yearly });
+  const ofYear = useAnswer(reportOfYear(year), { keepPrevious: true, enabled: yearly });
+  return { month: useShown(month, ofMonth.changing), year: useShown(year, ofYear.changing) };
+}
+
 // Reports with three tabs: Monthly, Yearly and Calendar. On paper only the title and the report are left.
 export default function ReportsPage() {
   const { t } = useTranslation();
   const { tab, month, year, selectTab, changePeriod } = useReportParams();
+  const shown = useShownPeriod({ tab, month, year });
+  const subtitle = t(`reports.subtitle.${tab}`, { month: formatMonth(shown.month), year: shown.year });
 
   return (
     <Page>
-      <PageHeader icon="reports" title={t('nav.reports')} subtitle={t(`reports.subtitle.${tab}`, { month: formatMonth(month), year })}>
+      <PageHeader icon="reports" title={t('nav.reports')} subtitle={subtitle}>
         {tab === 'yearly' ? (
           <YearPicker year={year} onChange={(nextYear) => changePeriod({ year: nextYear })} />
         ) : (

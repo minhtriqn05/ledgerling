@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useNotifications } from '../../context/NotificationsContext.jsx';
+import { useUnread } from '../../data/useUnread.js';
 import { useOfflineLock } from '../../hooks/useOnline.js';
 import Icon from '../Icon.jsx';
 import Popover from '../Popover/Popover.jsx';
@@ -27,7 +27,7 @@ export default function NotificationBell() {
   const { t } = useTranslation();
   const { locked, note } = useOfflineLock();
   const navigate = useNavigate();
-  const { unread } = useNotifications();
+  const unread = useUnread();
   const [open, setOpen] = useState(false);
   const { items, error, markAll } = useNewestNotifications(open);
   const openNotification = useOpenNotification();

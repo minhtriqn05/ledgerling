@@ -48,7 +48,14 @@
 }
 
 .text {
+  flex: 1;
   min-width: 0;
+}
+
+/* Says at rest that the step can be opened */
+.chevron {
+  align-self: center;
+  color: var(--color-text-muted);
 }
 
 .text p {
@@ -62,15 +69,26 @@
   text-decoration: none;
 }
 
+/* The whole step is the link: a line of text alone is a small target for a finger */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
 .link:hover {
   color: var(--color-primary-text);
   text-decoration: underline;
 }
 
 .link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
   outline: 2px solid var(--color-primary-text);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
 }
 
 .done .link {

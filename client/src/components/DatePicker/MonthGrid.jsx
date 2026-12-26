@@ -1,8 +1,10 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { addDays, addMonths, isOutside, monthDays, weekdayIndex } from '../../utils/datePicker.js';
 import { formatLongDay, weekdayLabels } from '../../utils/reports.js';
 import { formatMonth, todayInput } from '../../utils/vnDate.js';
 import { EASE_OUT } from '../Motion/ease.js';
+import { useStill } from '../Motion/useStill.js';
 import styles from './MonthGrid.module.css';
 
 // The month grid slides left or right, the way the month changed
@@ -24,9 +26,20 @@ const MOVES = {
   PageDown: (day) => addMonths(day, 1),
 };
 
+function Weekdays() {
+  return (
+    <div className={styles.weekdays} aria-hidden="true">
+      {weekdayLabels().map((weekday, index) => (
+        <span key={index}>{weekday}</span>
+      ))}
+    </div>
+  );
+}
+
 // The weekdays and, below them, the days of the month on screen. calendar: the state from useCalendar().
 export default function MonthGrid({ calendar, value, min, max, onChoose }) {
   const { view, focused, direction, moveTo } = calendar;
+  const still = useStill();
   const today = todayInput();
 
   function handleKeyDown(event) {
@@ -60,14 +73,10 @@ export default function MonthGrid({ calendar, value, min, max, onChoose }) {
 
   return (
     <>
-      <div className={styles.weekdays} aria-hidden="true">
-        {weekdayLabels().map((weekday, index) => (
-          <span key={index}>{weekday}</span>
-        ))}
-      </div>
+      <Weekdays />
       <div className={styles.viewport}>
         <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-          <motion.div
+          <m.div
             key={view}
             data-month={view}
             className={styles.days}
@@ -76,13 +85,13 @@ export default function MonthGrid({ calendar, value, min, max, onChoose }) {
             onKeyDown={handleKeyDown}
             custom={direction}
             variants={slide}
-            initial="enter"
+            initial={still ? false : 'enter'}
             animate="center"
             exit="exit"
             transition={{ duration: 0.2, ease: EASE_OUT }}
           >
             {monthDays(view).map(drawDay)}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </>

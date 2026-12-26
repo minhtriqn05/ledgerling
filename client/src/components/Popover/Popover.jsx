@@ -1,40 +1,36 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { EASE_OUT } from '../Motion/ease.js';
+import { useStill } from '../Motion/useStill.js';
+import { useMoreBelow } from '../ScrollArea/useMoreBelow.js';
 import styles from './Popover.module.css';
 
+const BOXES = { div: m.div, ul: m.ul };
 const GAP = 6; // between the anchor and the panel
 const MARGIN = 8; // the panel keeps this distance from the edges of the window
 
-// Where the panel goes: under the anchor, or above it when there is more room there.
+// Where the panel goes: under the anchor, or above it when there is more room there. It begins where the anchor begins, or
+// ends where it ends when the window has no room for that.
 // anchor: the anchor's getBoundingClientRect(); size: { width, height } of the panel's content.
 function placePanel(anchor, size, viewport, matchWidth) {
   const below = viewport.height - anchor.bottom - GAP - MARGIN;
   const above = anchor.top - GAP - MARGIN;
   const up = size.height > below && above > below;
   const width = matchWidth ? Math.max(size.width, anchor.width) : size.width;
-  const left = Math.max(MARGIN, Math.min(anchor.left, viewport.width - width - MARGIN));
+  const farthest = viewport.width - width - MARGIN;
+  const left = Math.max(MARGIN, Math.min(anchor.left > farthest ? anchor.right - width : anchor.left, farthest));
   const maxHeight = up ? above : below;
   const top = up ? anchor.top - GAP - Math.min(size.height, maxHeight) : anchor.bottom + GAP;
   return { top, left, minWidth: matchWidth ? anchor.width : undefined, maxHeight, up };
 }
 
-// A floating panel next to an element (the menu of a Select, the calendar of a DatePicker).
-// It is a popover, which the browser draws in the "top layer": above an open <dialog> and never cut off by a
-// scrolling parent. It follows its anchor when the page scrolls and closes on a click outside both of them.
-// matchWidth: the panel is at least as wide as its anchor.
-export default function Popover({ open, ...rest }) {
-  return <AnimatePresence>{open && <Panel {...rest} />}</AnimatePresence>;
-}
-
-function Panel({ anchorRef, onClose, matchWidth = false, className = '', children, ...rest }) {
-  const ref = useRef(null);
+// Opens the panel and keeps it next to its anchor. Gives its place, null until the panel was measured.
+function usePlace(panelRef, anchorRef, matchWidth) {
   const [place, setPlace] = useState(null);
-  // The newest onClose, without adding the listener below again on every render
-  const close = useEffectEvent(onClose);
 
   useLayoutEffect(() => {
-    const panel = ref.current;
+    const panel = panelRef.current;
     // jsdom has no popovers; StrictMode runs this twice, and showPopover() on an open popover throws
     if (panel.showPopover && !panel.matches(':popover-open')) panel.showPopover();
 
@@ -42,7 +38,8 @@ function Panel({ anchorRef, onClose, matchWidth = false, className = '', childre
       const anchor = anchorRef.current;
       if (!anchor) return;
       const size = { width: panel.offsetWidth, height: panel.scrollHeight };
-      const viewport = { width: window.innerWidth, height: window.innerHeight };
+      // Without the scrollbar of the page: a panel does not lie over it
+      const viewport = { width: document.documentElement.clientWidth, height: window.innerHeight };
       const next = placePanel(anchor.getBoundingClientRect(), size, viewport, matchWidth);
       // At once, not with the next render: a list scrolls to its chosen option between the two
       panel.style.maxHeight = `${next.maxHeight}px`;
@@ -56,7 +53,29 @@ function Panel({ anchorRef, onClose, matchWidth = false, className = '', childre
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
-  }, [anchorRef, matchWidth]);
+  }, [panelRef, anchorRef, matchWidth]);
+
+  return place;
+}
+
+// A floating panel next to an element (the menu of a Select, the calendar of a DatePicker).
+// It is a popover, which the browser draws in the "top layer": above an open <dialog> and never cut off by a
+// scrolling parent. It follows its anchor when the page scrolls and closes on a click outside both of them.
+// matchWidth: the panel is at least as wide as its anchor. as: 'ul' when the panel is the list itself (see ScrollArea).
+export default function Popover({ open, ...rest }) {
+  return <AnimatePresence>{open && <Panel {...rest} />}</AnimatePresence>;
+}
+
+function Panel({ as = 'div', anchorRef, onClose, matchWidth = false, className = '', children, ...rest }) {
+  const Box = BOXES[as];
+  const End = as === 'ul' ? 'li' : 'span';
+  const ref = useRef(null);
+  const endRef = useRef(null);
+  const more = useMoreBelow(ref, endRef);
+  const place = usePlace(ref, anchorRef, matchWidth);
+  const still = useStill();
+  // The newest onClose, without adding the listener below again on every render
+  const close = useEffectEvent(onClose);
 
   useEffect(() => {
     function handlePointerDown(event) {
@@ -68,11 +87,12 @@ function Panel({ anchorRef, onClose, matchWidth = false, className = '', childre
   }, [anchorRef]);
 
   return (
-    <motion.div
+    <Box
       ref={ref}
       popover="manual"
       className={`${styles.panel} ${className}`}
       data-placement={place?.up ? 'top' : 'bottom'}
+      data-more={more || undefined}
       style={{
         top: place?.top,
         left: place?.left,
@@ -80,13 +100,14 @@ function Panel({ anchorRef, onClose, matchWidth = false, className = '', childre
         maxHeight: place?.maxHeight,
         transformOrigin: place?.up ? 'bottom center' : 'top center',
       }}
-      initial={{ opacity: 0, scale: 0.96 }}
+      initial={still ? false : { opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12, ease: EASE_OUT } }}
       transition={{ duration: 0.18, ease: EASE_OUT }}
       {...rest}
     >
       {children}
-    </motion.div>
+      <End ref={endRef} className={styles.end} aria-hidden="true" />
+    </Box>
   );
 }

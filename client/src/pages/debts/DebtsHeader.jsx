@@ -6,12 +6,14 @@ import { HeroStat, HeroStats } from '../../components/PageHeader/HeroStat.jsx';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 
 // The top of the Debts page: what is still to pay back and to collect, and the buttons of a new debt.
-// debts: what useLoad gives. onOpen(dialog) opens one of the dialogs of the page (DebtDialogs.jsx).
+// debts: what useAnswer gives. onOpen(name, what) opens one of the dialogs of the page (DebtDialogs.jsx).
 export default function DebtsHeader({ debts, onOpen }) {
   const { t } = useTranslation();
   const ready = !debts.loading && !debts.error;
   const { payable, receivable } = debtTotals(debts.data ?? []);
-  const openForm = (kind) => onOpen({ type: 'form', debt: null, kind });
+  // Undefined while they load: the place of the number is kept (HeroStat)
+  const total = (amount) => (ready ? formatVnd(amount) : undefined);
+  const openForm = (kind) => onOpen('form', { debt: null, kind });
 
   return (
     <PageHeader
@@ -19,18 +21,18 @@ export default function DebtsHeader({ debts, onOpen }) {
       title={t('nav.debts')}
       subtitle={t('debts.subtitle')}
       stats={
-        ready ? (
+        debts.error ? null : (
           <HeroStats label={t('nav.debts')}>
-            <HeroStat tone="expense" icon="arrowUpRight" label={t('debts.payable')} value={formatVnd(payable)} testId="debts-payable" />
+            <HeroStat tone="expense" icon="arrowUpRight" label={t('debts.payable')} value={total(payable)} testId="debts-payable" />
             <HeroStat
               tone="income"
               icon="arrowDownLeft"
               label={t('debts.receivable')}
-              value={formatVnd(receivable)}
+              value={total(receivable)}
               testId="debts-receivable"
             />
           </HeroStats>
-        ) : null
+        )
       }
     >
       <Button needsNetwork variant="secondary" icon="plus" disabled={!ready} onClick={() => openForm('lend')}>

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import AmountField from '../../components/Form/AmountField.jsx';
 import DateField from '../../components/Form/DateField.jsx';
+import DefaultWalletHint from '../../components/Form/DefaultWalletHint.jsx';
 import FieldGroup from '../../components/Form/FieldGroup.jsx';
 import FieldRow from '../../components/Form/FieldRow.jsx';
 import FormDialog from '../../components/Form/FormDialog.jsx';
@@ -11,25 +12,45 @@ import CategoriesOfType from '../transactions/CategoriesOfType.jsx';
 import TypeSwitch from '../transactions/TypeSwitch.jsx';
 import { useRuleForm } from './useRuleForm.js';
 
+// The first and the last day of the rule. The last two characters of "2026-10-31" are the day.
+function DayFields({ fields: { frequency, startDate, endDate }, change }) {
+  const { t } = useTranslation();
+  const runsOnLastDay = frequency === 'monthly' && Number(startDate.slice(8)) > 28;
+  return (
+    <>
+      <FieldRow>
+        <DateField label={t('recurring.startDate')} value={startDate} onChange={(day) => change({ startDate: day })} />
+        <DateField
+          name="endDate"
+          label={t('recurring.endDate')}
+          clearable
+          value={endDate}
+          onChange={(day) => change({ endDate: day })}
+        />
+      </FieldRow>
+      {runsOnLastDay && <Hint>{t('recurring.lastDayHint')}</Hint>}
+    </>
+  );
+}
+
 // "Add rule" dialog, or "Edit rule" when `rule` is given.
 // The page mounts it only while it is open, so the fields start from the props each time.
-// categories: all the user's categories. onSaved(rule) receives the rule returned by the API.
+// categories: what useAnswer gives for all of them. onSaved(rule) receives the rule returned by the API.
 export default function RuleFormDialog({ rule, categories, onSaved, onClose }) {
   const { t } = useTranslation();
-  const { fields, change, submit, saving, error } = useRuleForm({ rule, onSaved });
-  const { type, amount, categoryId, frequency, startDate, endDate, note } = fields;
+  const { fields, change, problems, submit, saving, away } = useRuleForm({ rule, categories, onSaved });
+  const { type, amount, categoryId, frequency, note } = fields;
   const frequencies = [
     { value: 'monthly', label: t('recurring.monthly') },
     { value: 'weekly', label: t('recurring.weekly') },
   ];
-  // The last two characters of "2026-10-31" are the day
-  const runsOnLastDay = frequency === 'monthly' && Number(startDate.slice(8)) > 28;
 
   return (
     <FormDialog
       title={rule ? t('recurring.edit') : t('recurring.add')}
       saving={saving}
-      error={error}
+      away={away}
+      problems={problems}
       submitLabel={rule ? t('common.saveChanges') : t('recurring.save')}
       onSubmit={submit}
       onClose={onClose}
@@ -37,7 +58,7 @@ export default function RuleFormDialog({ rule, categories, onSaved, onClose }) {
       <TypeSwitch value={type} onChange={(next) => change({ type: next, categoryId: '' })} disabled={saving} />
 
       <AmountField
-        id="rule-amount"
+        name="amount"
         label={t('common.amount')}
         tone={type}
         data-autofocus
@@ -45,7 +66,7 @@ export default function RuleFormDialog({ rule, categories, onSaved, onClose }) {
         onChange={(digits) => change({ amount: digits })}
       />
 
-      <FieldGroup label={t('common.category')}>
+      <FieldGroup name="categoryId" label={t('common.category')}>
         <CategoriesOfType
           type={type}
           categories={categories}
@@ -66,13 +87,10 @@ export default function RuleFormDialog({ rule, categories, onSaved, onClose }) {
         />
       </FieldGroup>
 
-      <FieldRow>
-        <DateField id="rule-start" label={t('recurring.startDate')} value={startDate} onChange={(day) => change({ startDate: day })} />
-        <DateField id="rule-end" label={t('recurring.endDate')} clearable value={endDate} onChange={(day) => change({ endDate: day })} />
-      </FieldRow>
-      {runsOnLastDay && <Hint>{t('recurring.lastDayHint')}</Hint>}
+      <DayFields fields={fields} change={change} />
 
-      <NoteField id="rule-note" value={note} onChange={(text) => change({ note: text })} />
+      <NoteField value={note} onChange={(text) => change({ note: text })} />
+      <DefaultWalletHint />
       {rule && <Hint>{t('recurring.editHint')}</Hint>}
     </FormDialog>
   );

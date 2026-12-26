@@ -9,13 +9,13 @@ export const SLOW_AFTER_MS = 5000;
 
 // While data loads. role="status" lets screen readers announce it.
 // skeleton: 'rows' (a table / list) or 'cards' (a grid) draws grey placeholder shapes instead of the text;
-//   the text is then only for screen readers.
-// count: how many placeholder rows / cards (a default is used when left out).
+//   the text is then only for screen readers. How many there are and how large (count, height ...) goes to those shapes
+//   (Skeleton.jsx): they have the size of what comes, so nothing jumps when it is there.
 // spacious: more room around the text, for a whole page instead of a card.
 // fullScreen: fills the window, for the check of the stored session before any page shows.
 // slowText: said instead after a few seconds (the free server can take a minute to wake up), so a long wait does not
 //   look like a page that is stuck.
-export default function LoadingState({ children, spacious = false, fullScreen = false, skeleton, count, slowText }) {
+export default function LoadingState({ children, spacious = false, fullScreen = false, skeleton, slowText, className, ...shape }) {
   const { t } = useTranslation();
   const [slow, setSlow] = useState(false);
 
@@ -29,19 +29,17 @@ export default function LoadingState({ children, spacious = false, fullScreen = 
 
   if (skeleton) {
     return (
-      <div role="status" aria-busy="true">
+      <div role="status" aria-busy="true" className={className}>
         <SrOnly>{text}</SrOnly>
-        {skeleton === 'cards' ? <SkeletonCards count={count} /> : <SkeletonRows count={count} />}
+        {skeleton === 'cards' ? <SkeletonCards {...shape} /> : <SkeletonRows {...shape} />}
       </div>
     );
   }
 
-  const className = [styles.loading, spacious && styles.spacious, fullScreen && styles.fullScreen]
-    .filter(Boolean)
-    .join(' ');
+  const classes = [styles.loading, spacious && styles.spacious, fullScreen && styles.fullScreen].filter(Boolean).join(' ');
 
   return (
-    <p className={className} role="status">
+    <p className={classes} role="status">
       {text}
     </p>
   );

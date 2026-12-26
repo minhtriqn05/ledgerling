@@ -1,8 +1,9 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ImportDialog from './ImportDialog.jsx';
 import { importTransactions } from '../../api/transactions.js';
+import { answered } from '../../test/answers.js';
 
 vi.mock('../../api/transactions.js', () => ({ importTransactions: vi.fn() }));
 
@@ -21,17 +22,10 @@ function csvFile(...lines) {
 }
 
 function renderDialog(props = {}) {
-  const handlers = { onImported: vi.fn(), onClose: vi.fn() };
-  render(<ImportDialog categories={categories} {...handlers} {...props} />);
-  return handlers;
+  const onClose = vi.fn();
+  render(<ImportDialog categories={answered(categories)} onClose={onClose} {...props} />);
+  return { onClose };
 }
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.setAttribute('open', '');
-  };
-});
 
 beforeEach(() => {
   importTransactions.mockReset();
@@ -42,7 +36,7 @@ describe('ImportDialog', () => {
     renderDialog();
 
     expect(screen.getByLabelText('CSV file')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Import 0 rows' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
     expect(screen.queryByRole('region', { name: 'Preview of the file' })).not.toBeInTheDocument();
   });
 
@@ -62,9 +56,20 @@ describe('ImportDialog', () => {
     expect(screen.getByRole('button', { name: 'Import 2 rows' })).toBeEnabled();
   });
 
+  it('shows the amounts as they were understood, and the currency when it is not VND', async () => {
+    renderDialog();
+    const lines = ['2026-10-27,expense,Food,35.000,,Lunch,', '2026-10-28,expense,Food,10,usd,Airport coffee,'];
+    await userEvent.upload(screen.getByLabelText('CSV file'), csvFile(HEADER, ...lines));
+
+    const preview = await screen.findByRole('region', { name: 'Preview of the file' });
+    const [, lunch, coffee] = within(preview).getAllByRole('row');
+    expect(within(lunch).getByText('35,000')).toBeInTheDocument();
+    expect(within(coffee).getByText('10 USD')).toBeInTheDocument();
+  });
+
   it('sends every row, then shows how many were imported and why the others were not', async () => {
     const user = userEvent.setup();
-    const { onImported } = renderDialog();
+    renderDialog();
     const answer = { imported: 2, failed: 1, errors: [{ row: 2, message: 'Category "Groceries" (expense) not found' }] };
     importTransactions.mockResolvedValue(answer);
 
@@ -83,8 +88,6 @@ describe('ImportDialog', () => {
       note: 'Lunch',
       tags: ['work', 'trip'],
     });
-    expect(onImported).toHaveBeenCalledWith(answer);
-
     expect(await screen.findByRole('status')).toHaveTextContent('Imported 2 transactions. 1 row could not be imported.');
     expect(screen.getByRole('list', { name: 'Rows that were not imported' })).toHaveTextContent(
       'Row 2: Category "Groceries" (expense) not found'
@@ -139,7 +142,7 @@ describe('ImportDialog', () => {
 
     expect(await screen.findByText(/has no Type, Category, Amount column/)).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Preview of the file' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Import 0 rows' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
   });
 
   it('keeps Import disabled when no row is usable', async () => {
@@ -154,14 +157,13 @@ describe('ImportDialog', () => {
 
   it('shows the error of the API and lets the user try again', async () => {
     const user = userEvent.setup();
-    const { onImported } = renderDialog();
+    renderDialog();
     importTransactions.mockRejectedValue({ response: { data: { message: 'You can import at most 500 rows at a time' } } });
 
     await user.upload(screen.getByLabelText('CSV file'), csvFile(HEADER, GOOD));
     await user.click(await screen.findByRole('button', { name: 'Import 1 row' }));
 
     expect(await screen.findByText('You can import at most 500 rows at a time')).toBeInTheDocument();
-    expect(onImported).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Import 1 row' })).toBeEnabled();
   });
 });

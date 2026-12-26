@@ -3,6 +3,7 @@ import { useTheme } from '../../context/ThemeContext.jsx';
 import { cssVar } from '../../utils/cssVar.js';
 import { formatNumber } from '../../utils/format.js';
 import { countSteps } from '../../utils/axisSteps.js';
+import ChartPlace from '../../components/Chart/ChartPlace.jsx';
 import ChartTooltip from '../../components/Chart/ChartTooltip.jsx';
 import { TOOLTIP_PROPS, axisTick, stepAxis, useChartAnimation } from '../../components/Chart/chartParts.js';
 import { useTapAway } from '../../components/Chart/useTapAway.js';
@@ -10,14 +11,16 @@ import styles from './AdminCharts.module.css';
 
 // A line chart of "how many per day" for the Admin page, in the style of docs/ui-style.md §9
 // (smooth line, horizontal grid lines, round axis steps, a raised tooltip card).
-// data: [{ label, fullLabel, count }] (see toChartData). color: a CSS variable such as '--chart-1'.
+// data: [{ label, fullLabel, count }] (see toChartData), undefined while the numbers load. color: a CSS variable such as '--chart-1'.
 export default function CountLineChart({ data, name, color, ariaLabel }) {
   useTheme(); // the colors below are read from the CSS variables, so draw again when the theme changes
-  const animation = useChartAnimation();
+  const animation = useChartAnimation(`admin-days${color}`, data);
+  const [chartRef, tooltipActive] = useTapAway();
+  if (!data) return <ChartPlace className={styles.chart} />;
+
   const ticks = countSteps(Math.max(...data.map((d) => d.count), 0));
   const stroke = cssVar(color);
   const grid = cssVar('--chart-grid');
-  const [chartRef, tooltipActive] = useTapAway();
 
   return (
     <div ref={chartRef} className={styles.chart} role="img" aria-label={ariaLabel}>

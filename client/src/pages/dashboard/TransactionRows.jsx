@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDayMonth } from '../../utils/format.js';
 import { categoryName, transactionTitle } from '../../utils/transactionKinds.js';
 import CategoryMark from '../../components/CategoryMark/CategoryMark.jsx';
+import LongList from '../../components/LongList/LongList.jsx';
 import KindLabel from '../transactions/KindLabel.jsx';
 import TransactionAmount from '../transactions/TransactionAmount.jsx';
 import styles from './TransactionRows.module.css';
@@ -13,21 +14,25 @@ export default function TransactionRows({ transactions, showDate = true }) {
   const { t } = useTranslation();
 
   return (
-    <ul className={styles.list}>
-      {transactions.map((transaction) => (
-        <li key={transaction._id} className={styles.row}>
-          <CategoryMark category={transaction.category} size="lg" />
-          <span className={styles.text}>
-            <strong>{transactionTitle(t, transaction)}</strong>
-            <span>
-              {categoryName(t, transaction)}
-              {showDate && ` · ${formatDayMonth(transaction.date)}`}
-              <KindLabel transaction={transaction} />
-            </span>
-          </span>
-          <TransactionAmount as="strong" transaction={transaction} className={styles.amount} />
-        </li>
-      ))}
-    </ul>
+    <LongList items={transactions}>
+      {(shown) => (
+        <ul className={styles.list}>
+          {shown.map((transaction) => (
+            <li key={transaction._id} className={styles.row}>
+              <CategoryMark category={transaction.category} size="lg" />
+              <span className={styles.text}>
+                <strong>{transactionTitle(t, transaction)}</strong>
+                <span>
+                  {categoryName(t, transaction)}
+                  {showDate && ` · ${formatDayMonth(transaction.date)}`}
+                  <KindLabel transaction={transaction} />
+                </span>
+              </span>
+              <TransactionAmount as="strong" transaction={transaction} className={styles.amount} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </LongList>
   );
 }

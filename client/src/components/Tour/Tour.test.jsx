@@ -25,9 +25,6 @@ const sizes = { offsetWidth: 340, offsetHeight: 180 };
 const realSizes = Object.fromEntries(Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(HTMLElement.prototype, key)]));
 
 beforeEach(() => {
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
   for (const [key, size] of Object.entries(sizes)) {
     Object.defineProperty(HTMLElement.prototype, key, {
       configurable: true,

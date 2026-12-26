@@ -1,38 +1,43 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import AppLayout from './components/AppLayout/AppLayout.jsx';
-import AuthLayout from './components/AuthLayout/AuthLayout.jsx';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute.jsx';
 import AdminRoute from './components/AdminRoute/AdminRoute.jsx';
 import LoadingState from './components/LoadingState/LoadingState.jsx';
 import PreferencesSync from './components/PreferencesSync/PreferencesSync.jsx';
 import SkipLink from './components/SkipLink/SkipLink.jsx';
 import TopProgress from './components/TopProgress/TopProgress.jsx';
+import { layouts, pages, publicPages } from './config/pages.js';
 import { useCanonicalLink } from './hooks/useCanonicalLink.js';
+import { useDaytime } from './hooks/useDaytime.js';
+import { needed } from './utils/codeLoading.js';
 
-// Every page is its own file in the build, downloaded the first time its address opens (code splitting).
+// Every page is its own file in the build, downloaded the first time its address opens (code splitting), or a moment before:
+// the menu gets a page ready while the mouse is on its way to the link (config/pages.js).
 // The first page then loads only its own code, and the Recharts library only comes with the pages that draw charts.
-// The layouts above stay in the main file: they are on screen while a page is still downloading.
-// Each layout has a <Suspense> around its <Outlet />, and the one below catches the pages outside the layouts.
-const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
-const TransactionsPage = lazy(() => import('./pages/TransactionsPage.jsx'));
-const CategoriesPage = lazy(() => import('./pages/CategoriesPage.jsx'));
-const BudgetsPage = lazy(() => import('./pages/BudgetsPage.jsx'));
-const RecurringPage = lazy(() => import('./pages/RecurringPage.jsx'));
-const GoalsPage = lazy(() => import('./pages/GoalsPage.jsx'));
-const WalletsPage = lazy(() => import('./pages/WalletsPage.jsx'));
-const DebtsPage = lazy(() => import('./pages/DebtsPage.jsx'));
-const ReportsPage = lazy(() => import('./pages/ReportsPage.jsx'));
-const NotificationsPage = lazy(() => import('./pages/NotificationsPage.jsx'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'));
-const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
-const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage.jsx'));
-const WelcomePage = lazy(() => import('./pages/WelcomePage.jsx'));
-const StaticPage = lazy(() => import('./pages/StaticPage.jsx'));
-const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
+// So are the two layouts: a visitor does not download the sidebar. Each has a <Suspense> around its <Outlet />, so it stays on
+// screen while another page is downloading; the one below catches the layouts and the pages outside them.
+const page = (load) => lazy(needed(load));
+const AppLayout = page(layouts.app);
+const AuthLayout = page(layouts.forms);
+const DashboardPage = page(pages['/'].load);
+const TransactionsPage = page(pages['/transactions'].load);
+const CategoriesPage = page(pages['/categories'].load);
+const BudgetsPage = page(pages['/budgets'].load);
+const RecurringPage = page(pages['/recurring'].load);
+const GoalsPage = page(pages['/savings'].load);
+const WalletsPage = page(pages['/wallets'].load);
+const DebtsPage = page(pages['/debts'].load);
+const ReportsPage = page(pages['/reports'].load);
+const NotificationsPage = page(pages['/notifications'].load);
+const SettingsPage = page(pages['/settings'].load);
+const AdminPage = page(pages['/admin'].load);
+const AdminUsersPage = page(() => import('./pages/AdminUsersPage.jsx'));
+const WelcomePage = page(publicPages['/welcome'].load);
+const LoginPage = page(publicPages['/login'].load);
+const RegisterPage = page(publicPages['/register'].load);
+const StaticPage = page(() => import('./pages/StaticPage.jsx'));
+const NotFoundPage = page(() => import('./pages/NotFoundPage.jsx'));
 
 // The savings page ("Tiết kiệm") used to be /goals: an old link or notification still opens it
 function GoalsRedirect() {
@@ -41,8 +46,10 @@ function GoalsRedirect() {
 }
 
 export default function App() {
-  // Subscribes to the language, so everything below renders again when it changes
+  // Everything below is drawn again when the language or the day changes: amounts, dates and "today" depend on them without
+  // asking for them, and the components have forgotten what they had worked out (utils/compilerMemory.js)
   useTranslation();
+  useDaytime();
   // The canonical link names the open page (search engines)
   useCanonicalLink();
 

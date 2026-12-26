@@ -38,6 +38,17 @@ beforeEach(() => {
 });
 
 describe('CalendarTab', () => {
+  it('has the days of the month while the report loads, and does not say yet what was spent on them', () => {
+    getMonthlyReport.mockReturnValue(new Promise(() => {}));
+    renderTab();
+
+    const days = within(screen.getByRole('group', { name: 'Calendar of October 2026' })).getAllByRole('button');
+    expect(days).toHaveLength(31);
+    expect(days[9]).toHaveTextContent(/^10$/);
+    expect(days[9]).not.toHaveAccessibleDescription();
+    expect(screen.queryByText(/₫/)).not.toBeInTheDocument();
+  });
+
   it('shows a button for every day of the month: its name is what it shows, its description the spending', async () => {
     getMonthlyReport.mockResolvedValue(makeReport());
     renderTab();
@@ -86,8 +97,22 @@ describe('CalendarTab', () => {
     const none = screen.getByRole('button', { description: /^1 October 2026/ });
 
     expect(busiest.className).toMatch(/level4/);
-    expect(light.className).toMatch(/level1/);
+    expect(light.className).toMatch(/level2/); // the lower half of two days with spending
     expect(none.className).toMatch(/level0/);
+  });
+
+  it('marks today, and says nothing about the days after it: they are not days without spending', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-05T05:00:00.000Z') });
+    getMonthlyReport.mockResolvedValue(makeReport());
+    renderTab();
+
+    expect(await screen.findByRole('button', { current: 'date' })).toHaveAccessibleDescription('5 October 2026: no spending');
+    const [ahead] = screen.getAllByRole('button', { name: '6' });
+    expect(ahead).not.toHaveAccessibleDescription();
+    expect(ahead.className).toMatch(/ahead/);
+    // A transaction dated ahead counts
+    expect(screen.getByRole('button', { description: /^10 October 2026: spent 1,000,000/ }).className).toMatch(/level4/);
+    vi.useRealTimers();
   });
 
   it('opens the Transactions page filtered to exactly the clicked day', async () => {

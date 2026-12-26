@@ -11,7 +11,7 @@ export default function Closing() {
 
   return (
     <section className={styles.closing} aria-labelledby="welcome-closing">
-      <Aurora />
+      <Aurora drifting />
       <div className={styles.closingInner}>
         <h2 id="welcome-closing" className={shared.sectionTitle}>
           {t('welcome.closing.title')}

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { REPO_URL } from '../config/links.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import BackButton from '../components/BackButton/BackButton.jsx';
 import LanguageSwitcher from '../components/LanguageSwitcher/LanguageSwitcher.jsx';
@@ -14,6 +15,15 @@ const SECTIONS = {
   terms: ['use', 'data', 'warranty'],
 };
 
+// <a> in a text of these pages is the source code on GitHub. Trans gives it the words between the tags.
+function SourceLink({ children }) {
+  return (
+    <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
 // About, Privacy and Terms: short pages of text, open to everybody. page: 'about' | 'privacy' | 'terms'.
 export default function StaticPage({ page }) {
   const { t } = useTranslation();
@@ -23,7 +33,7 @@ export default function StaticPage({ page }) {
     <div className={styles.page}>
       <header className={styles.header}>
         <Link to="/welcome" className={styles.brand}>
-          <Logo size={34} />
+          <Logo size={34} turning />
         </Link>
         <LanguageSwitcher />
       </header>
@@ -36,7 +46,9 @@ export default function StaticPage({ page }) {
           {SECTIONS[page].map((section) => (
             <section key={section}>
               <h2 className={styles.heading}>{t(`legal.${page}.${section}.title`)}</h2>
-              <p className={styles.text}>{t(`legal.${page}.${section}.text`)}</p>
+              <p className={styles.text}>
+                <Trans i18nKey={`legal.${page}.${section}.text`} components={{ a: <SourceLink /> }} />
+              </p>
             </section>
           ))}
         </article>

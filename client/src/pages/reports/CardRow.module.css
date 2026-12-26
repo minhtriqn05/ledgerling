@@ -5,3 +5,15 @@
   grid-template-columns: var(--card-columns, repeat(auto-fit, minmax(min(15rem, 100%), 1fr)));
   gap: var(--space-4);
 }
+
+/* On a phone two cards share a line, and a last one alone has the whole line: one below the other they fill the screen */
+@media screen and (max-width: 767px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .row > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

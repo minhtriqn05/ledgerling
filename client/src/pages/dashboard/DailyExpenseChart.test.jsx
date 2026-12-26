@@ -90,7 +90,7 @@ describe('DailyExpenseChart', () => {
 
     // There is no column to draw, but it is not a day without anything
     expect(within(dayButton(7)).getByText('0₫')).toBeInTheDocument();
-    expect(dayButton(7)).toHaveAccessibleName(`7 December 2026: -500,000${NBSP}₫ (spent 0${NBSP}₫, savings -500,000${NBSP}₫)`);
+    expect(dayButton(7)).toHaveAccessibleName(`7 December 2026: −500,000${NBSP}₫ (spent 0${NBSP}₫, savings −500,000${NBSP}₫)`);
   });
 
   it('has round amounts on its axis, from 0 to just above the highest day', () => {

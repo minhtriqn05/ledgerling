@@ -11,8 +11,9 @@ export function walletIcon(type) {
   return WALLET_TYPES.find((option) => option.value === type)?.icon ?? 'wallet';
 }
 
-// What can be spent from a wallet: the server works it out (balance − saved). In an answer from before savings had a
-// wallet the number is missing, and then the whole balance can be spent.
+// What can be spent from a wallet: the server works it out (balance − saved). The number is missing for a new wallet that is
+// still being saved, and for some minutes after a deploy, when the API can be older than the app. Then the whole balance
+// can be spent.
 export function availableIn(wallet) {
   return wallet.available ?? wallet.balance;
 }

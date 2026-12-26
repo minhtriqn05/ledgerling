@@ -106,7 +106,7 @@
 }
 
 /* Only the dot stays; the words are in its tooltip */
-[data-sidebar='collapsed'] [data-testid='live-status'] {
+[data-sidebar='collapsed'] .live {
   gap: 0;
   font-size: 0;
 }
@@ -203,20 +203,28 @@
   }
 
   .bar {
+    gap: var(--space-2);
     min-height: var(--topbar-height);
     padding-bottom: 0;
     border-bottom: none;
   }
 
-  /* A phone reads the logo and the dot on one line. When the words of the status do not fit next to the logo and the
-     buttons (a narrow phone, a long language), they go under the logo instead of running under the bell. */
+  /* The status is a small second line under the name, which makes room for it. It takes no room of its own: its words come
+     after the page and have another length in each language, and the logo must not move for them. */
   .brand {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px var(--space-2);
-    padding: 0;
+    --logo-word-top: -10px;
+
+    position: relative;
+    flex: 1;
     min-width: 0;
+    padding: 0;
+  }
+
+  .live {
+    position: absolute;
+    top: 24px;
+    right: 0;
+    left: calc(34px + var(--space-2)); /* the coin and its gap */
   }
 
   /* The dropdown panel under the bar. Hidden until the button opens it. */

@@ -1,31 +1,24 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getBudgets } from '../../api/budgets.js';
-import { getGoals } from '../../api/goals.js';
-import { useLoad } from '../../hooks/useLoad.js';
-import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
+import { allGoals, budgetsOf } from '../../data/queries.js';
+import { useAnswer } from '../../data/useAnswer.js';
 import { getStartedSteps } from '../../utils/onboarding.js';
+import { currentMonth } from '../../utils/vnDate.js';
 import Card, { CardHeader } from '../../components/Card/Card.jsx';
 import Icon from '../../components/Icon.jsx';
 import SrOnly from '../../components/SrOnly/SrOnly.jsx';
 import styles from './GetStarted.module.css';
 
-// How many budgets and savings goals there are. A failed request counts as none: its step just stays unticked.
-async function loadCounts() {
-  const [budgets, goals] = await Promise.allSettled([getBudgets(), getGoals()]);
-  return { budgetCount: budgets.value?.length ?? 0, goalCount: goals.value?.length ?? 0 };
-}
-
 // "Get started" card of an empty Dashboard: three steps (first transaction, a budget, a savings goal) with a tick
-// once each one is done. Like the other dashboard cards it loads its own data, and a failed request never breaks the page.
+// once each one is done. When a request fails, its step just stays unticked.
 // Each step links to the page where it is done.
 // hasTransactions ticks the first step. The Dashboard shows this card only while there are none.
 export default function GetStarted({ hasTransactions = false }) {
   const { t } = useTranslation();
-  const { data: counts, refresh } = useLoad(loadCounts, []);
-  useLiveRefresh(['budgets', 'goals'], refresh);
+  const { data: budgets } = useAnswer(budgetsOf(currentMonth()));
+  const { data: goals } = useAnswer(allGoals);
 
-  const steps = getStartedSteps({ hasTransactions, ...counts });
+  const steps = getStartedSteps({ hasTransactions, budgetCount: budgets?.length ?? 0, goalCount: goals?.length ?? 0 });
   const doneCount = steps.filter((step) => step.done).length;
 
   return (
@@ -48,6 +41,9 @@ export default function GetStarted({ hasTransactions = false }) {
             </div>
             {/* The tick in words, so it is not the only signal */}
             <SrOnly>{step.done ? t('onboarding.done') : t('onboarding.todo')}</SrOnly>
+            <span className={styles.chevron}>
+              <Icon name="chevronRight" size={16} />
+            </span>
           </li>
         ))}
       </ol>

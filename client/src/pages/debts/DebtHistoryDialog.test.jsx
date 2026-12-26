@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DebtHistoryDialog from './DebtHistoryDialog.jsx';
@@ -30,7 +30,7 @@ const fullDebt = { ...debt, history: [secondPayment, firstPayment, opening] };
 const afterDelete = { ...debt, paid: 1500000, remaining: 3500000, history: [firstPayment, opening] };
 
 function renderDialog(props = {}) {
-  const handlers = { onChanged: vi.fn(), onClose: vi.fn() };
+  const handlers = { onClose: vi.fn() };
   render(<DebtHistoryDialog debt={debt} {...handlers} {...props} />);
   return handlers;
 }
@@ -38,13 +38,12 @@ function renderDialog(props = {}) {
 // An amount in the name of a button has a non-breaking space before ₫, so the name is matched without the unit
 const deleteButton = (amount) => screen.getByRole('button', { name: new RegExp(`^Delete the payment of ${amount}`) });
 const findDeleteButton = (amount) => screen.findByRole('button', { name: new RegExp(`^Delete the payment of ${amount}`) });
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
+// "Are you sure?", over the history
+const question = () => screen.queryByRole('dialog', { name: 'Delete this payment?' });
+async function deletePayment(amount) {
+  await userEvent.click(await findDeleteButton(amount));
+  await userEvent.click(within(question()).getByRole('button', { name: 'Delete' }));
+}
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -116,12 +115,26 @@ describe('DebtHistoryDialog', () => {
     expect(within(rows[2]).queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('deletes a payment made by mistake, shows the new history and tells the page', async () => {
-    getDebt.mockResolvedValueOnce(fullDebt).mockResolvedValue(afterDelete);
-    deleteTransaction.mockResolvedValue({ _id: 't3' });
-    const { onChanged, onClose } = renderDialog();
+  it('asks before it deletes a payment, and says which one', async () => {
+    getDebt.mockResolvedValue(fullDebt);
+    renderDialog();
 
     await userEvent.click(await findDeleteButton('500,000'));
+    expect(within(question()).getByText('Repay debt −500,000 ₫')).toBeInTheDocument();
+    expect(within(question()).getByText('9 Dec 2026 · Vietcombank · After payday')).toBeInTheDocument();
+
+    await userEvent.click(within(question()).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(question()).not.toBeInTheDocument());
+    expect(deleteTransaction).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('deletes a payment made by mistake and shows the new history', async () => {
+    getDebt.mockResolvedValueOnce(fullDebt).mockResolvedValue(afterDelete);
+    deleteTransaction.mockResolvedValue({ _id: 't3' });
+    const { onClose } = renderDialog();
+
+    await deletePayment('500,000');
 
     expect(deleteTransaction).toHaveBeenCalledTimes(1);
     expect(deleteTransaction).toHaveBeenCalledWith('t3');
@@ -129,25 +142,22 @@ describe('DebtHistoryDialog', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(screen.queryByText(/After payday/)).not.toBeInTheDocument();
     expect(toast.success).toHaveBeenCalledWith('Payment deleted');
-    expect(onChanged).toHaveBeenCalledTimes(1);
     // It stays open, to look at what is left
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('locks its buttons while a payment is being deleted', async () => {
+  it('locks the question while a payment is being deleted', async () => {
     getDebt.mockResolvedValueOnce(fullDebt).mockResolvedValue(afterDelete);
     let answer;
     deleteTransaction.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    const { onChanged } = renderDialog();
+    renderDialog();
 
-    await userEvent.click(await findDeleteButton('500,000'));
-    expect(deleteButton('500,000')).toBeDisabled();
-    expect(deleteButton('1,500,000')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
-    expect(onChanged).not.toHaveBeenCalled();
+    await deletePayment('500,000');
+    for (const button of within(question()).getAllByRole('button')) expect(button).toBeDisabled();
+    expect(toast.success).not.toHaveBeenCalled();
 
     await act(async () => answer({ _id: 't3' }));
+    await waitFor(() => expect(question()).not.toBeInTheDocument());
     expect(deleteButton('1,500,000')).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Done' })).toBeEnabled();
   });
@@ -157,7 +167,7 @@ describe('DebtHistoryDialog', () => {
     deleteTransaction.mockResolvedValue({ _id: 't3' });
     renderDialog();
 
-    await userEvent.click(await findDeleteButton('500,000'));
+    await deletePayment('500,000');
 
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2));
     expect(screen.queryByText(/After payday/)).not.toBeInTheDocument();
@@ -174,7 +184,7 @@ describe('DebtHistoryDialog', () => {
     deleteTransaction.mockResolvedValue({ _id: 't3' });
     renderDialog();
 
-    await userEvent.click(await findDeleteButton('500,000'));
+    await deletePayment('500,000');
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -188,16 +198,16 @@ describe('DebtHistoryDialog', () => {
   it('keeps the payment in the list when the API refuses to delete it', async () => {
     getDebt.mockResolvedValue(fullDebt);
     deleteTransaction.mockRejectedValue({ response: { data: { message: 'Transaction not found', code: 'TRANSACTION_NOT_FOUND' } } });
-    const { onChanged } = renderDialog();
+    renderDialog();
 
-    await userEvent.click(await findDeleteButton('500,000'));
+    await deletePayment('500,000');
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Transaction not found'));
     expect(toast.success).not.toHaveBeenCalled();
-    expect(onChanged).not.toHaveBeenCalled();
+    expect(getDebt).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     // It can be tried again
-    expect(deleteButton('500,000')).toBeEnabled();
+    expect(within(question()).getByRole('button', { name: 'Delete' })).toBeEnabled();
   });
 
   it('says why the history could not be loaded, and tries again', async () => {

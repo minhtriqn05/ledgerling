@@ -1,10 +1,4 @@
 /* Shared by the cards of the Settings page */
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
 .text {
   margin: 0;
   font-size: var(--font-size-sm);

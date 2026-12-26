@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import i18n from '../i18n/index.js';
 import {
   currentMonth,
   formatMonth,
+  formatMonthName,
   formatMonthShort,
+  formatMonthTitle,
   fromDateInput,
   isAppDay,
   isAppMonth,
+  partOfDay,
   shiftMonth,
   toDateInput,
   vietnamHour,
@@ -41,6 +45,21 @@ describe('vietnamHour', () => {
   });
 });
 
+describe('partOfDay', () => {
+  it.each([
+    ['17:00', 'night'], // midnight in Vietnam
+    ['21:59', 'night'],
+    ['22:00', 'morning'],
+    ['04:59', 'morning'],
+    ['05:00', 'afternoon'],
+    ['10:59', 'afternoon'],
+    ['11:00', 'evening'],
+    ['16:59', 'evening'],
+  ])('at %s UTC it is %s in Vietnam', (time, part) => {
+    expect(partOfDay(new Date(`2026-10-27T${time}:00.000Z`))).toBe(part);
+  });
+});
+
 describe('shiftMonth', () => {
   it('moves across years both ways', () => {
     expect(shiftMonth('2026-12', 1)).toBe('2027-01');
@@ -53,6 +72,18 @@ describe('month labels', () => {
   it('formats a month long and short', () => {
     expect(formatMonth('2026-10')).toBe('October 2026');
     expect(formatMonthShort('2026-01')).toBe('Jan');
+  });
+
+  it('starts with a capital letter where it stands alone, and is written as in a sentence elsewhere', async () => {
+    await i18n.changeLanguage('vi');
+    expect(formatMonth('2026-10')).toBe('tháng 10 năm 2026');
+    expect(formatMonthTitle('2026-10')).toBe('Tháng 10 năm 2026');
+    expect(formatMonthName('2026-10')).toBe('Tháng 10');
+    // Intl would write thg 1
+    expect(formatMonthShort('2026-01')).toBe('T1');
+    await i18n.changeLanguage('fr');
+    expect(formatMonthTitle('2026-10')).toBe('Octobre 2026');
+    await i18n.changeLanguage('en');
   });
 });
 

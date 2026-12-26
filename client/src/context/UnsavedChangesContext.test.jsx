@@ -1,16 +1,9 @@
 import { useState } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter, RouterProvider, createMemoryRouter } from 'react-router-dom';
 import { UnsavedChangesGuard, useUnsavedChanges } from './UnsavedChangesContext.jsx';
-
-// jsdom has no showModal()
-beforeEach(() => {
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 function Form() {
   const [text, setText] = useState('');

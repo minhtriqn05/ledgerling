@@ -6,7 +6,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* One above the bar and one below it. On a narrow card the right part wraps.
+/* The line above the bar. On a narrow card the right part wraps.
    --line-align is for a mark that is smaller than the text, like the dot of a savings goal. */
 .line {
   display: flex;
@@ -16,7 +16,11 @@
   gap: var(--space-1) var(--space-3);
 }
 
+/* The two texts below the bar have a line each. Side by side the second one stood on the right or fell to the left, as the
+   digits of each row decided, and nobody could read down a column. */
 .below {
+  display: flex;
+  flex-direction: column;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }

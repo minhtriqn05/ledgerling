@@ -46,9 +46,8 @@ describe('DebtCard', () => {
     expect(screen.getByRole('heading', { name: 'Anh Nam' })).toBeInTheDocument();
     expect(screen.getByText('Borrowed')).toBeInTheDocument();
     expect(screen.getByText('3,000,000 ₫')).toBeInTheDocument();
-    expect(screen.getByText('/ 5,000,000 ₫')).toBeInTheDocument();
     expect(screen.getByText('still to pay back')).toBeInTheDocument();
-    expect(screen.getByText('Paid back 2,000,000 ₫')).toBeInTheDocument();
+    expect(screen.getByText('2,000,000 ₫ paid back of 5,000,000 ₫')).toBeInTheDocument();
     expect(screen.getByText('Open')).toBeInTheDocument();
     expect(fact('Borrowed on')).toHaveTextContent('1 Dec 2026');
   });
@@ -59,7 +58,7 @@ describe('DebtCard', () => {
     expect(screen.getByRole('heading', { name: 'Chị Hoa' })).toBeInTheDocument();
     expect(screen.getByText('Lent')).toBeInTheDocument();
     expect(screen.getByText('still to collect')).toBeInTheDocument();
-    expect(screen.getByText('Collected 2,000,000 ₫')).toBeInTheDocument();
+    expect(screen.getByText('2,000,000 ₫ collected of 5,000,000 ₫')).toBeInTheDocument();
     expect(fact('Lent on')).toHaveTextContent('1 Dec 2026');
     expect(screen.queryByText(/paid back|pay back/i)).not.toBeInTheDocument();
   });
@@ -81,7 +80,7 @@ describe('DebtCard', () => {
     renderCard(makeDebt({ paid: 0, remaining: 5000000, payments: 0 }));
 
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
-    expect(screen.getByText('Paid back 0 ₫')).toBeInTheDocument();
+    expect(screen.getByText('0 ₫ paid back of 5,000,000 ₫')).toBeInTheDocument();
   });
 
   it.each([

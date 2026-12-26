@@ -12,6 +12,7 @@ export default function UserRow({ user, onChangeStatus }) {
   const { t } = useTranslation();
   const { user: me } = useAuth();
   const disabled = user.status === 'disabled';
+  const canChange = canChangeStatus(user, me._id);
 
   return (
     <tr>
@@ -39,8 +40,8 @@ export default function UserRow({ user, onChangeStatus }) {
       <td data-label={t('admin.users.columns.transactions')} className={styles.number}>
         {formatNumber(user.transactionCount)}
       </td>
-      <td className={styles.action}>
-        {canChangeStatus(user, me._id) ? (
+      <td className={`${styles.action} ${canChange ? '' : styles.noAction}`}>
+        {canChange ? (
           <Button
             needsNetwork
             variant="secondary"

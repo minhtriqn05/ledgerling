@@ -1,6 +1,8 @@
-/* The <dialog> fills the screen and is the dimmed area; Modal and Drawer place the panel in it. */
+/* The <dialog> fills the screen and is the dimmed area; Modal and Drawer place the panel in it. While it fades out it is
+   closed already (Dialog.jsx), so it needs a place above the bars of the page by itself. */
 .overlay {
   position: fixed;
+  z-index: 60;
   inset: 0;
   width: 100%;
   max-width: none;
@@ -9,9 +11,22 @@
   margin: 0;
   border: none;
   background: var(--color-overlay);
-  -webkit-backdrop-filter: blur(10px) saturate(120%);
-  backdrop-filter: blur(10px) saturate(120%);
   color: var(--color-text);
+}
+
+.overlay::backdrop {
+  background: none;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+/* The page behind does not scroll while a dialog is open. The room of its scrollbar stays (styles/global.css). That strip
+   belongs to no element, and the overlay does not reach it: <html> gives it the color of the dimmed page. */
+:global(html):has(.overlay[open]) {
+  overflow: hidden;
+  background: linear-gradient(var(--color-overlay) 0 0) var(--color-bg);
 }
 
 .panel {
@@ -28,7 +43,10 @@
   gap: var(--space-3);
 }
 
+/* A long name in it ("Edit Gesundheitsvorsorgeleistungen") breaks instead of pushing the X out of the window */
 .title {
+  min-width: 0;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
 }

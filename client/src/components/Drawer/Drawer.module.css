@@ -1,12 +1,8 @@
 .overlay {
-  padding: 0;
-  overflow: hidden;
-}
-
-/* [open]: a closed dialog stays hidden (display: flex would otherwise override the browser's display: none). */
-.overlay[open] {
   display: flex;
   justify-content: flex-end;
+  padding: 0;
+  overflow: hidden;
 }
 
 .panel {

@@ -18,7 +18,6 @@
     color-mix(in srgb, var(--aurora-emerald) 12%, transparent) 60%,
     transparent
   );
-  filter: blur(40px);
   pointer-events: none;
 }
 

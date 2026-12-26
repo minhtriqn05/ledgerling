@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { updatePreferences } from '../../api/users.js';
-import { getErrorMessage } from '../../api/axios.js';
+import { getErrorMessage } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import Card, { CardHeader } from '../../components/Card/Card.jsx';
@@ -26,9 +26,8 @@ export default function PreferencesSection() {
       toast.success(t('settings.preferences.saved'));
     } catch (err) {
       toast.error(getErrorMessage(err));
-    } finally {
-      setPending(null);
     }
+    setPending(null);
   }
 
   return (

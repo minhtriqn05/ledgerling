@@ -1,8 +1,9 @@
-import api from './axios.js';
+import api from './client.js';
+import { askTogether } from './together.js';
 
 // Calls to the /transactions endpoints (docs/api-plan.md, endpoints 10–14).
 // Each function returns the `data` part of the API answer ({ success: true, data }).
-// When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
+// A request that fails throws: show the error with getErrorMessage() from ./client.js.
 
 // filters (all optional, see docs/api-plan.md endpoint 10):
 //   month: 'YYYY-MM' (the server uses the current month by default; cannot be combined with from / to)
@@ -10,6 +11,7 @@ import api from './axios.js';
 //   type: 'income' | 'expense' | 'debt', categoryId, walletId, q (search in the note), tag (one tag)
 //   sort: 'date' | '-date' (default) | 'amount' | '-amount'
 //   page (default 1), limit (default 20, at most 100)
+//   totals: true adds the income and the expense of the whole month to meta (not with from / to)
 // Returns one page: { items, meta }.
 //   items: the transactions, each with its `category` ({ _id, name, color })
 //   meta: { page, limit, total, totalPages }, where total counts the matches on all pages
@@ -18,9 +20,14 @@ export async function getTransactions(filters = {}) {
   return { items: response.data.data, meta: response.data.meta };
 }
 
+// The newest of a month, for the Dashboard: { items }
+export async function getRecentTransactions(month, limit) {
+  return { items: await askTogether('recent', '/transactions', { month, limit }) };
+}
+
 // Downloads the CSV for the same filters as getTransactions (page and limit are not needed: the server ignores them).
 // Returns { blob, filename }; save it with downloadFile() from ../utils/downloadFile.js.
-// responseType 'blob' makes axios give the raw file. It also makes an error body a Blob, so it is turned back
+// responseType 'blob' gives the raw file. It also makes an error body a Blob, so it is turned back
 // into the usual { success: false, message } object here, and getErrorMessage() keeps working.
 export async function exportTransactions(filters = {}) {
   try {

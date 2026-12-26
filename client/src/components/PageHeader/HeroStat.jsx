@@ -1,3 +1,4 @@
+import FittingNumber from '../Amount/FittingNumber.jsx';
 import Icon from '../Icon.jsx';
 import styles from './HeroStat.module.css';
 
@@ -11,7 +12,8 @@ export function HeroStats({ label, children }) {
 }
 
 // One pane of glass: a small icon, a label and the number. tone: 'income' | 'expense' colors the icon and the number; the
-// label says the same in words.
+// label says the same in words. While the number is on its way (undefined) its place is kept, so the page below stays where
+// it is when it comes.
 export function HeroStat({ tone, icon, label, value, testId }) {
   return (
     <div className={styles.stat} data-hue={tone}>
@@ -23,9 +25,7 @@ export function HeroStat({ tone, icon, label, value, testId }) {
         )}
         {label}
       </span>
-      <strong className={styles.value} data-testid={testId}>
-        {value}
-      </strong>
+      <FittingNumber className={styles.value} value={value} data-testid={testId} />
     </div>
   );
 }

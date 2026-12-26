@@ -1,14 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getDebts } from '../../api/debts.js';
-import { useLoad } from '../../hooks/useLoad.js';
-import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
+import { allDebts } from '../../data/queries.js';
+import { useAnswer } from '../../data/useAnswer.js';
 import { daysToDue, debtTotals } from '../../utils/debts.js';
 import { formatDate, formatVnd } from '../../utils/format.js';
 import { formatDaysLeft } from '../../utils/goals.js';
-import Modal from '../../components/Modal/Modal.jsx';
 import Button from '../../components/Button/Button.jsx';
+import DialogActions from '../../components/Dialog/DialogActions.jsx';
+import Modal from '../../components/Modal/Modal.jsx';
+import ModalBody from '../../components/Modal/ModalBody.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
+import LongList from '../../components/LongList/LongList.jsx';
 import ErrorState from '../../components/ErrorState/ErrorState.jsx';
 import styles from './DebtListDialog.module.css';
 
@@ -20,38 +22,32 @@ const KINDS = {
     title: 'debts.payable',
     none: 'dashboard.nothingPayable',
     paidSoFar: 'debts.history.summaryBorrow',
-    left: 'debts.leftToPay',
   },
   lend: {
     total: 'receivable',
     title: 'debts.receivable',
     none: 'dashboard.nothingReceivable',
     paidSoFar: 'debts.history.summaryLend',
-    left: 'debts.leftToCollect',
   },
 };
 
 // The person, what was paid so far, the due date when there is one, and what is left
 function DebtRow({ debt }) {
   const { t } = useTranslation();
-  const { paidSoFar, left } = KINDS[debt.kind];
   const days = daysToDue(debt);
 
   return (
     <li className={styles.row}>
       <span className={styles.main}>
         <strong>{debt.person}</strong>
-        <span>{t(paidSoFar, { paid: formatVnd(debt.paid), principal: formatVnd(debt.principal) })}</span>
+        <span>{t(KINDS[debt.kind].paidSoFar, { paid: formatVnd(debt.paid), principal: formatVnd(debt.principal) })}</span>
         {days !== null && (
           <span className={days < 0 ? styles.late : ''}>
             {t('debts.dueDate')}: {formatDate(debt.dueDate)} · {formatDaysLeft(days)}
           </span>
         )}
       </span>
-      <span className={`${styles.left} ${styles[debt.kind]}`}>
-        <strong>{formatVnd(debt.remaining)}</strong>
-        <span>{t(left)}</span>
-      </span>
+      <strong className={`${styles.left} ${styles[debt.kind]}`}>{formatVnd(debt.remaining)}</strong>
     </li>
   );
 }
@@ -61,8 +57,8 @@ function DebtRow({ debt }) {
 export default function DebtListDialog({ kind, onClose }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data: debts, loading, error, reload, refresh } = useLoad(() => getDebts({ status: 'open', kind }), [kind]);
-  useLiveRefresh(['debts', 'transactions'], refresh);
+  const { data, loading, error, reload } = useAnswer(allDebts);
+  const debts = data?.filter((debt) => debt.status === 'open' && debt.kind === kind);
   const { total, title, none } = KINDS[kind];
 
   function renderBody() {
@@ -73,29 +69,33 @@ export default function DebtListDialog({ kind, onClose }) {
     return (
       <>
         <p className={styles.total}>
-          <span>{t(title)}</span>
+          <span>{t('common.total')}</span>
           <strong data-testid="debt-list-total">{formatVnd(debtTotals(debts)[total])}</strong>
         </p>
-        <ul className={styles.list}>
-          {debts.map((debt) => (
-            <DebtRow key={debt._id} debt={debt} />
-          ))}
-        </ul>
+        <LongList items={debts}>
+          {(shown) => (
+            <ul className={styles.list}>
+              {shown.map((debt) => (
+                <DebtRow key={debt._id} debt={debt} />
+              ))}
+            </ul>
+          )}
+        </LongList>
       </>
     );
   }
 
   return (
     <Modal title={t(title)} onClose={onClose}>
-      {renderBody()}
-      <div className={styles.actions}>
+      <ModalBody>{renderBody()}</ModalBody>
+      <DialogActions>
         <Button variant="secondary" onClick={onClose}>
           {t('common.close')}
         </Button>
         <Button icon="debt" onClick={() => navigate('/debts')}>
           {t('dashboard.openDebts')}
         </Button>
-      </div>
+      </DialogActions>
     </Modal>
   );
 }

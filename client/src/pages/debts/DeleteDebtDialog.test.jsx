@@ -1,8 +1,9 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DeleteDebtDialog from './DeleteDebtDialog.jsx';
 import { deleteDebt } from '../../api/debts.js';
+import { queryClient } from '../../data/queryClient.js';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
@@ -11,19 +12,18 @@ vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
 
 const debt = { _id: 'd1', kind: 'borrow', person: 'Anh Nam', principal: 5000000, paid: 2000000, remaining: 3000000, status: 'open', payments: 2 };
 
+const other = { ...debt, _id: 'd2', person: 'Chị Hoa' };
+
+// The page has its cards already, and they are the answer it keeps (allDebts in data/queries.js)
+const people = () => queryClient.getQueryData(['debts']).map(({ person }) => person);
+
 function renderDialog(overrides = {}) {
   const shown = { ...debt, ...overrides };
+  queryClient.setQueryData(['debts'], [shown, other]);
   const handlers = { onDeleted: vi.fn(), onClose: vi.fn() };
   render(<DeleteDebtDialog debt={shown} {...handlers} />);
-  return { ...handlers, shown };
+  return handlers;
 }
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -73,32 +73,36 @@ describe('DeleteDebtDialog', () => {
     expect(onDeleted).not.toHaveBeenCalled();
   });
 
-  it('deletes the debt and tells the page once the API said OK', async () => {
+  it('takes the debt off the page at once, and tells the page once the API said OK', async () => {
     let answer;
     deleteDebt.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    const { onDeleted, shown } = renderDialog();
+    const { onDeleted } = renderDialog();
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
     expect(deleteDebt).toHaveBeenCalledWith('d1');
-    // Nothing can be clicked twice, or closed, while the request is on its way
-    expect(screen.getByRole('button', { name: 'Deleting…' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
+    expect(people()).toEqual(['Chị Hoa']);
+    // Nobody waits for the answer, so the dialog is out of sight. Nothing in it can be clicked twice while it leaves.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    for (const name of ['Deleting…', 'Cancel', 'Close']) {
+      expect(screen.getByRole('button', { name, hidden: true })).toBeDisabled();
+    }
     expect(onDeleted).not.toHaveBeenCalled();
 
     await act(async () => answer({ _id: 'd1', deletedTransactions: 3 }));
-    expect(onDeleted).toHaveBeenCalledWith(shown);
+    expect(onDeleted).toHaveBeenCalledTimes(1);
     expect(deleteDebt).toHaveBeenCalledTimes(1);
+    expect(people()).toEqual(['Chị Hoa']);
   });
 
-  it('shows the error of the API and stays open', async () => {
+  it('shows the error of the API, puts the debt back and opens again', async () => {
     deleteDebt.mockRejectedValue({ response: { data: { message: 'Debt not found', code: 'DEBT_NOT_FOUND' } } });
     const { onDeleted, onClose } = renderDialog();
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Debt not found'));
+    expect(people()).toEqual(['Anh Nam', 'Chị Hoa']);
     expect(onDeleted).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Delete this debt?' })).toBeInTheDocument();

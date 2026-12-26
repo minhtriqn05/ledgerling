@@ -1,60 +1,39 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getErrorMessage } from '../../api/axios.js';
-import { getTransfers, getWallets, updateWallet } from '../../api/wallets.js';
+import { updateWallet } from '../../api/wallets.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
-import { useLoad } from '../../hooks/useLoad.js';
+import { changeIn, takeFromPages } from '../../data/patch.js';
+import { allWallets, transfersOn } from '../../data/queries.js';
+import { useAnswer, useChoices } from '../../data/useAnswer.js';
+import { usePagedAnswer } from '../../data/usePagedAnswer.js';
+import { useQuickChange } from '../../hooks/useQuickChange.js';
 import { activeWallets } from '../../utils/wallets.js';
 
-const TRANSFERS_PER_PAGE = 10;
+// Archives a wallet or brings it back: action() asks the API, show() changes its card before the answer
+export const archiving = ({ _id }, archived) => ({
+  action: () => updateWallet(_id, { archived }),
+  show: () => changeIn(allWallets.key, _id, { archived }),
+});
 
-// The wallets, and one page of the transfers between them
+// The wallets, and one page of the transfers between them. active: the cards of the wallets in use. choices: those a transfer
+// can go between.
 export function useWallets() {
   const { t } = useTranslation();
   const toast = useToast();
-  const wallets = useLoad(getWallets, []);
-  const [transferPage, setTransferPage] = useState(1);
-  const transfers = useLoad(() => getTransfers({ page: transferPage, limit: TRANSFERS_PER_PAGE }), [transferPage]);
+  const quickChange = useQuickChange();
+  const wallets = useAnswer(allWallets);
+  const transfers = usePagedAnswer(transfersOn);
   const active = activeWallets(wallets.data ?? []);
-
-  // A transaction changes a balance, and another device may change anything: the numbers change in place
-  function refresh() {
-    wallets.refresh();
-    transfers.refresh();
-  }
-  useLiveRefresh(['wallets', 'transactions'], refresh);
-
-  function showNewTransfer() {
-    setTransferPage(1); // the newest transfer is on the first page
-    refresh();
-  }
-
-  function showTransferDeleted() {
-    // The last row of a page: go back one page, which loads it
-    if (transfers.data?.items.length === 1 && transferPage > 1) setTransferPage(transferPage - 1);
-    refresh();
-  }
+  const choices = activeWallets(useChoices(allWallets).data ?? []);
 
   async function setArchived(wallet, archived) {
-    try {
-      await updateWallet(wallet._id, { archived });
-      toast.success(archived ? t('wallets.archived') : t('wallets.restored'));
-      refresh();
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    }
+    const { show, action } = archiving(wallet, archived);
+    const saved = await quickChange(show, action);
+    if (saved) toast.success(archived ? t('wallets.archived') : t('wallets.restored'));
   }
 
-  return {
-    wallets,
-    active,
-    canTransfer: active.length >= 2,
-    transfers,
-    setTransferPage,
-    refresh,
-    showNewTransfer,
-    showTransferDeleted,
-    setArchived,
-  };
+  // Takes a transfer out of the list at once, and returns what brings it back
+  const showTransferGone = ({ _id }) => takeFromPages(['transfers'], _id);
+
+  const canTransfer = choices.length >= 2;
+  return { wallets, active, choices, canTransfer, transfers, showTransferGone, setArchived };
 }

@@ -1,11 +1,13 @@
 import SrOnly from '../SrOnly/SrOnly.jsx';
+import FieldProblem from './FieldProblem.jsx';
 import styles from './Form.module.css';
 
-// A control with its label above it. id is the id of the control; anything else inside goes below it (a hint, a warning).
+// A control (children) with its label above it. Under it stand what is wrong with it, and `below`: a hint, a warning.
+// id and problem come from useField (useField.js); a control outside a form only needs the id.
 // hideLabel: only screen readers get the label, where the page already says what the box is for.
-export default function Field({ id, label, hideLabel = false, children }) {
+export default function Field({ id, label, hideLabel = false, problem, below, children }) {
   return (
-    <div className={styles.field}>
+    <div className={problem ? `${styles.field} ${styles.wrong}` : styles.field} data-wrong={problem ? '' : undefined}>
       {hideLabel ? (
         <SrOnly as="label" htmlFor={id}>
           {label}
@@ -16,6 +18,8 @@ export default function Field({ id, label, hideLabel = false, children }) {
         </label>
       )}
       {children}
+      {problem && <FieldProblem fieldId={id}>{problem}</FieldProblem>}
+      {below}
     </div>
   );
 }

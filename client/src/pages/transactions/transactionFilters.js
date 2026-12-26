@@ -1,3 +1,4 @@
+import { transactionsWith } from '../../data/queries.js';
 import { isTag } from '../../utils/tags.js';
 import { currentMonth, isAppDay, isAppMonth, toDateInput } from '../../utils/vnDate.js';
 
@@ -75,12 +76,21 @@ export function toApiFilters({ month, categoryId, walletId, tag, q, sort, from, 
   return filters;
 }
 
+// What the page asks with these filters: one page of the list, with the totals of the month (a date range has none)
+export const questionOf = (filters) =>
+  transactionsWith({ ...toApiFilters(filters), page: filters.page, totals: filters.hasRange ? undefined : true });
+
 // Whether the list can be empty although the month has transactions
 export const isNarrowed = ({ categoryId, walletId, tag, q, hasRange }) =>
   Boolean(categoryId !== 'all' || walletId !== 'all' || tag || q || hasRange);
 
-// Whether "Clear filters" has something to clear. The month stays: it is where you are, not a filter.
-export const isFiltered = (filters) => isNarrowed(filters) || filters.sort !== DEFAULT_SORT;
+// How many of the fields of the filter bar are set; the two days are one range
+export const countFilters = ({ categoryId, walletId, sort, hasRange }) =>
+  [categoryId !== 'all', walletId !== 'all', sort !== DEFAULT_SORT, hasRange].filter(Boolean).length;
+
+// Whether "Clear filters" has something to clear. A search alone has its own button in the box, and the month is where you are,
+// not a filter.
+export const isFiltered = (filters) => countFilters(filters) > 0 || filters.tag !== '';
 
 // The changes that bring a transaction on screen: its month (leaving any date range), no category, wallet or tag it does
 // not have, and no search (the note may not match it). The sort stays.

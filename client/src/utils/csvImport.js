@@ -32,9 +32,12 @@ export function parseTags(text) {
   return [...new Set(tags)];
 }
 
+// 35.000 or 1,500,000: the marks group the thousands, as in the app itself. VND has no decimals, so nothing else is meant.
+const GROUPED_REGEX = /^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/;
+
 // Text -> number when it is a number, otherwise the text itself (the row is then marked as an error)
 function parseAmount(text) {
-  const number = Number(text);
+  const number = Number(GROUPED_REGEX.test(text) ? text.replace(/[.,]/g, '') : text);
   return text !== '' && Number.isFinite(number) ? number : text;
 }
 

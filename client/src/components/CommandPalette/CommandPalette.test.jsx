@@ -10,7 +10,7 @@ import { ThemeProvider } from '../../context/ThemeContext.jsx';
 
 vi.mock('../../api/transactions.js', () => ({ getTransactions: vi.fn() }));
 vi.mock('../../api/users.js', () => ({ updatePreferences: vi.fn(async () => ({})) }));
-vi.mock('../../api/axios.js', () => ({ getErrorMessage: () => 'failed' }));
+vi.mock('../../api/client.js', () => ({ getErrorMessage: () => 'failed' }));
 vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: { role: 'user' }, updateUser: vi.fn() }) }));
 vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ error: vi.fn() }) }));
 
@@ -44,9 +44,6 @@ beforeEach(() => {
   updatePreferences.mockClear();
   getTransactions.mockReset();
   getTransactions.mockResolvedValue({ items: [], meta: {} });
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
 });
 afterEach(() => i18n.changeLanguage('en'));
 
@@ -54,7 +51,7 @@ describe('CommandPalette', () => {
   it('lists the pages and the commands, with the first one highlighted', () => {
     renderPalette();
 
-    for (const name of ['Dashboard', 'Budgets', 'Settings › Security', 'Add transaction', 'Toggle theme', 'Change language']) {
+    for (const name of ['Dashboard', 'Budgets', 'Settings › Security', 'Quick add', 'Toggle theme', 'Change language']) {
       expect(screen.getByRole('option', { name })).toBeInTheDocument();
     }
     expect(screen.getByRole('option', { name: 'Dashboard' })).toHaveAttribute('aria-selected', 'true');
@@ -117,12 +114,12 @@ describe('CommandPalette', () => {
     expect(selected()).toHaveTextContent('Change language');
   });
 
-  it('runs Add transaction and Toggle theme', async () => {
+  it('runs Quick add and Toggle theme', async () => {
     localStorage.setItem('ledgerling.theme', 'light');
     const user = userEvent.setup();
     renderPalette();
 
-    await user.click(screen.getByRole('option', { name: 'Add transaction' }));
+    await user.click(screen.getByRole('option', { name: 'Quick add' }));
     expect(onQuickAdd).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole('option', { name: 'Toggle theme' }));

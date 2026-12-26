@@ -12,6 +12,15 @@ import { isAppDay, todayInput } from './vnDate.js';
 const MULTIPLIERS = { k: 1e3, nghin: 1e3, 'nghìn': 1e3, tr: 1e6, m: 1e6, trieu: 1e6, 'triệu': 1e6 };
 const AMOUNT_REGEX = /^(\d+(?:[.,]\d+)*)(k|tr|m|nghin|nghìn|trieu|triệu)?(?:đ|₫|vnd)?$/i;
 
+// The number in front of the suffix. Three digits after each mark group the thousands: 35.000, 1,500,000, and 2.350k too
+// (2,350 thousand). In front of any other suffix a mark is a decimal one: 1.2tr and 1,2tr are both 1.2 million, 1.250tr is
+// 1.25 million. "35.5" alone is not an amount.
+function numberOf(parts, multiplier) {
+  const grouped = /^[1-9]\d{0,2}$/.test(parts[0]) && parts.slice(1).every((part) => part.length === 3);
+  if (parts.length === 1 || (grouped && multiplier <= 1e3)) return Number(parts.join(''));
+  return parts.length === 2 && multiplier > 1 ? Number(parts.join('.')) : NaN;
+}
+
 // "1.2tr" -> { amount: 1200000, strong: true }, "35.000" -> { amount: 35000, strong: true }, "x" -> null.
 // strong = it clearly looks like money (a suffix, a thousands mark or at least 1000). A bare small number
 // like the 2 in "2 coffees 35k" is weak: a strong one wins over it.
@@ -20,24 +29,10 @@ function parseAmount(token) {
   if (!match) return null;
 
   const parts = match[1].split(/[.,]/);
-  const suffix = match[2]?.toLowerCase();
-  let amount;
-
-  if (suffix) {
-    // With a suffix, one "." or "," is a decimal mark: 1.2tr and 1,2tr are both 1.2 million.
-    if (parts.length > 2) return null;
-    amount = Math.round(Number(parts.length === 2 ? `${parts[0]}.${parts[1]}` : parts[0]) * MULTIPLIERS[suffix]);
-  } else if (parts.length === 1) {
-    amount = Number(parts[0]);
-  } else {
-    // Without a suffix, "." and "," only group thousands: 35.000, 1,500,000. "35.5" is not an amount.
-    const grouped = parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
-    if (!grouped) return null;
-    amount = Number(parts.join(''));
-  }
-
-  if (!Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT) return null;
-  return { amount, strong: Boolean(suffix) || parts.length > 1 || amount >= 1000 };
+  const multiplier = MULTIPLIERS[match[2]?.toLowerCase()] ?? 1;
+  const amount = Math.round(numberOf(parts, multiplier) * multiplier);
+  if (!(amount > 0 && amount <= MAX_AMOUNT)) return null;
+  return { amount, strong: multiplier > 1 || parts.length > 1 || amount >= 1000 };
 }
 
 // ----- Date -----

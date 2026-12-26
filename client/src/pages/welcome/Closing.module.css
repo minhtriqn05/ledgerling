@@ -9,7 +9,7 @@
 }
 
 .closing > span:first-child > span {
-  --blob-blur: 80px;
+  --blob-soft: 80px;
 
   height: 380px;
 }

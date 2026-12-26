@@ -1,11 +1,12 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import UsersTable from './UsersTable.jsx';
 import { getAdminUsers, setUserStatus } from '../../api/admin.js';
+import { markChanged } from '../../data/changes.js';
 
 vi.mock('../../api/admin.js', () => ({ getAdminUsers: vi.fn(), setUserStatus: vi.fn() }));
-vi.mock('../../api/axios.js', () => ({
+vi.mock('../../api/client.js', () => ({
   getErrorMessage: (error) => error.response?.data?.message ?? 'Cannot reach the server.',
 }));
 vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: { _id: 'me', role: 'admin', name: 'Boss' } }) }));
@@ -32,13 +33,6 @@ const rows = [
 ];
 
 const page = (users, meta = {}) => ({ users, meta: { page: 1, limit: 10, total: users.length, totalPages: 1, ...meta } });
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 beforeEach(() => {
   getAdminUsers.mockReset();
@@ -86,7 +80,11 @@ describe('UsersTable', () => {
 
   it('disables after the confirmation, shows a message and loads the list again', async () => {
     const person = userEvent.setup();
-    setUserStatus.mockResolvedValue(user({ status: 'disabled' }));
+    // The API client says after every write what it changed (DATA_CHANGED_EVENT in api/client.js)
+    setUserStatus.mockImplementation(async () => {
+      markChanged(['admin']);
+      return user({ status: 'disabled' });
+    });
     render(<UsersTable />);
     await person.click(await screen.findByRole('button', { name: 'Disable Ann Lee' }));
 
@@ -120,6 +118,23 @@ describe('UsersTable', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('You cannot disable another admin'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('keeps the question about another account open when the change before it is refused', async () => {
+    const person = userEvent.setup();
+    let refuse;
+    setUserStatus.mockReturnValue(new Promise((_resolve, reject) => (refuse = reject)));
+    render(<UsersTable />);
+    await person.click(await screen.findByRole('button', { name: 'Disable Ann Lee' }));
+    await person.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disable' }));
+    // The table has the new status at once, and the question is out of sight
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await person.click(screen.getByRole('button', { name: 'Enable Bob Stone' }));
+
+    await act(async () => refuse({ response: { data: { message: 'You cannot disable another admin' } } }));
+    expect(toast.error).toHaveBeenCalledWith('You cannot disable another admin');
+    expect(screen.getByText('Enable this account?')).toBeInTheDocument();
+    expect(screen.getByText('Disable this account?')).toBeInTheDocument();
   });
 
   it('searches after the typing stopped, starting on the first page', async () => {

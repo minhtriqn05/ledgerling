@@ -6,7 +6,7 @@ import DangerSection from './DangerSection.jsx';
 import { deleteAccount } from '../../api/users.js';
 
 vi.mock('../../api/users.js', () => ({ deleteAccount: vi.fn() }));
-vi.mock('../../api/axios.js', () => ({
+vi.mock('../../api/client.js', () => ({
   getErrorMessage: (error) => error.response?.data?.message ?? 'Cannot reach the server.',
 }));
 const logout = vi.fn();

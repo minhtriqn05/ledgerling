@@ -4,7 +4,7 @@ import { formatMonthShort } from '../../utils/vnDate.js';
 import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.jsx';
 import SegmentedControl from '../../components/SegmentedControl/SegmentedControl.jsx';
 import DailySpending from './DailySpending.jsx';
-import { MonthlyExpenseChart } from './DashboardCharts.jsx';
+import MonthlyExpenseChart from './MonthlyExpenseChart.jsx';
 
 // The spending over time, by month (the last 6 months) or by day (every day of a month). This device remembers the choice.
 // byMonth: from GET /api/stats/summary, it ends with `month`, the month of the Dashboard.

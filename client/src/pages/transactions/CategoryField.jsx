@@ -11,15 +11,15 @@ import styles from './TransactionFormDialog.module.css';
 // The usual categories of the type, then the debt categories that work on this side (Trả nợ / Thu nợ).
 // A debt transaction keeps its debt kind, so its edit only offers the categories of that kind. A usual transaction has no
 // debt kind and cannot become a debt payment by an edit, so no debt category is offered there.
-// The other props are those of CategoryChips (selectedId, onSelect, disabled).
+// categories: what useAnswer gives for them. The other props are those of CategoryChips (selectedId, onSelect, disabled).
 export default function CategoryField({ transaction, type, categories, ...chips }) {
   const { t } = useTranslation();
   const isDebt = transaction?.type === 'debt';
   const debtKind = transaction ? transaction.debtKind : PAYMENT_KIND_OF_TYPE[type];
-  const debtCategories = categories.filter((category) => category.type === 'debt' && category.debtKind === debtKind);
+  const debtCategories = (categories.data ?? []).filter((category) => category.type === 'debt' && category.debtKind === debtKind);
 
   return (
-    <FieldGroup label={t('common.category')}>
+    <FieldGroup name="categoryId" label={t('common.category')}>
       {!isDebt && <CategoriesOfType type={type} categories={categories} {...chips} />}
       {debtCategories.length > 0 && (
         <div className={styles.debtGroup}>

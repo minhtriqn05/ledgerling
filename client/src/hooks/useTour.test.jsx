@@ -1,7 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TOUR_START_DELAY_MS, useTour } from './useTour.js';
+import { isCodeNeeded } from '../utils/codeLoading.js';
 import { TOUR_SEEN_KEY } from '../utils/tour.js';
+
+vi.mock('../utils/codeLoading.js', () => ({ isCodeNeeded: vi.fn(() => false) }));
 
 const waitForStart = () => act(() => vi.advanceTimersByTime(TOUR_START_DELAY_MS));
 
@@ -60,5 +63,25 @@ describe('useTour', () => {
     const { result } = renderHook(() => useTour());
     waitForStart();
     expect(result.current.open).toBe(false);
+  });
+
+  it('waits while the page, or a dialog that was asked for, is still being downloaded', () => {
+    isCodeNeeded.mockReturnValue(true);
+    const { result } = renderHook(() => useTour());
+    waitForStart();
+    waitForStart();
+    expect(result.current.open).toBe(false);
+
+    isCodeNeeded.mockReturnValue(false);
+    waitForStart();
+    expect(result.current.open).toBe(true);
+  });
+
+  it('is not seen yet when it could not start', () => {
+    const { result } = renderHook(() => useTour());
+    waitForStart();
+    act(() => result.current.cancel());
+    expect(result.current.open).toBe(false);
+    expect(localStorage.getItem(TOUR_SEEN_KEY)).toBeNull();
   });
 });

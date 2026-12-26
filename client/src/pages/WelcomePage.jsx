@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getAppReady } from '../config/pages.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useSpotlight } from '../hooks/useSpotlight.js';
@@ -23,6 +25,7 @@ export default function WelcomePage() {
   const { user, loading } = useAuth();
   useDocumentTitle(t('welcome.documentTitle'));
   useSpotlight();
+  useEffect(getAppReady, []);
 
   // A stored token is still being checked: do not show the wrong buttons for a moment
   if (loading) return <LoadingState fullScreen />;

@@ -1,9 +1,3 @@
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
 .summary {
   margin: 0;
   color: var(--color-text-secondary);
@@ -17,18 +11,16 @@
   text-align: center;
 }
 
-/* Long histories scroll inside the dialog instead of making it taller than the screen. */
 .list {
-  max-height: 50vh;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 
+/* The place of the delete button is there in every row: the amounts end at one edge */
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto 36px;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) 0;

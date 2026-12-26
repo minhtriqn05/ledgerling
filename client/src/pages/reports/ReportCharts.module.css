@@ -1,4 +1,12 @@
-/* A fixed height: ResponsiveContainer measures its parent, and a percent height of an auto-height parent is 0 */
+/* At least this high, and as high as its card beside a taller one */
 .chart {
-  height: 300px;
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+}
+
+/* ResponsiveContainer measures itself, and 100% of a height that nobody set is 0: so it takes the place of .chart */
+.chart > :global(.recharts-responsive-container) {
+  position: absolute;
+  inset: 0;
 }

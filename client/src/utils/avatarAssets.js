@@ -1,8 +1,8 @@
 import { isPresetAvatarId } from './avatarCatalog.js';
 
 // The 32 drawings (assets/avatars/<id>.svg). Vite turns each file into an address, so a drawing is only downloaded
-// when it is shown.
-const files = import.meta.glob('../assets/avatars/*.svg', { eager: true, query: '?url', import: 'default' });
+// when it is shown. no-inline: small files would otherwise be written into the main file of the build, all 32 of them.
+const files = import.meta.glob('../assets/avatars/*.svg', { eager: true, query: '?no-inline', import: 'default' });
 
 // The address of the drawing of a ready-made avatar, or null for an id that does not exist
 export function presetAvatarUrl(id) {

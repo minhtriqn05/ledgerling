@@ -20,10 +20,12 @@
 .legalLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: 0 var(--space-4);
 }
 
+/* The space above and below makes it high enough for a finger */
 .footerLink {
+  padding: var(--space-3) 0;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -44,13 +44,6 @@ const renderWithLinks = (overrides) => renderDrawer(overrides, { wrapper: Memory
 
 // The value next to a name in the list of facts
 const fact = (name) => screen.getByText(name, { selector: 'dt' }).nextElementSibling;
-
-beforeEach(() => {
-  // jsdom has no <dialog> behaviour yet; the Drawer only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 describe('TransactionDrawer', () => {
   it('shows the amount, category, type, date, note and tags', () => {

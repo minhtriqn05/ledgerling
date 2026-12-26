@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { DEBT_KINDS } from '../../utils/debts.js';
-import Alert from '../../components/Alert/Alert.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Card, { CardHeader } from '../../components/Card/Card.jsx';
 import CategoryChip from '../../components/CategoryChip/CategoryChip.jsx';
 import ColorField from '../../components/Form/ColorField.jsx';
 import FieldGroup from '../../components/Form/FieldGroup.jsx';
+import Form from '../../components/Form/Form.jsx';
 import SelectField from '../../components/Form/SelectField.jsx';
 import IconPicker from '../../components/IconPicker/IconPicker.jsx';
 import SegmentedControl from '../../components/SegmentedControl/SegmentedControl.jsx';
@@ -38,7 +38,7 @@ function DebtKindField({ value, onChange, isSystem, disabled }) {
   return (
     <div>
       <SelectField
-        id="category-debt-kind"
+        name="debtKind"
         label={t('categories.kindLabel')}
         value={value}
         options={options}
@@ -53,10 +53,11 @@ function DebtKindField({ value, onChange, isSystem, disabled }) {
 
 // "New category" form, or "Edit category" when `category` is given.
 // The page gives the form a new `key` each time it opens it, so the fields start again from the props.
-// onSaved(category) receives the category returned by the API.
-export default function CategoryForm({ category, defaultType, autoFocus, onSaved, onCancel }) {
+// onShow(type) runs when the category appears in the list, before the API has answered: the page turns to the list of its
+// type. onSaved(category) receives the category returned by the API.
+export default function CategoryForm({ category, defaultType, autoFocus, onShow, onSaved, onCancel }) {
   const { t } = useTranslation();
-  const { fields, change, handleSubmit, saving, error } = useCategoryForm({ category, defaultType, onSaved });
+  const { fields, change, problems, submit, saving } = useCategoryForm({ category, defaultType, onShow, onSaved });
   const isEdit = Boolean(category);
 
   return (
@@ -68,8 +69,9 @@ export default function CategoryForm({ category, defaultType, autoFocus, onSaved
         subtitle={isEdit ? t('categories.editSubtitle') : t('categories.newSubtitle')}
       />
 
-      <form className={styles.form} onSubmit={handleSubmit}>
+      <Form problems={problems} onSubmit={submit}>
         <TextField
+          name="name"
           label={t('common.name')}
           placeholder={t('categories.namePlaceholder')}
           autoComplete="off"
@@ -98,8 +100,6 @@ export default function CategoryForm({ category, defaultType, autoFocus, onSaved
           <CategoryChip category={fields} text={fields.name.trim() || t('categories.namePreview')} />
         </div>
 
-        {error && <Alert>{error}</Alert>}
-
         {isEdit ? (
           <div className={styles.actions}>
             <Button variant="secondary" onClick={onCancel} disabled={saving}>
@@ -114,7 +114,7 @@ export default function CategoryForm({ category, defaultType, autoFocus, onSaved
             {saving ? t('common.creating') : t('categories.create')}
           </Button>
         )}
-      </form>
+      </Form>
     </Card>
   );
 }

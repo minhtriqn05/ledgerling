@@ -1,13 +1,11 @@
-import api from './axios.js';
+import api from './client.js';
+import { askTogether } from './together.js';
 
 // Calls to the /categories endpoints (docs/api-plan.md, endpoints 5–9).
 // Each function returns the `data` part of the API answer ({ success: true, data }).
-// When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
+// A request that fails throws: show the error with getErrorMessage() from ./client.js.
 
-export async function getCategories() {
-  const response = await api.get('/categories');
-  return response.data.data;
-}
+export const getCategories = () => askTogether('categories', '/categories');
 
 // category: { name, type, color, icon } (icon is optional: one emoji)
 export async function createCategory(category) {

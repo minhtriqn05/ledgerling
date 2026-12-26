@@ -1,30 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
-import { animate, useReducedMotion } from 'motion/react';
-import { EASE_OUT } from './ease.js';
+import { useReducedMotion } from 'motion/react';
 
-// A number that counts from its last value to the new one in 400ms (the Dashboard amounts).
+const DURATION_MS = 400;
+const easeOut = (part) => 1 - (1 - part) ** 3;
+
+// A number that runs to its new value when it changes (the Dashboard amounts), so the eye sees what a new transaction did.
 //   <CountUp value={1250000} format={formatVnd} />   format turns the number into the text to show.
-// With prefers-reduced-motion the final number shows at once.
+// The first number is simply there, and with prefers-reduced-motion every one is.
 export default function CountUp({ value, format }) {
   const reduced = useReducedMotion();
-  const [shown, setShown] = useState(reduced ? value : 0);
-  const from = useRef(reduced ? value : 0);
+  const [shown, setShown] = useState(value);
+  const now = useRef(value);
 
   useEffect(() => {
-    if (reduced) {
-      setShown(value);
-      return undefined;
+    const first = now.current;
+    if (first === value) return undefined;
+    const start = performance.now();
+    let frame = null;
+    function draw(time) {
+      const part = Math.min(Math.max(time - start, 0) / DURATION_MS, 1);
+      now.current = Math.round(first + (value - first) * easeOut(part));
+      setShown(now.current);
+      if (part < 1) frame = requestAnimationFrame(draw);
     }
-    const controls = animate(from.current, value, {
-      duration: 0.4,
-      ease: EASE_OUT,
-      onUpdate: (latest) => {
-        from.current = latest;
-        setShown(Math.round(latest));
-      },
-    });
-    return () => controls.stop();
-  }, [value, reduced]);
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
 
-  return format(shown);
+  return format(reduced ? value : shown);
 }

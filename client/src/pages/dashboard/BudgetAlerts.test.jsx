@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import BudgetAlerts from './BudgetAlerts.jsx';
 import { getBudgets } from '../../api/budgets.js';
+import { markChanged } from '../../data/changes.js';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
 vi.mock('../../api/budgets.js', () => ({ getBudgets: vi.fn() }));
@@ -102,6 +103,19 @@ describe('BudgetAlerts', () => {
     expect(screen.queryByText('Over budget')).not.toBeInTheDocument();
   });
 
+  it('shows a budget that is being saved with its limit, and nothing only the API can work out', async () => {
+    const { _id, category, month } = makeBudget('Books');
+    getBudgets.mockResolvedValue([makeBudget('Food'), { _id, category, month, amount: 500000, saving: true }]);
+    renderCard();
+
+    const item = (await screen.findByText('Books')).closest('li');
+    expect(item).toHaveAttribute('aria-busy', 'true');
+    expect(item).toHaveTextContent(`/ 500,000${NBSP}₫`);
+    expect(item).not.toHaveTextContent('%');
+    expect(within(item).getByRole('progressbar', { name: 'Books' })).toHaveAttribute('aria-valuenow', '0');
+    expect(within(item).queryByText('Under control')).not.toBeInTheDocument();
+  });
+
   it('invites the user to create a budget when the month has none', async () => {
     getBudgets.mockResolvedValue([]);
     renderCard();
@@ -113,13 +127,12 @@ describe('BudgetAlerts', () => {
 
   it('with onlyWithBudgets, is there only once a budget is', async () => {
     getBudgets.mockResolvedValue([]);
-    const { container, unmount } = renderCard('2026-10', { onlyWithBudgets: true });
+    const { container } = renderCard('2026-10', { onlyWithBudgets: true });
     await waitFor(() => expect(getBudgets).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
-    unmount();
 
     getBudgets.mockResolvedValue([makeBudget('Food')]);
-    renderCard('2026-10', { onlyWithBudgets: true });
+    act(() => void markChanged(['budgets']));
     expect(await screen.findByText('Under control')).toBeInTheDocument();
   });
 

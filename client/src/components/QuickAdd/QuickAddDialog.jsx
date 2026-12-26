@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { createTransaction } from '../../api/transactions.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import { newTransaction } from '../../data/transactions.js';
 import { useSave } from '../../hooks/useSave.js';
 import { fromDateInput } from '../../utils/vnDate.js';
 import FormDialog from '../Form/FormDialog.jsx';
@@ -17,54 +17,44 @@ import styles from './QuickAddDialog.module.css';
 //      guesses the category (utils/quickAdd.js). What it understood is shown in the fields below, so it is the preview.
 //      The rest of the line becomes the note, so the line is not longer than a note can be.
 //   3. The fields (amount, category chips, wallet, date, note, tags), which can be changed before saving.
-// onSaved() runs after a transaction is created; the app then reloads the page that is open. onClose closes the dialog.
-export default function QuickAddDialog({ onSaved, onClose }) {
+// The transaction is on the page behind as soon as it is saved, before the API answers. onClose closes the dialog.
+export default function QuickAddDialog({ onClose }) {
   const { t } = useTranslation();
   const toast = useToast();
   const data = useQuickAddData();
   const { text, changeText, foundAmount, fields, wallet, change } = useQuickFields(data);
-  const finish = () => {
-    onSaved();
-    onClose();
+  const { saving, away, save } = useSave(onClose);
+  const category = data.categories.find(({ _id }) => _id === fields.categoryId);
+  const problems = {
+    amount: Number(fields.amount) ? '' : t('form.enterAmount'),
+    categoryId: category ? '' : t('form.chooseCategory'),
   };
-  const form = useSave(finish);
-  // A click on a template saves without the form, so a message about a wrong field stays where it is
-  const template = useSave(finish);
-  const saving = form.saving || template.saving;
 
   function handleSubmit() {
-    const { categoryId, amount, note, tags, date, walletId } = fields;
-    // Basic checks first; the server validates again.
-    if (!Number(amount)) return form.setError(t('form.enterAmount'));
-    if (!categoryId) return form.setError(t('form.chooseCategory'));
-
-    form.save(async () => {
-      await createTransaction({
-        categoryId,
-        amount: Number(amount),
-        note: note.trim(),
-        tags,
-        date: fromDateInput(date),
-        ...(walletId ? { walletId } : {}),
-      });
-      toast.success(t('transactions.added'));
+    const { amount, note, tags, date } = fields;
+    const { send, show } = newTransaction({
+      category, wallet, amount: Number(amount), note: note.trim(), tags, date: fromDateInput(date),
     });
+    save(async () => {
+      await send();
+      toast.success(t('transactions.added'));
+    }, show);
   }
 
   return (
     <FormDialog
       title={t('quickAdd.title')}
       saving={saving}
-      error={form.error}
+      away={away}
+      problems={problems}
       submitLabel={t('transactions.save')}
       canSubmit={!data.loading}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
-      <TemplateChips templates={data.templates} wallet={wallet} saving={saving} save={template.save} onDeleted={data.dropTemplate} />
+      <TemplateChips templates={data.templates} wallet={wallet} saving={saving} save={save} />
 
       <TextField
-        id="quick-text"
         label={t('quickAdd.text')}
         autoComplete="off"
         placeholder={t('quickAdd.placeholder')}

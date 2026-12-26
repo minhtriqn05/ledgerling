@@ -1,31 +1,26 @@
 /* Added to the Card. --tone (the category color) is set inline from the API data. The name stands closer to the lines below
    it than in the other cards: there is no gap, each part has its own margin. */
 .card {
-  --question-margin: var(--space-1) 0 var(--space-4);
   overflow: hidden;
 }
 
-/* A soft light in the category color, from the corner of the card. */
-.card::before {
-  content: '';
-  position: absolute;
-  top: -70px;
-  left: -50px;
-  width: 200px;
-  height: 160px;
-  border-radius: 50%;
-  background: var(--tone);
-  filter: blur(46px);
+/* A soft light in the category color, from the corner of the card (.glow in global.css) */
+.light {
+  --light: var(--tone);
+
+  top: -170px;
+  left: -150px;
+  width: 400px;
+  height: 360px;
   opacity: 0.2;
-  pointer-events: none;
   transition: opacity var(--duration-base) var(--ease-out);
 }
 
-.card:hover::before {
+.card:hover .light {
   opacity: 0.32;
 }
 
-.card > * {
+.card > *:not(.light) {
   position: relative;
 }
 

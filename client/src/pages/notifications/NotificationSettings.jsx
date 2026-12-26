@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { updateNotificationSettings } from '../../api/notifications.js';
-import { getErrorMessage } from '../../api/axios.js';
+import { getErrorMessage } from '../../api/client.js';
+import { sectionLook } from '../../config/settingsSections.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import Card, { CardHeader } from '../../components/Card/Card.jsx';
 import Icon from '../../components/Icon.jsx';
+import Switch from '../../components/Switch/Switch.jsx';
 import { NOTIFICATION_SWITCHES } from '../../utils/notifications.js';
 import styles from './NotificationSettings.module.css';
 
@@ -15,6 +17,7 @@ export default function NotificationSettings() {
   const { t } = useTranslation();
   const { user, updateUser } = useAuth();
   const toast = useToast();
+  const id = useId();
   // Switches that were clicked and are being saved: { budget: false }
   const [pending, setPending] = useState({});
 
@@ -36,14 +39,13 @@ export default function NotificationSettings() {
       toast.success(t('notifications.settingsSaved'));
     } catch (err) {
       toast.error(getErrorMessage(err));
-    } finally {
-      clearPending(key);
     }
+    clearPending(key);
   }
 
   return (
     <Card>
-      <CardHeader icon="bell" tone="sky" title={t('notifications.settingsTitle')} subtitle={t('notifications.settingsText')} />
+      <CardHeader {...sectionLook('notifications')} title={t('notifications.settingsTitle')} subtitle={t('notifications.settingsText')} />
       <ul className={styles.list}>
         {NOTIFICATION_SWITCHES.map(({ key, icon }) => (
           <li key={key}>
@@ -51,11 +53,11 @@ export default function NotificationSettings() {
               <span className={styles.icon} aria-hidden="true">
                 <Icon name={icon} size={18} />
               </span>
-              <span className={styles.text}>
+              <span id={`${id}${key}`} className={styles.text}>
                 <span className={styles.label}>{t(`notifications.settings.${key}`)}</span>
                 <span className={styles.hint}>{t(`notifications.settings.${key}Hint`)}</span>
               </span>
-              <input type="checkbox" checked={isOn(key)} onChange={(event) => handleChange(key, event.target.checked)} />
+              <Switch checked={isOn(key)} aria-labelledby={`${id}${key}`} onChange={(checked) => handleChange(key, checked)} />
             </label>
           </li>
         ))}

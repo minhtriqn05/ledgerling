@@ -40,7 +40,7 @@ function DebtFacts({ debt, today }) {
   );
 }
 
-// One debt: who, borrowed (Đi vay) or lent (Cho vay), what is left of it out of the amount, a bar of what was paid back,
+// One debt: who, borrowed (Đi vay) or lent (Cho vay), what is left of it, a bar with what was paid back out of the amount,
 // its status (Còn nợ / Đã tất toán), the day, the due date, the wallet and the note. An open debt has the button that
 // pays it back (Trả nợ) or collects it (Thu nợ). `today` ("YYYY-MM-DD") is only given by tests.
 export default function DebtCard({ debt, today, onPay, onHistory, onEdit, onDelete }) {
@@ -53,14 +53,7 @@ export default function DebtCard({ debt, today, onPay, onHistory, onEdit, onDele
 
   return (
     <Card className={`${styles.card} ${styles[debt.kind]} ${settled ? styles.settled : ''}`} lift>
-      <CardTop
-        head={
-          <span className={styles.kind}>
-            <Icon name={borrowed ? 'arrowDownLeft' : 'arrowUpRight'} size={14} />
-            {t(`debts.kind.${debt.kind}`)}
-          </span>
-        }
-      >
+      <CardTop head={<span className={styles.kind}>{t(`debts.kind.${debt.kind}`)}</span>}>
         <IconButton icon="history" size={16} label={t('debts.historyOf', { name })} onClick={() => onHistory(debt)} />
         <IconButton needsNetwork icon="edit" size={16} label={t('common.editName', { name })} onClick={() => onEdit(debt)} />
         <IconButton needsNetwork icon="trash" size={16} label={t('common.deleteName', { name })} danger onClick={() => onDelete(debt)} />
@@ -71,12 +64,16 @@ export default function DebtCard({ debt, today, onPay, onHistory, onEdit, onDele
       <AmountProgress
         titleId={titleId}
         amount={debt.remaining}
-        total={debt.principal}
         caption={t(borrowed ? 'debts.leftToPay' : 'debts.leftToCollect')}
         percent={share}
         percentText={t(borrowed ? 'debts.paidShare' : 'debts.collectedShare', { percent: share })}
       >
-        <span className={styles.paid}>{t(borrowed ? 'debts.paid' : 'debts.collected', { amount: formatVnd(debt.paid) })}</span>
+        <span className={styles.paid}>
+          {t(borrowed ? 'debts.history.summaryBorrow' : 'debts.history.summaryLend', {
+            paid: formatVnd(debt.paid),
+            principal: formatVnd(debt.principal),
+          })}
+        </span>
         <span className={`${styles.status} ${settled ? styles.statusSettled : styles.statusOpen}`}>
           {settled && <Icon name="check" size={12} />}
           {t(`debts.status.${debt.status}`)}

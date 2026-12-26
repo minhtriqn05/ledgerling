@@ -1,5 +1,5 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import QuickAddDialog from './QuickAddDialog.jsx';
@@ -8,6 +8,7 @@ import { getTags } from '../../api/tags.js';
 import { deleteTemplate, getTemplates } from '../../api/templates.js';
 import { getWallets } from '../../api/wallets.js';
 import { createTransaction } from '../../api/transactions.js';
+import { queryClient } from '../../data/queryClient.js';
 import i18n from '../../i18n/index.js';
 import { fromDateInput, todayInput } from '../../utils/vnDate.js';
 
@@ -35,7 +36,7 @@ const template = {
 };
 
 function renderDialog() {
-  const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
+  const handlers = { onClose: vi.fn() };
   render(
     <MemoryRouter>
       <QuickAddDialog {...handlers} />
@@ -51,16 +52,14 @@ async function renderReady() {
   return handlers;
 }
 
+// The page behind the dialog: the newest transactions, as an answer it keeps (recentOf in data/queries.js)
+const RECENT = ['transactions', { month: todayInput().slice(0, 7), limit: 5 }];
+const openPage = () => queryClient.setQueryData(RECENT, { items: [], meta: { total: 0 } });
+const onPage = () => queryClient.getQueryData(RECENT).items;
+
 const amountBox = () => screen.getByLabelText('Amount');
 const quickText = () => screen.getByLabelText('Quick text');
 const chip = (name) => screen.getByRole('button', { name });
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -85,7 +84,8 @@ describe('QuickAddDialog: the text line', () => {
   });
 
   it('saves what the preview shows, dated today by default', async () => {
-    const { onSaved, onClose } = await renderReady();
+    openPage();
+    const { onClose } = await renderReady();
     await userEvent.type(quickText(), 'coffee 35k #work');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
 
@@ -97,8 +97,46 @@ describe('QuickAddDialog: the text line', () => {
       tags: ['work'],
       date: fromDateInput(todayInput()),
     });
-    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onPage()).toEqual([{ _id: 'new' }]);
     expect(toast.success).toHaveBeenCalledWith('Transaction added');
+  });
+
+  it('puts the transaction on the page behind before the API has answered, and takes it back when that refuses', async () => {
+    let refuse;
+    createTransaction.mockReturnValue(new Promise((_resolve, reject) => (refuse = reject)));
+    openPage();
+    const { onClose } = await renderReady();
+    await userEvent.type(quickText(), 'coffee 35k');
+    await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
+
+    expect(onPage()).toEqual([expect.objectContaining({ category: categories[0], amount: 35000, note: 'coffee', saving: true })]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await act(async () => refuse({ response: { data: { message: 'Category not found' } } }));
+    expect(toast.error).toHaveBeenCalledWith('Category not found');
+    expect(onPage()).toEqual([]);
+    expect(onClose).not.toHaveBeenCalled();
+    // Everything that was typed is still there
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(quickText()).toHaveValue('coffee 35k');
+    expect(screen.getByRole('button', { name: 'Save transaction' })).toBeEnabled();
+  });
+
+  it('has its own fields when it is opened again while the first transaction is still being saved', async () => {
+    createTransaction.mockReturnValue(new Promise(() => {}));
+    openPage();
+    await renderReady();
+    await userEvent.type(quickText(), 'coffee 35k');
+    await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
+    // The first one is still there, out of sight
+    renderDialog();
+    const second = screen.getByRole('dialog');
+    await userEvent.type(within(second).getByLabelText('Quick text'), 'taxi 80k');
+
+    expect(within(second).getByLabelText('Amount')).toHaveValue('80,000');
+    const fields = screen.getAllByLabelText('Amount');
+    expect(fields.map(({ value }) => value)).toEqual(['35,000', '80,000']);
+    expect(new Set(fields.map(({ id }) => id)).size).toBe(2);
   });
 
   it('Enter in the text line saves too', async () => {
@@ -193,13 +231,13 @@ describe('QuickAddDialog: the fields', () => {
 
   it('keeps the dialog open and shows the error when the API fails', async () => {
     createTransaction.mockRejectedValue({ response: { data: { message: 'Category not found' } } });
-    const { onClose, onSaved } = await renderReady();
+    const { onClose } = await renderReady();
     await userEvent.type(quickText(), 'coffee 35k');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Category not found'));
     expect(onClose).not.toHaveBeenCalled();
-    expect(onSaved).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Save transaction' })).toBeEnabled();
   });
 
@@ -288,7 +326,8 @@ describe('QuickAddDialog: templates', () => {
   });
 
   it('a click on a template chip saves it as a transaction dated today', async () => {
-    const { onSaved, onClose } = renderDialog();
+    openPage();
+    const { onClose } = renderDialog();
     await userEvent.click(await screen.findByRole('button', { name: /^Morning coffee/ }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -298,7 +337,7 @@ describe('QuickAddDialog: templates', () => {
       note: 'Coffee',
       date: fromDateInput(todayInput()),
     });
-    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onPage()).toEqual([{ _id: 'new' }]);
     expect(toast.success).toHaveBeenCalledWith('Added "Morning coffee"');
   });
 
@@ -320,10 +359,27 @@ describe('QuickAddDialog: templates', () => {
     expect(chip('Food')).toBeInTheDocument();
   });
 
+  // The x stands next to a button that saves with one press, so it asks first
+  async function askToDelete() {
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete template Morning coffee' }));
+    return within(screen.getByRole('dialog', { name: 'Delete this template?' }));
+  }
+
+  it('asks before it deletes a template, and Cancel keeps it', async () => {
+    renderDialog();
+    const asked = await askToDelete();
+    expect(asked.getByText('Morning coffee')).toBeInTheDocument();
+    await userEvent.click(asked.getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Delete this template?' })).not.toBeInTheDocument());
+    expect(deleteTemplate).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /^Morning coffee/ })).toBeInTheDocument();
+  });
+
   it('deletes a template with its x button', async () => {
     deleteTemplate.mockResolvedValue({ _id: 't1' });
     renderDialog();
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete template Morning coffee' }));
+    await userEvent.click((await askToDelete()).getByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(screen.queryByRole('button', { name: /^Morning coffee/ })).not.toBeInTheDocument());
     expect(deleteTemplate).toHaveBeenCalledWith('t1');
@@ -333,7 +389,7 @@ describe('QuickAddDialog: templates', () => {
   it('cannot delete a template twice while the first request is on its way', async () => {
     deleteTemplate.mockReturnValue(new Promise(() => {}));
     renderDialog();
-    await userEvent.dblClick(await screen.findByRole('button', { name: 'Delete template Morning coffee' }));
+    await userEvent.dblClick((await askToDelete()).getByRole('button', { name: 'Delete' }));
     expect(deleteTemplate).toHaveBeenCalledTimes(1);
   });
 
@@ -350,7 +406,7 @@ describe('QuickAddDialog: templates', () => {
   it('keeps the chip when deleting the template fails', async () => {
     deleteTemplate.mockRejectedValue({ response: { data: { message: 'Template not found' } } });
     renderDialog();
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete template Morning coffee' }));
+    await userEvent.click((await askToDelete()).getByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Template not found'));
     expect(screen.getByRole('button', { name: /^Morning coffee/ })).toBeInTheDocument();
@@ -388,7 +444,7 @@ describe('QuickAddDialog: more than what is available', () => {
     await waitFor(() => expect(toast.warning).toHaveBeenCalled());
     expect(toast.success).toHaveBeenCalledTimes(1);
     // The no-break space of the amount, as the app writes it
-    expect(toast.warning.mock.calls[0][0].replace(/\s/g, ' ')).toBe('What is available in Cash is now below zero: -15,000 ₫.');
+    expect(toast.warning.mock.calls[0][0].replace(/\s/g, ' ')).toBe('What is available in Cash is now below zero: −15,000 ₫.');
   });
 
   it.each([
@@ -418,7 +474,9 @@ describe('QuickAddDialog: the wallet', () => {
     await userEvent.type(quickText(), 'coffee 35k');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction.mock.calls[0][0]).not.toHaveProperty('walletId');
+    // What goes to the API is JSON, which leaves out what is undefined
+    const sent = JSON.parse(JSON.stringify(createTransaction.mock.calls[0][0]));
+    expect(sent).not.toHaveProperty('walletId');
   });
 
   it('starts on the default wallet, and an archived wallet is not offered', async () => {

@@ -6,10 +6,40 @@
   margin-bottom: var(--space-4);
 }
 
+/* A row of its own */
+.search {
+  display: flex;
+  flex: 1 1 100%;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.search .toggle {
+  display: none;
+}
+
+/* How many filters are set, in the button of a phone */
+.count {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-size: var(--font-size-xs);
+}
+
 .field {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+.range {
+  display: flex;
+  gap: var(--space-3);
 }
 
 .label {
@@ -22,14 +52,35 @@
    need it ("Tất cả danh mục", "Toutes les catégories" were cut with an ellipsis) */
 .control {
   width: auto;
-  min-width: 150px;
+  min-width: 140px;
   max-width: 220px;
 }
 
-/* Phones: every filter gets a row of its own. */
+/* The width of NARROW_SCREEN (hooks/useMediaQuery.js) */
+@media (max-width: 767px) {
+  .search .toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .filters:not([data-open]) .field,
+  .filters:not([data-open]) .range {
+    display: none;
+  }
+}
+
+/* Phones: every filter gets a row of its own. A long wallet name ends with "…" (min-width: 0), and the boxes stand below each
+   other because every label has the same room. */
 @media (max-width: 480px) {
+  .range {
+    flex: 1 1 100%;
+    flex-direction: column;
+    min-width: 0;
+  }
+
   .field {
     flex: 1 1 100%;
+    min-width: 0;
   }
 
   .control {
@@ -39,7 +90,7 @@
   }
 
   .label {
-    min-width: 56px;
+    min-width: 72px;
   }
 }
 

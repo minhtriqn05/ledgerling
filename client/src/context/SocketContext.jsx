@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { io } from 'socket.io-client';
-import { setSocketId } from '../api/axios.js';
+import { whenIdle } from '../utils/whenIdle.js';
 import { useAuth } from './AuthContext.jsx';
 
 // The real-time connection of a signed-in device (the server side is services/realtimeService.js).
@@ -9,15 +8,15 @@ import { useAuth } from './AuthContext.jsx';
 //
 // Pages do not touch the socket, they subscribe to what it hears:
 //   useSocketEvent('notification:new', handler)   any event of the server
-//   useSocketEvent('reconnected', handler)        back after a lost connection: events may have been missed
-//   useLiveStatus()                               'live' or 'reconnecting'
+//   useSocketEvent('reconnected', handler)        there again, or later than usual: events may have been missed
+//   useLiveStatus()                               'connecting' at first, then 'live' or 'reconnecting'
 // Without a provider (a unit test of one page) these simply do nothing.
 
 const SocketContext = createContext(null);
 
-// How long a closed socket waits before it tries again
-export const RETRY_AFTER_CLOSED_MS = 1000;
-const RETRY_AFTER_ERROR_MS = 5000;
+// The library behind the connection. When it could not be downloaded, it is tried again after this time.
+const downloadCode = () => import('./openSocket.js');
+const LOAD_AGAIN_AFTER_MS = 5000;
 
 // VITE_API_URL ends in /api; the socket connects to the server itself
 function serverAddress() {
@@ -30,10 +29,12 @@ function serverAddress() {
 
 export function SocketProvider({ children }) {
   const { token, expireSession } = useAuth();
-  const [status, setStatus] = useState('reconnecting');
+  const [status, setStatus] = useState('connecting');
   const listeners = useRef(new Map()); // event name -> Set of handlers
-  // The newest function, so a new render never opens a new socket
-  const expire = useEffectEvent(expireSession);
+  // The server refuses the token: the "Session expired" dialog shows, unless a new token is here already
+  const refuse = useEffectEvent((refused) => {
+    if (localStorage.getItem('token') === refused) expireSession();
+  });
 
   const subscribe = useCallback((event, handler) => {
     if (!listeners.current.has(event)) listeners.current.set(event, new Set());
@@ -47,49 +48,31 @@ export function SocketProvider({ children }) {
     if (!token || !address) return undefined;
 
     const publish = (event, payload) => listeners.current.get(event)?.forEach((handler) => handler(payload));
-    const socket = io(address, { auth: { token } });
-    let connectedBefore = false;
-    let retry = null;
+    let left = false;
+    let late = false;
+    let close = null;
+    let timer = null;
 
-    function tryAgainAfter(ms) {
-      clearTimeout(retry);
-      retry = setTimeout(() => socket.connect(), ms);
+    function open({ openSocket }) {
+      if (left) return;
+      close = openSocket({ address, token, publish, onStatus: setStatus, onRefused: () => refuse(token), late });
     }
-
-    socket.on('connect', () => {
-      setSocketId(socket.id);
-      setStatus('live');
-      if (connectedBefore) publish('reconnected');
-      connectedBefore = true;
-    });
-
-    socket.on('disconnect', (reason) => {
-      setSocketId(null);
-      setStatus('reconnecting');
-      // A lost connection comes back on its own, but after the server closed a socket the client has to ask.
-      // The tokens of the user may have just stopped working: the handshake below then answers TOKEN_INVALID.
-      // The short wait lets the device that asked for it receive its new token first; that replaces this socket.
-      if (reason === 'io server disconnect') tryAgainAfter(RETRY_AFTER_CLOSED_MS);
-    });
-
-    socket.on('connect_error', (error) => {
-      // The session ended on another device, by an admin or because the token expired: show the "Session expired" dialog
-      if (error.message === 'TOKEN_INVALID') {
-        if (localStorage.getItem('token') === token) expire();
-        return;
-      }
-      // Refused by the server for another reason (socket.active is false): it does not try again by itself
-      if (!socket.active) tryAgainAfter(RETRY_AFTER_ERROR_MS);
-    });
-
-    socket.on('data:changed', (payload) => publish('data:changed', payload));
-    socket.on('notification:new', (payload) => publish('notification:new', payload));
+    function load() {
+      downloadCode().then(open, () => {
+        if (left) return;
+        late = true;
+        setStatus('reconnecting');
+        timer = setTimeout(load, LOAD_AGAIN_AFTER_MS);
+      });
+    }
+    // The page on screen comes first
+    const cancel = whenIdle(load);
 
     return () => {
-      clearTimeout(retry);
-      socket.close();
-      setSocketId(null);
-      setStatus('reconnecting');
+      left = true;
+      cancel();
+      clearTimeout(timer);
+      close?.();
     };
   }, [token]);
 
@@ -109,5 +92,5 @@ export function useSocketEvent(event, handler) {
 }
 
 export function useLiveStatus() {
-  return useContext(SocketContext)?.status ?? 'reconnecting';
+  return useContext(SocketContext)?.status ?? 'connecting';
 }

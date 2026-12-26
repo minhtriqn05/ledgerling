@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatVnd } from '../../utils/format.js';
 import Button from '../../components/Button/Button.jsx';
+import Changing from '../../components/Changing/Changing.jsx';
 import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.jsx';
 import Icon from '../../components/Icon.jsx';
 import IconButton from '../../components/IconButton/IconButton.jsx';
@@ -44,11 +45,11 @@ function TransferRow({ transfer, onDelete }) {
   );
 }
 
-// The transfers, newest first. state: what useLoad(getTransfers) gives. Its own states: loading, error, none yet, the rows.
+// The transfers, newest first. state: what useAnswer gives for a page of them. Its own states: loading, error, none yet, the rows.
 // canTransfer: there are two wallets to move money between; without them the empty card says so.
 export default function TransferHistory({ state, canTransfer, onPage, onDelete }) {
   const { t } = useTranslation();
-  const { data, loading, error, reload } = state;
+  const { data, loading, error, reload, changing } = state;
 
   function renderBody() {
     if (loading) return <LoadingState skeleton="rows" count={2}>{t('wallets.transfer.loading')}</LoadingState>;
@@ -67,14 +68,14 @@ export default function TransferHistory({ state, canTransfer, onPage, onDelete }
     }
 
     return (
-      <>
+      <Changing busy={changing}>
         <ul className={styles.list}>
           {data.items.map((transfer) => (
             <TransferRow key={transfer._id} transfer={transfer} onDelete={() => onDelete(transfer)} />
           ))}
         </ul>
         {data.meta.totalPages > 1 && <Pager meta={data.meta} onPage={onPage} countKey="wallets.transfer.count" />}
-      </>
+      </Changing>
     );
   }
 

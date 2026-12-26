@@ -22,7 +22,7 @@ function PaymentAmountField({ debt, form }) {
   const { fields, change, borrowed } = form;
   return (
     <AmountField
-      id="payment-amount"
+      name="amount"
       label={t(borrowed ? 'debts.payment.amountRepay' : 'debts.payment.amountCollect')}
       tone={borrowed ? 'expense' : 'income'}
       data-autofocus
@@ -47,7 +47,7 @@ function PaymentAmountField({ debt, form }) {
 // left, nor the day before the day of the debt. Interest is never part of a payment: an amount in the interest field
 // becomes a transaction of its own, an expense (Ngân hàng) for paid interest or an income (Tiền lãi) for received interest.
 // categories: from GET /categories; null while they load, or when that failed (categoriesFailed, and onReloadCategories asks
-// again): a payment needs its category, so it waits for them. onSaved() runs after the payment (and the interest) was saved.
+// again): a payment needs its category, so the button waits for them. onSaved() runs after the payment (and the interest) was saved.
 export default function PaymentDialog({
   debt,
   wallets = [],
@@ -58,25 +58,25 @@ export default function PaymentDialog({
   onClose,
 }) {
   const { t } = useTranslation();
-  const form = usePaymentForm({ debt, wallets, categories, categoriesFailed, onSaved });
+  const form = usePaymentForm({ debt, wallets, categories, onSaved });
   const { fields, change, borrowed, saving } = form;
 
   return (
     <FormDialog
       title={t(borrowed ? 'debts.payment.titleRepay' : 'debts.payment.titleCollect', { person: debt.person })}
       saving={saving}
-      error={form.error}
+      problems={form.problems}
       submitLabel={t(borrowed ? 'debts.payBack' : 'debts.collect')}
+      canSubmit={Boolean(categories)}
       onSubmit={form.submit}
       onClose={onClose}
     >
       <p className={styles.summary}>
-        <span>{t(borrowed ? 'debts.leftToPay' : 'debts.leftToCollect')}</span>
+        <span>{t(borrowed ? 'debts.payable' : 'debts.receivable')}</span>
         <strong>{formatVnd(debt.remaining)}</strong>
       </p>
       <PaymentAmountField debt={debt} form={form} />
       <WalletField
-        id="payment-wallet"
         label={t(borrowed ? 'debts.form.walletOut' : 'debts.form.walletIn')}
         wallets={form.usable}
         value={fields.walletId}
@@ -86,7 +86,6 @@ export default function PaymentDialog({
       {!categories && !categoriesFailed && <Hint>{t('categories.loading')}</Hint>}
       {!categories && categoriesFailed && <RetryHint onRetry={onReloadCategories}>{t('categories.loadFailed')}</RetryHint>}
       <DebtCategoryField
-        id="payment-category"
         categories={form.paymentCategories}
         value={fields.categoryId}
         onChange={(categoryId) => change({ categoryId })}
@@ -94,14 +93,14 @@ export default function PaymentDialog({
       />
       <FieldRow>
         <DateField
-          id="payment-date"
+          name="date"
           label={t('common.date')}
           min={toDateInput(debt.date)}
           max={todayInput()}
           value={fields.date}
           onChange={(date) => change({ date })}
         />
-        <NoteField id="payment-note" value={fields.note} onChange={(note) => change({ note })} />
+        <NoteField value={fields.note} onChange={(note) => change({ note })} />
       </FieldRow>
       <InterestFields borrowed={borrowed} categories={form.interestCategories} fields={fields} change={change} disabled={saving} />
     </FormDialog>

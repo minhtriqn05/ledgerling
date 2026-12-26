@@ -31,15 +31,16 @@ function DebtNote({ transaction }) {
 
 // "Add transaction" dialog, or "Edit transaction" when `transaction` is given.
 // The page mounts it only while it is open, so the fields start from the props each time.
-// categories: all the user's categories. wallets: all the user's wallets; while there are none the picker is left out and the
-// server uses the default wallet. onSaved(transaction) receives the transaction returned by the API.
+// categories: what useAnswer gives for all of them. wallets: all the user's wallets; while there are none the picker is left
+// out and the server uses the default wallet. onShow(transaction) runs when it is in the lists, which is before the API has
+// answered. onSaved(transaction) receives the one returned by the API.
 // onDelete(transaction) (edit only) adds a Delete button; the page deletes, with a few seconds to Undo.
 // A debt payment is made here too: in Expense the debt categories that pay a debt back (Trả nợ), in Income the ones that
 // collect one (Thu nợ). Choosing one asks for the open debt it is for; the amount cannot be more than what is left, nor the
 // day before the day of that debt. A new debt (Đi vay, Cho vay) is made on the Debts page.
-export default function TransactionFormDialog({ transaction, categories, wallets = [], onSaved, onClose, onDelete }) {
+export default function TransactionFormDialog({ transaction, categories, wallets = [], onShow, onSaved, onClose, onDelete }) {
   const { t } = useTranslation();
-  const form = useTransactionForm({ transaction, categories, wallets, onSaved });
+  const form = useTransactionForm({ transaction, categories, wallets, onShow, onSaved });
   const { fields, change, saving } = form;
   const { type, amount, date, note, tags } = fields;
   const isDebt = transaction?.type === 'debt';
@@ -48,7 +49,8 @@ export default function TransactionFormDialog({ transaction, categories, wallets
     <FormDialog
       title={transaction ? t('transactions.edit') : t('transactions.add')}
       saving={saving}
-      error={form.error}
+      away={form.away}
+      problems={form.problems}
       submitLabel={transaction ? t('common.saveChanges') : t('transactions.save')}
       onSubmit={form.submit}
       onDelete={transaction && (() => onDelete(transaction))}
@@ -58,7 +60,7 @@ export default function TransactionFormDialog({ transaction, categories, wallets
       {isDebt && transaction.debt && <DebtNote transaction={transaction} />}
 
       <AmountField
-        id="transaction-amount"
+        name="amount"
         label={t('common.amount')}
         tone={type}
         data-autofocus
@@ -79,7 +81,6 @@ export default function TransactionFormDialog({ transaction, categories, wallets
       <DebtField payment={form.payment} value={fields.debtId} onChange={(id) => change({ debtId: id })} disabled={saving} />
 
       <WalletField
-        id="transaction-wallet"
         label={t('wallets.wallet')}
         wallets={selectableWallets(wallets, transaction?.wallet?._id)}
         value={fields.walletId}
@@ -88,17 +89,11 @@ export default function TransactionFormDialog({ transaction, categories, wallets
       />
 
       <FieldRow>
-        <DateField id="transaction-date" label={t('common.date')} value={date} onChange={(day) => change({ date: day })} />
-        <NoteField id="transaction-note" value={note} onChange={(text) => change({ note: text })} />
+        <DateField name="date" label={t('common.date')} value={date} onChange={(day) => change({ date: day })} />
+        <NoteField value={note} onChange={(text) => change({ note: text })} />
       </FieldRow>
 
-      <TagsField
-        id="transaction-tags"
-        value={tags}
-        onChange={(next) => change({ tags: next })}
-        suggestions={form.knownTags}
-        disabled={saving}
-      />
+      <TagsField value={tags} onChange={(next) => change({ tags: next })} suggestions={form.knownTags} disabled={saving} />
 
       {form.canBeTemplate && <TemplateField fields={fields} change={change} disabled={saving} />}
     </FormDialog>

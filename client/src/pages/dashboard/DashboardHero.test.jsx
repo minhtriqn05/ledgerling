@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '../../i18n/index.js';
 import DashboardHero from './DashboardHero.jsx';
+import { waitingSummary } from './waitingSummary.js';
 
 // The answer of GET /api/stats/summary: 2,000,000 of the 13,600,000 went into savings. Every number is different, so a
 // number in the wrong place is seen. Each test changes only what it needs.
@@ -32,11 +33,43 @@ function renderHero(overrides) {
 // The part of the hero with this title: its number and what is written under it
 const part = (title) => within(screen.getByText(title).closest('article, button'));
 
+// It is October 2026, the month of the numbers
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2026-10-20T05:00:00.000Z'), toFake: ['Date'] });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('DashboardHero', () => {
+  it('has every label and no amount while the numbers are on their way', () => {
+    render(<DashboardHero month="2026-10" summary={waitingSummary('2026-10')} onOpenDebts={vi.fn()} />);
+
+    const hero = screen.getByRole('region', { name: 'Totals for October 2026' });
+    for (const label of ['Available', 'Actual balance', 'Total income', 'Total expense', 'Income minus expense', 'Still to pay']) {
+      expect(within(hero).getByText(label)).toBeInTheDocument();
+    }
+    // The words of the last line keep its place, but nobody sees or hears them yet
+    const said = hero.cloneNode(true);
+    said.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove());
+    expect(said).not.toHaveTextContent(/[\d₫%]/);
+  });
+
   it('says which month its numbers are about', () => {
     renderHero();
 
     expect(screen.getByRole('region', { name: 'Totals for October 2026' })).toBeInTheDocument();
+  });
+
+  it('says beside the numbers of another month that the money in the wallets and the debts are those of today', () => {
+    vi.setSystemTime(new Date('2026-12-20T05:00:00.000Z'));
+    renderHero();
+
+    expect(part('Available now').getByTestId('stat-available')).toHaveTextContent(/^9,700,000 ₫$/);
+    expect(part('Still to pay now').getByTestId('stat-payable')).toHaveTextContent(/^3,000,000 ₫$/);
+    expect(part('Still to collect now').getByTestId('stat-receivable')).toHaveTextContent(/^600,000 ₫$/);
+    // The income is the one of October
+    expect(part('Total income').getByTestId('stat-income')).toHaveTextContent(/^21,500,000 ₫$/);
   });
 
   it('leads with the money that can be used, then the actual balance and what is set aside', () => {
@@ -73,17 +106,17 @@ describe('DashboardHero', () => {
     const net = part('Income minus expense');
     expect(net.getByTestId('stat-balance')).toHaveTextContent(/^7,900,000 ₫$/);
     // 9,900,000 of the 21,500,000. It would be 37% if the money in savings counted as spent.
-    expect(net.getByText('46% of income not spent')).toBeInTheDocument();
+    expect(net.getByText('Kept 46% of the income, savings included')).toBeInTheDocument();
   });
 
   it.each([
-    ['spent more than it earned', { totalIncome: 10000000, balance: -3600000 }, /^-3,600,000 ₫$/],
-    ['had no income', { totalIncome: 0, balance: -13600000 }, /^-13,600,000 ₫$/],
+    ['spent more than it earned', { totalIncome: 10000000, balance: -3600000 }, /^−3,600,000 ₫$/],
+    ['had no income', { totalIncome: 0, balance: -13600000 }, /^−13,600,000 ₫$/],
   ])('shows a result below 0, and no share of the income, for a month that %s', (_name, totals, result) => {
     renderHero(totals);
 
     expect(screen.getByTestId('stat-balance')).toHaveTextContent(result);
-    expect(screen.queryByText(/of income not spent/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/of the income/)).not.toBeInTheDocument();
   });
 
   it.each([
@@ -104,8 +137,8 @@ describe('DashboardHero', () => {
     expect(onOpenDebts).toHaveBeenCalledWith(kind);
   });
 
-  it('leaves out the money now and the debts for an answer saved before the app had them', () => {
-    // What a device has kept for offline use since then: no accounts, and an expense that is not split
+  it('leaves out the money now and the debts when the API is still older than the app', () => {
+    // No accounts, and an expense that is not split
     renderHero({ accounts: undefined, actualExpense: undefined, savingExpense: undefined });
 
     for (const title of ['Available', 'Actual balance', 'Set aside', 'Still to pay', 'Still to collect']) {

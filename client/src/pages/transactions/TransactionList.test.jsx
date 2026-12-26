@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '../../i18n/index.js';
-import TransactionList from './TransactionList.jsx';
+import TransactionList, { TABLE_WIDTH } from './TransactionList.jsx';
 
 const category = { _id: 'c1', name: 'Bills', color: '#F19A52' };
 const base = { category, type: 'expense', amount: 100000, date: '2026-10-01T05:00:00.000Z', tags: [] };
@@ -29,17 +29,40 @@ const savingRow = {
   goal: { _id: 'g1', name: 'Macbook' },
 };
 
+// Only the layout that has room is drawn. jsdom lays nothing out, so the tests say how wide the list is.
+const PHONE = 390;
+const LAYOUTS = [
+  ['the table', 1200],
+  ['the phone list', PHONE],
+];
+const setWidth = (width) => vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
+afterEach(() => vi.restoreAllMocks());
+
 function renderList(transactions, props = {}) {
   const handlers = { onOpen: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), onTagClick: vi.fn() };
-  render(<TransactionList transactions={transactions} {...handlers} {...props} />);
-  return handlers;
+  const { unmount } = render(<TransactionList transactions={transactions} {...handlers} {...props} />);
+  return { ...handlers, unmount };
 }
 
 describe('TransactionList', () => {
-  it('shows the Recurring label in the table and in the phone list', () => {
+  it('is a table where that has room, and a list of cards where it has not', () => {
+    setWidth(TABLE_WIDTH + 1);
+    const { unmount } = renderList([{ ...base, _id: 't1', note: 'Rent' }]);
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    unmount();
+
+    setWidth(TABLE_WIDTH);
+    renderList([{ ...base, _id: 't1', note: 'Rent' }]);
+    expect(screen.getByRole('list')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Rent')).toHaveLength(1);
+  });
+
+  it.each(LAYOUTS)('shows the Recurring label in %s', (_name, width) => {
+    setWidth(width);
     renderList([{ ...base, _id: 't1', note: 'Rent', recurringRuleId: 'r1' }]);
-    // One in the table, one in the phone list (the css hides one of them)
-    expect(screen.getAllByText('Recurring')).toHaveLength(2);
+    expect(screen.getByText('Recurring')).toBeInTheDocument();
   });
 
   it('shows no label on a normal transaction', () => {
@@ -49,12 +72,14 @@ describe('TransactionList', () => {
 });
 
 describe('TransactionList: debts', () => {
-  it('marks a debt transaction with the Debt label, in the table and in the phone list', () => {
+  it.each(LAYOUTS)('marks a debt transaction with the Debt label in %s', (_name, width) => {
+    setWidth(width);
     renderList([debtRow('repay', 'Repay debt')]);
-    expect(screen.getAllByText('Debt')).toHaveLength(2);
+    expect(screen.getByText('Debt')).toBeInTheDocument();
   });
 
-  it('shows no Debt label on an expense, an income or a savings line', () => {
+  it.each(LAYOUTS)('shows no Debt label on an expense, an income or a savings line in %s', (_name, width) => {
+    setWidth(width);
     renderList([
       { ...base, _id: 't3', note: 'Lunch' },
       { ...base, _id: 't4', type: 'income', note: 'Pay' },
@@ -69,8 +94,12 @@ describe('TransactionList: debts', () => {
     { kind: 'lend', name: 'Lend', amount: '−2,000,000 ₫' },
     { kind: 'repay', name: 'Repay debt', amount: '−2,000,000 ₫' },
   ])('$name: the sign follows the money of the wallet, $amount', ({ kind, name, amount }) => {
-    renderList([debtRow(kind, name)]);
-    expect(screen.getAllByText(amount)).toHaveLength(2);
+    for (const [, width] of LAYOUTS) {
+      setWidth(width);
+      const { unmount } = renderList([debtRow(kind, name)]);
+      expect(screen.getByText(amount)).toBeInTheDocument();
+      unmount();
+    }
   });
 
   it('names a debt transaction without a note after its category and the person', () => {
@@ -82,12 +111,20 @@ describe('TransactionList: debts', () => {
     expect(row.getByRole('checkbox', { name: 'Select Repay debt · Anh Nam' })).toBeInTheDocument();
     expect(row.getByRole('button', { name: 'Edit Repay debt · Anh Nam' })).toBeInTheDocument();
     expect(row.getByRole('button', { name: 'Delete Repay debt · Anh Nam' })).toBeInTheDocument();
-    expect(within(screen.getByRole('list')).getByText('Repay debt · Anh Nam')).toBeInTheDocument();
   });
 
-  it('shows the note of a debt transaction when it has one', () => {
+  it('names it in the same way in the phone list', () => {
+    setWidth(PHONE);
+    renderList([debtRow('repay', 'Repay debt')], { onToggle: vi.fn(), onToggleAll: vi.fn() });
+
+    expect(within(screen.getByRole('list')).getByText('Repay debt · Anh Nam')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Select Repay debt · Anh Nam' })).toBeInTheDocument();
+  });
+
+  it.each(LAYOUTS)('shows the note of a debt transaction when it has one, in %s', (_name, width) => {
+    setWidth(width);
     renderList([{ ...debtRow('borrow', 'Borrow'), note: 'Motorbike repair' }]);
-    expect(screen.getAllByText('Motorbike repair')).toHaveLength(2);
+    expect(screen.getByText('Motorbike repair')).toBeInTheDocument();
     expect(screen.queryByText('Borrow · Anh Nam')).not.toBeInTheDocument();
   });
 
@@ -104,22 +141,28 @@ describe('TransactionList: debts', () => {
 
 describe('TransactionList: savings', () => {
   it('shows Savings as the category of a savings line, not the name of its hidden category', () => {
-    renderList([savingRow]);
-
+    const { unmount } = renderList([savingRow]);
     expect(within(screen.getByTestId('transaction-row')).getByText('Savings')).toBeInTheDocument();
+    expect(screen.queryByText(/Tiết kiệm/)).not.toBeInTheDocument();
+    unmount();
+
+    setWidth(PHONE);
+    renderList([savingRow]);
     expect(within(screen.getByRole('list')).getByText('Savings · 1 Oct')).toBeInTheDocument();
     expect(screen.queryByText(/Tiết kiệm/)).not.toBeInTheDocument();
   });
 
-  it('shows money that was set aside with a minus sign', () => {
+  it.each(LAYOUTS)('shows money that was set aside with a minus sign in %s', (_name, width) => {
+    setWidth(width);
     renderList([savingRow]);
-    expect(screen.getAllByText('−2,000,000 ₫')).toHaveLength(2);
+    expect(screen.getByText('−2,000,000 ₫')).toBeInTheDocument();
   });
 
-  it('shows money that was taken back from savings with a plus sign', () => {
+  it.each(LAYOUTS)('shows money that was taken back from savings with a plus sign in %s', (_name, width) => {
+    setWidth(width);
     // The API sends a negative expense for it
     renderList([{ ...savingRow, amount: -500000, note: 'Taken out of Macbook' }]);
-    expect(screen.getAllByText('+500,000 ₫')).toHaveLength(2);
+    expect(screen.getByText('+500,000 ₫')).toBeInTheDocument();
   });
 
   it('a savings line can be deleted but not edited', async () => {

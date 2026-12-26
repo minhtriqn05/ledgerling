@@ -1,8 +1,6 @@
-import { LayoutGroup, motion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { groupOptions } from '../Listbox/groupOptions.js';
 import OptionGroup from '../Listbox/OptionGroup.jsx';
-import { EASE_OUT } from '../Motion/ease.js';
 import Popover from '../Popover/Popover.jsx';
 import styles from './OptionList.module.css';
 
@@ -17,7 +15,6 @@ function Option({ id, option, isSelected, isActive, onHighlight, onChoose }) {
       onPointerMove={() => !isActive && onHighlight()}
       onClick={onChoose}
     >
-      {isActive && <motion.span layoutId="highlight" className={styles.highlight} transition={{ duration: 0.16, ease: EASE_OUT }} />}
       <span className={styles.label}>{option.label}</span>
       {/* Only for the eye: the name of the option is its label */}
       {option.hint && (
@@ -25,22 +22,15 @@ function Option({ id, option, isSelected, isActive, onHighlight, onChoose }) {
           {option.hint}
         </span>
       )}
-      {isSelected && (
-        <motion.span
-          className={styles.check}
-          initial={{ scale: 0.4, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.18, ease: EASE_OUT }}
-        >
-          <Check size={16} aria-hidden="true" />
-        </motion.span>
-      )}
+      {isSelected && <Check size={16} className={styles.check} aria-hidden="true" />}
+      {/* The codes on the right stand under each other: the row with the check mark is no exception */}
+      {!isSelected && option.hint && <span className={styles.noCheck} aria-hidden="true" />}
     </li>
   );
 }
 
-// The list of a Select, under its button. A soft pill slides behind the highlighted option, and the chosen one gets a
-// check mark. options: the flat list; picker: the state from useOptionPicker().
+// The list of a Select, under its button. The highlighted option lies on a soft pill, and the chosen one gets a check mark.
+// options: the flat list; picker: the state from useOptionPicker().
 export default function OptionList({ anchorRef, id, labelledBy, options, selectedIndex, picker }) {
   const { open, active, setActive, choose, close } = picker;
 
@@ -59,26 +49,26 @@ export default function OptionList({ anchorRef, id, labelledBy, options, selecte
   // onMouseDown: a click in the list must not move the focus away from the button (that closes the list)
   return (
     <Popover
+      as="ul"
+      id={id}
+      role="listbox"
+      aria-labelledby={labelledBy}
       anchorRef={anchorRef}
       open={open}
       onClose={close}
       matchWidth
-      className={styles.panel}
+      className={styles.list}
       onMouseDown={(event) => event.preventDefault()}
     >
-      <LayoutGroup id={id}>
-        <ul id={id} role="listbox" className={styles.list} aria-labelledby={labelledBy}>
-          {groupOptions(options).map((group, groupIndex) => {
-            const rows = group.rows.map(drawOption);
-            if (!group.name) return rows;
-            return (
-              <OptionGroup key={`group-${groupIndex}`} headingId={`${id}-group-${groupIndex}`} name={group.name} className={styles.group}>
-                {rows}
-              </OptionGroup>
-            );
-          })}
-        </ul>
-      </LayoutGroup>
+      {groupOptions(options).map((group, groupIndex) => {
+        const rows = group.rows.map(drawOption);
+        if (!group.name) return rows;
+        return (
+          <OptionGroup key={`group-${groupIndex}`} headingId={`${id}-group-${groupIndex}`} name={group.name} className={styles.group}>
+            {rows}
+          </OptionGroup>
+        );
+      })}
     </Popover>
   );
 }

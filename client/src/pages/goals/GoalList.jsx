@@ -6,18 +6,20 @@ import ErrorState from '../../components/ErrorState/ErrorState.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
 import GoalCard from './GoalCard.jsx';
 
+const CARD_WIDTH = '280px';
+
 // The savings goals, in one of four states: loading, error, empty or the cards.
-// goals: what useLoad gives. onOpen(dialog) opens one of the dialogs of the page (GoalDialogs.jsx).
+// goals: what useAnswer gives. onOpen(name, what) opens one of the dialogs of the page (GoalDialogs.jsx).
 export default function GoalList({ goals, onOpen }) {
   const { t } = useTranslation();
 
-  if (goals.loading) return <LoadingState skeleton="cards">{t('goals.loading')}</LoadingState>;
+  if (goals.loading) return <LoadingState skeleton="cards" minWidth={CARD_WIDTH} height="370px">{t('goals.loading')}</LoadingState>;
   if (goals.error) return <ErrorState message={goals.error} onRetry={goals.reload} />;
 
   if (goals.data.length === 0) {
     return (
       <EmptyState icon="piggyBank" title={t('goals.emptyTitle')} text={t('goals.emptyText')}>
-        <Button needsNetwork icon="plus" onClick={() => onOpen({ type: 'form', goal: null })}>
+        <Button needsNetwork icon="plus" onClick={() => onOpen('form', { goal: null })}>
           {t('goals.new')}
         </Button>
       </EmptyState>
@@ -25,15 +27,15 @@ export default function GoalList({ goals, onOpen }) {
   }
 
   return (
-    <CardGrid items={goals.data} minWidth="280px">
+    <CardGrid items={goals.data} minWidth={CARD_WIDTH}>
       {(goal) => (
         <GoalCard
           goal={goal}
-          onAddMoney={() => onOpen({ type: 'money', goal, mode: 'add' })}
-          onWithdraw={() => onOpen({ type: 'money', goal, mode: 'withdraw' })}
-          onHistory={() => onOpen({ type: 'history', goal })}
-          onEdit={() => onOpen({ type: 'form', goal })}
-          onDelete={() => onOpen({ type: 'delete', goal })}
+          onAddMoney={() => onOpen('money', { goal, mode: 'add' })}
+          onWithdraw={() => onOpen('money', { goal, mode: 'withdraw' })}
+          onHistory={() => onOpen('history', { goal })}
+          onEdit={() => onOpen('form', { goal })}
+          onDelete={() => onOpen('delete', { goal })}
         />
       )}
     </CardGrid>

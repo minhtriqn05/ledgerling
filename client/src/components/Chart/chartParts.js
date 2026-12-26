@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { cssVar } from '../../utils/cssVar.js';
 import { formatCompact } from '../../utils/format.js';
@@ -19,9 +20,22 @@ export const stepAxis = (ticks) => ({
   tickFormatter: formatCompact,
 });
 
-// Spread on <Pie>, <Bar>, <Area> or <Line>: they grow in, but not for somebody who wants less motion
-export function useChartAnimation() {
-  return { isAnimationActive: !useReducedMotion(), animationDuration: 500, animationEasing: 'ease-out' };
+// The charts that grew in since the app was opened, by name
+const drawn = new Set();
+
+// Spread on <Pie>, <Bar>, <Area> or <Line>. A chart grows in the first time it is seen; when somebody comes back to its page
+// it is simply there, and only numbers that change move it. For somebody who wants less motion it never moves.
+// name: one for every chart of the app. data: what it draws, the same object as long as nothing changed.
+export function useChartAnimation(name, data) {
+  const still = useReducedMotion();
+  const [firstData] = useState(data);
+  const [seen] = useState(() => drawn.has(name));
+
+  useEffect(() => {
+    drawn.add(name);
+  }, [name]);
+
+  return { isAnimationActive: !still && (!seen || data !== firstData), animationDuration: 500, animationEasing: 'ease-out' };
 }
 
 // The tooltip card stands just above its chart, over the column (or the day) under the pointer, and

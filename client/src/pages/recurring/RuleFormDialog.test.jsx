@@ -1,7 +1,8 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { answered } from '../../test/answers.js';
 import { pickDate } from '../../test/pickDate.js';
 import RuleFormDialog from './RuleFormDialog.jsx';
 import { createRecurringRule, updateRecurringRule } from '../../api/recurring.js';
@@ -31,18 +32,11 @@ function renderDialog(rule = null, props = {}) {
   const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
   render(
     <MemoryRouter>
-      <RuleFormDialog rule={rule} categories={categories} {...handlers} {...props} />
+      <RuleFormDialog rule={rule} categories={answered(categories)} {...handlers} {...props} />
     </MemoryRouter>
   );
   return handlers;
 }
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -94,7 +88,7 @@ describe('RuleFormDialog', () => {
   });
 
   it('links to Categories when the type has none yet', async () => {
-    renderDialog(null, { categories: categories.filter((category) => category.type === 'expense') });
+    renderDialog(null, { categories: answered(categories.filter((category) => category.type === 'expense')) });
     await userEvent.click(screen.getByRole('button', { name: 'Income' }));
 
     expect(screen.getByText(/^No income categories yet\./)).toHaveTextContent('No income categories yet. Create one first.');
