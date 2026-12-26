@@ -1,16 +1,16 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import api from '../api/client.js';
-import { queryClient } from '../data/queryClient.js';
-import { isStarted } from '../data/started.js';
+import api from '../api/client.ts';
+import { queryClient } from '../data/queryClient.ts';
+import { isStarted } from '../data/started.ts';
 import { emptyDb, store, stored } from '../test/memoryDb.js';
-import { reloadPage } from '../utils/leaving.js';
-import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.js';
-import { AuthProvider, useAuth } from './AuthContext.jsx';
+import { reloadPage } from '../utils/leaving.ts';
+import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.ts';
+import { AuthProvider, useAuth } from './AuthContext.tsx';
 
-vi.mock('../api/client.js', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('../api/client.ts', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('idb', () => import('../test/memoryDb.js'));
-vi.mock('../utils/leaving.js', async (load) => ({ ...(await load()), reloadPage: vi.fn() }));
+vi.mock('../utils/leaving.ts', async (load) => ({ ...(await load()), reloadPage: vi.fn() }));
 
 let auth;
 function Probe() {
@@ -33,7 +33,7 @@ async function signIn(id = 'a', meta = {}) {
   await act(() => auth.login(`${id}@example.com`, 'secret123'));
 }
 
-// One answer that the app keeps: in memory for the pages, and its copy on the device (data/storage.js)
+// One answer that the app keeps: in memory for the pages, and its copy on the device (data/storage.ts)
 function keepWallets() {
   queryClient.setQueryData(['wallets'], ['Cash']);
   store({ hash: 'wallets', key: ['wallets'], data: ['Cash'], at: Date.now() });

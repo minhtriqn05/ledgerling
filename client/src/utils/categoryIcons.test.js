@@ -8,8 +8,8 @@ import {
   isEmojiIcon,
   resolveCategoryIcon,
   selectedIconName,
-} from './categoryIcons.js';
-import { EMOJI_CHOICES } from './emoji.js';
+} from './categoryIcons.ts';
+import { EMOJI_CHOICES } from './emoji.ts';
 
 describe('the icon set', () => {
   it('has about 40 icons in named groups, none twice', () => {

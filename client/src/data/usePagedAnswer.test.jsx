@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { takeFromPages } from './patch.js';
-import { usePagedAnswer } from './usePagedAnswer.js';
+import { takeFromPages } from './patch.ts';
+import { usePagedAnswer } from './usePagedAnswer.ts';
 
 // Five transfers on three pages
 const answer = (page, ids, meta) => ({ items: ids.map((_id) => ({ _id })), meta: { page, total: 5, totalPages: 3, ...meta } });

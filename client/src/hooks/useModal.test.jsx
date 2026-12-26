@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ignoreStrayClicks } from '../utils/strayClicks.js';
-import { useModal } from './useModal.js';
+import { ignoreStrayClicks } from '../utils/strayClicks.ts';
+import { useModal } from './useModal.ts';
 
 function Panel({ open, children }) {
   const ref = useRef(null);

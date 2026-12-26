@@ -1,11 +1,11 @@
 import { act, renderHook, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import OpenDialogs from '../components/Dialog/OpenDialogs.jsx';
-import { useDialogs } from './useDialogs.js';
+import OpenDialogs from '../components/Dialog/OpenDialogs.tsx';
+import { useDialogs } from './useDialogs.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const names = ({ current }) => current.list.map(({ name }) => name);
 
@@ -48,7 +48,7 @@ describe('useDialogs', () => {
 });
 
 describe('OpenDialogs', () => {
-  // codeIsHere: whether the code of the dialogs has been downloaded (components/Dialog/lazyDialogs.jsx)
+  // codeIsHere: whether the code of the dialogs has been downloaded (components/Dialog/lazyDialogs.tsx)
   function Page({ codeIsHere = true }) {
     const dialogs = useDialogs();
     return (

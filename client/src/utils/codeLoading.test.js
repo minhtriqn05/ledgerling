@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { inAdvance, isCodeNeeded, needed } from './codeLoading.js';
-import { getActiveRequests } from './requestTracker.js';
+import { inAdvance, isCodeNeeded, needed } from './codeLoading.ts';
+import { getActiveRequests } from './requestTracker.ts';
 
 const CODE = { default: 'Page' };
 

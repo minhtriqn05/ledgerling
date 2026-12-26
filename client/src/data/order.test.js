@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { budgetsInOrder, categoriesInOrder, debtsInOrder, goalsInOrder } from './order.js';
+import { budgetsInOrder, categoriesInOrder, debtsInOrder, goalsInOrder } from './order.ts';
 
 const ids = (list) => list.map(({ _id }) => _id);
 const day = (text) => `${text}T05:00:00.000Z`;

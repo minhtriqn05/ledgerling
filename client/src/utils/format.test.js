@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import i18n from '../i18n/index.js';
-import { LANGUAGES } from '../i18n/languages.js';
+import i18n from '../i18n/index.ts';
+import { LANGUAGES } from '../i18n/languages.ts';
 import {
   formatCompact,
   formatCompactVnd,
@@ -14,7 +14,7 @@ import {
   formatVnd,
   vndGap,
   vndSymbol,
-} from './format.js';
+} from './format.ts';
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫
 const NBSP = ' ';
@@ -33,8 +33,9 @@ describe('money', () => {
   it('adds + for income and − for expense', () => {
     expect(formatSignedVnd(18500000, 'income')).toBe(`+18,500,000${NBSP}₫`);
     expect(formatSignedVnd(185000, 'expense')).toBe(`−185,000${NBSP}₫`);
-    expect(formatSignedVnd(0, 'income')).toBe(`+0${NBSP}₫`);
-    expect(formatSignedVnd(0, 'expense')).toBe(`−0${NBSP}₫`);
+    // Nothing is neither an income nor an expense
+    expect(formatSignedVnd(0, 'income')).toBe(`0${NBSP}₫`);
+    expect(formatSignedVnd(0, 'expense')).toBe(`0${NBSP}₫`);
   });
 
   it('writes one sign for an amount below 0: the expenses of a month that took more out of its savings than it spent', () => {

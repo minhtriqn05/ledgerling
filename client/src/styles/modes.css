@@ -1,0 +1,83 @@
+/* The page while its theme changes or something opens, in a high contrast theme, and on paper */
+
+/* ---------- The other theme spreads from its button (utils/coinReveal.ts) ---------- */
+/* Two still pictures of the page, the new one on top: only its outline moves */
+[data-revealing]::view-transition-old(root),
+[data-revealing]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ---------- An amount or a title goes to its place in what opens (utils/carryOver.ts) ---------- */
+/* The page itself changes at once, and can be pressed meanwhile */
+[data-carrying]::view-transition {
+  pointer-events: none;
+}
+
+[data-carrying]::view-transition-old(root) {
+  display: none;
+}
+
+[data-carrying]::view-transition-new(root) {
+  animation: none;
+}
+
+[data-carrying]::view-transition-group(carried) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* The two sizes of the same words: neither is stretched */
+[data-carrying]::view-transition-old(carried),
+[data-carrying]::view-transition-new(carried) {
+  width: auto;
+  height: 100%;
+  animation-duration: 120ms;
+}
+
+/* ---------- A high contrast theme of the system ----------
+   It takes every background and shadow away and draws the borders. So whatever only stands out by its background gets a line:
+   what is chosen, and what lies over the page. The pictures and the lights go. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  :is([aria-selected='true'], [aria-pressed='true'], [aria-current], [role='radio'][aria-checked='true'], [data-open]):not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  :is([role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [popover]) {
+    border: 1px solid CanvasText;
+  }
+
+  .glow,
+  body::before,
+  body::after {
+    display: none;
+  }
+}
+
+/* ---------- Paper: A4, the light colors of tokens.css, and nothing cut in two that belongs together ---------- */
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+}
+
+@media print {
+  body {
+    background: none;
+  }
+
+  tr,
+  li,
+  h2 {
+    break-inside: avoid;
+  }
+
+  h2 {
+    break-after: avoid;
+  }
+}

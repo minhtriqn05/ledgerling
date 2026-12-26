@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getStartedSteps } from './onboarding.js';
+import { getStartedSteps } from './onboarding.ts';
 
 const doneOf = (steps) => steps.map((step) => step.done);
 

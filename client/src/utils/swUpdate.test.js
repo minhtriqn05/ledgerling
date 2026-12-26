@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { watchServiceWorkerUpdates } from './swUpdate.js';
+import { watchServiceWorkerUpdates } from './swUpdate.ts';
 
 // A stand-in for navigator.serviceWorker and document: they only need events
 function fakeServiceWorker({ controller = null, update = vi.fn().mockResolvedValue(undefined) } = {}) {

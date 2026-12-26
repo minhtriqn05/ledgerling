@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountSteps, countSteps } from './axisSteps.js';
+import { amountSteps, countSteps } from './axisSteps.ts';
 
 describe('amountSteps', () => {
   it('has round steps that cover the biggest amount', () => {

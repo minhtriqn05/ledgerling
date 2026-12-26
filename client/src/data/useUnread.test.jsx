@@ -1,13 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getUnreadCount } from '../api/notifications.js';
-import { useLiveStatus, useSocketEvent } from '../context/SocketContext.jsx';
-import { keepUnread } from './notifications.js';
-import { QUIET_MS, useLiveAnswers } from './useLiveAnswers.js';
-import { ASK_EVERY_MS, useUnread } from './useUnread.js';
+import { getUnreadCount } from '../api/notifications.ts';
+import { useLiveStatus, useSocketEvent } from '../context/SocketContext.tsx';
+import { keepUnread } from './notifications.ts';
+import { QUIET_MS, useLiveAnswers } from './useLiveAnswers.ts';
+import { ASK_EVERY_MS, useUnread } from './useUnread.ts';
 
-vi.mock('../api/notifications.js', () => ({ getUnreadCount: vi.fn() }));
-vi.mock('../context/SocketContext.jsx', () => ({ useSocketEvent: vi.fn(), useLiveStatus: vi.fn() }));
+vi.mock('../api/notifications.ts', () => ({ getUnreadCount: vi.fn() }));
+vi.mock('../context/SocketContext.tsx', () => ({ useSocketEvent: vi.fn(), useLiveStatus: vi.fn() }));
 
 const handlers = {};
 

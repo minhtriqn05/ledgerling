@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { markChanged } from '../data/changes.js';
-import { useAnswer } from '../data/useAnswer.js';
-import { getActiveRequests, requestFinished, requestStarted } from '../utils/requestTracker.js';
-import { HIDE_AFTER_MS, SHOW_AFTER_MS, useTopProgress } from './useTopProgress.js';
+import { markChanged } from '../data/changes.ts';
+import { useAnswer } from '../data/useAnswer.ts';
+import { getActiveRequests, requestFinished, requestStarted } from '../utils/requestTracker.ts';
+import { HIDE_AFTER_MS, SHOW_AFTER_MS, useTopProgress } from './useTopProgress.ts';
 
 const wait = (ms) => act(() => vi.advanceTimersByTime(ms));
 

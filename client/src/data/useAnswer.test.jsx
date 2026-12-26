@@ -1,9 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { markChanged } from './changes.js';
-import { patch } from './patch.js';
-import { queryClient, setLive } from './queryClient.js';
-import { preload, useAnswer, useChoices, useShown } from './useAnswer.js';
+import { markChanged } from './changes.ts';
+import { patch } from './patch.ts';
+import { queryClient, setLive } from './queryClient.ts';
+import { preload, useAnswer, useChoices, useShown } from './useAnswer.ts';
 
 // The budgets stand for any answer. load: what the API does.
 const budgets = (load, more) => ({ key: ['budgets', '2026-12'], load, ...more });

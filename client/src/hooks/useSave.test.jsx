@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useSave } from './useSave.js';
+import { useSave } from './useSave.ts';
 
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const refusal = { response: { data: { message: 'Category not found' } } };
 

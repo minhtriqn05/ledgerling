@@ -1,14 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DATA_CHANGED_EVENT } from '../api/client.js';
-import { useLiveStatus, useSocketEvent } from '../context/SocketContext.jsx';
-import { isLive } from './queryClient.js';
-import { useAnswer } from './useAnswer.js';
-import { QUIET_MS, TRY_AGAIN_MS, useLiveAnswers } from './useLiveAnswers.js';
+import { DATA_CHANGED_EVENT } from '../api/client.ts';
+import { useLiveStatus, useSocketEvent } from '../context/SocketContext.tsx';
+import { isLive } from './queryClient.ts';
+import { useAnswer } from './useAnswer.ts';
+import { QUIET_MS, TRY_AGAIN_MS, useLiveAnswers } from './useLiveAnswers.ts';
 
 // The stand-in keeps the handlers, so a test can play the socket
 const handlers = {};
-vi.mock('../context/SocketContext.jsx', () => ({ useSocketEvent: vi.fn(), useLiveStatus: vi.fn() }));
+vi.mock('../context/SocketContext.tsx', () => ({ useSocketEvent: vi.fn(), useLiveStatus: vi.fn() }));
 
 const goals = vi.fn();
 const templates = vi.fn();

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { holdPage, whenFree } from './leaving.js';
+import { holdPage, whenFree } from './leaving.ts';
 
 // Closes the tab: does the browser ask first?
 function asksFirst() {

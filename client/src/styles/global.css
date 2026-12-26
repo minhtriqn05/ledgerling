@@ -8,6 +8,14 @@
    from a short page to a long one, nor when a dialog opens (Dialog.module.css). */
 html {
   scrollbar-gutter: stable;
+  scroll-padding-bottom: var(--bottom-bar-height); /* a field that gets the focus never ends up under the bar */
+}
+
+/* The installed app refreshes a page by itself when it is pulled down (components/PullToRefresh) */
+@media (display-mode: standalone) {
+  html {
+    overscroll-behavior-y: contain;
+  }
 }
 
 /* Log in and Sign up are dark in both themes: the empty room would be a light stripe beside them */
@@ -84,7 +92,30 @@ h4 {
   }
 }
 
-/* A row or a card that somebody just added (hooks/useJustAdded.js): the only one of its list that moves */
+/* What is under the finger answers at once. Whatever has a pressed look of its own keeps it: this rule weighs nothing. */
+:where(a, button, summary, [role='option'], [role='menuitem'], [role='tab']):where(:active:not(:disabled)) {
+  opacity: 0.75;
+}
+
+/* A finger needs 44px. What is drawn stays as small as it is, and the area around it that takes the press grows. This rule
+   weighs nothing, so a part that places its button by itself still does. */
+@media (pointer: coarse) {
+  :where(button, summary, a[class]) {
+    position: relative;
+  }
+
+  :where(button, summary, a[class])::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--touch-size));
+    height: max(100%, var(--touch-size));
+    translate: -50% -50%;
+  }
+}
+
+/* A row or a card that somebody just added (hooks/useJustAdded.ts): the only one of its list that moves */
 [data-fresh] {
   animation: just-added var(--duration-base) var(--ease-out);
 }
@@ -97,7 +128,7 @@ h4 {
   }
 }
 
-/* A row or a card that is being saved (utils/locked.js) is paler when that takes longer than a second */
+/* A row or a card that is being saved (utils/locked.ts) is paler when that takes longer than a second */
 [data-saving] {
   animation: still-saving var(--duration-base) var(--ease-out) 1s forwards;
 }
@@ -172,6 +203,7 @@ input[type='checkbox'] {
   border-radius: var(--radius-xs);
   background: var(--color-input);
   cursor: pointer;
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
   transition:
     background var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
@@ -223,20 +255,10 @@ input[type='checkbox']:disabled {
   scrollbar-color: color-mix(in srgb, var(--color-text) 22%, transparent) transparent;
 }
 
-/* ---------- A small label above a number: "BALANCE THIS MONTH" ---------- */
-/* Letter case changes nothing for a screen reader; Chinese, Japanese and Korean have no capitals and need no extra spacing. */
+/* ---------- A small label above a number: "Balance this month" ---------- */
 .eyebrow {
-  font-size: 0.6875rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-:lang(zh-CN) .eyebrow,
-:lang(ja) .eyebrow,
-:lang(ko) .eyebrow {
-  font-size: var(--font-size-xs);
-  letter-spacing: 0.02em;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 /* ---------- A soft round light in the color --light ----------

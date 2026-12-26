@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterCommands, normalizeText, pageCommands, transactionPath } from './commands.js';
+import { filterCommands, normalizeText, pageCommands, transactionPath } from './commands.ts';
 
 const t = (key) => key;
 const commands = (...labels) => labels.map((label) => ({ id: label, label }));

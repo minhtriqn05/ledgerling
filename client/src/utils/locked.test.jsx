@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { lockedWhile } from './locked.js';
+import { lockedWhile } from './locked.ts';
 
 // A row like those of the lists: it opens on a click, and holds everything a row can hold
 function Row({ saving, onOpen, onEdit, onTick }) {

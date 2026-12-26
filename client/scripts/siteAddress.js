@@ -1,4 +1,4 @@
-import { APP_URL } from '../src/config/links.js';
+import { APP_URL } from '../src/config/links.ts';
 
 // The full address of the site, for the tags in index.html that need one (canonical link, Open Graph, Twitter card).
 // vite.config.js calls it at build time with the environment:

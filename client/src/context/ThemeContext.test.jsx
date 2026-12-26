@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ThemeProvider, useTheme } from './ThemeContext.jsx';
-import { cssVar } from '../utils/cssVar.js';
-import { THEME_STORAGE_KEY } from '../utils/theme.js';
+import { ThemeProvider, useTheme } from './ThemeContext.tsx';
+import { cssVar } from '../utils/cssVar.ts';
+import { THEME_STORAGE_KEY } from '../utils/theme.ts';
 
 // A matchMedia whose "dark" answer the test can change, with the listeners of the real one
 let systemDark;

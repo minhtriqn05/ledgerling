@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   changeIn, forget, isNew, joined, keep, nowCalled, pageWithout, patch, savedIn, stableKey, takeFrom, takeFromPages, temporaryId,
-} from './patch.js';
-import { queryClient } from './queryClient.js';
+} from './patch.ts';
+import { queryClient } from './queryClient.ts';
 
 const food = { _id: 'food', name: 'Food' };
 const gym = { _id: 'gym', name: 'Gym' };

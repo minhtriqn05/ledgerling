@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_IMPORT_ROWS, parseCsvText, parseTags, undoFormulaGuard, validateImportRow } from './csvImport.js';
+import { MAX_IMPORT_ROWS, parseCsvText, parseTags, undoFormulaGuard, validateImportRow } from './csvImport.ts';
 
 const categories = [
   { name: 'Food', type: 'expense' },

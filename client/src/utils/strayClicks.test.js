@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ignoreStrayClicks, noteFocusReturn } from './strayClicks.js';
+import { ignoreStrayClicks, noteFocusReturn } from './strayClicks.ts';
 
 let stopListening;
 let pressed;

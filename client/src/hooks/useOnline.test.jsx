@@ -1,8 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import Button from '../components/Button/Button.jsx';
-import IconButton from '../components/IconButton/IconButton.jsx';
-import OfflineBanner from '../components/OfflineBanner/OfflineBanner.jsx';
+import Button from '../components/Button/Button.tsx';
+import IconButton from '../components/IconButton/IconButton.tsx';
+import OfflineBanner from '../components/OfflineBanner/OfflineBanner.tsx';
 
 // navigator.onLine is read-only in the browser, so the test replaces the getter
 function goOffline() {
