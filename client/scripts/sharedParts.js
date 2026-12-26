@@ -6,6 +6,8 @@ import { resolve } from 'node:path';
 const OWN_CODE = /[\\/]src[\\/](components|hooks|utils|data|api|context|config)[\\/]|[\\/]lucide-react[\\/]/;
 const START = resolve(import.meta.dirname, '../src/main.tsx');
 const SHARED_BY = 4;
+// The charts are shared too, and get a file of their own: the Login page has none and does not wait for them
+const CHARTS = /[\\/]src[\\/](components[\\/]Chart[\\/]|utils[\\/]chart)/;
 
 const samePath = (id) => id.replaceAll('\\', '/');
 
@@ -26,5 +28,7 @@ export function sharedParts(start = START) {
     return first.has(samePath(id)) ? null : 'shared';
   }
 
-  return { includeDependenciesRecursively: false, groups: [{ name, debugName: 'shared', test: OWN_CODE, minShareCount: SHARED_BY }] };
+  const charts = { name: 'charts', test: CHARTS, minShareCount: 2, priority: 1 };
+  const shared = { name, debugName: 'shared', test: OWN_CODE, minShareCount: SHARED_BY };
+  return { includeDependenciesRecursively: false, groups: [charts, shared] };
 }

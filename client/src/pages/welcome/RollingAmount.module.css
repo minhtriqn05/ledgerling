@@ -1,0 +1,35 @@
+.amount {
+  color: var(--film-pearl);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.digits {
+  display: inline-flex;
+  height: 1.3em;
+  line-height: 1.3em;
+  overflow: hidden;
+  vertical-align: baseline;
+}
+
+.reel {
+  display: block;
+  transform: translateY(calc(var(--digit) * -1.3em));
+}
+
+.reel > span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reel {
+    animation: roll 1100ms var(--ease-out) both;
+    animation-delay: calc(var(--turn) * 45ms + 250ms);
+  }
+}
+
+@keyframes roll {
+  from {
+    transform: none;
+  }
+}

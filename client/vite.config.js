@@ -3,6 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { firstFile } from './scripts/firstFile.js';
 import { hoverOnly } from './scripts/hoverOnly.js';
 import { localeParts } from './scripts/localeParts.js';
+import { pagesInAdvance } from './scripts/pagesInAdvance.js';
 import { reactPlugins } from './scripts/reactPlugins.js';
 import { sharedParts } from './scripts/sharedParts.js';
 import { siteAddress } from './scripts/siteAddress.js';
@@ -21,14 +22,19 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const address = siteAddress({ ...process.env, ...env });
 
+  const css = { postcss: { plugins: [hoverOnly()] } };
+
   return {
-    css: { postcss: { plugins: [hoverOnly()] } },
-    build: { rolldownOptions: { output: { codeSplitting: sharedParts() } } },
+    css,
+    // manifest: which files belong to which page, for pagesInAdvance
+    build: { manifest: true, rolldownOptions: { output: { codeSplitting: sharedParts() } } },
     plugins: [
       siteUrl(address),
       firstFile(),
       localeParts(),
       ...reactPlugins(),
+      // Before the service worker, which keeps a list of all files
+      pagesInAdvance({ mode, address, css }),
       VitePWA({
         // New deploys are downloaded in the background and activated automatically
         registerType: 'autoUpdate',
@@ -59,6 +65,9 @@ export default defineConfig(({ mode }) => {
               icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
           ],
+          // "Share" in another app sends a text to Quick add (useSharedDialogs.ts). Not to /: whoever is signed out would land on the
+          // landing page, while any other page is still opened after the login. Where a system cannot do it, nothing shows.
+          share_target: { action: '/transactions', method: 'GET', params: { text: 'shared' } },
         },
         // The built app files are precached. The answers of the API are not: the app keeps them itself (src/data/storage.ts).
         workbox: {
@@ -69,13 +78,13 @@ export default defineConfig(({ mode }) => {
           navigateFallbackDenylist: [/^\/api/],
           // The fonts and the drawings of the avatars too, so the app looks the same without internet
           globPatterns: ['**/*.{js,css,html}', 'assets/*.{woff2,svg}'],
-          // The terraces of each light of the day (components/Scene) are kept from the first time they are seen: all twelve
-          // would make every install half a megabyte larger
+          // The terraces of each light of the day (components/Scene and the landing page) are kept from the first time they are
+          // seen: all of them would make every install two megabytes larger
           runtimeCaching: [
             {
               urlPattern: /\/assets\/(?:night|dawn|noon|dusk)-(?:panel|tall|wide)-[\w-]+\.webp$/,
               handler: 'CacheFirst',
-              options: { cacheName: 'scene', expiration: { maxEntries: 12 } },
+              options: { cacheName: 'scene', expiration: { maxEntries: 24 } },
             },
           ],
         },

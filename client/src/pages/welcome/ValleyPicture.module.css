@@ -1,0 +1,61 @@
+.valley {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--film-night);
+}
+
+.valley > picture:first-child img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The same place and size as in the first frame of the film (coinPlace in film/timeline.ts), so nothing jumps when it begins */
+.coin {
+  --size: 62lvh;
+  --x: calc(50% + 43vw);
+  --y: 40%;
+
+  position: absolute;
+  top: calc(var(--y) - var(--size) / 2);
+  left: calc(var(--x) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+}
+
+.coin::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(var(--film-gold), var(--film-jade) 46%, transparent 70%);
+}
+
+.coin img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.aside {
+  --x: calc(50% + 21.5vw);
+}
+
+.above {
+  --x: 50%;
+  --y: 33.5%;
+}
+
+@media (orientation: portrait) {
+  .coin {
+    --size: 44lvh;
+  }
+
+  .aside {
+    --x: calc(50% + 5lvh);
+    --y: 33%;
+  }
+}

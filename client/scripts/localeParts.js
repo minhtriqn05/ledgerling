@@ -8,6 +8,7 @@ export const LATER = {
   app: [
     'dashboard', 'transactions', 'import', 'quickAdd', 'categories', 'budgets', 'recurring', 'goals', 'reports', 'insights',
     'notifications', 'settings', 'avatar', 'onboarding', 'tour', 'commandPalette', 'wallets', 'debts', 'shortcuts',
+    'outbox', 'update',
   ],
 };
 const isLater = (name) => Object.values(LATER).some((names) => names.includes(name));

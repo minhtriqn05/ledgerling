@@ -1010,88 +1010,120 @@
     }
   },
   "welcome": {
-    "documentTitle": "개인 지출 관리",
-    "eyebrow": "개인 지출 관리",
-    "lead": "Ledgerling은 수입과 지출을 기록하고, 월별 예산을 세우고, 원하는 것을 위해 저축하는 일을 차분하고 간단하게 도와줍니다.",
-    "getStarted": "시작하기",
+    "documentTitle": "돈이 다 어디로 갔지?",
     "demoHint": "가입이 필요 없습니다. 4개월 치 데이터가 담긴 계정을 둘러보세요.",
     "demoStarting": "서버를 시작하는 중입니다. 최대 1분까지 걸릴 수 있습니다…",
-    "featuresTitle": "돈을 한눈에 관리하는 데 필요한 모든 것",
-    "features": {
-      "transactions": {
-        "title": "모든 거래를 기록",
-        "text": "카테고리, 태그, “커피 35k #work” 같은 빠른 입력으로 수입과 지출을 몇 초 만에 추가하세요."
-      },
-      "budgets": {
-        "title": "알려 주는 예산",
-        "text": "카테고리별로 월 한도를 정하면 80%와 초과 시 알림을 받습니다."
-      },
-      "recurring": {
-        "title": "반복 거래",
-        "text": "월세와 급여가 정해진 날짜에 매주 또는 매월 자동으로 추가됩니다."
-      },
-      "goals": {
-        "title": "저축",
-        "text": "여행이나 비상금을 위해 저축하고 진행 상황이 쌓이는 모습을 확인하세요."
-      },
-      "reports": {
-        "title": "리포트와 인사이트",
-        "text": "월별, 연별, 달력 리포트와 지출에 대한 쉬운 인사이트를 제공합니다."
-      },
-      "devices": {
-        "title": "모든 기기에서",
-        "text": "앱으로 설치하고, 8개 언어와 라이트/다크 테마를 사용할 수 있습니다."
-      },
-      "quickAddExample": "커피 35k #work · 월급 15tr"
-    },
-    "shotsTitle": "실제 화면",
-    "shots": {
-      "dashboard": {
-        "alt": "월 합계, 예산 알림, 저축, 지출 차트가 있는 Ledgerling 대시보드",
-        "caption": "대시보드"
-      },
-      "transactions": {
-        "alt": "검색, 필터, 카테고리 아이콘이 있는 거래 목록",
-        "caption": "거래"
-      },
-      "budgets": {
-        "alt": "진행 막대가 있는 예산 페이지, 예산 하나가 한도를 넘었습니다",
-        "caption": "예산"
-      },
-      "goals": {
-        "alt": "저축 목표별 진행 상황이 있는 저축 페이지",
-        "caption": "저축"
-      }
-    },
-    "howTitle": "이용 방법",
-    "steps": {
-      "signUp": {
-        "title": "계정 만들기",
-        "text": "1분 안에 가입하거나 먼저 데모를 체험해 보세요."
-      },
-      "addMoney": {
-        "title": "내 돈 기록하기",
-        "text": "수입과 지출을 기록하고, 준비되면 예산과 저축 목표를 설정하세요."
-      },
-      "seePicture": {
-        "title": "전체 그림 보기",
-        "text": "대시보드와 리포트에서 매달 돈이 어디로 가는지 확인하세요."
-      }
-    },
     "footerNote": "Nguyễn Minh Trí의 개인 기말 프로젝트",
     "github": "GitHub에서 보기",
     "opensInNewTab": "(새 탭에서 열림)",
     "openApp": "앱 열기",
-    "trust": {
-      "label": "함께 제공되는 기능",
-      "languages": "8개 언어",
-      "install": "앱으로 설치 가능",
-      "sync": "기기 간 실시간 동기화",
-      "themes": "Noir와 Porcelain 테마"
-    },
     "closing": {
-      "title": "내 돈을, 드디어 차분하게 한곳에서.",
-      "text": "1분도 안 걸려 계정을 만들고 오늘 첫 거래를 추가해 보세요."
+      "title": "오늘 밤엔 돈이 어디로 갔는지 알아요",
+      "text": "계정 만들기는 1분도 안 걸려요.",
+      "button": "무료 계정 만들기"
+    },
+    "day": "하루",
+    "chart": "차트",
+    "tryIt": "써 보기",
+    "sections": "이 페이지의 내용",
+    "night": {
+      "title": "돈이 다 어디로 갔지?",
+      "text": "오늘 <amount>{{amount}}</amount>을 썼어요. 아래로 내려가며 어디에 썼는지 보세요.",
+      "seeDay": "하루 보기",
+      "through": "지나가면, 벌써 아침."
+    },
+    "mist": {
+      "title": "안개가 걷히면 또렷이 보여요",
+      "text": "작은 돈에도 이름과 자리와 날짜가 있어요. 이제 슬그머니 사라지지 않아요."
+    },
+    "cards": {
+      "label": "앱 카드 예시",
+      "line": "한 줄이면 끝",
+      "coffee": "coffee 35k",
+      "foodToday": "식비, 오늘",
+      "budget": "이번 달 식비 예산",
+      "used": "{{percent}} 사용",
+      "left": "{{amount}} 남음",
+      "owes": "Nam이 아직 갚을 돈",
+      "due": "{{date}}까지"
+    },
+    "thought": "커피 35. 점심 45. 주유 60. 밀크티 45. 큰돈은 하나도 없는데 월말이면 지갑이 비어 있어요. Ledgerling은 덜 쓰라고 하지 않아요. 한 푼 한 푼을 보이게 할 뿐, 결정은 당신이 해요.",
+    "oneDay": {
+      "title": "돈의 하루",
+      "moments": "하루의 순간들",
+      "examples": "이 페이지의 금액과 이름은 예시예요.",
+      "coffee": {
+        "name": "커피",
+        "text": "기다리는 동안 한 줄. 카테고리와 날짜는 알아서 채워져요.",
+        "line": "milk coffee 35k",
+        "when": "07:02, 학교 가는 길"
+      },
+      "lunch": {
+        "name": "점심",
+        "text": "현금으로 냈어요. 저축을 뺀, 진짜 쓸 수 있는 돈을 지갑마다 알려 줘요.",
+        "wallet": "현금 지갑",
+        "saved": "고향 가려고 모은 돈"
+      },
+      "fuel": {
+        "name": "주유",
+        "text": "예산이 바닥나기 전에 미리 알려 줘요.",
+        "budget": "이동",
+        "added": "방금 주유비 {{amount}} 추가"
+      },
+      "tea": {
+        "name": "밀크티",
+        "text": "Nam이 절반을 갚았어요. 빌려준 돈은 알아서 줄고, 수입으로 잡히지 않아요.",
+        "paid": "Nam이 갚음"
+      },
+      "evening": {
+        "name": "돌아보기",
+        "text": "작은 지출 네 건, 분명한 숫자 하나.",
+        "today": "오늘",
+        "available": "쓸 수 있는 돈"
+      }
+    },
+    "fields": {
+      "title": "계단식 논이 차트가 돼요",
+      "text": "한 달을 카테고리별로 쌓았어요. 가리키거나 누르거나 화살표 키로 하루씩 볼 수 있어요.",
+      "label": "12월 누적 지출, 카테고리 6개, 합계 {{total}}",
+      "upTo": "{{day}}까지: {{amount}}",
+      "shopping": "쇼핑",
+      "study": "공부"
+    },
+    "write": {
+      "title": "메시지 보내듯 쓰세요",
+      "text": "직접 한 줄 써 보세요. 이 기기에서만 읽고 어디에도 보내지 않아요.",
+      "label": "내 한 줄",
+      "example1": "식비 45k 24/12",
+      "example2": "주거 1.5tr",
+      "example3": "netflix 120k",
+      "example4": "급여 15tr",
+      "noAmount": "금액을 넣어 주세요. 예: 35k",
+      "noCategory": "잘 모르겠어요, 직접 골라 주세요",
+      "noNote": "없음"
+    },
+    "ours": {
+      "title": "우리가 실제로 쓰는 방식 그대로",
+      "gifts": {
+        "title": "경조사",
+        "text": "철은 늘 갑자기 오니까, 첫날부터 카테고리가 따로 있어요."
+      },
+      "debts": {
+        "title": "누가 누구에게 얼마",
+        "text": "빌려주고, 빌리고, 조금씩 갚고. 수입이나 지출과 섞이지 않아요."
+      },
+      "languages": {
+        "title": "여덟 개 언어",
+        "text": "베트남어, 영어, 일본어, 한국어, 중국어, 프랑스어, 독일어, 스페인어."
+      },
+      "offline": {
+        "title": "인터넷이 없어도 열려요",
+        "text": "앱처럼 설치하세요. 지하에서도 마지막 숫자를 볼 수 있어요."
+      },
+      "free": {
+        "title": "무료",
+        "text": "광고가 없고, 코드는 누구나 볼 수 있어요."
+      }
     }
   },
   "onboarding": {
@@ -1221,8 +1253,11 @@
   },
   "offline": {
     "banner": "오프라인 상태입니다 – 저장된 데이터를 표시합니다",
-    "note": "다시 온라인이 될 때까지 추가, 수정, 삭제를 사용할 수 없습니다.",
-    "locked": "오프라인에서는 사용할 수 없습니다"
+    "note": "거래를 계속 추가, 수정, 삭제할 수 있어요. 다시 연결되면 자동으로 전송됩니다.",
+    "locked": "오프라인에서는 사용할 수 없습니다",
+    "debtWhy": "빚을 갚으려면 연결이 필요해요. 남은 금액이 다른 기기에서 바뀌었을 수 있어요.",
+    "transferWhy": "돈을 옮기려면 연결이 필요해요. 두 지갑의 잔액이 다른 기기에서 바뀌었을 수 있어요.",
+    "asleep": "서버가 깨어나면 바로 쓸 수 있어요"
   },
   "card": {
     "collapse": "{{title}} 접기",
@@ -1544,5 +1579,39 @@
   },
   "waking": {
     "text": "서버가 쉬고 있어서 깨우는 중입니다. 보통 약 {{seconds}}초 걸립니다."
+  },
+  "outbox": {
+    "waiting": "동기화 대기",
+    "kept": "이 기기에 저장했어요. 서버가 응답하면 전송됩니다.",
+    "waitingOffline_one": "변경 {{count}}건이 이 기기에 저장되어 있고, 다시 연결되면 전송됩니다.",
+    "waitingOffline_other": "변경 {{count}}건이 이 기기에 저장되어 있고, 다시 연결되면 전송됩니다.",
+    "waitingOnline_one": "변경 {{count}}건 저장됨, 서버를 기다리는 중",
+    "waitingOnline_other": "변경 {{count}}건 저장됨, 서버를 기다리는 중",
+    "needsYou_one": "변경 {{count}}건을 확인해 주세요",
+    "needsYou_other": "변경 {{count}}건을 확인해 주세요",
+    "logoutText_one": "변경 {{count}}건이 아직 서버에 전송되지 않았어요. 이 기기에 남겨 두면 다음에 여기서 로그인할 때 전송됩니다.",
+    "logoutText_other": "변경 {{count}}건이 아직 서버에 전송되지 않았어요. 이 기기에 남겨 두면 다음에 여기서 로그인할 때 전송됩니다.",
+    "needsYouText": "서버가 그대로 받지 않았어요. 덮어쓴 내용은 없습니다.",
+    "decide": "확인하기",
+    "conflictText": "다른 기기에서도 수정되었어요. 어느 쪽을 남길까요?",
+    "mine": "이 기기",
+    "theirs": "서버",
+    "deleted": "삭제됨",
+    "keepMine": "이 기기 것 유지",
+    "takeTheirs": "서버 것 사용",
+    "notAdded": "추가되지 않음: {{reason}}",
+    "notChanged": "수정되지 않음: {{reason}}",
+    "notDeleted": "삭제되지 않음: {{reason}}",
+    "discard": "버리기",
+    "allDecided": "모두 처리했어요.",
+    "logoutTitle": "지금 로그아웃할까요?",
+    "logoutSent": "이제 모두 서버에 전송되었어요.",
+    "logoutKeep": "남겨 두고 로그아웃",
+    "logoutDiscard": "버리고 로그아웃",
+    "stay": "머무르기"
+  },
+  "update": {
+    "ready": "새 버전이 나왔어요",
+    "now": "업데이트"
   }
 }

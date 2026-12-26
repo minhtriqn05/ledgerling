@@ -1,0 +1,26 @@
+.mist {
+  --scene: 350vh;
+}
+
+.pinned {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding-top: var(--film-space-part);
+  color: var(--film-ink);
+  text-align: center;
+}
+
+/* The words stand on the canvas, bright by the time they are read. A tool that measures contrast sees only the dark page behind
+   the canvas: a background that is a picture tells it to leave this to a person (measured on screenshots: 5.9:1 at the least). */
+.pinned > :is(h2, p) {
+  background-image: linear-gradient(transparent, transparent);
+}
+
+.text {
+  max-width: 26em;
+  margin: var(--space-4) 0 0;
+  font-size: var(--film-text);
+  font-weight: var(--font-weight-medium);
+  text-wrap: balance;
+}

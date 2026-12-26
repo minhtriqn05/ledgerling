@@ -44,6 +44,19 @@ export function checkCode(code) {
     .flatMap((line, index) => (/(['"`])(?:#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([^'"`]*)\1/i.test(line.replace(/\/\/.*/, '')) ? [{ line: index + 1, text: 'a color that is not a token' }] : []));
 }
 
+// A name that two files give a value: the later one wins everywhere, also where the first was meant
+export function namedTwice(layers) {
+  const first = new Map();
+  const problems = [];
+  for (const [name, text] of layers) {
+    for (const [, token] of withoutComments(text).matchAll(/^\s*(--[\w-]+)\s*:/gm)) {
+      if (!first.has(token)) first.set(token, name);
+      else if (first.get(token) !== name) problems.push(`src/${name}: ${token} has a value in ${first.get(token)} already`);
+    }
+  }
+  return problems;
+}
+
 function filesIn(folder, out = []) {
   for (const name of readdirSync(folder)) {
     const path = join(folder, name);
@@ -70,6 +83,7 @@ function checkApp(src) {
     for (const { line, text: problem } of name.endsWith('.css') ? checkStyles(text) : checkCode(text)) problems.push(`src/${name}:${line} ${problem}`);
   }
 
+  problems.push(...namedTwice(LAYERS.map((file) => [`styles/${file}`, texts.get(`styles/${file}`)])));
   for (const [name, text] of texts) {
     for (const [, token, next] of text.matchAll(/var\((--[\w-]+)([^\w-])/g)) {
       // With a second value behind a comma the variable may be missing; a name in a template goes on in the code

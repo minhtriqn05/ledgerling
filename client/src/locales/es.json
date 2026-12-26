@@ -1010,88 +1010,120 @@
     }
   },
   "welcome": {
-    "documentTitle": "Control de gastos personales",
-    "eyebrow": "Control de gastos personales",
-    "lead": "Ledgerling es una forma tranquila y sencilla de seguir tus ingresos y gastos, planificar presupuestos mensuales y ahorrar para lo que quieres.",
-    "getStarted": "Empezar",
+    "documentTitle": "¿Adónde se fue el dinero?",
     "demoHint": "Sin registro. Explora una cuenta lista con cuatro meses de datos.",
     "demoStarting": "Iniciando el servidor, puede tardar hasta un minuto…",
-    "featuresTitle": "Todo lo que necesitas para controlar tu dinero",
-    "features": {
-      "transactions": {
-        "title": "Registra cada movimiento",
-        "text": "Añade ingresos y gastos en segundos, con categorías, etiquetas y una línea rápida como «café 35k #work»."
-      },
-      "budgets": {
-        "title": "Presupuestos que avisan",
-        "text": "Fija un límite mensual por categoría y recibe un aviso al 80 % y al superarlo."
-      },
-      "recurring": {
-        "title": "Movimientos recurrentes",
-        "text": "El alquiler y el sueldo se añaden solos el día correcto, cada semana o cada mes."
-      },
-      "goals": {
-        "title": "Ahorro",
-        "text": "Ahorra para un viaje o un fondo de emergencia y mira cómo crece el progreso."
-      },
-      "reports": {
-        "title": "Informes y análisis",
-        "text": "Informes mensuales, anuales y de calendario, con análisis claros de tus gastos."
-      },
-      "devices": {
-        "title": "Para todos tus dispositivos",
-        "text": "Instálala como app, úsala en 8 idiomas y elige un tema claro u oscuro."
-      },
-      "quickAddExample": "café 35k #work · sueldo 15tr"
-    },
-    "shotsTitle": "Míralo en acción",
-    "shots": {
-      "dashboard": {
-        "alt": "El panel de Ledgerling con los totales del mes, alertas de presupuesto, ahorro y gráficos de gastos",
-        "caption": "Panel"
-      },
-      "transactions": {
-        "alt": "La lista de movimientos con búsqueda, filtros e iconos de categoría",
-        "caption": "Movimientos"
-      },
-      "budgets": {
-        "alt": "La página de presupuestos con barras de progreso, uno de ellos superado",
-        "caption": "Presupuestos"
-      },
-      "goals": {
-        "alt": "La página Ahorro con el progreso de cada meta",
-        "caption": "Ahorro"
-      }
-    },
-    "howTitle": "Cómo funciona",
-    "steps": {
-      "signUp": {
-        "title": "Crea una cuenta",
-        "text": "Regístrate en menos de un minuto o prueba primero la demo."
-      },
-      "addMoney": {
-        "title": "Añade tu dinero",
-        "text": "Anota lo que ganas y gastas, y fija presupuestos y metas de ahorro cuando quieras."
-      },
-      "seePicture": {
-        "title": "Mira el panorama completo",
-        "text": "El panel y los informes muestran a dónde va tu dinero cada mes."
-      }
-    },
     "footerNote": "Un proyecto final individual de Nguyễn Minh Trí",
     "github": "Ver en GitHub",
     "opensInNewTab": "(se abre en una pestaña nueva)",
     "openApp": "Abrir la aplicación",
-    "trust": {
-      "label": "Qué incluye",
-      "languages": "8 idiomas",
-      "install": "Se instala como una app",
-      "sync": "Sincronización en vivo entre dispositivos",
-      "themes": "Temas Noir y Porcelana"
-    },
     "closing": {
-      "title": "Tu dinero, por fin tranquilo en un solo lugar.",
-      "text": "Crea una cuenta en menos de un minuto y añade tu primer movimiento hoy."
+      "title": "Esta noche ya sabes adónde fue",
+      "text": "Crear una cuenta lleva menos de un minuto.",
+      "button": "Crear una cuenta gratis"
+    },
+    "day": "Un día",
+    "chart": "El gráfico",
+    "tryIt": "Pruébalo",
+    "sections": "Partes de esta página",
+    "night": {
+      "title": "¿Adónde se fue todo el dinero?",
+      "text": "Hoy has gastado <amount>{{amount}}</amount>. Baja para ver en qué.",
+      "seeDay": "Ver un día",
+      "through": "Cruza, ya es de día."
+    },
+    "mist": {
+      "title": "Cuando se va la niebla, se ve todo",
+      "text": "Cada gasto pequeño tiene nombre, sitio y día. Ninguno desaparece."
+    },
+    "cards": {
+      "label": "Ejemplos de tarjetas de la app",
+      "line": "Una frase y queda apuntado",
+      "coffee": "café 35k",
+      "foodToday": "Comida, hoy",
+      "budget": "Presupuesto de comida de este mes",
+      "used": "{{percent}} usado",
+      "left": "Quedan {{amount}}",
+      "owes": "Nam aún te debe",
+      "due": "Vence el {{date}}"
+    },
+    "thought": "Café, 35. Comida, 45. Gasolina, 60. Té con leche, 45. Nada es mucho, y aun así la cartera está vacía a fin de mes. Ledgerling no te dice que gastes menos. Solo hace visible cada đồng, y tú decides.",
+    "oneDay": {
+      "title": "Un día en la vida de tu dinero",
+      "moments": "Los momentos del día",
+      "examples": "Los importes y nombres de esta página son ejemplos.",
+      "coffee": {
+        "name": "Café",
+        "text": "Escribe una línea mientras esperas. La categoría y el día se rellenan solos.",
+        "line": "café con leche 35k",
+        "when": "07:02, de camino a clase"
+      },
+      "lunch": {
+        "name": "Comida",
+        "text": "Pagado en efectivo. Cada cartera dice lo que de verdad queda, sin contar lo ahorrado.",
+        "wallet": "Efectivo",
+        "saved": "Apartado para volver a casa"
+      },
+      "fuel": {
+        "name": "Gasolina",
+        "text": "Si un presupuesto se acaba, te enteras antes, no después.",
+        "budget": "Transporte",
+        "added": "Se acaban de añadir {{amount}} de gasolina"
+      },
+      "tea": {
+        "name": "Té con leche",
+        "text": "Nam devuelve la mitad. La deuda baja sola y no cuenta como ingreso.",
+        "paid": "Nam ha devuelto"
+      },
+      "evening": {
+        "name": "El repaso",
+        "text": "Cuatro gastos pequeños, una cifra clara.",
+        "today": "Hoy",
+        "available": "Disponible para gastar"
+      }
+    },
+    "fields": {
+      "title": "Las terrazas se vuelven un gráfico",
+      "text": "Un mes en capas, por categoría. Señala, toca o usa las flechas para ver cada día.",
+      "label": "Gastos acumulados de diciembre en seis categorías, {{total}} en total",
+      "upTo": "Hasta el {{day}}: {{amount}}",
+      "shopping": "Compras",
+      "study": "Estudios"
+    },
+    "write": {
+      "title": "Escríbelo como un mensaje",
+      "text": "Prueba con una frase tuya. Se lee aquí, en tu dispositivo, y no se envía a ninguna parte.",
+      "label": "Tu frase",
+      "example1": "café 45k 24/12",
+      "example2": "hogar 1,5tr",
+      "example3": "netflix 120k",
+      "example4": "pizza 90.000 #amigos",
+      "noAmount": "Añade un importe, por ejemplo 35k",
+      "noCategory": "No está claro, tú eliges",
+      "noNote": "Ninguna"
+    },
+    "ours": {
+      "title": "Hecho para como gastamos de verdad",
+      "gifts": {
+        "title": "Bodas y funerales",
+        "text": "Tienen su categoría desde el primer día, porque la temporada nunca avisa."
+      },
+      "debts": {
+        "title": "Quién debe a quién",
+        "text": "Prestado, pedido, devuelto poco a poco. Nunca se mezcla con lo que ganas o gastas."
+      },
+      "languages": {
+        "title": "Ocho idiomas",
+        "text": "Vietnamita, inglés, japonés, coreano, chino, francés, alemán y español."
+      },
+      "offline": {
+        "title": "Se abre sin conexión",
+        "text": "Instálalo como una app. Tus últimas cifras están ahí, incluso en un sótano."
+      },
+      "free": {
+        "title": "Gratis",
+        "text": "Sin anuncios, y el código está abierto a todos."
+      }
     }
   },
   "onboarding": {
@@ -1221,8 +1253,11 @@
   },
   "offline": {
     "banner": "Estás sin conexión: se muestran los datos guardados",
-    "note": "Añadir, editar y eliminar están desactivados hasta que vuelvas a tener conexión.",
-    "locked": "No disponible sin conexión"
+    "note": "Puedes seguir añadiendo, editando y borrando movimientos. Se enviarán cuando vuelvas a tener conexión.",
+    "locked": "No disponible sin conexión",
+    "debtWhy": "Un pago de deuda necesita conexión: lo que queda por pagar puede haber cambiado en otro dispositivo.",
+    "transferWhy": "Una transferencia necesita conexión: lo que hay en las dos carteras puede haber cambiado en otro dispositivo.",
+    "asleep": "Disponible en cuanto el servidor despierte"
   },
   "card": {
     "collapse": "Contraer {{title}}",
@@ -1544,5 +1579,39 @@
   },
   "waking": {
     "text": "El servidor estaba dormido y se está despertando. Suele tardar unos {{seconds}} segundos."
+  },
+  "outbox": {
+    "waiting": "Pendiente de enviar",
+    "kept": "Guardado en este dispositivo. Se enviará en cuanto responda el servidor.",
+    "waitingOffline_one": "{{count}} cambio está guardado en este dispositivo y se enviará cuando vuelvas a tener conexión.",
+    "waitingOffline_other": "{{count}} cambios están guardados en este dispositivo y se enviarán cuando vuelvas a tener conexión.",
+    "waitingOnline_one": "{{count}} cambio guardado aquí, esperando al servidor",
+    "waitingOnline_other": "{{count}} cambios guardados aquí, esperando al servidor",
+    "needsYou_one": "{{count}} cambio necesita tu decisión",
+    "needsYou_other": "{{count}} cambios necesitan tu decisión",
+    "logoutText_one": "{{count}} cambio aún no ha llegado al servidor. Si lo conservas en este dispositivo, se enviará la próxima vez que inicies sesión aquí.",
+    "logoutText_other": "{{count}} cambios aún no han llegado al servidor. Si los conservas en este dispositivo, se enviarán la próxima vez que inicies sesión aquí.",
+    "needsYouText": "El servidor no los aceptó tal cual. No se ha sobrescrito nada.",
+    "decide": "Revisar",
+    "conflictText": "También se cambió en otro dispositivo. ¿Qué versión quieres conservar?",
+    "mine": "En este dispositivo",
+    "theirs": "En el servidor",
+    "deleted": "Eliminado",
+    "keepMine": "Conservar la mía",
+    "takeTheirs": "Usar la del servidor",
+    "notAdded": "No se añadió: {{reason}}",
+    "notChanged": "No se cambió: {{reason}}",
+    "notDeleted": "No se eliminó: {{reason}}",
+    "discard": "Descartar",
+    "allDecided": "Todo está resuelto.",
+    "logoutTitle": "¿Cerrar sesión ahora?",
+    "logoutSent": "Ya ha llegado todo al servidor.",
+    "logoutKeep": "Cerrar sesión y conservarlos",
+    "logoutDiscard": "Cerrar sesión y descartarlos",
+    "stay": "Quedarme"
+  },
+  "update": {
+    "ready": "Hay una versión nueva",
+    "now": "Actualizar"
   }
 }
