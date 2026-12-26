@@ -60,7 +60,7 @@ The block is inside `@media screen`, so paper always gets the ink colors of Porc
 
 | Token | Value | Use |
 |---|---|---|
-| `--aurora-emerald` / `--aurora-ice` / `--aurora-warm` | `#2fc79c` / `#4f9ff0` / `#e0c483` | The three lights of `components/Aurora`: blurred, top left, top right, a little warmth at the bottom. They drift slowly; they stand still with reduced motion. |
+| `--aurora-emerald` / `--aurora-ice` / `--aurora-warm` | `#2fc79c` / `#4f9ff0` / `#e0c483` | The three lights of `components/Aurora`: soft gradients, top left, top right, a little warmth at the bottom. They drift slowly on the public pages only. |
 | `--color-hero-base` | `#0b1012` | What the lights fall on |
 | `--color-hero-text` / `-soft` | white / white 78% | Text on the hero |
 | `--logo-gold-*`, `--logo-jade-*` | tip → mid → base, plus `-edge` | The glass coin of the logo: two gold L and two jade L |
@@ -154,14 +154,18 @@ The person picks **Light**, **Dark** or **System** in Settings > Appearance or t
 
 ## 4. Typography
 
-- **Font: [Manrope](https://fonts.google.com/specimen/Manrope)**, variable 300–800, loaded in `client/index.html`, for the whole app, numbers included. Full Vietnamese.
+- **Font: [Manrope](https://fonts.google.com/specimen/Manrope)**, variable 300–800, for the whole app, numbers included. Full Vietnamese.
 - **Headlines of the landing page, the login, the static pages and the 404: [Newsreader](https://fonts.google.com/specimen/Newsreader)** (`--font-display`), weight 400. Never on a number that matters: the hero figure stays in Manrope.
+- Both fonts are files of the project (`client/src/assets/fonts`, SIL Open Font License next to them), described in `styles/fonts.css`: no other website is asked, and they are there without internet. A browser downloads only the alphabets a page needs. Until a font is there, a system font stretched to the same width stands in for it, so no text moves when it arrives.
 - Chinese, Japanese and Korean letters come from the system: `:lang(zh-CN)`, `:lang(ja)` and `:lang(ko)` switch both fonts to a stack with the system font of that script; `<html lang>` follows the chosen language.
 - Sizes: `--font-size-xs` 12 · `sm` 14 (body) · `md` 16 (card titles) · `lg` 20 · `xl` 26 (stat numbers) · `2xl` 34 (page titles) · `3xl` 44 · `hero` 40–60 (the one number) · `display` 48–96 (the landing page).
 - Big numbers: weight 300–500, `--letter-spacing-display` (-0.03em), proportional figures; the unit (`₫`, in Vietnamese `đ`) is about half the size and softer.
 - Amounts in lists and tables use `font-variant-numeric: tabular-nums`, so they line up.
 - `.eyebrow` (global.css): the small capitals above a number (11px, semibold, +0.09em). Chinese, Japanese and Korean get 12px without the spacing.
 - Formatting helpers (`client/src/utils/format.js`) use `Intl` with the locale of the chosen language; the unit stays VND and dates stay in Vietnam time. Vietnamese writes `2.000.000đ` without a space; the other languages put a no-break space before `₫`, as in `2,000,000 ₫`.
+- Short amounts, where a full one has no room (the days of the calendar, chart axes): `13.6M ₫`, in Vietnamese `450k`, `18,3tr`, `1,2 tỷ`. A share that is not zero never says 0%: `<1%`.
+- A Vietnamese date is `25/12/2026`, short `25/12`. A month that stands alone starts with a capital letter in every language (`formatMonthTitle`); inside a sentence it is written as the language writes it (`formatMonth`).
+- A number that may be long gets smaller instead of breaking or leaving its card: `LargeAmount` for the one big number, `FittingNumber` for the number cards (the size comes from the length of the text and the width of the card).
 
 ## 5. Spacing, radius and shadows
 
@@ -172,22 +176,31 @@ The person picks **Light**, **Dark** or **System** in Settings > Appearance or t
 
 ## 5b. Motion
 
-Library: `motion` (`motion/react`). One main curve, `--ease-out` `cubic-bezier(0.22, 0.61, 0.36, 1)` (plus `--ease-pop` for small "pop" moments), and three durations:
-`--duration-fast` 160ms (hover, press), `--duration-base` 240ms (menu pill, cards), `--duration-slow` 380ms (drawer).
+Library: `motion` (`motion/react-m`), downloaded right after the first paint (the landing page brings it along); until then, and with reduced motion, things are simply there (`components/Motion/useStill.js`). One main curve, `--ease-out` `cubic-bezier(0.22, 0.61, 0.36, 1)` (plus `--ease-pop` for small "pop" moments), and three durations:
+`--duration-fast` 160ms (hover, press), `--duration-base` 240ms (menu pill, cards), `--duration-slow` 380ms.
 
-- **Aurora:** the three lights drift over 26–38 seconds. Each light is blurred inside a box that only moves (`transform`), so the blur is painted once (a blur on the moving box itself is computed again on every frame); the drift goes in steps of 1/30 s, a fraction of a pixel each, and it waits while the hero is out of the window (`hooks/usePauseOffscreen.js`). Measurements: `docs/review/performance.md`.
+Four rules come before the list below:
+
+1. Only `transform` and `opacity` move. No `transition: all`, and no moving blur: a soft light is a gradient (`.glow` in `global.css`), which costs nothing to draw again.
+2. Inside the app nothing moves without a reason. The endless decorations belong to the public pages.
+3. What is there already does not appear again: going back to a page shows it at once, without a fade.
+4. A movement can be interrupted: a dialog that closes leaves the page usable at once.
+
+- **Aurora:** on the landing page and the login the three lights drift over 26–38 seconds, in steps of 1/30 s, a fraction of a pixel each; they wait while they are out of the window (`hooks/usePauseOffscreen.js`). In the heroes of the app they stand still. Measurements: `docs/review/performance.md`.
 - **Spotlight:** a soft light follows the mouse over a card (`hooks/useSpotlight.js` tells the card where the mouse is, once per frame; `[data-spot]`). Not on touch screens.
 - **Wallet card:** rises 3px, a shadow in its own color, and a band of light crosses it once.
-- **Page change:** the content fades in and rises 10px (`AppLayout`).
-- **Lists and cards:** a short stagger (`components/Motion/Reveal.jsx`); `onScroll` waits until it scrolls into view (landing page). The numbers of the hero count up (`CountUp.jsx`).
+- **Page change:** the content rises 6px in 160ms, without a fade (`AppLayout/PageArea`): what was asked for can be read from the first frame.
+- **Lists and cards:** in the app they are simply there; a new row or card slides into its place once (`[data-fresh]` in `global.css`). On the landing page they come one after the other as they scroll into view (`components/Motion/Reveal.jsx`).
+- **Numbers:** the amounts of the Dashboard run to their new value in 400ms when something changed them, never on opening the page (`CountUp.jsx`).
 - **Landing page:** the picture of the app lies back 16° and stands up while the page scrolls (`useScroll` + `useTransform`).
-- **Hover and press:** primary buttons rise 1px, cards 2px; pressing scales to 0.98. The + turns 90° on hover (only with a mouse: a finger would leave it turned). A rising element keeps the mouse while it is up: a strip under it as tall as its border and its lift, or the list item around a card (which does not move), so a mouse resting on the bottom edge does not make it bounce.
+- **Hover and press:** primary buttons rise 1px, cards 2px; pressing scales to 0.98. The + turns 90° on hover (only with a mouse: a finger would leave it turned). A rising element keeps the mouse while it is up: a strip under it as tall as its border and its lift, or the list item around a card (which does not move), so a mouse resting on the bottom edge does not make it bounce. Styles for `:hover` exist for a mouse only: the build puts them into `@media (hover: hover)` (`scripts/hoverOnly.js`), so nothing stays lit under a finger.
 - **Still pages:** after 8 seconds without any input (mouse, touch, key, wheel, scroll, focus) the endless decorations (aurora, coin, band of light, landing caret) stop where they are and go on with the next input (`utils/idleDecorations.js`, `html[data-idle]`): the same picture, almost no processor time.
-- **Logo:** the coin turns once in 16s (in steps of 1/30 s) and a band of light crosses it every 6s (at the pace of a 60 Hz screen); out of the window both wait. On hover or keyboard focus it flips once, tilts, opens into its four L, lights up inside and turns fast; nothing jumps when the mouse arrives or leaves. A press tosses it, and it lands with a ring and small square chips (`docs/brand/README.md`).
+- **Logo:** in the app the coin stands still. On the public pages it turns once in 16s (in steps of 1/30 s) and a band of light crosses it every 6s (at the pace of a 60 Hz screen); out of the window both wait. On hover or keyboard focus it flips once, tilts, opens into its four L, lights up inside and turns fast; nothing jumps when the mouse arrives or leaves. A press tosses it, and it lands with a ring and small square chips (`docs/brand/README.md`).
 - **Menu:** the active pill is measured from the open link and slides between items, so it fits every language. The theme thumb slides too.
-- **Charts:** Recharts draws in 500ms; skeletons shimmer.
-- **Dialogs, drawer and toasts:** enter and leave with a fade and a small slide or scale, over a blurred page.
-- **prefers-reduced-motion:** `MotionConfig reducedMotion="user"` in `main.jsx`, `useReducedMotion()` in the components and a rule in `global.css` stop all of it; things then appear at once.
+- **Charts:** Recharts draws in 500ms, the first time a chart is seen. When somebody comes back to the page the chart is simply there, and only numbers that change move it. A skeleton breathes with its opacity; it has the size of what comes, and it is only for the very first time. A page that waits draws everything it knows already (titles, labels, buttons), and only the numbers are missing.
+- **Dialogs and drawer:** enter in 240–320ms and leave in 180–220ms, with a fade and a small slide or scale, over a dimmed page.
+- **Toasts:** 200ms in and out, from the nearest edge of the window; the others slide together. The page stays as it is.
+- **prefers-reduced-motion:** `MotionConfig reducedMotion="user"` in `main.jsx`, `useStill()` in the components and a rule in `global.css` stop all of it; things then appear at once.
 
 ## 6. Layout
 
@@ -205,16 +218,16 @@ Library: `motion` (`motion/react`). One main curve, `--ease-out` `cubic-bezier(0
 
 ## 7. Screens
 
-- **Dashboard:** the hero with a greeting and the money that can be used now, "Available", as the one big number; the actual balance and what is set aside stand under it. Next to it income and expense on glass, each with six small capsules (the last months, this month lit); the expense also says how much was actually spent and how much went into savings. A second row has income minus expense ("X% of income not spent"), still to pay and still to collect; the last two are buttons that open the list of their debts. Below the hero two columns: the expense chart with a By day / By month switch (§9), Spending by category (ring + rows with bars) and Recent transactions; the rail has Your wallets, Budget alerts, Savings and Insights.
+- **Dashboard:** the hero with a greeting and the money that can be used now, "Available", as the one big number; the actual balance and what is set aside stand under it. Next to it income and expense on glass, each with six small capsules (the last months, this month lit); the expense also says how much was actually spent and how much went into savings. A second row has income minus expense ("Kept X% of the income, savings included"), still to pay and still to collect; the last two are buttons that open the list of their debts. The money and the debts are always those of today, so beside the numbers of another month their labels say "now". Below the hero two columns: the expense chart with a By day / By month switch (§9), Spending by category (ring + rows with bars) and Recent transactions; the rail has Your wallets, Budget alerts, Savings and Insights.
 - **Budget alerts** (in the rail of the Dashboard): every budget of the month, the fullest first. The state is written in a small pill (Under control, Close to the limit, Over budget); under it an 8px bar on a striped track, "spent / limit (percent)" and what is left. Green below 80%, yellow from 80% to 100%, red above 100%.
-- **Transactions:** the hero with the month picker, Import, Export, Add, and the three totals. A card with the search pill, the filters (category, wallet, sort, from, to), rounded rows (category mark + note, category chip, date, tags, signed amount; edit and delete wait for the mouse), the pager. On phones a list of pills. A click opens the details drawer. A debt transaction has a small Debt label next to its category, because no total counts it. A savings line shows Savings as its category and has no edit button: its details say what deleting it does with the money.
-- **Wallets:** the hero with the money available in all wallets, the actual balance and what is set aside, and a thin bar of how the balance is split. Each wallet is a dark metal card lit in its own color: a glass chip with the type icon, the name, the available money as the large number, the actual balance and what is set aside, where it started, money in and out. Below them the transfers; archived wallets last.
+- **Transactions:** the hero with the month picker, Import, Export, Add, and the three totals. A card with the search pill, the filters (category, wallet, sort, from, to), rounded rows (category mark + note, category chip, date, tags, signed amount; edit and delete wait for the mouse), the pager. With a search or a filter the header counts results, not the transactions of the month. On phones a list of pills, and the filters stay behind one button, "Filters", that says how many are set. A click opens the details drawer. A debt transaction has a small Debt label next to its category, because no total counts it. A savings line shows Savings as its category and has no edit button: its details say what deleting it does with the money.
+- **Wallets:** the hero with the money available in all wallets, the actual balance and what is set aside, and a thin bar of how the balance is split. Each wallet is a dark metal card lit in its own color: a glass chip with the type icon, the name, the available money as the large number, the actual balance and what is set aside, where it started, money in and out. Below them the transfers; archived wallets last. A wallet with a history cannot be deleted: its dialog says why and offers to archive it.
 - **Budgets:** the hero with total, spent and left. Cards with the amount, a 10px bar on a striped track, what is left and the percent, in the same three colors as the budget alerts.
 - **Savings** (`/savings`; the old address `/goals` leads here): the hero with what is saved so far and all targets together. Cards with a bar in the color of the goal (green when it is completed), "to go", the deadline, the wallets that hold the money and how much per month, Add money and Withdraw.
-- **Debts** (`/debts`): the hero with what is still to pay and still to collect, and the buttons Lend and Borrow. A switch (Open, Settled, All, each with its number) above the cards. A card has a pill with the kind (Borrowed in the expense color, Lent in the income color), the person, what is left of the amount, a bar of what was paid back, the state in words, the dates, the wallet and the note, and one button: Pay back or Collect. A settled debt goes quiet and has no button.
-- **Recurring:** a list of pills: category mark, note, amount, frequency, next run, a switch, edit and delete.
-- **Categories:** Expense/Income/Debt switch with the number of each, cards with a soft light in the category color from the corner, the form in a column on the right. A debt category says which of the four kinds it works as; the four default ones have a small Default pill with a lock and no delete button.
-- **Reports:** tabs in a pill. Monthly: number cards, the daily expense as a line with a fading fill, insights, top categories and tags. Yearly: pairs of capsules. Calendar: a heat map.
+- **Debts** (`/debts`): the hero with what is still to pay and still to collect, and the buttons Lend and Borrow. A switch (Open, Settled, All, each with its number) above the cards. A card has a pill with the kind (Borrowed in the expense color, Lent in the income color), the person, what is still to pay or to collect as the big number, a bar with "X paid back of Y" and the state under it, the dates, the wallet and the note, and one button: Pay back or Collect. A settled debt goes quiet and has no button.
+- **Recurring:** a list of pills: category mark, the note as the title with the category under it, amount, frequency, next run, a switch, edit and delete.
+- **Categories:** Expense/Income/Debt switch with the number of each, cards with a soft light in the category color from the corner, the form in a column on the right. A debt category whose name is another one says which of the four kinds it works as; the four default ones have a small Default pill with a lock and no delete button.
+- **Reports:** tabs in a pill. Monthly: number cards with the change from the same days of the month before (income and expense in percent, income minus expense in money), the daily expense as a line with a fading fill, insights, top categories and tags. Yearly: pairs of capsules. Calendar: a heat map; the days with an expense are ranked against each other and get one of four shades, so one large bill does not turn every other day pale. Today has a ring, and the days ahead are pale without a word about them.
 - **Notifications, Settings, Admin:** the hero, then their lists and forms in cards. Settings keeps one section at a time, each with its own address; Danger zone stands apart, with a red border.
 - **Landing page** (`/welcome`, Noir in both themes): a floating glass header; the aurora falling from the top of the page; the headline in Newsreader; Get started (pearl) and Try the demo (glass); the picture of the app in a frame that stands up on scroll; four small facts; a bento grid of six features, each with a small live drawing; the screenshots; three numbered steps; a last invitation on the aurora.
 - **Login and Register** (Noir in both themes): the story on the left, edge to edge on the aurora (the headline in Newsreader, two panes of glass); the form on the right. On phones the story is a short band above the form.
@@ -222,22 +235,25 @@ Library: `motion` (`motion/react`). One main curve, `--ease-out` `cubic-bezier(0
 
 ## 8. Components
 
-The real pages use React components in `client/src/components/`: `Button` (primary / secondary / danger, optional left icon, `size="sm"`), `IconButton`, `TextField`, `Alert`, `OverAvailableNote` (an amber note under an amount that is more than what is available in the wallet; it warns, it never blocks), `Card` + `CardHeader`, `CollapsibleCard`, `PageHeader` + `HeroStats` / `HeroStat`, `Aurora`, `ThemeToggle`, `SegmentedControl`, `EmptyState` (soft lights behind an icon), `MonthPicker` and `Modal` (a native `<dialog>` over the blurred page; Escape, the X and a click outside close it; an element with `data-autofocus` gets the focus). `Modal`, `Drawer`, `ConfirmDialog` and `MessageDialog` stand on the same `Dialog`. The buttons of a form or a question stand in one row (`DialogActions`), which they share equally on a phone. Small parts that repeat in lists have one component each: `Amount` (with its sign, income in green), `IconTile`, `StatusDot`, `Pager`, `SrOnly`.
+The real pages use React components in `client/src/components/`: `Button` (primary / secondary / danger, optional left icon, `size="sm"`), `IconButton`, `TextField`, `Alert`, `OverAvailableNote` (an amber note under an amount that is more than what is available in the wallet; it warns, it never blocks), `Card` + `CardHeader`, `CollapsibleCard`, `PageHeader` + `HeroStats` / `HeroStat`, `Aurora`, `ThemeToggle`, `SegmentedControl`, `EmptyState` (soft lights behind an icon), `MonthPicker` and `Modal` (a native `<dialog>` over the dimmed page; Escape, the X and a click outside close it; an element with `data-autofocus` gets the focus). `Modal`, `Drawer`, `ConfirmDialog` and `MessageDialog` stand on the same `Dialog`. The buttons of a form or a question stand in one row (`DialogActions`), which they share equally on a phone, and never scroll away: what is above them does (`ModalBody`; `ScrollArea` fades the edge where there is more to see). Small parts that repeat in lists have one component each: `Amount` (with its sign, income in green), `IconTile`, `StatusDot`, `Pager`, `SrOnly`.
+
+**Deleting** always asks first in a `ConfirmDialog` that names what goes and what happens to the money, with the focus on Cancel. The one exception is a transaction, which is deleted many times a day: it goes at once, and the message offers Undo for five seconds.
 
 **Form controls – no browser defaults.** Every list, date, file field and checkbox is drawn by Ledgerling, so it looks the same in every browser and follows the chosen language:
 
-- `Form` (`components/Form/`): the parts every form is made of: `AmountField` with its quick amounts, `CategoryField`, `WalletField`, `DateField`, `NoteField`, and `FormDialog` with the buttons. A form only says which fields it has.
-- `Popover`: the floating card under a field. It is a browser popover, so it shows in the top layer (above an open dialog, never cut off), opens above the field when there is no room below and closes on a click outside.
+- `Form` (`components/Form/`): the parts every form is made of: `AmountField` with its quick amounts, `CategoryField`, `WalletField`, `DateField`, `NoteField`, and `FormDialog` with the buttons. A form only says which fields it has and what is wrong with them: nothing is marked while somebody is still filling it in; after the first try every wrong field says so under itself, and the first one gets the focus.
+- `Popover`: the floating card under a field. It is a browser popover, so it shows in the top layer (above an open dialog, never cut off), opens above the field when there is no room below, stays inside the window on both sides and closes on a click outside.
 - `PickerButton` (`components/Popover/`): the closed box of `Select` and `DatePicker`. `PeriodPicker`: the round control with two arrows behind `MonthPicker` and `YearPicker`.
 - `Select` (`components/Select/`): a combobox button that looks like an input (`field`) or a pill (`pill`), a list with optional group titles, a sliding highlight, a check on the chosen option. Keyboard: arrows, Home / End, Enter / Space, Escape, typing a letter jumps to an option.
 - `DatePicker` (`components/DatePicker/`): the field shows the day in the user's language; the calendar has month arrows, weekdays from Monday, today with a dot, the chosen day as a pearl circle, and Today / Clear. Full keyboard support.
-- **CSV drop zone** (Import dialog), **checkboxes** (global style in `global.css`: an 18px rounded box that fills with `--color-primary`, a bar for "some selected"), and a search box with its own round ×.
+- `Switch` (`components/Switch/`): on or off, saved as soon as it is pressed. A form has a checkbox instead, because that is saved with its button.
+- **CSV drop zone** (Import dialog; a button on a touch screen, where nobody drags a file), **checkboxes** (global style in `global.css`: an 18px rounded box that fills with `--color-primary`, a bar for "some selected"), and a search box with its own round ×.
 
-**Toasts** (`components/Toast/` + `context/ToastContext.jsx`): small raised cards in the top-right corner with a tinted icon tile, the message and a close button. Any component calls `const toast = useToast(); toast.success('Transaction added')` or `toast.error(getErrorMessage(err))`; `toast.warning` is for something that was saved but is worth a look. The stack is a popover, so it also shows above an open dialog.
+**Toasts** (`components/Toast/` + `context/ToastContext.jsx`): small raised cards with a tinted icon tile, the message and a close button. They stand above the + button, where a thumb reaches "Undo" and nothing covers the search, the bell and the main button of the page; over a dialog they are at the top, because the keyboard of a phone may hide the bottom. Any component calls `const toast = useToast(); toast.success('Transaction added')` or `toast.error(getErrorMessage(err))`; `toast.warning` is for something that was saved but is worth a look. The stack is a popover, so it also shows above an open dialog.
 
 ## 9. Charts (Recharts)
 
-Colors are read from the tokens with `cssVar()` because SVG needs real color values. Code: `pages/dashboard/DashboardCharts.jsx`, `pages/reports/ReportCharts.jsx`, `pages/admin/AdminCharts.jsx`; what they share (the tooltip card, the axis, the way they grow in) is in `components/Chart/`.
+Colors are read from the tokens with `cssVar()` because SVG needs real color values. Code: `pages/dashboard/DonutRing.jsx` and `MonthCapsules.jsx` (loaded when `CategoryDonut.jsx` and `MonthlyExpenseChart.jsx` are drawn), `pages/reports/ReportCharts.jsx`, `pages/admin/AdminCharts.jsx`; what they share (the tooltip card, the axis, the way they grow in) is in `components/Chart/`.
 The expense by day (`pages/dashboard/DailyExpenseChart.jsx`) is plain HTML and CSS instead, because every day in it is a button. `pages/dashboard/SpendingChart.jsx` holds the switch between day and month, and the device remembers the choice.
 
 - **Expense by month:** tall capsules (up to 64px wide, 16px corners) on a track, with a small bright dash near the top (`Capsule`). The chosen month is lit in `--chart-highlight-from` → `-to`, the others are quiet. No axis or grid: the amount stands above each capsule.
@@ -262,7 +278,8 @@ The expense by day (`pages/dashboard/DailyExpenseChart.jsx`) is plain HTML and C
 | `client/src/hooks/useSpotlight.js` | The light that follows the mouse |
 | `client/src/utils/format.js` | Money, number and date formatting (follows the language) |
 | `client/src/utils/categoryIcons.js` | Category icon registry, emoji mapping and the guess from the name |
-| `client/src/components/Motion/` | `Reveal` (stagger, on scroll) and `CountUp` |
+| `client/src/components/Motion/` | `Reveal` (one after the other, on the landing page), `CountUp`, and `useStill`: may something move now? |
+| `client/src/styles/fonts.css`, `client/src/assets/fonts/` | The two fonts and their stand-ins |
 | `client/src/components/Select/`, `DatePicker/`, `Popover/` | The form controls that replace the browser's own |
 | `client/src/i18n/`, `client/src/locales/` | i18next setup and the 8 translation files |
 | `client/src/utils/cssVar.js` | Reads a token in JavaScript (for charts) |

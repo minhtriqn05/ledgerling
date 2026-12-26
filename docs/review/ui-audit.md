@@ -105,3 +105,43 @@ P0 = broken, or a bug on the demo flow; P1 = clearly visible; P2 = small.
 tooltips `useTapAway`, the canonical link `hooks/useCanonicalLink`). Most new end-to-end tests were also run on the build
 before the fixes, where they fail (the donut, the hover bounce, the large amount, the long word, the Categories layout
 shift, the idle pause, the breadcrumb, the avatar tabs, the canonical link), and pass on the build after them.
+
+## Every button of every page (25 December 2026)
+
+Much had changed since the audit above: debts and savings, answers that are kept on the device, parts of the app that load later.
+So a script went through all of it. It opened every page, listed everything that can be pressed, pressed it, went into every dialog,
+drawer, menu, list and calendar that opened, filled in the forms and saved them, and closed everything with Escape again:
+22,178 presses on the production build, with the end-to-end API and its in-memory database.
+
+| | |
+|---|---|
+| Browsers | Chromium, Firefox and WebKit |
+| Windows | 360, 390, 768, 1024, 1440 and 1920 px wide, light and dark |
+| Accounts | a usual one, an empty one, one with the longest names and amounts up to 999,999,999,999 ₫, one with 5,000 transactions, an admin, the demo |
+| Ways of pressing | calm; in a hurry (a mouse that never rests, double clicks, clicks while something still moves, a window that changes its size); with a slow server; with a server that answers everything with an error |
+
+After every press it looked for errors in the console and refused requests, a button that did nothing, elements and texts over each
+other, text that is cut or leaves its box, anything outside the window, a page that scrolls sideways, jumps or is built anew, a dialog
+that stays open after Escape, a page that stays locked, a keyboard focus that is lost, and targets too small for a finger.
+
+| | Where | What was wrong | Fix |
+|---|---|---|---|
+| P1 | Every list, Safari | Escape and the arrow keys did nothing in a list that was opened with a click: Safari gives a button that is clicked no focus | The button takes the focus itself |
+| P1 | Every dialog, Safari | After a dialog closed, the keyboard started again at the top of the page | The dialog remembers the button that opened it |
+| P1 | Every page, Firefox | A second coin of the logo stood in the corner of the window | Every plate of the coin has a place of its own |
+| P1 | One page or one chart that fails | The whole app was replaced with an error screen | The menu and everything else stay, only the missing part says so |
+| P1 | Dashboard on a phone, a name without a space | The greeting made the whole page scroll sideways | A word that is longer than its line breaks, everywhere in the app |
+| P1 | CSV import | Leaving the window of files without choosing one closed the whole import: the browser tells the page of both with the same event | The dialog only listens to its own |
+| P1 | Forms on a phone, long names | A category, a savings goal and the person of a debt ran out of the dialog | The same, and a category ends with "…" |
+| P2 | Login and Register at 360 px | The language button touched the sentence above it, and in some languages stood next to its last word | It is in the corner of the page, beside the logo |
+| P2 | Wallets at 768 px, sidebar open | The names above the list were cut to one letter | The room of the list decides how many stand in a row, not the window |
+| P2 | Wallet cards at 1280 px | "Vietcombank" ended with "…" beside the buttons | The name may take two lines |
+| P2 | Transactions at 360 px, a long wallet name | The filter made the page wider than the window | The box ends with "…" |
+| P2 | Every dialog that is saving | The third Escape in a row closed its frame, whatever the page says, and left the form lying on the page | It opens again until the answer is there |
+| P2 | Yearly report at 1024 px, very large amounts | The chart moved down when the highest month came | That line stands on its own from the start |
+| P2 | Messages | The same message three times covered a third of a phone | It takes the place of the one before |
+| P2 | First steps of an empty Dashboard, the Home icon of the trail, the tag field | Small targets for a finger | The whole step and the whole field can be pressed, the icon is 24 px high |
+| P2 | Wallets and the yearly report on paper | White amounts on white, number cards in two rows | Colors and columns of their own for printing |
+
+Not a bug: a link to the page that is already open does nothing; "All of it" does nothing when the whole amount is there already;
+WebKit on Windows draws every weight of the font thin (it measures them right, and Safari draws them).
