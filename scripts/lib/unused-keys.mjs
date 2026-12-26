@@ -8,7 +8,7 @@ const keysOf = (value, prefix = '') =>
   Object.entries(value).flatMap(([key, child]) => (typeof child === 'object' ? keysOf(child, `${prefix}${key}.`) : [`${prefix}${key}`]));
 
 export function unusedKeys(files, read) {
-  const code = files.filter((path) => /^(client|server)\/src\/.*\.(js|jsx|ts|tsx)$/.test(path) && !/\.test\.\w+$/.test(path)).map(read).join('\n');
+  const code = files.filter((path) => /^(client\/(src|scripts)|server\/src)\/.*\.(js|jsx|ts|tsx)$/.test(path) && !/\.test\.\w+$/.test(path)).map(read).join('\n');
   const written = new Set([...code.matchAll(/['"`]([\w-]+(?:\.[\w-]+)+)['"`]/g)].map(([, key]) => key));
   const starts = [...new Set([...code.matchAll(/`([\w-]+\.(?:[\w-]+\.)*[\w-]*)\$\{/g)].map(([, start]) => start))];
   return keysOf(JSON.parse(read(SOURCE)))

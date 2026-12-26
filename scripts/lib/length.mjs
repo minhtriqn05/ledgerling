@@ -2,7 +2,7 @@
 
 const MAX_LINES = 300;
 const CODE = /\.(js|jsx|mjs|ts|tsx|css)$/;
-const MAY_BE_LONG = [/\/locales\//, /\.test\.\w+$/, /(^|\/)(tests|e2e)\//];
+const MAY_BE_LONG = [/\/locales\//, /\/api\/schema\.ts$/, /\.test\.\w+$/, /(^|\/)(tests|e2e)\//];
 
 export function longFiles(files, read) {
   return files

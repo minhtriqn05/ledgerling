@@ -100,6 +100,7 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm run i18n:check
       # Vitest + React Testing Library. Fails below the coverage thresholds of vitest.config.js: 60% of the lines,
       # 80% in src/utils and src/hooks.

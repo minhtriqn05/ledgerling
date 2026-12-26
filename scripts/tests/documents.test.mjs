@@ -83,7 +83,7 @@ describe('docs:check finds', () => {
     const forgotten = ['forgotten', '1440.jpg'].join('-');
     finds(documents.unusedPictures, { ...context, files: [...context.files, `docs/screenshots/${forgotten}`] }, new RegExp(`${forgotten}: no file uses this picture`));
     // The whole folder of avatars is loaded, but nobody can choose one that is not in the catalog
-    const avatar = `${['un', 'known'].join('')}.svg`;
+    const avatar = `${['forgotten', 'Face'].join('')}.svg`;
     finds(documents.unusedPictures, { ...context, files: [...context.files, `client/src/assets/avatars/${avatar}`] }, new RegExp(`${avatar}: no file uses this picture`));
   });
 

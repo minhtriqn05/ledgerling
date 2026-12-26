@@ -8,9 +8,13 @@ import { inRepo, readJson, readText, repoFiles } from './repo.mjs';
 
 const load = (path) => import(pathToFileURL(inRepo(path)));
 
-async function readApi() {
+async function describeServer() {
   const [{ API, API_INFO }, { describeApi }] = await Promise.all([load('server/src/api.ts'), load('server/src/core/http/openapi.ts')]);
-  return Object.entries(describeApi(API, API_INFO).paths).flatMap(([path, methods]) =>
+  return describeApi(API, API_INFO);
+}
+
+const endpointsOf = ({ paths }) =>
+  Object.entries(paths).flatMap(([path, methods]) =>
     Object.entries(methods).map(([method, { summary, security }]) => ({
       method: method.toUpperCase(),
       path: path.replace(/\{(\w+)\}/g, ':$1'),
@@ -18,7 +22,6 @@ async function readApi() {
       summary,
     }))
   );
-}
 
 const TYPES = { ObjectId: 'ObjectId', String: 'string', Number: 'number', Boolean: 'boolean', Date: 'date' };
 const entityName = (model) => model.replace(/(?<=[a-z])(?=[A-Z])/g, '_').toUpperCase();
@@ -64,7 +67,7 @@ async function readModels(files) {
 }
 
 const readPages = () =>
-  [...readText('client/src/App.jsx').matchAll(/<Route\s+path="([^"]+)"\s+element=\{<(\w+)/g)].map(([, path, component]) => ({ path, component }));
+  [...readText('client/src/App.tsx').matchAll(/<Route\s+path="([^"]+)"\s+element=\{<(\w+)/g)].map(([, path, component]) => ({ path, component }));
 
 function readEnvironment(files, folder) {
   const names = [...readText(`${folder}/.env.example`).matchAll(/^#?\s*([A-Z][A-Z0-9_]+)=/gm)].map(([, name]) => name);
@@ -87,10 +90,12 @@ function readVersions(packages) {
 export async function readFacts() {
   const files = repoFiles();
   const [root, server, client] = ['', 'server/', 'client/'].map((folder) => readJson(`${folder}package.json`));
-  const { LANGUAGES } = await load('client/src/i18n/languages.js');
+  const { LANGUAGES } = await load('client/src/i18n/languages.ts');
+  const api = await describeServer();
   return {
     files,
-    endpoints: await readApi(),
+    api,
+    endpoints: endpointsOf(api),
     models: await readModels(files),
     pages: readPages(),
     languages: LANGUAGES,

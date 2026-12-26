@@ -20,11 +20,11 @@ describe('npm run quality finds', () => {
     assert.deepEqual(run(importCycles, { 'a.js': importing('./b.js') + importing('./c.js'), 'b.js': importing('./c.js'), 'c.js': '' }), []);
   });
 
-  it('a file that grew too long, but no translation and no test', () => {
+  it('a file that grew too long, but no translation, no generated file and no test', () => {
     const long = 'line\n'.repeat(301);
     const names = (paths) => run(longFiles, Object.fromEntries(paths.map((path) => [path, long]))).map((problem) => problem.split(':')[0]);
     assert.deepEqual(names(['client/src/App.jsx', 'client/src/App.module.css', 'server/src/app.ts']), ['client/src/App.jsx', 'client/src/App.module.css', 'server/src/app.ts']);
-    assert.deepEqual(names(['client/src/locales/en.json', 'client/src/App.test.jsx', 'server/tests/api.test.js', 'README.md']), []);
+    assert.deepEqual(names(['client/src/locales/en.json', 'client/src/api/schema.ts', 'client/src/App.test.jsx', 'server/tests/api.test.js', 'README.md']), []);
     assert.deepEqual(run(longFiles, { 'client/src/App.jsx': 'line\n'.repeat(300) }), []);
   });
 

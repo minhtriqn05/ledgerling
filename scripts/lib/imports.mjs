@@ -45,7 +45,7 @@ export function importedFiles(files, read) {
 }
 
 // Imports whose file does not exist with exactly that name. Windows and macOS find "./button.jsx" when the file is
-// Button.jsx; Linux, which builds and deploys the app, does not. A file .gitignore hides is missing there too.
+// Button.tsx; Linux, which builds and deploys the app, does not. A file .gitignore hides is missing there too.
 export function wrongImports(files, read) {
   const exact = new Set(files);
   const folders = new Set(files.flatMap((path) => path.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))));

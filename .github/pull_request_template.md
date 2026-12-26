@@ -17,4 +17,4 @@
 - [ ] Documents: `npm run docs:sync` run; a new feature is in both READMEs and in the changelog
 - [ ] i18n: every new text goes through `t()` and exists in every language
 - [ ] API change: Swagger comment, `docs/api-plan.md` (and `docs/erd.md`), tests for 200 / 400 / 401 / 404 / 409
-- [ ] Interface change: colors and fonts from `tokens.css`, screenshots above
+- [ ] Interface change: colors, fonts and spaces from the tokens in `client/src/styles`, screenshots above
