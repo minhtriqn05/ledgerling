@@ -204,7 +204,7 @@ router.put("/:id", validateGoalId, validateGoalUpdate, update);
  * @openapi
  * /goals/{id}:
  *   delete:
- *     summary: Delete a goal and its history
+ *     summary: Delete a goal, its history and its savings lines (the money is available again in its wallets)
  *     tags: [Goals]
  *     security:
  *       - bearerAuth: []
@@ -250,11 +250,16 @@ router.delete("/:id", validateGoalId, remove);
  * @openapi
  * /goals/{id}/contributions:
  *   post:
- *     summary: Add money to a goal or withdraw money from it
+ *     summary: Set money aside for a goal from a wallet, or take it back
  *     description: |
- *       A positive amount adds money, a negative amount withdraws it. savedAmount changes with one atomic update
- *       ($inc with a condition), so requests sent at the same moment always add up correctly and savedAmount never
- *       goes below 0. The date is a day in Vietnam time; a missing date means today.
+ *       A positive amount sets money aside from the wallet (walletId, the default wallet when left out): the money stays
+ *       in the wallet, whose balance does not change, but it is no longer available there, and a deposit cannot be more
+ *       than what is available (SAVING_TOO_MUCH). A negative amount takes money back to that wallet, at most what the goal
+ *       holds there (WITHDRAW_TOO_MUCH). Each one also makes a savings line in the expenses (same _id) with the note
+ *       "Tiết kiệm 2.000.000đ cho <goal>" in the user's language, followed by the note sent here; a withdrawal is a negative
+ *       line. savedAmount changes with one atomic update ($inc with a condition), so requests sent at the same moment
+ *       always add up correctly and savedAmount never goes below 0. The date is a day in Vietnam time; a missing date
+ *       means today.
  *     tags: [Goals]
  *     security:
  *       - bearerAuth: []
@@ -284,19 +289,22 @@ router.delete("/:id", validateGoalId, remove);
  *                 data:
  *                   $ref: '#/components/schemas/Goal'
  *       400:
- *         description: Invalid input ("Amount must be a whole number other than 0", "Note must be a string", "Note must be at most 200 characters", "Date must be a date in YYYY-MM-DD format") or a withdrawal bigger than savedAmount ("You cannot withdraw more than the saved amount")
+ *         description: Invalid input ("Amount must be a whole number other than 0", "Note must be a string", "Note must be at most 200 characters", "Date must be a date in YYYY-MM-DD format", "Wallet id is invalid"), a deposit bigger than what the wallet has available ("You cannot set aside more than the money available in this wallet") or a withdrawal bigger than what the goal holds in that wallet ("You cannot withdraw more than the saved amount")
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               success: false
- *               message: You cannot withdraw more than the saved amount
- *               code: WITHDRAW_TOO_MUCH
+ *             examples:
+ *               withdraw:
+ *                 summary: Too much taken back
+ *                 value: { success: false, message: You cannot withdraw more than the saved amount, code: WITHDRAW_TOO_MUCH }
+ *               deposit:
+ *                 summary: More than the wallet has available
+ *                 value: { success: false, message: You cannot set aside more than the money available in this wallet, code: SAVING_TOO_MUCH }
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  *       404:
- *         description: Goal not found (the id does not exist, is malformed, or belongs to another user)
+ *         description: Goal or wallet not found (the id does not exist, is malformed, or belongs to another user)
  *         content:
  *           application/json:
  *             schema:
@@ -305,6 +313,16 @@ router.delete("/:id", validateGoalId, remove);
  *               success: false
  *               message: Goal not found
  *               code: GOAL_NOT_FOUND
+ *       409:
+ *         description: A deposit from an archived wallet
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               success: false
+ *               message: Wallet is archived
+ *               code: WALLET_ARCHIVED
  */
 router.post("/:id/contributions", validateGoalId, validateContribution, addContribution);
 
@@ -314,8 +332,9 @@ router.post("/:id/contributions", validateGoalId, validateContribution, addContr
  *   delete:
  *     summary: Delete a contribution entered by mistake
  *     description: |
- *       Takes the contribution back: deleting a deposit lowers savedAmount, deleting a withdrawal raises it.
- *       A deposit cannot be deleted if the money was already withdrawn, because savedAmount would go below 0.
+ *       Takes the contribution back, with its savings line: deleting a deposit lowers savedAmount, deleting a withdrawal
+ *       raises it. A deposit cannot be deleted if the money was already withdrawn from its wallet, because the goal would
+ *       go below 0 there; a withdrawal cannot be deleted when its wallet no longer has the money available.
  *     tags: [Goals]
  *     security:
  *       - bearerAuth: []
@@ -344,7 +363,7 @@ router.post("/:id/contributions", validateGoalId, validateContribution, addContr
  *                 data:
  *                   $ref: '#/components/schemas/Goal'
  *       400:
- *         description: Deleting this deposit would make the saved amount negative
+ *         description: Deleting this deposit would make the saved amount negative (DEPOSIT_IN_USE), or the wallet cannot set the money of a deleted withdrawal aside again (SAVING_TOO_MUCH)
  *         content:
  *           application/json:
  *             schema:

@@ -43,7 +43,7 @@ export async function update(req, res) {
 }
 
 export async function remove(req, res) {
-  const data = await transactionService.deleteTransaction(req.user.id, req.params.id);
+  const data = await transactionService.deleteTransaction(req.user.id, req.params.id, req.user.language);
   res.status(200).json({ success: true, data });
 }
 

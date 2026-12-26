@@ -1,6 +1,9 @@
 // Starts the API for the Playwright tests (npm run start:e2e).
 // It uses an empty MongoDB in memory instead of Atlas and never reads .env,
 // so end-to-end tests can never touch the real database.
+import { mkdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -14,7 +17,12 @@ process.env.CLIENT_URL = "http://localhost:5174";
 // The tests make hundreds of requests from one address, so the rate limits (src/app.js) are off
 process.env.RATE_LIMIT_OFF = "true";
 
-const mongod = await MongoMemoryServer.create();
+// Playwright on Windows ends this process at once, without the shutdown below, and every database left behind takes
+// 200 MB of the disk. So the files always go into the same folder, and it is emptied first.
+const dbPath = join(tmpdir(), `ledgerling-e2e-${PORT}`);
+rmSync(dbPath, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
+mkdirSync(dbPath);
+const mongod = await MongoMemoryServer.create({ instance: { dbPath } });
 await mongoose.connect(mongod.getUri());
 
 // The one admin of the test database, for e2e/admin.spec.js. It exists only here: no route can create an admin.
@@ -46,7 +54,7 @@ attachSocket(server);
 async function shutdown() {
   server.close();
   await mongoose.disconnect();
-  await mongod.stop();
+  await mongod.stop({ doCleanup: true, force: true });
   process.exit(0);
 }
 process.on("SIGINT", shutdown);

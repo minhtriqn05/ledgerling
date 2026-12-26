@@ -26,6 +26,10 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ["user", "admin"], default: "user" },
     // A "disabled" account cannot log in; disabling also raises tokenVersion so the tokens it already has stop working
     status: { type: String, enum: ["active", "disabled"], default: "active" },
+    // How far the data of this account has been brought up to date with the app (services/upgradeService.js).
+    // A new account starts at the current version; an older one is upgraded once, on its first request that says its
+    // language (requireAuth).
+    dataVersion: { type: Number, default: 0 },
     preferences: {
       theme: { type: String, enum: ["light", "dark", "system"], default: "dark" },
       weekStartsOn: { type: String, enum: ["monday", "sunday"], default: "monday" },
@@ -53,6 +57,7 @@ userSchema.set("toJSON", {
   transform: (_doc, ret) => {
     delete ret.passwordHash;
     delete ret.tokenVersion;
+    delete ret.dataVersion;
     delete ret.__v;
     // The app hides the settings that would lock other visitors out of the shared demo account
     ret.isDemo = isDemoEmail(ret.email);

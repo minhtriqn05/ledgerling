@@ -2,9 +2,12 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import { createDefaultCategories } from "./categoryService.js";
+import { ensureDefaultWallet } from "./walletService.js";
+import { DATA_VERSION } from "./upgradeService.js";
 import { httpError } from "../utils/httpError.js";
 import { DEMO_EMAIL } from "../utils/demo.js";
 import { randomPresetAvatar } from "../utils/avatars.js";
+import { DEFAULT_LANGUAGE } from "../utils/languages.js";
 
 const SALT_ROUNDS = 10;
 // Compared with when the email has no account, so that login takes as long as a wrong password: a quicker answer
@@ -19,15 +22,18 @@ export function signToken(user) {
   });
 }
 
-export async function register({ name, email, password }) {
+// `language`: the language of the app the person signs up in, which names the default categories and the Cash wallet
+export async function register({ name, email, password, language = DEFAULT_LANGUAGE }) {
   // Friendly message first; the unique index on email is the safety net if two requests race
   const existing = await User.exists({ email });
   if (existing) throw httpError(409, "Email is already registered", "EMAIL_TAKEN");
 
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-  const user = await User.create({ name, email, passwordHash, avatar: randomPresetAvatar() });
-  // Every new account starts with a ready-made set of categories
-  await createDefaultCategories(user._id);
+  // A new account is up to date: it never needs the upgrade of older accounts (services/upgradeService.js)
+  const user = await User.create({ name, email, passwordHash, avatar: randomPresetAvatar(), dataVersion: DATA_VERSION });
+  // Every new account starts with a ready-made set of categories and one wallet
+  await createDefaultCategories(user._id, language);
+  await ensureDefaultWallet(user._id, language);
 
   return { token: signToken(user), user };
 }

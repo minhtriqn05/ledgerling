@@ -46,6 +46,8 @@ router.get("/", list);
  * /templates:
  *   post:
  *     summary: Create a transaction template
+ *     description: |
+ *       The category is an income or expense one: a debt category is refused (400 CATEGORY_NOT_ALLOWED).
  *     tags: [Templates]
  *     security:
  *       - bearerAuth: []

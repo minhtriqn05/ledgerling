@@ -54,7 +54,7 @@ async function bestEffort(task) {
 // ----- events -----
 
 // Call after an expense was created or edited. Warns once when its budget (same category, same month)
-// reaches 80% and once at 100%. Only VND expenses count, like on the Budgets page.
+// reaches 80% and once when it goes past 100%. Only VND expenses count, like on the Budgets page.
 export function notifyBudgetThresholds(userId, transaction) {
   return bestEffort(async () => {
     if (transaction.type !== "expense" || transaction.currency !== CURRENCY) return;
@@ -90,7 +90,7 @@ export function notifyGoalCompleted(userId, goal, amount) {
       type: "goal_completed",
       title: `Goal reached: ${goal.name}`,
       message: `You saved ${money(goal.targetAmount)} for "${goal.name}". Well done!`,
-      link: "/goals",
+      link: "/savings",
       params: { goalName: goal.name, targetAmount: goal.targetAmount },
       dedupeKey: `goal:${goal._id}:completed:${contribution._id}`,
     });
@@ -114,13 +114,15 @@ export function notifyRecurringCreated(userId, transactionIds) {
   });
 }
 
-// What the user spent in the last 7 days (today included), VND only
+// What the user spent in the last 7 days (today included), VND only. Money set aside for savings goals was not spent,
+// so the savings lines are left out.
 async function loadWeekSpending(userId, today) {
   const rows = await Transaction.aggregate([
     {
       $match: {
         userId: new mongoose.Types.ObjectId(userId),
         type: "expense",
+        goalId: { $exists: false },
         currency: CURRENCY,
         date: { $gte: dayStart(addDays(today, -6)), $lt: nextDayStart(today) },
       },
@@ -135,9 +137,9 @@ async function loadWeekSpending(userId, today) {
   return { total, count, topCategory: top?.name ?? null };
 }
 
-// Once a week, when the notifications are listed: a summary of the last 7 days. It needs at least one transaction
-// (a brand new account has nothing to summarise). There is no cron job (the free Render server sleeps),
-// so listing the notifications is the moment the week is checked.
+// Once a week, when the notifications are listed: a summary of the last 7 days. It needs at least one transaction other
+// than a savings line (a brand new account, or one that only set money aside, has nothing to summarise). There is no
+// cron job (the free Render server sleeps), so listing the notifications is the moment the week is checked.
 export function ensureWeeklySummary(userId) {
   return bestEffort(async () => {
     const recent = await Notification.exists({
@@ -145,7 +147,7 @@ export function ensureWeeklySummary(userId) {
       type: "weekly_summary",
       createdAt: { $gte: new Date(Date.now() - WEEK_MS) },
     });
-    if (recent || !(await Transaction.exists({ userId }))) return;
+    if (recent || !(await Transaction.exists({ userId, goalId: { $exists: false } }))) return;
 
     const today = todayInVietnam();
     const { total, count, topCategory } = await loadWeekSpending(userId, today);

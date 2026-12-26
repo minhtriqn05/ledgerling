@@ -71,10 +71,10 @@ router.use(requireAuth);
  *       - in: query
  *         name: type
  *         required: false
- *         description: Only income or only expense transactions
+ *         description: Only income, only expense (the savings lines are expenses) or only debt transactions
  *         schema:
  *           type: string
- *           enum: [income, expense]
+ *           enum: [income, expense, debt]
  *           example: expense
  *       - in: query
  *         name: categoryId
@@ -222,7 +222,8 @@ router.get("/", validateListTransactions, list);
  *       The file can be sent back to POST /transactions/import (after it is read into JSON rows).
  *       At most 5000 rows; if more match, only the first 5000 of the chosen sort are in the file.
  *       The file starts with a UTF-8 BOM (so Excel shows accents correctly), cells with a comma, a double quote or
- *       a line break are quoted, and a cell that starts with = + - @ gets a ' in front (CSV injection).
+ *       a line break are quoted, and a text that starts with = + - @ gets a ' in front (CSV injection). The amount is a
+ *       plain number, also below 0 (savings taken back).
  *       Declared before /transactions/{id}, so "export" is never read as an id.
  *     tags: [Transactions]
  *     security:
@@ -343,7 +344,13 @@ router.get("/export", validateExportTransactions, exportCsv);
  * @openapi
  * /transactions:
  *   post:
- *     summary: Create a transaction (type is copied from the category)
+ *     summary: Create a transaction (type is copied from the category), or a payment of a debt
+ *     description: |
+ *       With an income or expense category this is the usual transaction. With a debt category of kind repay (Trả nợ) or
+ *       collect (Thu nợ) it is a payment of a debt: send the debtId it pays back. Trả nợ pays back a debt I borrowed, Thu
+ *       nợ one I lent, and the amount cannot be more than what is left of it (interest is a transaction of its own, in
+ *       Ngân hàng or Tiền lãi). The payment is type debt: it moves money in its wallet but counts in no income or expense
+ *       total. A borrow or lend category is refused (a new debt is made with POST /debts), and so is the savings category.
  *     tags: [Transactions]
  *     security:
  *       - bearerAuth: []
@@ -363,15 +370,19 @@ router.get("/export", validateExportTransactions, exportCsv);
  *                 type: string
  *                 description: Id of one of your wallets (GET /wallets). Every new transaction is saved with a wallet; when this is left out, the default Cash wallet is used.
  *                 example: 6720f1b2c3d4e5f601234601
+ *               debtId:
+ *                 type: string
+ *                 description: Only with a repay or collect category, and then required (DEBT_REQUIRED) - the debt this payment pays back (GET /debts)
+ *                 example: 6720f1b2c3d4e5f601234801
  *               amount:
  *                 type: integer
  *                 minimum: 1
  *                 maximum: 999999999999
- *                 description: whole VND, 1 to 999,999,999,999
+ *                 description: whole VND, 1 to 999,999,999,999. A payment cannot be more than what is left of its debt.
  *                 example: 45000
  *               currency:
  *                 type: string
- *                 description: ISO 4217 code, 3 letters (lower case is converted to upper case)
+ *                 description: ISO 4217 code, 3 letters (lower case is converted to upper case). A debt payment is always VND.
  *                 default: VND
  *                 example: VND
  *               note:
@@ -406,19 +417,25 @@ router.get("/export", validateExportTransactions, exportCsv);
  *                 data:
  *                   $ref: '#/components/schemas/Transaction'
  *       400:
- *         description: Invalid input ("Category id is invalid", "Amount must be greater than 0", "Currency must be a 3-letter ISO code", "Note must be a string", "Note must be at most 200 characters", "Date is invalid, use ISO 8601 like 2026-10-27T12:30:00+07:00", "Tags must be an array", "Each tag must be 1-20 letters, digits or hyphens", "A transaction can have at most 5 tags")
+ *         description: Invalid input ("Category id is invalid", "Debt id is invalid", "Amount must be greater than 0", "Currency must be a 3-letter ISO code", "A debt is always in VND", "Note must be a string", "Note must be at most 200 characters", "Date is invalid, use ISO 8601 like 2026-10-27T12:30:00+07:00", "Tags must be an array", "Each tag must be 1-20 letters, digits or hyphens", "A transaction can have at most 5 tags"), or a payment that breaks a debt rule ("Choose the debt this payment is for", "This category cannot pay back this debt", "The amount is more than what is left of this debt", "A payment cannot be dated before the day of its debt", "A new loan or debt is created in Debts", "Money is set aside on the Savings page", "Only a debt payment can name a debt")
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               success: false
- *               message: Amount must be greater than 0
- *               code: AMOUNT_INVALID
+ *             examples:
+ *               amount:
+ *                 summary: A bad amount
+ *                 value: { success: false, message: Amount must be greater than 0, code: AMOUNT_INVALID }
+ *               tooMuch:
+ *                 summary: A payment bigger than what is left of the debt
+ *                 value: { success: false, message: The amount is more than what is left of this debt, code: PAYMENT_TOO_MUCH }
+ *               noDebt:
+ *                 summary: A Trả nợ payment without its debt
+ *                 value: { success: false, message: Choose the debt this payment is for, code: DEBT_REQUIRED }
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  *       404:
- *         description: Category or wallet not found (it does not exist or belongs to another user)
+ *         description: Category, wallet or debt not found (it does not exist or belongs to another user)
  *         content:
  *           application/json:
  *             schema:
@@ -545,9 +562,10 @@ router.post("/", validateCreateTransaction, create);
  *                           code:
  *                             type: string
  *                             description: |
- *                               The same codes as a single transaction (TYPE_INVALID, CATEGORY_REQUIRED, AMOUNT_INVALID,
+ *                               The same codes as a single transaction (CATEGORY_REQUIRED, AMOUNT_INVALID,
  *                               DATE_INVALID, CURRENCY_INVALID, NOTE_TOO_LONG, TAG_INVALID, TOO_MANY_TAGS,
- *                               VALIDATION_ERROR), or IMPORT_CATEGORY_NOT_FOUND when no category of yours has
+ *                               VALIDATION_ERROR), IMPORT_TYPE_INVALID for a type other than income or expense (a
+ *                               debt is never imported), or IMPORT_CATEGORY_NOT_FOUND when no category of yours has
  *                               that name and type (an import never creates categories)
  *                             example: IMPORT_CATEGORY_NOT_FOUND
  *                           params:
@@ -578,7 +596,9 @@ router.post("/import", validateImportTransactions, importCsv);
  *     summary: Delete many of my transactions at once (1 to 200 ids)
  *     description: |
  *       All or nothing: when one of the ids is not a transaction of the signed-in user (it does not exist or belongs
- *       to another user), the answer is 404 and nothing is deleted. Duplicated ids count once.
+ *       to another user), the answer is 404 and nothing is deleted. Duplicated ids count once. A savings line is taken
+ *       back one at a time (409 SAVINGS_IN_SELECTION); the opening of a debt goes with its debt, when all its payments are in
+ *       the list too (409 DEBT_HAS_PAYMENTS).
  *     tags: [Transactions]
  *     security:
  *       - bearerAuth: []
@@ -636,6 +656,19 @@ router.post("/import", validateImportTransactions, importCsv);
  *               success: false
  *               message: Transaction not found
  *               code: TRANSACTION_NOT_FOUND
+ *       409:
+ *         description: A savings line or the opening of a debt with payments outside the list; nothing was deleted
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             examples:
+ *               savings:
+ *                 summary: A savings line
+ *                 value: { success: false, message: "The selection has savings lines: they are deleted one at a time", code: SAVINGS_IN_SELECTION }
+ *               debt:
+ *                 summary: The opening of a debt that keeps payments
+ *                 value: { success: false, message: "Delete the payments of this debt first, or delete the whole debt in Debts", code: DEBT_HAS_PAYMENTS }
  */
 router.post("/bulk-delete", validateBulkDelete, bulkDelete);
 
@@ -647,7 +680,9 @@ router.post("/bulk-delete", validateBulkDelete, bulkDelete);
  *     description: |
  *       The type of every changed transaction is copied from the new category. All or nothing: when one of the ids is
  *       not a transaction of the signed-in user, the answer is 404 and nothing changes. `updated` counts the
- *       transactions that really changed (one that already had the category is not counted).
+ *       transactions that really changed (one that already had the category is not counted). Only income and expense
+ *       transactions move, and only to an income or expense category: a debt transaction or a savings line keeps its
+ *       category (409 LOCKED_IN_SELECTION), and a debt category is refused (400 CATEGORY_NOT_ALLOWED).
  *     tags: [Transactions]
  *     security:
  *       - bearerAuth: []
@@ -709,6 +744,16 @@ router.post("/bulk-delete", validateBulkDelete, bulkDelete);
  *               success: false
  *               message: Category not found
  *               code: CATEGORY_NOT_FOUND
+ *       409:
+ *         description: One of the transactions is a debt transaction or a savings line; nothing changed
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               success: false
+ *               message: Debt transactions and savings lines keep their category
+ *               code: LOCKED_IN_SELECTION
  */
 router.patch("/bulk-category", validateBulkCategory, bulkCategory);
 
@@ -783,11 +828,15 @@ router.get("/:id", validateTransactionId, getOne);
  *                 type: string
  *                 description: Moves the transaction to another of your wallets (not an archived one)
  *                 example: 6720f1b2c3d4e5f601234601
+ *               debtId:
+ *                 type: string
+ *                 description: Only on a debt payment - moves it to another debt of the same kind, if that one has enough left
+ *                 example: 6720f1b2c3d4e5f601234801
  *               amount:
  *                 type: integer
  *                 minimum: 1
  *                 maximum: 999999999999
- *                 description: whole VND, 1 to 999,999,999,999
+ *                 description: whole VND, 1 to 999,999,999,999. A payment cannot pay more than what is left of its debt; the opening of a debt cannot go below what was paid back.
  *                 example: 50000
  *               currency:
  *                 type: string
@@ -822,15 +871,22 @@ router.get("/:id", validateTransactionId, getOne);
  *                 data:
  *                   $ref: '#/components/schemas/Transaction'
  *       400:
- *         description: Invalid input ("Nothing to update" or the same messages as create)
+ *         description: |
+ *           Invalid input ("Nothing to update" or the same messages as create), "This category cannot be used for this
+ *           transaction" (a debt transaction keeps its debt kind, and an income or expense cannot become a debt or savings
+ *           line), "The amount cannot be less than what was already paid" (the opening of a debt), "A payment cannot be
+ *           dated before the day of its debt" (the date of a payment, or of the opening of its debt)
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               success: false
- *               message: Nothing to update
- *               code: VALIDATION_ERROR
+ *             examples:
+ *               nothing:
+ *                 summary: An empty body
+ *                 value: { success: false, message: Nothing to update, code: VALIDATION_ERROR }
+ *               belowPaid:
+ *                 summary: The opening of a debt below what was paid back
+ *                 value: { success: false, message: The amount cannot be less than what was already paid, code: DEBT_BELOW_PAID }
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  *       404:
@@ -850,15 +906,18 @@ router.get("/:id", validateTransactionId, getOne);
  *                 summary: The new wallet
  *                 value: { success: false, message: Wallet not found, code: WALLET_NOT_FOUND }
  *       409:
- *         description: The new date is already used by another transaction of the same recurring rule
+ *         description: The new date is already used by another transaction of the same recurring rule, or the transaction is a savings line (it is deleted and added again)
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               success: false
- *               message: Duplicate value
- *               code: DUPLICATE_VALUE
+ *             examples:
+ *               duplicate:
+ *                 summary: Two transactions of one rule on one date
+ *                 value: { success: false, message: Duplicate value, code: DUPLICATE_VALUE }
+ *               savings:
+ *                 summary: A savings line
+ *                 value: { success: false, message: A savings line cannot be edited. Delete it and add it again, code: TRANSACTION_LOCKED }
  */
 router.patch("/:id", validateTransactionId, validateUpdateTransaction, update);
 
@@ -867,6 +926,10 @@ router.patch("/:id", validateTransactionId, validateUpdateTransaction, update);
  * /transactions/{id}:
  *   delete:
  *     summary: Delete a transaction
+ *     description: |
+ *       Deleting a savings line takes its contribution back from the goal (with the rules of DELETE
+ *       /goals/{id}/contributions/{contributionId}). The opening transaction of a debt is deleted together with its debt,
+ *       only when the debt has no payments.
  *     tags: [Transactions]
  *     security:
  *       - bearerAuth: []
@@ -895,6 +958,16 @@ router.patch("/:id", validateTransactionId, validateUpdateTransaction, update);
  *                       example: 6720c1b2c3d4e5f601234569
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
+ *       400:
+ *         description: A savings line whose money was already taken back (DEPOSIT_IN_USE), or a taken-back line that the wallet cannot set aside again (SAVING_TOO_MUCH)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               success: false
+ *               message: Deleting this deposit would make the saved amount negative
+ *               code: DEPOSIT_IN_USE
  *       404:
  *         description: Transaction not found (the id does not exist, is malformed, or belongs to another user)
  *         content:
@@ -905,6 +978,16 @@ router.patch("/:id", validateTransactionId, validateUpdateTransaction, update);
  *               success: false
  *               message: Transaction not found
  *               code: TRANSACTION_NOT_FOUND
+ *       409:
+ *         description: The opening transaction of a debt that still has payments
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               success: false
+ *               message: Delete the payments of this debt first, or delete the whole debt in Debts
+ *               code: DEBT_HAS_PAYMENTS
  */
 router.delete("/:id", validateTransactionId, remove);
 

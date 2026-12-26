@@ -15,12 +15,15 @@ import {
   validIdParam,
 } from "../utils/validation.js";
 
+// A CSV row is income or expense; the list can also show only the debt transactions
 const TYPES = ["income", "expense"];
+const LIST_TYPES = ["income", "expense", "debt"];
 const CURRENCY_REGEX = /^[A-Z]{3}$/;
 
 // Each helper checks one field and returns the cleaned value, or throws a 400.
 const checkCategoryId = (value) => checkId(value, "Category id is invalid");
 const checkWalletId = (value) => checkId(value, "Wallet id is invalid");
+const checkDebtId = (value) => checkId(value, "Debt id is invalid");
 
 function checkCurrency(value) {
   const currency = text(value).trim().toUpperCase();
@@ -50,7 +53,8 @@ function checkTags(value) {
 }
 
 // On success, req.body is replaced by only the fields we expect, cleaned.
-// userId and type are never read from the body: userId comes from the token, type from the category.
+// userId, type, debtKind and goalId are never read from the body: userId comes from the token, type and debtKind from the
+// category, and only the savings routes make savings lines. debtId names the debt a Trả nợ / Thu nợ payment pays back.
 export function validateCreateTransaction(req, res, next) {
   const body = req.body ?? {};
 
@@ -60,6 +64,7 @@ export function validateCreateTransaction(req, res, next) {
   };
   // Optional fields: when left out, the service uses the default wallet and the model defaults apply (VND, empty note, now)
   if (body.walletId !== undefined) data.walletId = checkWalletId(body.walletId);
+  if (body.debtId !== undefined) data.debtId = checkDebtId(body.debtId);
   if (body.currency !== undefined) data.currency = checkCurrency(body.currency);
   if (body.note !== undefined) data.note = checkNote(body.note);
   if (body.date !== undefined) data.date = checkIsoDate(body.date);
@@ -75,6 +80,7 @@ export function validateUpdateTransaction(req, res, next) {
 
   if (body.categoryId !== undefined) changes.categoryId = checkCategoryId(body.categoryId);
   if (body.walletId !== undefined) changes.walletId = checkWalletId(body.walletId);
+  if (body.debtId !== undefined) changes.debtId = checkDebtId(body.debtId);
   if (body.amount !== undefined) changes.amount = checkAmount(body.amount);
   if (body.currency !== undefined) changes.currency = checkCurrency(body.currency);
   if (body.note !== undefined) changes.note = checkNote(body.note);
@@ -114,8 +120,8 @@ function readFilters(query) {
   if (month !== undefined && (typeof month !== "string" || !MONTH_REGEX.test(month))) {
     throw httpError(400, "Month must be in YYYY-MM format", "MONTH_INVALID");
   }
-  if (type !== undefined && !TYPES.includes(type)) {
-    throw httpError(400, "Type must be income or expense", "TYPE_INVALID");
+  if (type !== undefined && !LIST_TYPES.includes(type)) {
+    throw httpError(400, "Type must be income, expense or debt", "TYPE_INVALID");
   }
   if (categoryId !== undefined && !isObjectId(categoryId)) throw httpError(400, "Category id is invalid");
   if (walletId !== undefined && !isObjectId(walletId)) throw httpError(400, "Wallet id is invalid");
@@ -193,7 +199,7 @@ function cleanImportRow(raw) {
   }
 
   const type = text(raw.type).trim().toLowerCase();
-  if (!TYPES.includes(type)) throw httpError(400, "Type must be income or expense", "TYPE_INVALID");
+  if (!TYPES.includes(type)) throw httpError(400, "Type must be income or expense", "IMPORT_TYPE_INVALID");
   const categoryName = text(raw.category).trim();
   if (!categoryName) throw httpError(400, "Category is required", "CATEGORY_REQUIRED");
 

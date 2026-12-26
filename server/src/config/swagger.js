@@ -9,19 +9,22 @@ export const ERROR_CODES_BY_STATUS = {
     "PASSWORD_UNCHANGED", "WRONG_PASSWORD", "TYPE_INVALID", "TYPE_LOCKED", "COLOR_INVALID", "ICON_INVALID",
     "CATEGORY_REQUIRED", "AMOUNT_INVALID", "CURRENCY_INVALID", "NOTE_TOO_LONG", "DATE_INVALID", "TAG_INVALID",
     "TOO_MANY_TAGS", "MONTH_INVALID", "BUDGET_EXPENSE_ONLY", "END_BEFORE_START", "TARGET_INVALID", "DEADLINE_IN_PAST",
-    "WITHDRAW_TOO_MUCH", "DEPOSIT_IN_USE", "IMPORT_TOO_MANY_ROWS", "STATUS_INVALID", "INVALID_AVATAR",
-    "INVALID_AVATAR_IMAGE", "WALLET_TYPE_INVALID", "WALLET_BALANCE_INVALID", "TRANSFER_SAME_WALLET",
+    "WITHDRAW_TOO_MUCH", "DEPOSIT_IN_USE", "IMPORT_TOO_MANY_ROWS", "IMPORT_TYPE_INVALID", "STATUS_INVALID",
+    "INVALID_AVATAR", "INVALID_AVATAR_IMAGE", "WALLET_TYPE_INVALID", "WALLET_BALANCE_INVALID", "TRANSFER_SAME_WALLET",
+    "CATEGORY_NOT_ALLOWED", "DEBT_KIND_INVALID", "DEBT_REQUIRED", "DEBT_KIND_MISMATCH", "PAYMENT_TOO_MUCH",
+    "PAYMENT_BEFORE_DEBT", "DEBT_BELOW_PAID", "DUE_BEFORE_DATE", "SAVING_TOO_MUCH",
   ],
   401: ["UNAUTHORIZED", "TOKEN_MISSING", "TOKEN_INVALID", "INVALID_CREDENTIALS"],
   403: ["FORBIDDEN", "ACCOUNT_DISABLED", "CANNOT_DISABLE_SELF", "CANNOT_DISABLE_ADMIN", "DEMO_READ_ONLY"],
   404: [
     "NOT_FOUND", "ROUTE_NOT_FOUND", "USER_NOT_FOUND", "CATEGORY_NOT_FOUND", "TRANSACTION_NOT_FOUND", "BUDGET_NOT_FOUND",
     "RULE_NOT_FOUND", "GOAL_NOT_FOUND", "CONTRIBUTION_NOT_FOUND", "TEMPLATE_NOT_FOUND", "NOTIFICATION_NOT_FOUND",
-    "WALLET_NOT_FOUND", "TRANSFER_NOT_FOUND",
+    "WALLET_NOT_FOUND", "TRANSFER_NOT_FOUND", "DEBT_NOT_FOUND",
   ],
   409: [
-    "CONFLICT", "EMAIL_TAKEN", "CATEGORY_EXISTS", "CATEGORY_IN_USE", "CATEGORY_HAS_RULES", "BUDGET_EXISTS",
-    "WALLET_EXISTS", "WALLET_ARCHIVED", "WALLET_IN_USE", "WALLET_DEFAULT_LOCKED", "DUPLICATE_VALUE",
+    "CONFLICT", "EMAIL_TAKEN", "CATEGORY_EXISTS", "CATEGORY_IN_USE", "CATEGORY_HAS_RULES", "CATEGORY_LOCKED",
+    "BUDGET_EXISTS", "WALLET_EXISTS", "WALLET_ARCHIVED", "WALLET_IN_USE", "WALLET_DEFAULT_LOCKED", "DEBT_HAS_PAYMENTS",
+    "TRANSACTION_LOCKED", "SAVINGS_IN_SELECTION", "LOCKED_IN_SELECTION", "DUPLICATE_VALUE",
   ],
   413: ["PAYLOAD_TOO_LARGE"],
   429: ["RATE_LIMITED"],
@@ -39,7 +42,7 @@ const options = {
       title: "Ledgerling API",
       version: "1.0.0",
       description: [
-        "REST API for the Ledgerling personal expense tracker. Course project: .",
+        "REST API for the Ledgerling personal expense tracker. An individual final project by Nguyễn Minh Trí.",
         "",
         "**How to try the routes that need a login (the lock icon):**",
         "1. Call `POST /auth/register` or `POST /auth/login` and copy the `token` from the response.",
@@ -59,22 +62,39 @@ const options = {
     tags: [
       { name: "Health", description: "Is the server running?" },
       { name: "Auth", description: "Register, log in and read the current user" },
-      { name: "Categories", description: "Income and expense categories of the signed-in user" },
-      { name: "Transactions", description: "Income and expense records of the signed-in user" },
-      { name: "Wallets", description: "Cash, bank and e-wallet accounts of the signed-in user, with their balances" },
+      {
+        name: "Categories",
+        description:
+          "Income, expense and debt categories of the signed-in user. A debt category works as one of four kinds: lend (Cho vay), borrow (Đi vay), collect (Thu nợ) or repay (Trả nợ). The four default debt categories are system categories: they can be renamed, never deleted.",
+      },
+      {
+        name: "Transactions",
+        description:
+          "Income, expense and debt records of the signed-in user. A debt transaction (type debt) moves money in its wallet but is in no income or expense total. A savings line (an expense with a goal) counts in the expenses but stays in its wallet.",
+      },
+      {
+        name: "Wallets",
+        description:
+          "Cash, bank and e-wallet accounts of the signed-in user, with three numbers each: balance (the money really there), saved (set aside for savings goals) and available (balance - saved)",
+      },
       { name: "Transfers", description: "Money moved between two wallets. Not income or expense: stats, budgets, reports and insights do not see it." },
+      {
+        name: "Debts",
+        description:
+          "Money borrowed from someone or lent to someone, with what is still to pay back or to collect. Paid back with POST /transactions (a Trả nợ or Thu nợ category and the debtId), several times if needed; a debt is settled once nothing remains.",
+      },
       { name: "Stats", description: "Numbers for the dashboard charts" },
       { name: "Budgets", description: "Monthly spending limits per expense category of the signed-in user" },
       { name: "Tags", description: "Tags the signed-in user put on transactions" },
       {
         name: "Recurring",
         description:
-          "Weekly or monthly rules that create real transactions when they are due. There is no cron job: GET /transactions, /stats/summary, /budgets and /recurring first create what is due up to today (Vietnam time, at most 60 transactions per rule per request).",
+          "Weekly or monthly rules that create real transactions when they are due. There is no cron job: GET /transactions, /stats/summary, /stats/daily, /budgets, /recurring, /reports/monthly, /reports/yearly and /insights first create what is due up to today (Vietnam time, at most 60 transactions per rule per request).",
       },
       {
         name: "Goals",
         description:
-          "Savings goals of the signed-in user. Money goes in and out through contributions: a positive amount adds money, a negative amount withdraws it, and the saved amount never goes below 0.",
+          "Savings goals of the signed-in user (\"Tiết kiệm\" in the app). Money is set aside from a wallet through contributions: a positive amount sets money aside (at most what the wallet has available), a negative amount takes it back (at most what the goal holds in that wallet). Each one is a savings line in the expenses, so the saved amount of a goal and of a wallet never goes below 0.",
       },
       {
         name: "Reports",
@@ -90,7 +110,7 @@ const options = {
       {
         name: "Notifications",
         description:
-          "In-app notifications of the signed-in user: budget at 80% and 100%, a goal reached, recurring transactions added and a weekly summary. Each event notifies once (dedupeKey), and a type the user turned off in Users > preferences is never created.",
+          "In-app notifications of the signed-in user: budget at 80% and over 100%, a goal reached, recurring transactions added and a weekly summary. Each event notifies once (dedupeKey), and a type the user turned off in Users > preferences is never created.",
       },
       { name: "Users", description: "The signed-in user's own profile, password, preferences, data export and account deletion" },
       {
@@ -285,7 +305,19 @@ const options = {
           properties: {
             _id: { type: "string", example: "6720b1b2c3d4e5f601234568" },
             name: { type: "string", example: "Food" },
-            type: { type: "string", enum: ["income", "expense"], example: "expense" },
+            type: { type: "string", enum: ["income", "expense", "debt"], example: "expense" },
+            debtKind: {
+              type: "string",
+              nullable: true,
+              enum: ["lend", "borrow", "collect", "repay"],
+              description: "How a debt category moves money: lend and repay take money out of the wallet, borrow and collect bring it in. null for income and expense.",
+              example: null,
+            },
+            system: {
+              type: "boolean",
+              description: "A default the debt rules need (Cho vay, Đi vay, Thu nợ, Trả nợ): it can be renamed but not deleted",
+              example: false,
+            },
             color: { type: "string", example: "#FF7043" },
             icon: {
               type: "string",
@@ -308,10 +340,18 @@ const options = {
             archived: { type: "boolean", example: false },
             isDefault: { type: "boolean", description: "The Cash wallet every user has. It cannot be deleted or archived.", example: false },
             income: { type: "number", description: "All income in this wallet (VND)", example: 18000000 },
-            expense: { type: "number", description: "All expenses in this wallet (VND)", example: 7500000 },
+            expense: { type: "number", description: "All expenses in this wallet (VND), without the savings lines", example: 7500000 },
+            debtIn: { type: "number", description: "Money borrowed (Đi vay) and debts collected (Thu nợ) in this wallet", example: 5000000 },
+            debtOut: { type: "number", description: "Money lent (Cho vay) and debts paid back (Trả nợ) from this wallet", example: 2000000 },
             transfersIn: { type: "number", example: 0 },
             transfersOut: { type: "number", example: 3000000 },
-            balance: { type: "number", description: "initialBalance + income - expense + transfersIn - transfersOut", example: 12500000 },
+            balance: {
+              type: "number",
+              description: "The money really in the wallet: initialBalance + income - expense + debtIn - debtOut + transfersIn - transfersOut. Setting money aside does not change it.",
+              example: 15500000,
+            },
+            saved: { type: "number", description: "The money of this wallet set aside for savings goals", example: 2000000 },
+            available: { type: "number", description: "balance - saved: what can still be spent or set aside", example: 13500000 },
             createdAt: { type: "string", format: "date-time" },
             updatedAt: { type: "string", format: "date-time" },
           },
@@ -353,8 +393,38 @@ const options = {
                 icon: { type: "string", nullable: true, example: "🍜" },
               },
             },
-            type: { type: "string", enum: ["income", "expense"], example: "expense" },
-            amount: { type: "number", example: 45000 },
+            type: {
+              type: "string",
+              enum: ["income", "expense", "debt"],
+              description: "Copied from the category. A debt transaction is in no income or expense total.",
+              example: "expense",
+            },
+            debtKind: {
+              type: "string",
+              enum: ["lend", "borrow", "collect", "repay"],
+              description: "Only on a debt transaction, copied from its category",
+              example: "repay",
+            },
+            debt: {
+              type: "object",
+              description: "Only on a debt transaction: the debt it opens or pays back",
+              properties: {
+                _id: { type: "string", example: "6720f1b2c3d4e5f601234801" },
+                person: { type: "string", example: "Anh Nam" },
+                kind: { type: "string", enum: ["borrow", "lend"], example: "borrow" },
+                dueDate: { type: "string", format: "date-time", nullable: true },
+              },
+            },
+            goal: {
+              type: "object",
+              description: "Only on a savings line, made by POST /goals/{id}/contributions: the goal it set money aside for (amount > 0) or took money back from (amount < 0). It cannot be edited here, only deleted.",
+              properties: {
+                _id: { type: "string", example: "6720f1b2c3d4e5f601234601" },
+                name: { type: "string", example: "Macbook" },
+                color: { type: "string", example: "#4A9FE3" },
+              },
+            },
+            amount: { type: "number", description: "Greater than 0; negative only on a savings line that takes money back", example: 45000 },
             currency: { type: "string", example: "VND" },
             note: { type: "string", example: "Lunch" },
             tags: {
@@ -395,7 +465,7 @@ const options = {
             status: {
               type: "string",
               enum: ["ok", "warning", "over"],
-              description: "ok below 80%, warning from 80%, over from 100%",
+              description: "ok below 80%, warning from 80% up to 100% (the limit itself included), over above 100%",
               example: "warning",
             },
             createdAt: { type: "string", format: "date-time", example: "2026-10-01T02:01:00.000Z" },
@@ -484,11 +554,13 @@ const options = {
         },
         Contribution: {
           type: "object",
+          description: "One entry of the history of a goal: a savings line (its _id is the id of that transaction)",
           properties: {
             _id: { type: "string", example: "6720f1b2c3d4e5f601234611" },
-            amount: { type: "number", description: "In VND. Positive = money added, negative = money withdrawn", example: 500000 },
-            note: { type: "string", example: "October bonus" },
+            amount: { type: "number", description: "In VND. Positive = money set aside, negative = money taken back", example: 500000 },
+            note: { type: "string", description: "The user's own note (the savings line has it after \"Tiết kiệm <amount> cho <goal>\")", example: "October bonus" },
             date: { type: "string", format: "date-time", description: "Noon Vietnam time of the day", example: "2026-10-30T05:00:00.000Z" },
+            wallet: { $ref: "#/components/schemas/WalletSummary" },
           },
         },
         Goal: {
@@ -497,12 +569,23 @@ const options = {
             _id: { type: "string", example: "6720f1b2c3d4e5f601234601" },
             name: { type: "string", example: "New laptop" },
             targetAmount: { type: "number", description: "In VND", example: 20000000 },
-            savedAmount: { type: "number", description: "In VND, never below 0", example: 5000000 },
+            savedAmount: { type: "number", description: "In VND, the sum of its savings lines, never below 0", example: 5000000 },
             deadline: { type: "string", format: "date-time", nullable: true, description: "Noon Vietnam time of the last day; null means no deadline", example: "2027-03-31T05:00:00.000Z" },
             color: { type: "string", example: "#4A9FE3" },
             progress: { type: "number", description: "savedAmount / targetAmount in %, 1 decimal rounded down, at most 100", example: 25 },
             remaining: { type: "number", description: "targetAmount - savedAmount, never below 0", example: 15000000 },
             completed: { type: "boolean", description: "true when savedAmount >= targetAmount", example: false },
+            wallets: {
+              type: "array",
+              description: "The wallets that hold the money of this goal, the most first: what can be taken back from each",
+              items: {
+                type: "object",
+                properties: {
+                  wallet: { $ref: "#/components/schemas/WalletSummary" },
+                  saved: { type: "number", example: 5000000 },
+                },
+              },
+            },
             contributions: {
               type: "array",
               description: "Newest first. Left out of GET /goals (the list).",
@@ -532,9 +615,55 @@ const options = {
           type: "object",
           required: ["amount"],
           properties: {
-            amount: { type: "integer", description: "In VND, a whole number other than 0. Positive adds money, negative withdraws it.", example: 500000 },
-            note: { type: "string", maxLength: 200, example: "October bonus" },
+            amount: {
+              type: "integer",
+              description: "In VND, a whole number other than 0. Positive sets money aside (at most the money available in the wallet), negative takes it back (at most what the goal holds in that wallet).",
+              example: 500000,
+            },
+            walletId: { type: "string", description: "The wallet the money is set aside from or goes back to. Defaults to the default wallet.", example: "6720f1b2c3d4e5f601234601" },
+            note: { type: "string", maxLength: 200, description: "Added to the note of the savings line, after \"Tiết kiệm <amount> cho <goal>\"", example: "October bonus" },
             date: { type: "string", format: "date", description: "A day in Vietnam time. Defaults to today.", example: "2026-10-30" },
+          },
+        },
+        Debt: {
+          type: "object",
+          properties: {
+            _id: { type: "string", example: "6720f1b2c3d4e5f601234801" },
+            kind: { type: "string", enum: ["borrow", "lend"], description: "borrow = I owe the person (Đi vay), lend = the person owes me (Cho vay)", example: "borrow" },
+            person: { type: "string", example: "Anh Nam" },
+            dueDate: { type: "string", format: "date-time", nullable: true, description: "Noon Vietnam time of the last day; null means no due date", example: "2027-03-01T05:00:00.000Z" },
+            principal: { type: "number", description: "The amount borrowed or lent (the opening transaction)", example: 5000000 },
+            paid: { type: "number", description: "Paid back (or collected) so far", example: 2000000 },
+            remaining: { type: "number", description: "principal - paid, never below 0", example: 3000000 },
+            status: { type: "string", enum: ["open", "settled"], description: "settled once nothing remains", example: "open" },
+            date: { type: "string", format: "date-time", description: "The day of the debt (its opening transaction)", example: "2026-12-01T05:00:00.000Z" },
+            wallet: { $ref: "#/components/schemas/WalletSummary" },
+            category: { type: "object", description: "The category of the opening transaction (Đi vay / Cho vay or one of mine of that kind)" },
+            note: { type: "string", example: "Sửa xe" },
+            openingId: { type: "string", description: "The id of the opening transaction", example: "6720f1b2c3d4e5f601234802" },
+            payments: { type: "integer", description: "How many payments it has", example: 1 },
+            lastPaymentDate: { type: "string", format: "date-time", nullable: true },
+            history: {
+              type: "array",
+              description: "Only in GET /debts/{id} (and the answers of POST and PATCH): every transaction of the debt, newest first",
+              items: { $ref: "#/components/schemas/Transaction" },
+            },
+            createdAt: { type: "string", format: "date-time" },
+            updatedAt: { type: "string", format: "date-time" },
+          },
+        },
+        DebtInput: {
+          type: "object",
+          required: ["kind", "person", "amount"],
+          properties: {
+            kind: { type: "string", enum: ["borrow", "lend"], example: "borrow" },
+            person: { type: "string", minLength: 1, maxLength: 60, description: "Who lent me the money, or who I lent it to", example: "Anh Nam" },
+            amount: { type: "integer", minimum: 1, maximum: 999999999999, description: "In whole VND", example: 5000000 },
+            walletId: { type: "string", description: "The wallet the money comes into (borrow) or leaves (lend). Defaults to the default wallet." },
+            categoryId: { type: "string", description: "Optional: one of my debt categories of this kind. Defaults to Đi vay / Cho vay." },
+            date: { type: "string", format: "date-time", description: "ISO 8601. Defaults to now.", example: "2026-12-01T12:00:00+07:00" },
+            dueDate: { type: "string", format: "date", nullable: true, description: "Optional last day to pay it back, on or after the day of the debt", example: "2027-03-01" },
+            note: { type: "string", maxLength: 200, example: "Sửa xe" },
           },
         },
         // Sent next to `data` by paginated list endpoints (data stays an array: one page)

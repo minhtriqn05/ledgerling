@@ -12,6 +12,7 @@ import insightRoutes from "./insightRoutes.js";
 import templateRoutes from "./templateRoutes.js";
 import walletRoutes from "./walletRoutes.js";
 import transferRoutes from "./transferRoutes.js";
+import debtRoutes from "./debtRoutes.js";
 import notificationRoutes from "./notificationRoutes.js";
 import userRoutes from "./userRoutes.js";
 import adminRoutes from "./adminRoutes.js";
@@ -28,13 +29,16 @@ router.use("/stats", statsRoutes);
 router.use("/budgets", liveChanges("budgets"), budgetRoutes);
 router.use("/tags", tagRoutes);
 router.use("/recurring", liveChanges("recurring"), recurringRoutes);
-router.use("/goals", liveChanges("goals"), goalRoutes);
+// Money set aside for a goal is a savings line among the transactions
+router.use("/goals", liveChanges(["goals", "transactions"]), goalRoutes);
 router.use("/reports", reportRoutes);
 router.use("/insights", insightRoutes);
 router.use("/templates", liveChanges("templates"), templateRoutes);
 router.use("/wallets", liveChanges("wallets"), walletRoutes);
 // A transfer only changes wallet balances, so the other devices hear "wallets"
 router.use("/transfers", liveChanges("wallets"), transferRoutes);
+// The money of a debt is in its transactions
+router.use("/debts", liveChanges(["debts", "transactions"]), debtRoutes);
 router.use("/notifications", liveChanges("notifications"), notificationRoutes);
 router.use("/users", userRoutes);
 router.use("/admin", adminRoutes);

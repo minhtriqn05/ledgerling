@@ -20,7 +20,8 @@ router.use(requireAuth);
  *       - `budget-forecast` (warning, current month only, VND only): at the pace of spending so far
  *         (spent / days passed * days in the month) a budget will be passed. At most 2 budgets.
  *       - `no-spend-days`: finished days without an expense (success from 5 days, otherwise info).
- *       - `savings-rate`: (income - expense) / income. 20% or more is success, 0-19% info, below 0 or no income warning.
+ *       - `savings-rate`: (income - spent) / income, where money set aside for savings goals is not spent. 20% or more is
+ *         success, 0-19% info, below 0 or no income warning.
  *       - `largest-expense` (info): the biggest single expense, linked to its day.
  *
  *       The list is sorted warning, success, info and has at most 6 items. A month without transactions returns an empty list.
@@ -74,7 +75,7 @@ router.use(requireAuth);
  *                             enum: [category-up, category-down, budget-forecast, no-spend-days, savings-rate, largest-expense]
  *                             example: savings-rate
  *                           severity: { type: string, enum: [info, warning, success], example: success }
- *                           message: { type: string, example: "Great! You saved 94% of your income in October 2026." }
+ *                           message: { type: string, example: "Great! In October 2026, 94% of your income was not spent." }
  *                           code:
  *                             type: string
  *                             enum: [CATEGORY_UP, CATEGORY_DOWN, BUDGET_OVER, BUDGET_FORECAST, NO_SPEND_NONE, NO_SPEND_DAYS, SAVINGS_NO_INCOME, SAVINGS_NEGATIVE, SAVINGS_GOOD, SAVINGS_LOW, LARGEST_EXPENSE]

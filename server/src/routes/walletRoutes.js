@@ -14,8 +14,9 @@ router.use(requireAuth);
  *   get:
  *     summary: List my wallets with their balances
  *     description: |
- *       Wallets in use first, the default wallet at the top. The first call of a user creates the default Cash wallet.
- *       balance = initialBalance + income - expense + transfersIn - transfersOut, VND transactions only.
+ *       Wallets in use first, the default wallet at the top. Every account starts with the default Cash wallet.
+ *       balance = initialBalance + income - expense + transfersIn - transfersOut + debtIn - debtOut, VND transactions only.
+ *       Money set aside for savings goals stays in the balance: saved says how much, and available = balance - saved.
  *       A transaction saved before wallets existed counts in the default wallet.
  *     tags: [Wallets]
  *     security:

@@ -4,7 +4,7 @@ import { MONTH_REGEX } from "../utils/month.js";
 // ISO 4217 code in upper case, like VND or USD ("usd" is refused, the query is not upper-cased)
 export const CURRENCY_REGEX = /^[A-Z]{3}$/;
 
-// The optional ?month= and ?currency= of the summary. Only checked when present.
+// The optional ?month= and ?currency= of the summary and of the daily numbers. Only checked when present.
 export function validateStatsSummary(req, res, next) {
   const { month, currency } = req.query;
 

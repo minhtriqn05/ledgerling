@@ -1,6 +1,6 @@
 import { httpError } from "../utils/httpError.js";
 import { todayInVietnam } from "../utils/month.js";
-import { checkColor, checkDay, checkName, checkNote, isWholeAmount, validIdParam } from "../utils/validation.js";
+import { checkColor, checkDay, checkId, checkName, checkNote, isWholeAmount, validIdParam } from "../utils/validation.js";
 
 const NAME_MAX = 60;
 
@@ -24,7 +24,7 @@ function checkDeadline(value, mustBeFuture) {
 
 // On success, req.body is replaced by only the fields we expect, cleaned.
 // userId and savedAmount are never read from the body: the owner comes from the token,
-// and savedAmount changes only through the contribution routes.
+// and the saved amount changes only through the contribution routes.
 function goalFields(body, mustBeFuture) {
   return {
     name: checkName(body.name, NAME_MAX),
@@ -53,9 +53,10 @@ export function validateContribution(req, res, next) {
   }
 
   const note = body.note === undefined || body.note === null ? "" : checkNote(body.note);
-  // A missing date means today; the service fills it in
+  // A missing date means today and a missing wallet the default wallet; the service fills them in
   const hasDate = body.date !== undefined && body.date !== null && body.date !== "";
   req.body = { amount: body.amount, note, date: hasDate ? checkDay(body.date, "Date") : null };
+  if (body.walletId !== undefined && body.walletId !== null) req.body.walletId = checkId(body.walletId, "Wallet id is invalid");
   next();
 }
 

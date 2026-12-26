@@ -9,13 +9,14 @@ import TransactionTemplate from "../models/TransactionTemplate.js";
 import Notification from "../models/Notification.js";
 import Wallet from "../models/Wallet.js";
 import Transfer from "../models/Transfer.js";
+import Debt from "../models/Debt.js";
 import { signToken } from "./authService.js";
 import { httpError } from "../utils/httpError.js";
 
 const SALT_ROUNDS = 10;
 
 // Every model that has a userId. Deleting an account must empty all of them.
-const OWNED_MODELS = [Transaction, Budget, RecurringRule, Goal, TransactionTemplate, Notification, Category, Wallet, Transfer];
+const OWNED_MODELS = [Transaction, Budget, RecurringRule, Goal, TransactionTemplate, Notification, Category, Wallet, Transfer, Debt];
 
 // A valid token can outlive its account (e.g. the user was deleted)
 function invalidToken() {
@@ -81,16 +82,21 @@ export async function exportData(userId) {
   if (!user) throw invalidToken();
 
   // categoryId is populated so the file is readable on its own; the toJSON of each model renames it to "category"
+  // A debt or a savings line names its debt or goal; their own documents are in `debts` and `goals`
   const withCategory = (query) => query.populate("categoryId", "name type");
-  const [categories, transactions, budgets, recurringRules, goals, templates, wallets, transfers] = await Promise.all([
+  const [categories, transactions, budgets, recurringRules, goals, templates, wallets, transfers, debts] = await Promise.all([
     Category.find({ userId }).sort({ type: 1, name: 1 }),
-    withCategory(Transaction.find({ userId }).sort({ date: -1, _id: -1 })).populate("walletId", "name type"),
+    withCategory(Transaction.find({ userId }).sort({ date: -1, _id: -1 }))
+      .populate("walletId", "name type")
+      .populate("debtId", "person kind")
+      .populate("goalId", "name"),
     withCategory(Budget.find({ userId }).sort({ month: -1 })),
     withCategory(RecurringRule.find({ userId }).sort({ nextRunDate: 1 })),
     Goal.find({ userId }).sort({ createdAt: 1 }),
     withCategory(TransactionTemplate.find({ userId }).sort({ name: 1 })),
     Wallet.find({ userId }).sort({ createdAt: 1 }),
     Transfer.find({ userId }).sort({ date: -1, _id: -1 }).populate("fromWalletId", "name type").populate("toWalletId", "name type"),
+    Debt.find({ userId }).sort({ createdAt: 1 }),
   ]);
 
   return {
@@ -104,6 +110,7 @@ export async function exportData(userId) {
     templates,
     wallets,
     transfers,
+    debts,
   };
 }
 

@@ -47,7 +47,8 @@ router.get("/", list);
  *     summary: Create a recurring rule
  *     description: |
  *       The first run is startDate. A startDate in the past is allowed: the missed transactions are created
- *       the next time GET /transactions, /stats/summary, /budgets or /recurring is called.
+ *       the next time the transactions, the budgets, the rules or any numbers of the account are read.
+ *       The category is an income or expense one: a debt category is refused (400 CATEGORY_NOT_ALLOWED).
  *     tags: [Recurring]
  *     security:
  *       - bearerAuth: []
