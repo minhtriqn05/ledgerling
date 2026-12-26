@@ -21,6 +21,7 @@ export const STEPS = [
   { job: 'server', folder: 'server', run: 'npm run typecheck', label: 'server types', quick: true, minutes: 3 },
   { job: 'server', folder: 'server', run: 'npm run test:coverage', label: 'server tests with coverage', quick: true, minutes: 15 },
   { job: 'client', folder: 'client', run: 'npm run lint', label: 'client lint', quick: true, minutes: 5 },
+  { job: 'client', folder: 'client', run: 'npm run typecheck', label: 'client types', quick: true, minutes: 5 },
   { job: 'client', folder: 'client', run: 'npm run i18n:check', label: 'translations', quick: true, minutes: 2 },
   { job: 'client', folder: 'client', run: 'npm run test:coverage', label: 'client tests with coverage', quick: true, minutes: 15 },
   { job: 'client', folder: 'client', run: 'npm run build', label: 'client build', quick: true, minutes: 5 },
