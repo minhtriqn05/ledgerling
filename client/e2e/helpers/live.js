@@ -1,4 +1,4 @@
-import { API_URL, APP_URL } from '../../src/config/links.js';
+import { API_URL, APP_URL } from '../../src/config/links.ts';
 
 // The deployed site that `npm run test:e2e:live` checks (the live-smoke workflow runs it after every deploy of main).
 // LIVE_APP_URL and LIVE_API_URL point the tests at another deployment, for example the local end-to-end servers.

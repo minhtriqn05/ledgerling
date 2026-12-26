@@ -12,7 +12,7 @@
   min-width: 0;
   padding: var(--space-3) var(--space-4);
   border: 1px solid color-mix(in srgb, var(--glass-light) 11%, transparent);
-  border-radius: 20px;
+  border-radius: var(--radius-tile);
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--glass-light) 7.5%, transparent) 0%,
@@ -41,13 +41,20 @@
   flex-shrink: 0;
   width: 24px;
   height: 24px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--tone) 24%, transparent);
   color: color-mix(in srgb, var(--tone) 60%, var(--glass-light));
 }
 
 .value {
   color: var(--tone-text);
+}
+
+/* On a tablet the numbers stay next to each other: one below the other they push the page itself off the first screen */
+@media screen and (min-width: 768px) and (max-width: 1100px) {
+  .row {
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  }
 }
 
 /* On a phone two panes share a line, and a last one alone has the whole line: one below the other they fill the screen */
@@ -62,6 +69,29 @@
 
   .stat {
     padding: var(--space-3);
+  }
+
+  /* Three share it too, without their icons: the list below is what somebody came for */
+  .row:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+
+    > .stat {
+      grid-column: auto;
+      padding: var(--space-2);
+    }
+
+    .value {
+      --number-size: var(--font-size-sm);
+    }
+
+    .icon {
+      display: none;
+    }
+
+    .head {
+      font-size: var(--font-size-xs);
+    }
   }
 }
 

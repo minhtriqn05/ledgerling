@@ -5,19 +5,19 @@ import { MemoryRouter } from 'react-router-dom';
 import { answered } from '../../test/answers.js';
 import { chooseOption } from '../../test/chooseOption.js';
 import { pickDate } from '../../test/pickDate.js';
-import TransactionFormDialog from './TransactionFormDialog.jsx';
-import { createTransaction, updateTransaction } from '../../api/transactions.js';
-import { createTemplate } from '../../api/templates.js';
-import { getDebts } from '../../api/debts.js';
-import { getTags } from '../../api/tags.js';
+import TransactionFormDialog from './TransactionFormDialog.tsx';
+import { createTransaction, updateTransaction } from '../../api/transactions.ts';
+import { createTemplate } from '../../api/templates.ts';
+import { getDebts } from '../../api/debts.ts';
+import { getTags } from '../../api/tags.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
-vi.mock('../../api/transactions.js', () => ({ createTransaction: vi.fn(), updateTransaction: vi.fn() }));
-vi.mock('../../api/templates.js', () => ({ createTemplate: vi.fn() }));
-vi.mock('../../api/debts.js', () => ({ getDebts: vi.fn() }));
-vi.mock('../../api/tags.js', () => ({ getTags: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../api/transactions.ts', () => ({ createTransaction: vi.fn(), updateTransaction: vi.fn() }));
+vi.mock('../../api/templates.ts', () => ({ createTemplate: vi.fn() }));
+vi.mock('../../api/debts.ts', () => ({ getDebts: vi.fn() }));
+vi.mock('../../api/tags.ts', () => ({ getTags: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 // The three groups of categories. A debt category works as one of four kinds; "Bank loan" is one the user made.
 const categories = [

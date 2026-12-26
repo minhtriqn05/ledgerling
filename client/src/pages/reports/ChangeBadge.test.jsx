@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import ChangeBadge from './ChangeBadge.jsx';
+import ChangeBadge from './ChangeBadge.tsx';
 
 describe('ChangeBadge', () => {
   it('says "New" when there is nothing to compare with, and a screen reader hears why', () => {

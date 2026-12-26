@@ -2,26 +2,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import DashboardPage from './DashboardPage.jsx';
-import { getSummary } from '../api/stats.js';
-import { getBudgets } from '../api/budgets.js';
-import { keepStarted } from '../data/started.js';
-import { currentMonth } from '../utils/vnDate.js';
+import DashboardPage from './DashboardPage.tsx';
+import { getSummary } from '../api/stats.ts';
+import { getBudgets } from '../api/budgets.ts';
+import { keepStarted } from '../data/started.ts';
+import { currentMonth } from '../utils/vnDate.ts';
 
 // What the page decides by itself: which of its four states it shows. Its cards have their own tests, so here each one
 // only says that it is there; the budget alerts are the real ones, because an account can have budgets before anything else.
-vi.mock('../api/stats.js', () => ({ getSummary: vi.fn() }));
-vi.mock('../api/budgets.js', () => ({ getBudgets: vi.fn() }));
-vi.mock('../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: { name: 'Trí' } }) }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
-vi.mock('./dashboard/DashboardHero.jsx', () => ({ default: () => <p>The hero</p> }));
-vi.mock('./dashboard/GetStarted.jsx', () => ({ default: () => <p>The first steps</p> }));
-vi.mock('./dashboard/RecentTransactions.jsx', () => ({ default: () => <p>The recent transactions</p> }));
-vi.mock('./dashboard/SavingsGoals.jsx', () => ({ default: () => <p>The savings</p> }));
-vi.mock('./dashboard/SpendingChart.jsx', () => ({ default: () => <p>The chart</p> }));
-vi.mock('./dashboard/WalletsCard.jsx', () => ({ default: () => <p>The wallets</p> }));
-vi.mock('./dashboard/CategoryDonut.jsx', () => ({ default: () => <p>The ring</p> }));
-vi.mock('./reports/InsightsCard.jsx', () => ({ default: () => <p>The insights</p> }));
+vi.mock('../api/stats.ts', () => ({ getSummary: vi.fn() }));
+vi.mock('../api/budgets.ts', () => ({ getBudgets: vi.fn() }));
+vi.mock('../context/AuthContext.tsx', () => ({ useAuth: () => ({ user: { name: 'Trí' } }) }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
+vi.mock('./dashboard/DashboardHero.tsx', () => ({ default: () => <p>The hero</p> }));
+vi.mock('./dashboard/GetStarted.tsx', () => ({ default: () => <p>The first steps</p> }));
+vi.mock('./dashboard/RecentTransactions.tsx', () => ({ default: () => <p>The recent transactions</p> }));
+vi.mock('./dashboard/SavingsGoals.tsx', () => ({ default: () => <p>The savings</p> }));
+vi.mock('./dashboard/SpendingChart.tsx', () => ({ default: () => <p>The chart</p> }));
+vi.mock('./dashboard/WalletsCard.tsx', () => ({ default: () => <p>The wallets</p> }));
+vi.mock('./dashboard/CategoryDonut.tsx', () => ({ default: () => <p>The ring</p> }));
+vi.mock('./reports/InsightsCard.tsx', () => ({ default: () => <p>The insights</p> }));
 
 const NO_MONEY = { balance: 0, saved: 0, available: 0, payable: 0, receivable: 0 };
 
@@ -122,9 +122,8 @@ describe('DashboardPage: an account with transactions', () => {
     renderPage();
 
     expect(await screen.findByText('The ring')).toBeInTheDocument();
-    expect(screen.getByText('Savings')).toBeInTheDocument();
     expect(screen.queryByText('Tiết kiệm')).not.toBeInTheDocument();
-    expect(screen.getByText('67%')).toBeInTheDocument();
+    expect(screen.getByText('67%').closest('li')).toHaveTextContent('Savings');
     expect(screen.getByText('33%')).toBeInTheDocument();
   });
 

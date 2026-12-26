@@ -34,10 +34,6 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-5);
-  /* Room on the right and below, so the floating + button never covers the last line of the page once it is scrolled to
-     the end */
-  padding-right: calc(var(--space-5) + var(--fab-size) + var(--space-4));
-  padding-bottom: calc(var(--space-5) + var(--space-4));
 }
 
 /* A quiet text button; keyboards only, so phones do not show it. */
@@ -59,12 +55,12 @@
 .shortcutsLink kbd {
   padding: 0 var(--space-1);
   border: 1px solid var(--color-border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   font-family: inherit;
   font-weight: var(--font-weight-semibold);
 }
 
-/* ---------- Narrow screens: the sidebar becomes one floating bar with a menu button ---------- */
+/* ---------- Narrow screens: a bar at the top and one at the bottom instead of the sidebar ---------- */
 @media (max-width: 767px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
@@ -73,13 +69,19 @@
     grid-template-rows: auto 1fr;
   }
 
+  /* Beside the camera of a phone that lies on its side */
+  .body {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+
   .main {
     padding: var(--space-3) var(--space-3) 0;
   }
 
   .footer {
     padding: var(--space-4);
-    padding-bottom: calc(var(--space-4) + var(--fab-size) + var(--space-4));
+    /* The bar at the bottom of the screen never covers the last line of a page that is scrolled to its end */
+    padding-bottom: calc(var(--space-4) + var(--bottom-bar-height));
   }
 
   .shortcutsLink {

@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import Breadcrumbs from './Breadcrumbs.jsx';
-import { BreadcrumbProvider, useBreadcrumbDetail } from '../../context/BreadcrumbContext.jsx';
+import Breadcrumbs from './Breadcrumbs.tsx';
+import { BreadcrumbProvider, useBreadcrumbDetail } from '../../context/BreadcrumbContext.tsx';
 
 function renderAt(url, extra = null) {
   return render(

@@ -2,19 +2,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import NotificationBell from './NotificationBell.jsx';
-import { getNotifications, getUnreadCount, markAllRead, markRead } from '../../api/notifications.js';
-import { markChanged } from '../../data/changes.js';
+import NotificationBell from './NotificationBell.tsx';
+import { getNotifications, getUnreadCount, markAllRead, markRead } from '../../api/notifications.ts';
+import { markChanged } from '../../data/changes.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/notifications.js', () => ({
+vi.mock('../../api/notifications.ts', () => ({
   getNotifications: vi.fn(),
   getUnreadCount: vi.fn(),
   markRead: vi.fn(),
   markAllRead: vi.fn(),
 }));
 const toastError = vi.fn();
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ error: toastError }) }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ error: toastError }) }));
 
 function makeNotification(id, overrides = {}) {
   return {

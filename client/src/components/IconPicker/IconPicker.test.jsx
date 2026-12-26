@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import IconPicker from './IconPicker.jsx';
-import { ICON_NAMES } from '../../utils/categoryIcons.js';
+import IconPicker from './IconPicker.tsx';
+import { ICON_NAMES } from '../../utils/categoryIcons.ts';
 
 const icon = (name) => screen.getByTestId(`icon-${name}`);
 

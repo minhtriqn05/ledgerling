@@ -7,6 +7,6 @@
 
 @media (max-width: 767px) {
   .title {
-    font-size: 1.625rem;
+    font-size: var(--font-size-xl);
   }
 }

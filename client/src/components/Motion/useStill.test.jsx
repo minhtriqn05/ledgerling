@@ -7,14 +7,14 @@ vi.mock('motion/react', () => ({ useReducedMotion: () => prefersStill.value, dom
 // The code is downloaded once and then stays, so every test starts with modules of its own
 async function freshModules() {
   vi.resetModules();
-  const { getMotionFeatures, loadMotion } = await import('./motionCode.js');
-  const { useStill } = await import('./useStill.js');
+  const { getMotionFeatures, loadMotion } = await import('./motionCode.ts');
+  const { useStill } = await import('./useStill.ts');
   return { getMotionFeatures, loadMotion, isStill: () => renderHook(() => useStill()).result.current };
 }
 
 beforeEach(() => {
   prefersStill.value = false;
-  vi.doUnmock('./motionFeatures.js');
+  vi.doUnmock('./motionFeatures.ts');
 });
 
 describe('useStill', () => {
@@ -36,7 +36,7 @@ describe('useStill', () => {
   });
 
   it('stays still when the download fails, without an error', async () => {
-    vi.doMock('./motionFeatures.js', () => {
+    vi.doMock('./motionFeatures.ts', () => {
       throw new Error('no network');
     });
     const { getMotionFeatures, loadMotion, isStill } = await freshModules();

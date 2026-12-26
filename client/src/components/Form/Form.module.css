@@ -127,10 +127,42 @@
   color: var(--color-income-text);
 }
 
-.amountBox > span {
+.unit {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-secondary);
+}
+
+/* "= 75.000" beside the sum that is typed: quiet until it is taken */
+.sumResult {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Only for fingers, and only once somebody was in the box */
+.sumKeys {
+  display: none;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.sumKeys button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (pointer: coarse) {
+  .amount[data-visited] > .sumKeys {
+    display: flex;
+  }
 }
 
 /* ---------- Category chips (one selected) ---------- */

@@ -10,7 +10,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* The soft light that follows the mouse (hooks/useSpotlight.js sets --spot-x and --spot-y). It never catches a click. */
+/* The soft light that follows the mouse (hooks/useSpotlight.ts sets --spot-x and --spot-y). It never catches a click. */
 .card::after {
   content: '';
   position: absolute;
@@ -56,34 +56,8 @@ li:hover > .lift {
   margin-bottom: 0;
 }
 
-/* The icon stays beside the title, also when the text under it has several lines */
 .heading {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
   min-width: 0;
-}
-
-/* A title without a text under it is as high as the icon */
-.words {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-  min-height: 38px;
-}
-
-/* Icon on a soft tint of --tone, with a thin edge in the same tone */
-.tile {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--tone) 15%, var(--color-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent);
-  color: color-mix(in srgb, var(--tone) 70%, var(--color-text));
 }
 
 .title {

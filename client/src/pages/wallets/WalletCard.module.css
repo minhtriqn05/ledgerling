@@ -63,7 +63,7 @@ li:hover > .card::before {
   width: 44px;
   height: 44px;
   border: 1px solid color-mix(in srgb, var(--glass-light) 16%, transparent);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: linear-gradient(160deg, color-mix(in srgb, var(--glass-light) 20%, transparent) 0%, color-mix(in srgb, var(--glass-light) 5%, transparent) 100%);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 25%, transparent);
   color: var(--color-hero-text);
@@ -119,6 +119,7 @@ li:hover > .card::before {
 }
 
 .balance {
+  container-type: inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -164,6 +165,7 @@ li:hover > .card::before {
 .flows b {
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .flows .in {

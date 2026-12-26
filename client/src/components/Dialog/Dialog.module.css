@@ -1,5 +1,5 @@
 /* The <dialog> fills the screen and is the dimmed area; Modal and Drawer place the panel in it. While it fades out it is
-   closed already (Dialog.jsx), so it needs a place above the bars of the page by itself. */
+   closed already (Dialog.tsx), so it needs a place above the bars of the page by itself. */
 .overlay {
   position: fixed;
   z-index: 60;
@@ -10,6 +10,8 @@
   max-height: none;
   margin: 0;
   border: none;
+  /* The keyboard of a phone covers the bottom of the window (utils/keyboardRoom.ts) */
+  padding-bottom: var(--keyboard, 0px);
   background: var(--color-overlay);
   color: var(--color-text);
 }
@@ -41,6 +43,24 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+/* On a phone the header is what the finger pulls the sheet down by, and the small bar on top of it says so. Pulling does not
+   scroll what is behind. */
+.handle {
+  position: relative;
+  touch-action: none;
+}
+
+.handle::before {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  content: '';
 }
 
 /* A long name in it ("Edit Gesundheitsvorsorgeleistungen") breaks instead of pushing the X out of the window */

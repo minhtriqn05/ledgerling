@@ -38,14 +38,10 @@ test('a dialog keeps the focus, Escape closes it, and the focus goes back to its
   await expect(add).toBeFocused();
 });
 
-test('the drawer of a transaction keeps the focus, and Escape gives it back to the row', async ({ page }, testInfo) => {
+test('the drawer of a transaction keeps the focus, and Escape gives it back to the row', async ({ page }) => {
   await openDemo(page);
   await page.goto('/transactions');
-  // A wide screen shows a table with an "Open details" button per row; a phone shows cards that are buttons themselves
-  const open =
-    isPhone(testInfo)
-      ? page.getByRole('listitem').getByRole('button').filter({ visible: true }).first()
-      : page.getByRole('button', { name: /^Open details of/ }).first();
+  const open = page.getByRole('button', { name: /^Open details of/ }).first();
   await open.focus();
   await page.keyboard.press('Enter');
 

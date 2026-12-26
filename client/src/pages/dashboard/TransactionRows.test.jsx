@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import i18n from '../../i18n/index.js';
-import TransactionRows from './TransactionRows.jsx';
+import i18n from '../../i18n/index.ts';
+import TransactionRows from './TransactionRows.tsx';
 
 // Transactions as the API returns them. Each test changes only what it needs.
 // 18:30 on the 24th in UTC is 01:30 on the 25th in Vietnam, the day the app shows.

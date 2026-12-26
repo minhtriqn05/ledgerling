@@ -27,7 +27,7 @@
   border-color: color-mix(in srgb, var(--glass-light) 16%, transparent);
 }
 
-/* The light that follows the mouse (hooks/useSpotlight.js) */
+/* The light that follows the mouse (hooks/useSpotlight.ts) */
 .feature::after {
   content: '';
   position: absolute;
@@ -79,7 +79,7 @@
   width: 42px;
   height: 42px;
   border: 1px solid color-mix(in srgb, var(--glass-light) 10%, transparent);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--aurora-emerald) 26%, transparent) 0%,

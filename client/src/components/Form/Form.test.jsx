@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import TextField from '../TextField/TextField.jsx';
-import DateField from './DateField.jsx';
-import FieldGroup from './FieldGroup.jsx';
-import Form from './Form.jsx';
-import SelectField from './SelectField.jsx';
+import TextField from '../TextField/TextField.tsx';
+import DateField from './DateField.tsx';
+import FieldGroup from './FieldGroup.tsx';
+import Form from './Form.tsx';
+import SelectField from './SelectField.tsx';
 
 const onSave = vi.fn();
 

@@ -1,26 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import SpendingChart from './SpendingChart.jsx';
-import { getDaily } from '../../api/stats.js';
-import { getTransactions } from '../../api/transactions.js';
-import { markChanged } from '../../data/changes.js';
+import SpendingChart from './SpendingChart.tsx';
+import { getDaily } from '../../api/stats.ts';
+import { getTransactions } from '../../api/transactions.ts';
+import { markChanged } from '../../data/changes.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/stats.js', () => ({ getDaily: vi.fn() }));
-vi.mock('../../api/transactions.js', () => ({ getTransactions: vi.fn() }));
-// Recharts needs a real layout to draw and jsdom has none, so a list stands for the monthly chart. The daily chart is
-// made of buttons: that one is real.
-vi.mock('./MonthlyExpenseChart.jsx', () => ({
-  default: ({ data, selected }) => (
-    <ul aria-label="Monthly chart">
-      {data.map(({ month, label, expense }) => (
-        <li key={month}>{`${label} ${expense}${month === selected ? ' (selected)' : ''}`}</li>
-      ))}
-    </ul>
-  ),
-}));
+vi.mock('../../api/stats.ts', () => ({ getDaily: vi.fn() }));
+vi.mock('../../api/transactions.ts', () => ({ getTransactions: vi.fn() }));
+
+const monthlyChart = () => screen.queryByRole('slider', { name: 'Expense of the last 6 months' });
 
 // The last 6 months of GET /api/stats/summary, up to the month of the Dashboard
 const byMonth = [
@@ -97,11 +88,12 @@ describe('SpendingChart', () => {
 
     expect(screen.getByRole('heading', { name: 'Expense by month' })).toBeInTheDocument();
     expect(screen.getByText('Last 6 months')).toBeInTheDocument();
-    const months = within(screen.getByRole('list', { name: 'Monthly chart' })).getAllByRole('listitem');
-    expect(months).toHaveLength(6);
-    expect(months[0]).toHaveTextContent(/^Jul 1000000$/);
-    expect(months[4]).toHaveTextContent(/^Nov 5000000$/);
-    expect(months[5]).toHaveTextContent(/^Dec 2050000 \(selected\)$/);
+    expect(monthlyChart()).toHaveAttribute('aria-valuemax', '6');
+    // The amount over each capsule and the name below it
+    for (const text of ['1M', '5M', '2.1M', 'Jul', 'Nov', 'Dec']) expect(screen.getByText(text)).toBeInTheDocument();
+    expect(monthlyChart()).toHaveAttribute('aria-valuetext', expect.stringMatching(/^December 2026: Expense 2,050,000.₫$/));
+    fireEvent.keyDown(monthlyChart(), { key: 'Home' });
+    expect(monthlyChart()).toHaveAttribute('aria-valuetext', expect.stringMatching(/^July 2026: Expense 1,000,000.₫$/));
     expect(getDaily).not.toHaveBeenCalled();
   });
 
@@ -115,13 +107,13 @@ describe('SpendingChart', () => {
     expect(screen.getByRole('heading', { name: 'Expense by day' })).toBeInTheDocument();
     expect(screen.getByText('Choose a day to see its total and its transactions.')).toBeInTheDocument();
     expect(choice.getByRole('button', { pressed: true })).toHaveTextContent('By day');
-    expect(screen.queryByRole('list', { name: 'Monthly chart' })).not.toBeInTheDocument();
+    expect(monthlyChart()).not.toBeInTheDocument();
     expect(getDaily).toHaveBeenCalledTimes(1);
     expect(getDaily).toHaveBeenCalledWith('2026-12');
 
     await user.click(choice.getByRole('button', { name: 'By month' }));
     expect(screen.getByRole('heading', { name: 'Expense by month' })).toBeInTheDocument();
-    expect(screen.getByRole('list', { name: 'Monthly chart' })).toBeInTheDocument();
+    expect(monthlyChart()).toBeInTheDocument();
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
   });
 
@@ -135,7 +127,7 @@ describe('SpendingChart', () => {
     second.unmount();
 
     renderChart();
-    expect(screen.getByRole('list', { name: 'Monthly chart' })).toBeInTheDocument();
+    expect(monthlyChart()).toBeInTheDocument();
   });
 });
 

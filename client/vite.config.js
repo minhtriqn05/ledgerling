@@ -1,6 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { firstFile } from './scripts/firstFile.js';
 import { hoverOnly } from './scripts/hoverOnly.js';
+import { localeParts } from './scripts/localeParts.js';
 import { reactPlugins } from './scripts/reactPlugins.js';
 import { sharedParts } from './scripts/sharedParts.js';
 import { siteAddress } from './scripts/siteAddress.js';
@@ -24,6 +26,8 @@ export default defineConfig(({ mode }) => {
     build: { rolldownOptions: { output: { codeSplitting: sharedParts() } } },
     plugins: [
       siteUrl(address),
+      firstFile(),
+      localeParts(),
       ...reactPlugins(),
       VitePWA({
         // New deploys are downloaded in the background and activated automatically
@@ -56,7 +60,7 @@ export default defineConfig(({ mode }) => {
             },
           ],
         },
-        // The built app files are precached. The answers of the API are not: the app keeps them itself (src/data/storage.js).
+        // The built app files are precached. The answers of the API are not: the app keeps them itself (src/data/storage.ts).
         workbox: {
           // A new deploy takes over at once (autoUpdate). Written here because the plugin only sets them by itself
           // when injectRegister is left on 'auto'.
@@ -65,6 +69,15 @@ export default defineConfig(({ mode }) => {
           navigateFallbackDenylist: [/^\/api/],
           // The fonts and the drawings of the avatars too, so the app looks the same without internet
           globPatterns: ['**/*.{js,css,html}', 'assets/*.{woff2,svg}'],
+          // The terraces of each light of the day (components/Scene) are kept from the first time they are seen: all twelve
+          // would make every install half a megabyte larger
+          runtimeCaching: [
+            {
+              urlPattern: /\/assets\/(?:night|dawn|noon|dusk)-(?:panel|tall|wide)-[\w-]+\.webp$/,
+              handler: 'CacheFirst',
+              options: { cacheName: 'scene', expiration: { maxEntries: 12 } },
+            },
+          ],
         },
       }),
     ],

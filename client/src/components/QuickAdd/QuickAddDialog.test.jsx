@@ -2,24 +2,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import QuickAddDialog from './QuickAddDialog.jsx';
-import { getCategories } from '../../api/categories.js';
-import { getTags } from '../../api/tags.js';
-import { deleteTemplate, getTemplates } from '../../api/templates.js';
-import { getWallets } from '../../api/wallets.js';
-import { createTransaction } from '../../api/transactions.js';
-import { queryClient } from '../../data/queryClient.js';
-import i18n from '../../i18n/index.js';
-import { fromDateInput, todayInput } from '../../utils/vnDate.js';
+import QuickAddDialog from './QuickAddDialog.tsx';
+import { getCategories } from '../../api/categories.ts';
+import { getTags } from '../../api/tags.ts';
+import { deleteTemplate, getTemplates } from '../../api/templates.ts';
+import { getWallets } from '../../api/wallets.ts';
+import { createTransaction } from '../../api/transactions.ts';
+import { queryClient } from '../../data/queryClient.ts';
+import i18n from '../../i18n/index.ts';
+import { fromDateInput, todayInput } from '../../utils/vnDate.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
 
-vi.mock('../../api/categories.js', () => ({ getCategories: vi.fn() }));
-vi.mock('../../api/tags.js', () => ({ getTags: vi.fn() }));
-vi.mock('../../api/templates.js', () => ({ getTemplates: vi.fn(), deleteTemplate: vi.fn() }));
-vi.mock('../../api/wallets.js', () => ({ getWallets: vi.fn() }));
-vi.mock('../../api/transactions.js', () => ({ createTransaction: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../api/categories.ts', () => ({ getCategories: vi.fn() }));
+vi.mock('../../api/tags.ts', () => ({ getTags: vi.fn() }));
+vi.mock('../../api/templates.ts', () => ({ getTemplates: vi.fn(), deleteTemplate: vi.fn() }));
+vi.mock('../../api/wallets.ts', () => ({ getWallets: vi.fn() }));
+vi.mock('../../api/transactions.ts', () => ({ createTransaction: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const categories = [
   { _id: 'food', name: 'Food', type: 'expense', color: '#F07D62', icon: '🍜' },
@@ -52,7 +52,7 @@ async function renderReady() {
   return handlers;
 }
 
-// The page behind the dialog: the newest transactions, as an answer it keeps (recentOf in data/queries.js)
+// The page behind the dialog: the newest transactions, as an answer it keeps (recentOf in data/queries.ts)
 const RECENT = ['transactions', { month: todayInput().slice(0, 7), limit: 5 }];
 const openPage = () => queryClient.setQueryData(RECENT, { items: [], meta: { total: 0 } });
 const onPage = () => queryClient.getQueryData(RECENT).items;

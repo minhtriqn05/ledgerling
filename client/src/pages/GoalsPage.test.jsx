@@ -3,25 +3,25 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { chooseOption } from '../test/chooseOption.js';
-import GoalsPage from './GoalsPage.jsx';
-import { addContribution, getGoals } from '../api/goals.js';
-import { getWallets } from '../api/wallets.js';
-import { markChanged } from '../data/changes.js';
-import { patch } from '../data/patch.js';
+import GoalsPage from './GoalsPage.tsx';
+import { addContribution, getGoals } from '../api/goals.ts';
+import { getWallets } from '../api/wallets.ts';
+import { markChanged } from '../data/changes.ts';
+import { patch } from '../data/patch.ts';
 
 const data = vi.hoisted(() => {
   const goal = (id, name) => ({ _id: id, name, targetAmount: 5000000, savedAmount: 0, progress: 0, remaining: 5000000, completed: false, deadline: null, color: '#4A9FE3' });
   return { TRIP: goal('g1', 'Trip'), BIKE: goal('g2', 'Bike') };
 });
 
-vi.mock('../api/goals.js', () => ({ getGoals: vi.fn(), addContribution: vi.fn() }));
-vi.mock('../api/wallets.js', () => ({ getWallets: vi.fn() }));
+vi.mock('../api/goals.ts', () => ({ getGoals: vi.fn(), addContribution: vi.fn() }));
+vi.mock('../api/wallets.ts', () => ({ getWallets: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 // These tests are about the page, not about what happens inside its cards and dialogs: a card shows the name, the form
 // saves Bike at once, and the history and the delete dialog confirm at once too. Only the money dialog is the real one,
 // because the page decides what it offers: the savings goals and the accounts with their available money.
-vi.mock('./goals/GoalCard.jsx', () => ({
+vi.mock('./goals/GoalCard.tsx', () => ({
   default: ({ goal, onHistory, onDelete }) => (
     <>
       <h3>{goal.name}</h3>
@@ -30,17 +30,17 @@ vi.mock('./goals/GoalCard.jsx', () => ({
     </>
   ),
 }));
-vi.mock('./goals/GoalFormDialog.jsx', () => ({
+vi.mock('./goals/GoalFormDialog.tsx', () => ({
   default: ({ onSaved }) => <button onClick={() => afterWrite(() => onSaved(data.BIKE))}>Save the form</button>,
 }));
-vi.mock('./goals/HistoryDialog.jsx', () => ({
+vi.mock('./goals/HistoryDialog.tsx', () => ({
   default: () => <button onClick={() => afterWrite(() => {})}>Delete an entry</button>,
 }));
-vi.mock('./goals/DeleteGoalDialog.jsx', () => ({
+vi.mock('./goals/DeleteGoalDialog.tsx', () => ({
   default: ({ goal, onDeleted }) => <button onClick={() => afterWrite(() => onDeleted(goal))}>Confirm the delete</button>,
 }));
 
-// The answer to a write says what changed (api/client.js), before the dialog hears of it
+// The answer to a write says what changed (api/client.ts), before the dialog hears of it
 function afterWrite(done) {
   markChanged(['goals', 'transactions']);
   done();
@@ -62,7 +62,7 @@ const click = async (name) => userEvent.click(await screen.findByRole('button', 
 const totals = () => screen.queryByRole('region', { name: 'Savings' });
 
 // The code of the dialogs comes with the first one that opens. Loading it here keeps that wait out of the tests.
-beforeAll(() => import('./goals/GoalDialogs.jsx'), 60000);
+beforeAll(() => import('./goals/GoalDialogs.tsx'), 60000);
 beforeEach(() => {
   vi.resetAllMocks();
   getWallets.mockResolvedValue([CASH]);

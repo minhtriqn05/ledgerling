@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Select, { findByText, flattenOptions } from './Select.jsx';
+import Select, { findByText, flattenOptions } from './Select.tsx';
 
 const options = [
   { value: 'all', label: 'All categories' },

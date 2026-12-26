@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import StaticPage from './StaticPage.jsx';
-import { REPO_URL } from '../config/links.js';
-import i18n from '../i18n/index.js';
-import { LANGUAGES } from '../i18n/languages.js';
+import StaticPage from './StaticPage.tsx';
+import { REPO_URL } from '../config/links.ts';
+import i18n from '../i18n/index.ts';
+import { LANGUAGES } from '../i18n/languages.ts';
 
 const renderPage = (page) =>
   render(

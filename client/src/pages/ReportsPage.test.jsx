@@ -2,15 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import ReportsPage from './ReportsPage.jsx';
-import { getMonthlyReport, getYearlyReport } from '../api/reports.js';
+import ReportsPage from './ReportsPage.tsx';
+import { getMonthlyReport, getYearlyReport } from '../api/reports.ts';
 
-vi.mock('../api/reports.js', () => ({ getMonthlyReport: vi.fn(), getYearlyReport: vi.fn(), getInsights: vi.fn() }));
+vi.mock('../api/reports.ts', () => ({ getMonthlyReport: vi.fn(), getYearlyReport: vi.fn(), getInsights: vi.fn() }));
 
 // The three tabs are tested on their own; here they are stubs that show what they were given
-vi.mock('./reports/MonthlyTab.jsx', () => ({ default: ({ month }) => <p>Monthly tab for {month}</p> }));
-vi.mock('./reports/YearlyTab.jsx', () => ({ default: ({ year }) => <p>Yearly tab for {year}</p> }));
-vi.mock('./reports/CalendarTab.jsx', () => ({ default: ({ month }) => <p>Calendar tab for {month}</p> }));
+vi.mock('./reports/MonthlyTab.tsx', () => ({ default: ({ month }) => <p>Monthly tab for {month}</p> }));
+vi.mock('./reports/YearlyTab.tsx', () => ({ default: ({ year }) => <p>Yearly tab for {year}</p> }));
+vi.mock('./reports/CalendarTab.tsx', () => ({ default: ({ month }) => <p>Calendar tab for {month}</p> }));
 
 function Where() {
   const { search } = useLocation();

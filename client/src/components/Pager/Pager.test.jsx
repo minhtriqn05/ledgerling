@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Pager from './Pager.jsx';
+import Pager from './Pager.tsx';
 
 const button = (name) => screen.getByRole('button', { name });
 

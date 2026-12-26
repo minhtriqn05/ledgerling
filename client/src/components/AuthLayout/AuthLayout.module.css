@@ -1,4 +1,4 @@
-/* The story on the left, the form on the right, edge to edge. The page brings its own background: it is Noir in both themes. */
+/* The terraces on the left, the form on the right, edge to edge. The page brings its own background: it is Noir in both themes. */
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(420px, 1fr);
@@ -7,152 +7,61 @@
   color: var(--color-text);
 }
 
-/* ---------- Visual panel ---------- */
-.visual {
+/* ---------- The view ---------- */
+.view {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
   min-height: 100vh;
   overflow: hidden;
-  padding: var(--space-6) var(--space-7);
   color: var(--color-hero-text);
 }
 
-.aurora {
-  border-radius: 0;
-}
-
-/* --blob-soft: how far each light fades out (components/Aurora/Aurora.module.css) */
-.aurora > span {
-  --blob-soft: 100px;
-
-  height: 620px;
-}
-
-.aurora > span:last-child {
-  bottom: -160px;
-  height: 420px;
-}
-
-.visual > *:not(.aurora) {
-  position: relative;
+.coin,
+.headline {
+  position: absolute;
   z-index: 1;
 }
 
-.brand {
-  display: inline-flex;
-  align-self: flex-start;
-  border-radius: var(--radius-md);
+/* The moon stands high at night; the sun low over the hills in the morning and the evening, and highest at noon */
+.coin {
+  --height: 14%;
+
+  top: var(--height);
+  left: 58%;
+  border-radius: var(--radius-full);
   color: inherit;
 }
 
-.brand:focus-visible {
-  outline: 2px solid var(--color-primary-text);
-  outline-offset: 3px;
+.view[data-light='dawn'] .coin {
+  --height: 24%;
 }
 
-.pitch {
-  max-width: 560px;
-  margin-top: auto;
+.view[data-light='noon'] .coin {
+  --height: 9%;
+}
+
+.view[data-light='dusk'] .coin {
+  --height: 26%;
+
+  left: 26%;
+}
+
+.coin:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+  outline-offset: 6px;
 }
 
 .headline {
+  right: var(--space-7);
+  bottom: var(--space-7);
+  left: var(--space-7);
+  max-width: 14ch;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.75rem, 1.6rem + 3.4vw, 4.75rem);
+  font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
   font-weight: var(--font-weight-regular);
-  line-height: 1.04;
+  line-height: 1.06;
   letter-spacing: -0.028em;
   text-wrap: balance;
-}
-
-.lead {
-  margin: var(--space-4) 0 0;
-  color: var(--color-hero-text-soft);
-  font-size: 1.125rem;
-}
-
-/* Two panes of glass that hint at what the app shows. */
-.floating {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-4);
-  margin-top: var(--space-6);
-}
-
-.floatCard {
-  display: flex;
-  padding: var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--glass-light) 13%, transparent);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--glass-light) 10%, transparent) 0%,
-    color-mix(in srgb, var(--glass-light) 3%, transparent) 100%
-  );
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 12%, transparent),
-    0 30px 60px -30px color-mix(in srgb, var(--glass-shade) 90%, transparent);
-}
-
-.floatSaved {
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.floatWeek {
-  flex-direction: column;
-  width: 240px;
-}
-
-.floatLabel {
-  display: block;
-  color: var(--color-hero-text-soft);
-  font-size: var(--font-size-xs);
-}
-
-.floatCard strong {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-tight);
-  white-space: nowrap;
-}
-
-.tile {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--color-income) 22%, transparent);
-  color: var(--color-income-text);
-}
-
-.income {
-  color: var(--color-income-text);
-}
-
-.miniBars {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 64px;
-  margin-top: var(--space-3);
-}
-
-.miniBars span {
-  flex: 1;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--glass-light) 16%, transparent);
-}
-
-.miniBars .miniPeak {
-  background: linear-gradient(180deg, var(--chart-highlight-from), var(--chart-highlight-to));
 }
 
 /* ---------- Form side ---------- */
@@ -161,8 +70,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-7) var(--space-6);
-  border-left: 1px solid var(--color-border);
-  background: var(--sheen-card), var(--color-surface);
+  background: var(--color-surface);
 }
 
 .language {
@@ -173,56 +81,51 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
-  /* The story is as high as its text and the form has the rest, so the form stays where it is while its code arrives */
+  /* The view has a fixed height and the form has the rest, so the form stays where it is while its code arrives and when the
+     keyboard opens */
   .page {
     position: relative;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }
 
-  .visual {
+  .view {
+    height: 220px;
     min-height: 0;
-    padding: var(--space-5) var(--space-4) var(--space-6);
   }
 
-  .aurora > span {
-    --blob-soft: 64px;
+  .coin,
+  .view[data-light] .coin {
+    --height: 28px;
 
-    top: -150px;
-    height: 300px;
+    right: auto;
+    left: var(--space-4);
   }
 
-  .aurora > span:last-child {
-    display: none;
-  }
-
-  .pitch {
-    margin-top: var(--space-6);
+  .coin > * {
+    --logo-size: 84px !important; /* over the size the page gives it */
   }
 
   .headline {
-    font-size: clamp(2.25rem, 1.6rem + 3vw, 3rem);
-  }
-
-  .lead {
-    font-size: var(--font-size-md);
-  }
-
-  .floating {
-    display: none;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    left: var(--space-4);
+    max-width: none;
+    font-size: var(--font-size-xl);
   }
 
   .formSide {
     position: static;
     align-items: start;
     padding: var(--space-6) var(--space-4) var(--space-7);
-    border-top: 1px solid var(--color-border);
-    border-left: none;
   }
 
-  /* In the corner of the page, beside the logo */
+  /* In the corner of the page, over the view: dark glass, because the picture can be as light as the words */
   .language {
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--glass-ink) 72%, transparent);
     z-index: 1;
+    top: var(--space-4);
     right: var(--space-4);
   }
 }

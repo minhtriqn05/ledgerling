@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import TransactionDrawer from './TransactionDrawer.jsx';
+import TransactionDrawer from './TransactionDrawer.tsx';
 
 const transaction = {
   _id: 't1',

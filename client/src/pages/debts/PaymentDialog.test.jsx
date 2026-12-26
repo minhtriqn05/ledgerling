@@ -3,13 +3,13 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { pickDate } from '../../test/pickDate.js';
 import { chooseOption } from '../../test/chooseOption.js';
-import PaymentDialog from './PaymentDialog.jsx';
-import { createTransaction } from '../../api/transactions.js';
+import PaymentDialog from './PaymentDialog.tsx';
+import { createTransaction } from '../../api/transactions.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
-vi.mock('../../api/transactions.js', () => ({ createTransaction: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../api/transactions.ts', () => ({ createTransaction: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const cash = { _id: 'w1', name: 'Cash', isDefault: true, archived: false };
 const bank = { _id: 'w2', name: 'Vietcombank', isDefault: false, archived: false };

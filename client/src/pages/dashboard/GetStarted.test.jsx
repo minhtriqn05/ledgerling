@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import GetStarted from './GetStarted.jsx';
-import { getBudgets } from '../../api/budgets.js';
-import { getGoals } from '../../api/goals.js';
+import GetStarted from './GetStarted.tsx';
+import { getBudgets } from '../../api/budgets.ts';
+import { getGoals } from '../../api/goals.ts';
 
-vi.mock('../../api/budgets.js', () => ({ getBudgets: vi.fn() }));
-vi.mock('../../api/goals.js', () => ({ getGoals: vi.fn() }));
+vi.mock('../../api/budgets.ts', () => ({ getBudgets: vi.fn() }));
+vi.mock('../../api/goals.ts', () => ({ getGoals: vi.fn() }));
 
 function renderCard(props) {
   return render(

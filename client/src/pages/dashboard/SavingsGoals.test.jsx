@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import SavingsGoals from './SavingsGoals.jsx';
-import { getGoals } from '../../api/goals.js';
+import SavingsGoals from './SavingsGoals.tsx';
+import { getGoals } from '../../api/goals.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/goals.js', () => ({ getGoals: vi.fn() }));
+vi.mock('../../api/goals.ts', () => ({ getGoals: vi.fn() }));
 
 function makeGoal(name, overrides = {}) {
   return {

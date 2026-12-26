@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import WelcomePage from './WelcomePage.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
+import WelcomePage from './WelcomePage.tsx';
+import { useAuth } from '../context/AuthContext.tsx';
 
-vi.mock('../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../context/AuthContext.tsx', () => ({ useAuth: vi.fn() }));
 // The language picker is its own component with its own tests
-vi.mock('../components/LanguageSwitcher/LanguageSwitcher.jsx', () => ({ default: () => <div>Language picker</div> }));
+vi.mock('../components/LanguageSwitcher/LanguageSwitcher.tsx', () => ({ default: () => <div>Language picker</div> }));
 
 const loginAsDemo = vi.fn();
 

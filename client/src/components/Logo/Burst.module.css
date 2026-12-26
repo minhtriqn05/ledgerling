@@ -16,7 +16,7 @@
 
 .ring + .ring {
   border-color: var(--logo-jade-tip);
-  animation-delay: 730ms;
+  animation-delay: 625ms;
 }
 
 @keyframes ring {
@@ -42,7 +42,7 @@
   border-radius: 22%;
   background: var(--logo-gold-mid);
   opacity: 0;
-  animation: shard 640ms var(--ease-out) 730ms;
+  animation: shard 560ms var(--ease-out) 625ms;
 }
 
 .shard:nth-child(even) {

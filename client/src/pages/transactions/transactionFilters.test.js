@@ -8,7 +8,7 @@ import {
   readFilters,
   toApiFilters,
   withChanges,
-} from './transactionFilters.js';
+} from './transactionFilters.ts';
 
 const ID = '652f1c2e8b1a4c0012345678';
 const read = (query) => readFilters(new URLSearchParams(query));
@@ -79,10 +79,10 @@ describe('the filters of the Transactions page', () => {
     expect(toApiFilters(read(`from=2026-10-01&wallet=${ID}&tag=work`))).toEqual({ from: '2026-10-01', walletId: ID, tag: 'work', sort: '-date' });
   });
 
-  it('ask for one page of the list with the totals of the month, which a range of days does not have', () => {
-    expect(questionOf(read('')).key).toEqual(['transactions', { month: '2026-10', sort: '-date', page: 1, totals: true }]);
+  it('ask for one page of the list with the sums of its days, and the totals of the month, which a range of days does not have', () => {
+    expect(questionOf(read('')).key).toEqual(['transactions', { month: '2026-10', sort: '-date', page: 1, totals: true, days: true }]);
     expect(questionOf(read('page=3')).key[1]).toMatchObject({ page: 3, totals: true });
-    expect(questionOf(read('from=2026-10-01')).key).toEqual(['transactions', { from: '2026-10-01', sort: '-date', page: 1 }]);
+    expect(questionOf(read('from=2026-10-01')).key).toEqual(['transactions', { from: '2026-10-01', sort: '-date', page: 1, days: true }]);
     // Nobody comes back to a search, so its answer is not kept
     expect(questionOf(read('')).passing).toBe(false);
     expect(questionOf(read('q=tea')).passing).toBe(true);

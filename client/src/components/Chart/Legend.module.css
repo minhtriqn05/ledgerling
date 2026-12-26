@@ -21,6 +21,7 @@
   width: 8px;
   height: 8px;
   border-radius: var(--radius-full);
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
 }
 
 .columns i {

@@ -4,9 +4,9 @@ import { API_URL } from './helpers/servers.js';
 
 // Pages are loaded when they are opened, and the API sends security headers.
 
-// The charts library (Recharts) is large. The build puts it in a file whose name it chooses itself, so a script is
-// recognised by its text: Recharts holds the class names it gives the charts, like "recharts-wrapper".
-function watchChartLibrary(page) {
+// The build puts the code of the charts in a file whose name it chooses itself, so a script is recognised by its text: the
+// card of a point has the name "data-chart-card" (components/Chart/ChartCard.tsx).
+function watchChartCode(page) {
   const found = [];
   const reads = [];
   page.on('response', (response) => {
@@ -14,28 +14,41 @@ function watchChartLibrary(page) {
     reads.push(
       response
         .text()
-        .then((text) => text.includes('recharts-wrapper') && found.push(response.url()))
+        .then((text) => text.includes('data-chart-card') && found.push(response.url()))
         .catch(() => {})
     );
   });
-  // The URLs of the downloaded scripts that hold Recharts, once every answer so far has been read
+  // The URLs of the downloaded scripts that hold the charts, once every answer so far has been read
   return async () => {
     await Promise.all(reads);
     return found;
   };
 }
 
-test('the Login page does not download the charts library, the Dashboard does', async ({ page }) => {
-  const chartScripts = watchChartLibrary(page);
+test('the Login page does not wait for the code of the charts, the Dashboard needs it', async ({ page }) => {
+  const chartScripts = watchChartCode(page);
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector('h1')) return;
+      window.titleShownAt = performance.now();
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  });
 
   await page.goto('/login');
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await page.waitForLoadState('networkidle');
-  expect(await chartScripts()).toEqual([]);
+  // The code of the Dashboard is fetched in advance (getAppReady), but only once the Login page stands and has nothing to do
+  const askedTooEarly = await page.evaluate(
+    (urls) => urls.filter((url) => performance.getEntriesByName(url).some(({ startTime }) => startTime < window.titleShownAt)),
+    await chartScripts()
+  );
+  expect(await page.evaluate(() => window.titleShownAt)).toBeGreaterThan(0);
+  expect(askedTooEarly).toEqual([]);
 
   // The Dashboard of an account with transactions opens, and only now the code of its charts is downloaded
   await openDemo(page);
-  await expect(page.locator('.recharts-wrapper').first()).toBeVisible();
+  await expect(page.getByRole('slider').first()).toBeVisible();
   expect((await chartScripts()).length).toBeGreaterThan(0);
 });
 

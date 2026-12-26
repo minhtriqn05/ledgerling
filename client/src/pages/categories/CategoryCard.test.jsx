@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import CategoryCard from './CategoryCard.jsx';
+import CategoryCard from './CategoryCard.tsx';
 
 // Categories as the API returns them. Only a debt category has a debt kind, and only the four debt categories that every
 // account starts with are system categories.

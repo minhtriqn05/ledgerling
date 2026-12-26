@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PasswordSection from './PasswordSection.jsx';
-import { changePassword } from '../../api/users.js';
+import PasswordSection from './PasswordSection.tsx';
+import { changePassword } from '../../api/users.ts';
 
-vi.mock('../../api/users.js', () => ({ changePassword: vi.fn() }));
-vi.mock('../../api/client.js', () => ({
+vi.mock('../../api/users.ts', () => ({ changePassword: vi.fn() }));
+vi.mock('../../api/client.ts', async (importOriginal) => ({
+  ...(await importOriginal()),
   getErrorMessage: (error) => error.response?.data?.message ?? 'Cannot reach the server.',
 }));
 const renewSession = vi.fn();
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ renewSession }) }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: () => ({ renewSession }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const current = () => screen.getByLabelText('Current password');
 const next = () => screen.getByLabelText('New password');

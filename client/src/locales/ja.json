@@ -40,21 +40,23 @@
     "debt": "貸し借り",
     "notSaved": "変更は保存されませんでした。{{reason}}",
     "showMore": "さらに{{count}}件表示",
-    "chartFailed": "グラフを読み込めませんでした。",
     "net": "収入 − 支出",
-    "total": "合計"
+    "total": "合計",
+    "moreFor": "{{name}} のその他の操作",
+    "yesterday": "昨日",
+    "chartNumbers": "数値を表で見る",
+    "history": "履歴",
+    "refreshing": "更新中…"
   },
   "nav": {
     "admin": "管理",
     "budgets": "予算",
     "categories": "カテゴリ",
-    "closeMenu": "メニューを閉じる",
     "dashboard": "ダッシュボード",
     "goals": "貯蓄",
     "logout": "ログアウト",
     "main": "メインナビゲーション",
     "notifications": "通知",
-    "openMenu": "メニューを開く",
     "recurring": "定期",
     "reports": "レポート",
     "settings": "設定",
@@ -64,16 +66,21 @@
     "expandSidebar": "サイドバーを広げる",
     "wallets": "ウォレット",
     "groups": {
-      "money": "お金",
-      "planning": "プラン",
-      "account": "アカウント"
+      "money": "自分のお金",
+      "account": "アカウント",
+      "daily": "毎日",
+      "plans": "計画",
+      "insight": "理解する"
     },
-    "debts": "貸し借り"
+    "debts": "貸し借り",
+    "more": "その他",
+    "quickAccess": "クイックアクセス"
   },
   "breadcrumb": {
     "label": "パンくずリスト",
     "transactionDetails": "取引の詳細",
-    "home": "ホーム"
+    "home": "ホーム",
+    "users": "ユーザー"
   },
   "language": {
     "label": "言語"
@@ -109,7 +116,9 @@
     "noCategories": {
       "expense": "支出カテゴリがまだありません。先に<a>作成してください</a>。",
       "income": "収入カテゴリがまだありません。先に<a>作成してください</a>。"
-    }
+    },
+    "restored": "入力中だった内容は残っています。",
+    "startAgain": "最初からやり直す"
   },
   "colors": {
     "apricot": "アプリコット",
@@ -153,12 +162,28 @@
     "search": "取引を検索",
     "title": "キーボードショートカット",
     "sidebar": "サイドバーの折りたたみ・展開",
-    "palette": "検索を開く"
+    "palette": "検索を開く",
+    "find": "ショートカットを探す",
+    "none": "該当するショートカットはありません。",
+    "then": "→",
+    "groups": {
+      "everywhere": "すべてのページ",
+      "pages": "ページへ移動",
+      "list": "取引の一覧で"
+    },
+    "move": "次または前の取引",
+    "open": "詳細を開く",
+    "edit": "編集する",
+    "editNote": "その場でメモを変更",
+    "tick": "選択(Shift で範囲を選択)",
+    "remove": "削除(元に戻せます)"
   },
   "errorPage": {
     "reload": "再読み込み",
     "text": "予期しないエラーが発生しました。通常はページを再読み込みすると解決します。",
-    "title": "問題が発生しました"
+    "title": "問題が発生しました",
+    "card": "このカードで問題が発生しました。ページの他の部分は引き続き使えます。",
+    "notLoaded": "Ledgerling を読み込めませんでした。接続を確認して、もう一度お試しください。"
   },
   "notFound": {
     "goToDashboard": "ダッシュボードへ",
@@ -182,13 +207,11 @@
     "password": "パスワード",
     "passwordShort": "パスワードは 8 文字以上で入力してください。",
     "pitchHeadline": "お金の行き先が、ひと目でわかる。",
-    "pitchLead": "収入と支出を、穏やかにシンプルに記録できます。",
     "registerSubtitle": "収入と支出の記録を始めましょう。",
-    "savedThisMonth": "今月の貯蓄",
     "showPassword": "パスワードを表示",
-    "thisWeek": "今週",
     "welcomeBack": "おかえりなさい",
-    "passwordHint": "8 文字以上"
+    "passwordHint": "8 文字以上",
+    "tryDemo": "デモを試す"
   },
   "dashboard": {
     "barLabel": "過去 6 か月の支出",
@@ -251,7 +274,9 @@
       "payable": "現在の返す残り",
       "receivable": "現在の受け取る残り"
     },
-    "manage": "管理"
+    "manage": "管理",
+    "attention": "気をつけたいこと",
+    "dueSoon": "まもなく期限"
   },
   "transactions": {
     "add": "取引を追加",
@@ -362,7 +387,17 @@
     "results_other": "{{count}} 件の結果",
     "filters": "絞り込み",
     "activeFilters_one": "{{count}} 件の絞り込みを使用中",
-    "activeFilters_other": "{{count}} 件の絞り込みを使用中"
+    "activeFilters_other": "{{count}} 件の絞り込みを使用中",
+    "noteOf": "{{name}} のメモ",
+    "amountOf": "{{name}} の金額",
+    "selectDone": "完了",
+    "menu": {
+      "open": "詳細を見る",
+      "note": "メモを変更",
+      "amount": "金額を変更",
+      "category": "カテゴリを変更",
+      "select": "選択"
+    }
   },
   "import": {
     "action_one": "{{count}} 行を取り込む",
@@ -646,7 +681,12 @@
     "upFromLastMonth": "前月同期より {{size}} 増加",
     "vsLastMonth": "前月同期比",
     "whereMoneyWent": "お金の使い道",
-    "yearlyChartLabel": "{{year}} 年の月ごとの収入と支出"
+    "yearlyChartLabel": "{{year}} 年の月ごとの収入と支出",
+    "expenseOf": "{{year}}年の支出",
+    "showEmptyMonths_one": "記録のない {{count}} か月を表示",
+    "showEmptyMonths_other": "記録のない {{count}} か月を表示",
+    "hideEmptyMonths_one": "記録のない {{count}} か月を隠す",
+    "hideEmptyMonths_other": "記録のない {{count}} か月を隠す"
   },
   "insights": {
     "codes": {
@@ -974,7 +1014,6 @@
     "eyebrow": "個人向け支出管理",
     "lead": "Ledgerling は、収入と支出の記録、毎月の予算づくり、欲しいもののための貯金を、穏やかでシンプルに続けられるアプリです。",
     "getStarted": "はじめる",
-    "tryDemo": "デモを試す",
     "demoHint": "登録は不要です。4か月分のデータが入った用意済みのアカウントを体験できます。",
     "demoStarting": "サーバーを起動しています。最大1分ほどかかることがあります…",
     "featuresTitle": "お金をしっかり管理するために必要なすべて",
@@ -1002,7 +1041,8 @@
       "devices": {
         "title": "あらゆるデバイスに対応",
         "text": "アプリとしてインストールでき、8つの言語とライト／ダークテーマに対応しています。"
-      }
+      },
+      "quickAddExample": "コーヒー 35k #work · 給料 15tr"
     },
     "shotsTitle": "実際の画面",
     "shots": {
@@ -1234,7 +1274,7 @@
   "commandPalette": {
     "open": "検索…",
     "title": "検索",
-    "placeholder": "ページ、コマンド、取引のメモを入力",
+    "placeholder": "検索、「コーヒー 35k」の追加、350000/3 の計算",
     "searchLanguage": "言語を入力",
     "results": "結果",
     "toggleTheme": "テーマを切り替える",
@@ -1246,8 +1286,16 @@
       "pages": "ページ",
       "actions": "コマンド",
       "transactions": "取引",
-      "languages": "言語"
-    }
+      "languages": "言語",
+      "sum": "計算結果",
+      "add": "新しい取引",
+      "categories": "カテゴリ",
+      "wallets": "ウォレット",
+      "people": "人"
+    },
+    "addLine": "「{{note}}」を追加",
+    "useSum": "取引を追加",
+    "askCategory": "次にカテゴリを選択"
   },
   "session": {
     "title": "セッションの期限切れ",
@@ -1382,7 +1430,8 @@
     "archiving": "アーカイブ中…",
     "inUseTitle": "このウォレットは削除できません",
     "inUseText": "取引または振替があります。アーカイブすると、残高はそのままで新しい記録は受け付けません。",
-    "inUseArchived": "取引または振替があるため、アーカイブに残ります。"
+    "inUseArchived": "取引または振替があるため、アーカイブに残ります。",
+    "restore": "ウォレットを元に戻す"
   },
   "debts": {
     "added": "貸し借りを追加しました",
@@ -1483,5 +1532,17 @@
     "subtitle": "借りたお金と貸したお金、そして返す・返してもらう残りの額。",
     "updated": "貸し借りを更新しました",
     "wallet": "ウォレット"
+  },
+  "amount": {
+    "result": "{{amount}} になります。Enter で確定します。",
+    "keys": "計算キー",
+    "plus": "足す",
+    "minus": "引く",
+    "times": "掛ける",
+    "divided": "割る",
+    "thousand": "千"
+  },
+  "waking": {
+    "text": "サーバーは休止中でした。起動には通常 {{seconds}} 秒ほどかかります。"
   }
 }

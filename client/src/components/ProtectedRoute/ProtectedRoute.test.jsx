@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import ProtectedRoute from './ProtectedRoute.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
+import ProtectedRoute from './ProtectedRoute.tsx';
+import { useAuth } from '../../context/AuthContext.tsx';
 
 // The real AuthContext talks to the API; here each test decides what useAuth() returns.
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: vi.fn() }));
 
 // Shows where the redirect came from, to check that state.from is kept
 function LoginStub() {

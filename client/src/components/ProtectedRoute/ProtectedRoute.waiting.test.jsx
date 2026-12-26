@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import ProtectedRoute from './ProtectedRoute.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
+import ProtectedRoute from './ProtectedRoute.tsx';
+import { useAuth } from '../../context/AuthContext.tsx';
 
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: vi.fn() }));
 
 function renderAt(path) {
   return render(
@@ -38,7 +38,7 @@ describe('ProtectedRoute while the server does not answer', () => {
     renderAt('/transactions');
     expect(screen.getByRole('status')).toHaveTextContent('Loading…');
     await act(() => vi.advanceTimersByTimeAsync(5000));
-    expect(screen.getByRole('status')).toHaveTextContent('Starting the server, this can take up to a minute…');
+    expect(screen.getByRole('status')).toHaveTextContent('The server was asleep and is waking up.');
     vi.useRealTimers();
   });
 });

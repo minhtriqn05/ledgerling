@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import UsersTable from './UsersTable.jsx';
-import { getAdminUsers, setUserStatus } from '../../api/admin.js';
-import { markChanged } from '../../data/changes.js';
+import UsersTable from './UsersTable.tsx';
+import { getAdminUsers, setUserStatus } from '../../api/admin.ts';
+import { markChanged } from '../../data/changes.ts';
 
-vi.mock('../../api/admin.js', () => ({ getAdminUsers: vi.fn(), setUserStatus: vi.fn() }));
-vi.mock('../../api/client.js', () => ({
+vi.mock('../../api/admin.ts', () => ({ getAdminUsers: vi.fn(), setUserStatus: vi.fn() }));
+vi.mock('../../api/client.ts', () => ({
   getErrorMessage: (error) => error.response?.data?.message ?? 'Cannot reach the server.',
 }));
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: { _id: 'me', role: 'admin', name: 'Boss' } }) }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: () => ({ user: { _id: 'me', role: 'admin', name: 'Boss' } }) }));
 // The real toasts need the popover API of a browser, which jsdom does not have
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const user = (overrides) => ({
   _id: 'u1',
@@ -80,7 +80,7 @@ describe('UsersTable', () => {
 
   it('disables after the confirmation, shows a message and loads the list again', async () => {
     const person = userEvent.setup();
-    // The API client says after every write what it changed (DATA_CHANGED_EVENT in api/client.js)
+    // The API client says after every write what it changed (DATA_CHANGED_EVENT in api/client.ts)
     setUserStatus.mockImplementation(async () => {
       markChanged(['admin']);
       return user({ status: 'disabled' });

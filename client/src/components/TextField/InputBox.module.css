@@ -27,12 +27,18 @@
   border-radius: var(--radius-full);
 }
 
+/* Beside the icon at the start, and the button at the end */
+.box {
+  --icon-room: 28px;
+  --button-room: 34px;
+}
+
 .box > svg + .input {
-  padding-left: calc(var(--space-3) + 28px);
+  padding-left: calc(var(--space-3) + var(--icon-room));
 }
 
 .withButton {
-  padding-right: calc(var(--space-2) + 34px);
+  padding-right: calc(var(--space-2) + var(--button-room));
 }
 
 .input::placeholder {

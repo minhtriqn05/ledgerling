@@ -5,11 +5,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { answered } from '../../test/answers.js';
 import { pickDate } from '../../test/pickDate.js';
 
-import RuleFormDialog from './RuleFormDialog.jsx';
-import { createRecurringRule, updateRecurringRule } from '../../api/recurring.js';
+import RuleFormDialog from './RuleFormDialog.tsx';
+import { createRecurringRule, updateRecurringRule } from '../../api/recurring.ts';
 
-vi.mock('../../api/recurring.js', () => ({ createRecurringRule: vi.fn(), updateRecurringRule: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
+vi.mock('../../api/recurring.ts', () => ({ createRecurringRule: vi.fn(), updateRecurringRule: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 
 const categories = [
   { _id: 'c1', name: 'Bills', type: 'expense', color: '#F19A52' },

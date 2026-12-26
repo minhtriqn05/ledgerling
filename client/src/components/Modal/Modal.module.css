@@ -4,7 +4,7 @@
      height: a panel that is too high for the window scrolls inside. */
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + var(--keyboard, 0px));
 }
 
 .panel {
@@ -35,10 +35,19 @@
   gap: var(--space-4);
 }
 
+/* A sheet at the bottom of a phone. The page still shows above it, so it is clear what is behind. */
 @media (max-width: 560px) {
-  .panel {
+  .overlay {
+    place-items: end center;
+    padding: var(--space-6) 0 var(--keyboard, 0px);
+  }
+
+  .panel,
+  .panel.wide {
     --panel-side: var(--space-4);
-    padding-block: var(--space-4);
-    border-radius: var(--radius-lg);
+    max-width: none;
+    padding-block: var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 }

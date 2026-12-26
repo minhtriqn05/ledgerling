@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import i18n from '../../i18n/index.js';
-import DailyExpenseChart from './DailyExpenseChart.jsx';
+import i18n from '../../i18n/index.ts';
+import DailyExpenseChart from './DailyExpenseChart.tsx';
 
 // The name of a day is compared as it is, and there an amount has a non-breaking space before ₫
 const NBSP = String.fromCharCode(0xa0);

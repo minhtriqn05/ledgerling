@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import CollapsibleCard from './CollapsibleCard.jsx';
+import CollapsibleCard from './CollapsibleCard.tsx';
 
 function renderCard(id = 'test.card') {
   return render(
-    <CollapsibleCard id={id} icon="chart" title="Cash flow" subtitle="October" actions={<button type="button">View all</button>}>
+    <CollapsibleCard id={id} title="Cash flow" subtitle="October" actions={<button type="button">View all</button>}>
       <button type="button">Inside</button>
     </CollapsibleCard>
   );

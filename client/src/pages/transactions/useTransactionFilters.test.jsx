@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { useTransactionFilters } from './useTransactionFilters.js';
+import { useTransactionFilters } from './useTransactionFilters.ts';
 
 function start(address) {
   const wrapper = ({ children }) => <MemoryRouter initialEntries={[address]}>{children}</MemoryRouter>;

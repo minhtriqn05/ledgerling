@@ -1,15 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
-import { isPhone } from './helpers/device.js';
+import { openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
 
 // The UI upgrade: languages, category icons and the details drawer.
-
-// Opens the menu on a phone (it is a dropdown there); on a desktop the sidebar is always open.
-async function openMenu(page, testInfo, label = 'Open menu') {
-  if (isPhone(testInfo)) await page.getByRole('button', { name: label }).click();
-}
 
 test('a first visit is in English, whatever the browser language', async ({ browser }) => {
   const context = await browser.newContext({ locale: 'de-DE' });
@@ -38,7 +33,7 @@ test('the language picker on the Login page changes the page, and server errors 
 
 test('switching to Tiếng Việt translates the menu, and F5 keeps the language', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await register(page, testInfo, 'lang');
-  await openMenu(page, testInfo);
+  await openMenuIfNeeded(page);
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await expect(nav.getByRole('link', { name: 'Transactions' })).toBeVisible();
 
@@ -52,7 +47,7 @@ test('switching to Tiếng Việt translates the menu, and F5 keeps the language
 
   await page.reload();
 
-  await openMenu(page, testInfo, 'Mở menu');
+  await openMenuIfNeeded(page);
   await expect(translated.getByRole('link', { name: 'Giao dịch' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.getByTestId('language-select')).toHaveAttribute('data-value', 'vi');

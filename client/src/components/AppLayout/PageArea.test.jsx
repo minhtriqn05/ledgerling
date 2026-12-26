@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
-import PageArea from './PageArea.jsx';
+import PageArea from './PageArea.tsx';
 
 function Broken() {
   throw new Error('no such thing');

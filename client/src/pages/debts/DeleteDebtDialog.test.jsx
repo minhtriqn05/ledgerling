@@ -1,20 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DeleteDebtDialog from './DeleteDebtDialog.jsx';
-import { deleteDebt } from '../../api/debts.js';
-import { queryClient } from '../../data/queryClient.js';
+import DeleteDebtDialog from './DeleteDebtDialog.tsx';
+import { deleteDebt } from '../../api/debts.ts';
+import { queryClient } from '../../data/queryClient.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
-vi.mock('../../api/debts.js', () => ({ deleteDebt: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../api/debts.ts', () => ({ deleteDebt: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const debt = { _id: 'd1', kind: 'borrow', person: 'Anh Nam', principal: 5000000, paid: 2000000, remaining: 3000000, status: 'open', payments: 2 };
 
 const other = { ...debt, _id: 'd2', person: 'Chị Hoa' };
 
-// The page has its cards already, and they are the answer it keeps (allDebts in data/queries.js)
+// The page has its cards already, and they are the answer it keeps (allDebts in data/queries.ts)
 const people = () => queryClient.getQueryData(['debts']).map(({ person }) => person);
 
 function renderDialog(overrides = {}) {

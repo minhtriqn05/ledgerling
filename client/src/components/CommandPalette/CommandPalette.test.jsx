@@ -2,17 +2,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import CommandPalette from './CommandPalette.jsx';
-import i18n from '../../i18n/index.js';
-import { getTransactions } from '../../api/transactions.js';
-import { updatePreferences } from '../../api/users.js';
-import { ThemeProvider } from '../../context/ThemeContext.jsx';
+import CommandPalette from './CommandPalette.tsx';
+import i18n from '../../i18n/index.ts';
+import { getCategories } from '../../api/categories.ts';
+import { getDebts } from '../../api/debts.ts';
+import { createTransaction, getTransactions } from '../../api/transactions.ts';
+import { updatePreferences } from '../../api/users.ts';
+import { getWallets } from '../../api/wallets.ts';
+import { ThemeProvider } from '../../context/ThemeContext.tsx';
+import { queryClient } from '../../data/queryClient.ts';
 
-vi.mock('../../api/transactions.js', () => ({ getTransactions: vi.fn() }));
-vi.mock('../../api/users.js', () => ({ updatePreferences: vi.fn(async () => ({})) }));
-vi.mock('../../api/client.js', () => ({ getErrorMessage: () => 'failed' }));
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: { role: 'user' }, updateUser: vi.fn() }) }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ error: vi.fn() }) }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
+
+vi.mock('../../api/categories.ts', () => ({ getCategories: vi.fn() }));
+vi.mock('../../api/debts.ts', () => ({ getDebts: vi.fn() }));
+vi.mock('../../api/wallets.ts', () => ({ getWallets: vi.fn() }));
+vi.mock('../../api/transactions.ts', () => ({ getTransactions: vi.fn(), createTransaction: vi.fn() }));
+vi.mock('../../api/users.ts', () => ({ updatePreferences: vi.fn(async () => ({})) }));
+vi.mock('../../api/client.ts', () => ({ getErrorMessage: () => 'failed' }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: () => ({ user: { role: 'user' }, updateUser: vi.fn() }) }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const onClose = vi.fn();
 const onQuickAdd = vi.fn();
@@ -44,6 +53,17 @@ beforeEach(() => {
   updatePreferences.mockClear();
   getTransactions.mockReset();
   getTransactions.mockResolvedValue({ items: [], meta: {} });
+  createTransaction.mockReset();
+  queryClient.clear();
+  getCategories.mockResolvedValue([
+    { _id: 'food', name: 'Food', type: 'expense', color: '#F07D62', icon: '🍜' },
+    { _id: 'lend', name: 'Lend', type: 'debt', color: '#4A9FE3', icon: null },
+  ]);
+  getWallets.mockResolvedValue([{ _id: 'cash', name: 'Pocket', balance: 500000, available: 500000, isDefault: true }]);
+  getDebts.mockResolvedValue([
+    { _id: 'd1', person: 'Chị Hoa', kind: 'lend', remaining: 2000000, status: 'open' },
+    { _id: 'd2', person: 'Anh Nam', kind: 'borrow', remaining: 0, status: 'settled' },
+  ]);
 });
 afterEach(() => i18n.changeLanguage('en'));
 
@@ -86,7 +106,9 @@ describe('CommandPalette', () => {
 
     // Transactions and Toggle theme begin with t; pages and commands with a t further on come after them
     await user.type(input(), 't');
-    expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-labelledby'))).toHaveLength(2);
+    const groups = screen.getAllByRole('group').map((group) => group.getAttribute('aria-labelledby'));
+    expect(groups.length).toBeGreaterThan(1);
+    expect(new Set(groups).size).toBe(groups.length);
     expect(options()[0]).toBe('Transactions');
     expect(options()).toContain('Toggle theme');
     const seen = [active()];
@@ -225,6 +247,78 @@ describe('CommandPalette', () => {
 
     await act(() => i18n.changeLanguage('de'));
     expect(screen.getAllByRole('option', { name: /^Sparen/ })).toHaveLength(2);
+  });
+
+  it('finds categories, wallets and people, and opens what belongs to them', async () => {
+    const user = userEvent.setup();
+    renderPalette();
+
+    await user.type(input(), 'pocket');
+    const wallet = await screen.findByRole('option', { name: /^Pocket/ });
+    expect(wallet).toHaveTextContent('500,000 ₫');
+    await user.click(wallet);
+    expect(screen.getByTestId('where')).toHaveTextContent('/transactions?wallet=cash');
+
+    await user.clear(input());
+    await user.type(input(), 'food');
+    await user.click(await screen.findByRole('option', { name: 'Food' }));
+    expect(screen.getByTestId('where')).toHaveTextContent('/transactions?category=food');
+
+    await user.clear(input());
+    await user.type(input(), 'hoa');
+    await user.click(await screen.findByRole('option', { name: /^Chị Hoa/ }));
+    expect(screen.getByTestId('where').textContent).toBe('/debts');
+
+    // A debt that is paid back stands under another filter of that page
+    await user.clear(input());
+    await user.type(input(), 'nam');
+    await user.click(await screen.findByRole('option', { name: /^Anh Nam/ }));
+    expect(screen.getByTestId('where')).toHaveTextContent('/debts?show=settled');
+  });
+
+  it('asks for nothing until somebody types', () => {
+    renderPalette();
+    expect(getCategories).not.toHaveBeenCalled();
+    expect(getDebts).not.toHaveBeenCalled();
+  });
+
+  it('adds "coffee 35k" with one press', async () => {
+    const user = userEvent.setup();
+    createTransaction.mockResolvedValue({ _id: 'new' });
+    renderPalette();
+
+    await user.type(input(), 'coffee 35k');
+    const row = await screen.findByRole('option', { name: /Add “coffee”/ });
+    await waitFor(() => expect(row).toHaveTextContent('35,000 ₫ · Food'));
+    expect(row).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{Enter}');
+
+    expect(createTransaction).toHaveBeenCalledTimes(1);
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', walletId: 'cash', amount: 35000, note: 'coffee' }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Transaction added'));
+    expect(onQuickAdd).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the category in Quick add when the words name none', async () => {
+    const user = userEvent.setup();
+    renderPalette();
+
+    await user.type(input(), 'zebra 35k');
+    const row = await screen.findByRole('option', { name: /Add “zebra”/ });
+    expect(row).toHaveTextContent('35,000 ₫ · then the category');
+    await user.click(row);
+    expect(createTransaction).not.toHaveBeenCalled();
+    expect(onQuickAdd).toHaveBeenCalledWith('zebra 35k');
+  });
+
+  it('works out a sum, and puts it into Quick add', async () => {
+    const user = userEvent.setup();
+    renderPalette();
+
+    await user.type(input(), '350000/3');
+    await user.click(screen.getByRole('option', { name: /350000\/3 = 116,667\s₫/ }));
+    expect(onQuickAdd).toHaveBeenCalledWith('116667');
   });
 
   it('does not search for one letter, and waits for the typing to stop', async () => {

@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useStill } from '../Motion/useStill.js';
-import ToastViewport from './ToastViewport.jsx';
+import { useStill } from '../Motion/useStill.ts';
+import ToastViewport from './ToastViewport.tsx';
 
-vi.mock('../Motion/useStill.js', () => ({ useStill: vi.fn() }));
+vi.mock('../Motion/useStill.ts', () => ({ useStill: vi.fn() }));
 
 const saved = { id: 1, type: 'success', message: 'Transaction saved' };
 const deleted = { id: 2, type: 'success', message: 'Transaction deleted' };

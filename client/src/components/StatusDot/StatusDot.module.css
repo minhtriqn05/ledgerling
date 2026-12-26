@@ -3,6 +3,7 @@
   height: 8px;
   border-radius: var(--radius-full);
   background: var(--color-text-muted);
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
 }
 
 .dot[data-hue] {

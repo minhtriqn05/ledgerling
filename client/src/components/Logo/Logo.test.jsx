@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useReducedMotion } from 'motion/react';
-import Logo from './Logo.jsx';
+import Logo from './Logo.tsx';
 
 // Unit tests run with reduced motion (src/test/setup.js). The toss needs both settings, so this file chooses for itself.
 vi.mock('motion/react', () => ({ useReducedMotion: vi.fn() }));

@@ -3,11 +3,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { pickDate } from '../../test/pickDate.js';
 import { chooseOption } from '../../test/chooseOption.js';
-import MoneyDialog from './MoneyDialog.jsx';
-import { addContribution } from '../../api/goals.js';
+import MoneyDialog from './MoneyDialog.tsx';
+import { addContribution } from '../../api/goals.ts';
 
-vi.mock('../../api/goals.js', () => ({ addContribution: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
+vi.mock('../../api/goals.ts', () => ({ addContribution: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫
 const NBSP = ' ';

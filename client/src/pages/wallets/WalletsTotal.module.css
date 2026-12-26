@@ -1,13 +1,14 @@
 /* In the hero of the page: the numbers on the left, how the balance is split on the right */
 .total {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: var(--space-4) var(--space-7);
 }
 
 /* ---------- The numbers ---------- */
 .numbers {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -41,6 +42,7 @@
 .details b {
   color: var(--color-hero-text);
   font-weight: var(--font-weight-medium);
+  white-space: nowrap;
 }
 
 /* ---------- The split ---------- */
@@ -67,6 +69,7 @@
 
 .bar i {
   min-width: 6px;
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
   border-radius: var(--radius-full);
 }
 

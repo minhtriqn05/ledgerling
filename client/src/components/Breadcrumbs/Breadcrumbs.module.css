@@ -28,7 +28,7 @@
   gap: var(--space-1);
 }
 
-/* Above the page instead of in the top bar (a phone, or a tablet with the sidebar open: AppLayout.jsx) */
+/* Above the page instead of in the top bar (a phone, or a tablet with the sidebar open: AppLayout.tsx) */
 main > .nav {
   margin-bottom: var(--space-3);
 }
@@ -110,6 +110,15 @@ main > .nav {
     display: inline-flex;
     margin-right: calc(var(--space-1) * -1);
     color: var(--color-text-secondary);
+  }
+
+  /* A tab is no level below its page, so there is nothing to go back to: "Home › Reports" */
+  .item:nth-last-child(2):not(:first-child):has(+ [data-view]) .backIcon {
+    display: none;
+  }
+
+  .item:first-child:has(+ .item + [data-view]) .separator {
+    display: inline-flex;
   }
 
   .item:last-child:not(:nth-child(2)) {

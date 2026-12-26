@@ -1,5 +1,6 @@
 import { availableParallelism, freemem } from 'node:os';
 import { defineConfig } from 'vitest/config';
+import { localeParts } from './scripts/localeParts.js';
 import { reactPlugins } from './scripts/reactPlugins.js';
 
 // Test files at the same time. Every worker keeps a whole browser page (jsdom) in memory: with more of them than the
@@ -9,7 +10,7 @@ const WORKERS = Math.max(1, Math.min(availableParallelism() - 1, Math.floor(free
 
 // Unit tests only. The PWA plugin from vite.config.js is not needed here.
 export default defineConfig({
-  plugins: reactPlugins(),
+  plugins: [localeParts(), ...reactPlugins()],
   // The set-up file below is outside this folder
   server: { fs: { allow: ['..'] } },
   test: {
@@ -26,8 +27,8 @@ export default defineConfig({
     // npm run test:coverage: which lines of src/ the tests run (report in coverage/, not committed)
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{js,jsx}'],
-      exclude: ['src/**/*.test.{js,jsx}', 'src/test/**'],
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.d.ts'],
       reporter: ['text-summary', 'json-summary', 'html'],
       // npm run test:coverage fails below these (the CI runs it): the helpers and the hooks hold the logic
       thresholds: {

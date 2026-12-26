@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DebtCard from './DebtCard.jsx';
+import DebtCard from './DebtCard.tsx';
 
 // A debt as the API returns it. Each test changes only what it needs.
 function makeDebt(overrides = {}) {

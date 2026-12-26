@@ -1,8 +1,10 @@
 /* The light falls from the top of the page, behind the floating header */
 .hero {
   position: relative;
-  margin-top: -76px;
-  padding: calc(var(--space-8) + 92px) var(--space-4) 0;
+  --under-header: 76px;
+
+  margin-top: calc(-1 * var(--under-header));
+  padding: calc(var(--space-8) + var(--space-4) + var(--under-header)) var(--space-4) 0;
   text-align: center;
 }
 
@@ -100,7 +102,7 @@
 
 @media (max-width: 640px) {
   .hero {
-    padding-top: calc(var(--space-7) + 84px);
+    padding-top: calc(var(--space-7) + var(--space-2) + var(--under-header));
   }
 
   .heroAurora > span {

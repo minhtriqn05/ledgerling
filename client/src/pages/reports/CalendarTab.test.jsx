@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import CalendarTab from './CalendarTab.jsx';
-import { getMonthlyReport } from '../../api/reports.js';
+import CalendarTab from './CalendarTab.tsx';
+import { getMonthlyReport } from '../../api/reports.ts';
 
-vi.mock('../../api/reports.js', () => ({ getMonthlyReport: vi.fn() }));
+vi.mock('../../api/reports.ts', () => ({ getMonthlyReport: vi.fn() }));
 
 // October 2026: 31 days, 10 Oct has 1,000,000 ₫, 3 Oct has 120,000 ₫
 function makeReport() {

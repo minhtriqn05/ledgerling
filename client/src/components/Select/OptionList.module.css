@@ -6,7 +6,6 @@
 /* The names of the groups are in capitals, with a line between two groups */
 .group > div {
   letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .group + .group > div {

@@ -40,21 +40,23 @@
     "debt": "Deudas",
     "notSaved": "Tu cambio no se ha guardado. {{reason}}",
     "showMore": "Mostrar {{count}} más",
-    "chartFailed": "No se ha podido cargar el gráfico.",
     "net": "Ingresos menos gastos",
-    "total": "Total"
+    "total": "Total",
+    "moreFor": "Más acciones para {{name}}",
+    "yesterday": "Ayer",
+    "chartNumbers": "Ver las cifras",
+    "history": "Historial",
+    "refreshing": "Actualizando…"
   },
   "nav": {
     "admin": "Administración",
     "budgets": "Presupuestos",
     "categories": "Categorías",
-    "closeMenu": "Cerrar menú",
     "dashboard": "Panel",
     "goals": "Ahorro",
     "logout": "Cerrar sesión",
     "main": "Navegación principal",
     "notifications": "Notificaciones",
-    "openMenu": "Abrir menú",
     "recurring": "Recurrentes",
     "reports": "Informes",
     "settings": "Ajustes",
@@ -64,16 +66,21 @@
     "expandSidebar": "Expandir la barra lateral",
     "wallets": "Carteras",
     "groups": {
-      "money": "Dinero",
-      "planning": "Planificación",
-      "account": "Cuenta"
+      "money": "Mi dinero",
+      "account": "Cuenta",
+      "daily": "Cada día",
+      "plans": "Planes",
+      "insight": "Entender"
     },
-    "debts": "Deudas"
+    "debts": "Deudas",
+    "more": "Más",
+    "quickAccess": "Acceso rápido"
   },
   "breadcrumb": {
     "label": "Ruta de navegación",
     "transactionDetails": "Detalles del movimiento",
-    "home": "Inicio"
+    "home": "Inicio",
+    "users": "Usuarios"
   },
   "language": {
     "label": "Idioma"
@@ -109,7 +116,9 @@
     "noCategories": {
       "expense": "Aún no hay categorías de gastos. <a>Crea una</a> primero.",
       "income": "Aún no hay categorías de ingresos. <a>Crea una</a> primero."
-    }
+    },
+    "restored": "Lo que estabas escribiendo sigue aquí.",
+    "startAgain": "Empezar de nuevo"
   },
   "colors": {
     "apricot": "Albaricoque",
@@ -153,12 +162,28 @@
     "search": "Buscar en tus movimientos",
     "title": "Atajos de teclado",
     "sidebar": "Contraer o expandir la barra lateral",
-    "palette": "Abrir la búsqueda"
+    "palette": "Abrir la búsqueda",
+    "find": "Buscar un atajo",
+    "none": "No hay ningún atajo para eso.",
+    "then": "luego",
+    "groups": {
+      "everywhere": "En todas partes",
+      "pages": "Ir a una página",
+      "list": "En la lista de movimientos"
+    },
+    "move": "Movimiento siguiente o anterior",
+    "open": "Abrir los detalles",
+    "edit": "Editarlo",
+    "editNote": "Cambiar la nota en la misma fila",
+    "tick": "Seleccionarlo (con Mayús: todo el tramo)",
+    "remove": "Eliminarlo (Deshacer lo recupera)"
   },
   "errorPage": {
     "reload": "Recargar",
     "text": "Se ha producido un error inesperado. Suele arreglarse al recargar la página.",
-    "title": "Algo ha ido mal"
+    "title": "Algo ha ido mal",
+    "card": "Esta tarjeta ha tenido un problema. El resto de la página sigue funcionando.",
+    "notLoaded": "No se pudo cargar Ledgerling. Comprueba tu conexión y vuelve a intentarlo."
   },
   "notFound": {
     "goToDashboard": "Ir al panel",
@@ -182,13 +207,11 @@
     "password": "Contraseña",
     "passwordShort": "La contraseña debe tener al menos 8 caracteres.",
     "pitchHeadline": "Sabe a dónde va tu dinero.",
-    "pitchLead": "Controla tus ingresos y gastos de forma sencilla y tranquila.",
     "registerSubtitle": "Empieza a controlar tus ingresos y gastos.",
-    "savedThisMonth": "Ahorrado este mes",
     "showPassword": "Mostrar contraseña",
-    "thisWeek": "Esta semana",
     "welcomeBack": "Hola de nuevo",
-    "passwordHint": "Al menos 8 caracteres"
+    "passwordHint": "Al menos 8 caracteres",
+    "tryDemo": "Probar la demo"
   },
   "dashboard": {
     "barLabel": "Gastos de los últimos 6 meses",
@@ -251,7 +274,9 @@
       "payable": "Por pagar ahora",
       "receivable": "Por cobrar ahora"
     },
-    "manage": "Gestionar"
+    "manage": "Gestionar",
+    "attention": "Para revisar",
+    "dueSoon": "Vence pronto"
   },
   "transactions": {
     "add": "Añadir movimiento",
@@ -362,7 +387,17 @@
     "results_other": "{{count}} resultados",
     "filters": "Filtros",
     "activeFilters_one": "{{count}} filtro activo",
-    "activeFilters_other": "{{count}} filtros activos"
+    "activeFilters_other": "{{count}} filtros activos",
+    "noteOf": "Nota de {{name}}",
+    "amountOf": "Importe de {{name}}",
+    "selectDone": "Listo",
+    "menu": {
+      "open": "Ver los detalles",
+      "note": "Cambiar la nota",
+      "amount": "Cambiar el importe",
+      "category": "Cambiar la categoría",
+      "select": "Seleccionar"
+    }
   },
   "import": {
     "action_one": "Importar {{count}} fila",
@@ -646,7 +681,12 @@
     "upFromLastMonth": "{{size}} más que en el mismo periodo del mes pasado",
     "vsLastMonth": "frente al mismo periodo del mes pasado",
     "whereMoneyWent": "A dónde fue el dinero",
-    "yearlyChartLabel": "Ingresos y gastos de cada mes de {{year}}"
+    "yearlyChartLabel": "Ingresos y gastos de cada mes de {{year}}",
+    "expenseOf": "Gastos en {{year}}",
+    "showEmptyMonths_one": "Mostrar {{count}} mes sin movimientos",
+    "showEmptyMonths_other": "Mostrar {{count}} meses sin movimientos",
+    "hideEmptyMonths_one": "Ocultar {{count}} mes sin movimientos",
+    "hideEmptyMonths_other": "Ocultar {{count}} meses sin movimientos"
   },
   "insights": {
     "codes": {
@@ -974,7 +1014,6 @@
     "eyebrow": "Control de gastos personales",
     "lead": "Ledgerling es una forma tranquila y sencilla de seguir tus ingresos y gastos, planificar presupuestos mensuales y ahorrar para lo que quieres.",
     "getStarted": "Empezar",
-    "tryDemo": "Probar la demo",
     "demoHint": "Sin registro. Explora una cuenta lista con cuatro meses de datos.",
     "demoStarting": "Iniciando el servidor, puede tardar hasta un minuto…",
     "featuresTitle": "Todo lo que necesitas para controlar tu dinero",
@@ -1002,7 +1041,8 @@
       "devices": {
         "title": "Para todos tus dispositivos",
         "text": "Instálala como app, úsala en 8 idiomas y elige un tema claro u oscuro."
-      }
+      },
+      "quickAddExample": "café 35k #work · sueldo 15tr"
     },
     "shotsTitle": "Míralo en acción",
     "shots": {
@@ -1234,7 +1274,7 @@
   "commandPalette": {
     "open": "Buscar…",
     "title": "Buscar",
-    "placeholder": "Escribe una página, un comando o una nota",
+    "placeholder": "Buscar, añadir «café 35k» o calcular 350000/3",
     "searchLanguage": "Escribe un idioma",
     "results": "Resultados",
     "toggleTheme": "Cambiar el tema",
@@ -1246,8 +1286,16 @@
       "pages": "Páginas",
       "actions": "Comandos",
       "transactions": "Movimientos",
-      "languages": "Idiomas"
-    }
+      "languages": "Idiomas",
+      "sum": "Resultado",
+      "add": "Nuevo movimiento",
+      "categories": "Categorías",
+      "wallets": "Carteras",
+      "people": "Personas"
+    },
+    "addLine": "Añadir «{{note}}»",
+    "useSum": "Añadir un movimiento",
+    "askCategory": "luego la categoría"
   },
   "session": {
     "title": "La sesión ha caducado",
@@ -1382,7 +1430,8 @@
     "archiving": "Archivando…",
     "inUseTitle": "Esta cartera no se puede eliminar",
     "inUseText": "Ya tiene movimientos o transferencias. Puedes archivarla: conserva su saldo y no recibe nada nuevo.",
-    "inUseArchived": "Tiene movimientos o transferencias, así que se queda en el archivo."
+    "inUseArchived": "Tiene movimientos o transferencias, así que se queda en el archivo.",
+    "restore": "Recuperar cartera"
   },
   "debts": {
     "added": "Deuda añadida",
@@ -1483,5 +1532,17 @@
     "subtitle": "El dinero que pediste y prestaste, y lo que queda por pagar o por cobrar.",
     "updated": "Deuda actualizada",
     "wallet": "Cartera"
+  },
+  "amount": {
+    "result": "Son {{amount}}. Pulsa Intro para usarlo.",
+    "keys": "Teclas de cálculo",
+    "plus": "Más",
+    "minus": "Menos",
+    "times": "Por",
+    "divided": "Dividido entre",
+    "thousand": "Mil"
+  },
+  "waking": {
+    "text": "El servidor estaba dormido y se está despertando. Suele tardar unos {{seconds}} segundos."
   }
 }

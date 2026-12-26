@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
-import YearlyTab from './YearlyTab.jsx';
-import { getYearlyReport } from '../../api/reports.js';
+import YearlyTab from './YearlyTab.tsx';
+import { getYearlyReport } from '../../api/reports.ts';
 
-vi.mock('../../api/reports.js', () => ({ getYearlyReport: vi.fn() }));
-// Recharts needs a real layout to draw; jsdom has none, so the chart is replaced by a stub
-vi.mock('./ReportCharts.jsx', () => ({ YearlyChart: () => <div>yearly chart</div>, YearlyLegend: () => null }));
+vi.mock('../../api/reports.ts', () => ({ getYearlyReport: vi.fn() }));
+// The chart has tests of its own (ReportCharts.test.jsx)
+vi.mock('./ReportCharts.tsx', () => ({ YearlyChart: () => <div>yearly chart</div>, YearlyLegend: () => null }));
 
 // The 12 months of 2026, 0 but for the ones given: { 10: { income, expense } }
 function makeReport(filled = {}) {
@@ -67,9 +67,16 @@ describe('YearlyTab', () => {
     expect(within(totals).getByText('2,350,000 ₫')).toBeInTheDocument();
     expect(within(totals).getByText('35,650,000 ₫')).toBeInTheDocument();
     expect(screen.getByText('Highest-spending month:').parentElement).toHaveTextContent('October1,250,000 ₫');
-    const rows = within(screen.getByRole('table')).getAllByRole('row');
-    expect(rows).toHaveLength(13);
-    expect(rows[10]).toHaveTextContent('Oct20,000,000 ₫1,250,000 ₫18,750,000 ₫');
+    const rows = () => within(screen.getByRole('table')).getAllByRole('row');
+    // The months without anything wait behind a button
+    expect(rows()).toHaveLength(3);
+    expect(rows()[2]).toHaveTextContent('Oct20,000,000 ₫1,250,000 ₫18,750,000 ₫');
+    await userEvent.click(screen.getByRole('button', { name: 'Show 10 months without entries' }));
+    expect(rows()).toHaveLength(13);
+    expect(rows()[10]).toHaveTextContent('Oct20,000,000 ₫1,250,000 ₫18,750,000 ₫');
+    expect(rows()[1]).toHaveTextContent('Jan0 ₫0 ₫0 ₫');
+    await userEvent.click(screen.getByRole('button', { name: 'Hide 10 months without entries' }));
+    expect(rows()).toHaveLength(3);
     expect(getYearlyReport).toHaveBeenCalledWith('2026');
   });
 
@@ -86,7 +93,7 @@ describe('YearlyTab', () => {
     getYearlyReport.mockResolvedValue(makeReport({ 11: { expense: 2000000 }, 12: { expense: -2000000 } }));
     renderTab();
 
-    const december = within(await screen.findByRole('table')).getAllByRole('row')[12];
+    const december = within(await screen.findByRole('table')).getAllByRole('row')[2];
     expect(december).toHaveTextContent('Dec0 ₫−2,000,000 ₫2,000,000 ₫');
     expect(screen.queryByText(/No income or expenses/)).not.toBeInTheDocument();
   });

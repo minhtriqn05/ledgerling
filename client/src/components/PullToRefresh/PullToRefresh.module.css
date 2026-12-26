@@ -1,0 +1,38 @@
+/* --pulled: how far down the coin has come, in pixels without the unit */
+.pull {
+  --pulled: 0;
+  position: fixed;
+  z-index: 30;
+  top: calc(env(safe-area-inset-top) - 40px);
+  left: calc(50% - 17px);
+  pointer-events: none;
+  transform: translateY(calc(var(--pulled) * 1px));
+  opacity: calc(var(--pulled) / 40);
+}
+
+/* The coin of the logo: round outside, square inside */
+.coin {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 11px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+  transform: rotate(calc(var(--pulled) * 3deg));
+}
+
+.pull[data-asking] .coin {
+  animation: ask 900ms linear infinite;
+}
+
+@keyframes ask {
+  to {
+    transform: rotate(576deg);
+  }
+}
+
+@media print {
+  .pull {
+    display: none;
+  }
+}

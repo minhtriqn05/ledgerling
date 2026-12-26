@@ -19,13 +19,55 @@
   gap: 2px;
 }
 
-.groupLabel {
-  padding: var(--space-1) var(--space-3);
+/* The title of a group folds it */
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
   color: var(--color-text-muted);
-  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  text-align: left;
+  cursor: pointer;
 }
 
-/* The glass pill behind the open page's link. AppLayout measures the link; CSS slides the pill there. */
+.groupTitle > svg {
+  flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.groupTitle[aria-expanded='false'] > svg {
+  transform: rotate(-90deg);
+}
+
+.groupTitle:hover {
+  color: var(--color-text);
+}
+
+.groupTitle:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
+
+.groupLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* The pages about the account: below the others, a little quieter */
+.account {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* The glass pill behind the open page's link. SidebarNav.tsx measures the link; CSS slides the pill there. */
 .indicator {
   position: absolute;
   top: 0;
@@ -96,17 +138,14 @@
   color: var(--color-primary-text);
 }
 
-/* The titles of the groups become a thin line */
-[data-sidebar='collapsed'] .groupLabel {
-  height: 1px;
-  margin: var(--space-1) var(--space-2);
-  padding: 0;
-  background: var(--color-border);
-  font-size: 0;
+/* No room for the titles of the groups: a thin line between them */
+[data-sidebar='collapsed'] .groupTitle {
+  display: none;
 }
 
-[data-sidebar='collapsed'] .navGroup:first-of-type .groupLabel {
-  display: none;
+[data-sidebar='collapsed'] .navGroup + .navGroup {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
 }
 
 /* The tooltips of the links must be able to leave the column */
@@ -132,38 +171,37 @@
   width: 0;
 }
 
-/* A low window (a small laptop): everything a little tighter; the group titles give way first */
+/* A low window (a small laptop): everything a little tighter */
 @media (min-width: 768px) and (max-height: 860px) {
   .nav {
     gap: var(--space-1);
   }
 
   .navItem {
-    min-height: 36px;
-    padding-block: var(--space-1);
+    min-height: 32px;
+    padding-block: 2px;
   }
 
-  .groupLabel {
-    display: none;
+  .groupTitle {
+    min-height: 24px;
   }
 
-  [data-sidebar='collapsed'] .groupLabel {
-    display: block;
-  }
-
-  .navGroup + .navGroup {
-    padding-top: var(--space-1);
-    border-top: 1px solid var(--color-border);
-  }
-
+  .account,
   [data-sidebar='collapsed'] .navGroup + .navGroup {
-    padding-top: 0;
-    border-top: none;
+    padding-top: var(--space-1);
   }
 }
 
-/* ---------- Narrow screens: the sidebar becomes one floating bar with a menu button ---------- */
+/* ---------- Narrow screens: the links are in the panel that "More" opens; a finger needs higher rows ---------- */
 @media (max-width: 767px) {
+  .navItem {
+    min-height: 44px;
+  }
+
+  .groupTitle {
+    min-height: 36px;
+  }
+
   .nav {
     flex: none;
     margin-right: 0;

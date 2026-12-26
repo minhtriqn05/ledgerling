@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import TagInput, { cleanTag } from './TagInput.jsx';
+import TagInput, { cleanTag } from './TagInput.tsx';
 
 // The component is controlled, so the tests need a parent that keeps the tags
 function Harness({ initial = [], suggestions = [], onChange = () => {} }) {

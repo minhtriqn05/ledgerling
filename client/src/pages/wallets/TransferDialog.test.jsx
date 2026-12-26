@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import TransferDialog from './TransferDialog.jsx';
-import { createTransfer } from '../../api/wallets.js';
-import { fromDateInput, todayInput } from '../../utils/vnDate.js';
+import TransferDialog from './TransferDialog.tsx';
+import { createTransfer } from '../../api/wallets.ts';
+import { fromDateInput, todayInput } from '../../utils/vnDate.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
-vi.mock('../../api/wallets.js', () => ({ createTransfer: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../api/wallets.ts', () => ({ createTransfer: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const wallets = [
   { _id: 'cash', name: 'Cash', balance: 200000 },

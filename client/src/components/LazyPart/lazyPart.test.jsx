@@ -1,13 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useDialogs } from '../../hooks/useDialogs.js';
-import { whenIdle } from '../../utils/whenIdle.js';
-import { lazyDialogs } from '../Dialog/lazyDialogs.jsx';
-import { lazyPart } from './lazyPart.jsx';
+import { useDialogs } from '../../hooks/useDialogs.ts';
+import { whenIdle } from '../../utils/whenIdle.ts';
+import { lazyDialogs } from '../Dialog/lazyDialogs.tsx';
+import { lazyPart } from './lazyPart.tsx';
 
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
-vi.mock('../../utils/whenIdle.js', () => ({ whenIdle: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
+vi.mock('../../utils/whenIdle.ts', () => ({ whenIdle: vi.fn() }));
 
 const code = { default: ({ name }) => <p>Dialogs of {name}</p> };
 let idle;

@@ -40,21 +40,23 @@
     "debt": "Debt",
     "notSaved": "Your change was not saved. {{reason}}",
     "showMore": "Show {{count}} more",
-    "chartFailed": "The chart could not be loaded.",
     "net": "Income minus expense",
-    "total": "Total"
+    "total": "Total",
+    "moreFor": "More actions for {{name}}",
+    "yesterday": "Yesterday",
+    "chartNumbers": "Show the numbers",
+    "history": "History",
+    "refreshing": "Refreshing…"
   },
   "nav": {
     "admin": "Admin",
     "budgets": "Budgets",
     "categories": "Categories",
-    "closeMenu": "Close menu",
     "dashboard": "Dashboard",
     "goals": "Savings",
     "logout": "Log out",
     "main": "Main navigation",
     "notifications": "Notifications",
-    "openMenu": "Open menu",
     "recurring": "Recurring",
     "reports": "Reports",
     "settings": "Settings",
@@ -64,16 +66,21 @@
     "expandSidebar": "Expand sidebar",
     "wallets": "Wallets",
     "groups": {
-      "money": "Money",
-      "planning": "Planning",
-      "account": "Account"
+      "money": "My money",
+      "account": "Account",
+      "daily": "Every day",
+      "plans": "Plans",
+      "insight": "Understand"
     },
-    "debts": "Debts"
+    "debts": "Debts",
+    "more": "More",
+    "quickAccess": "Quick access"
   },
   "breadcrumb": {
     "label": "Breadcrumb",
     "transactionDetails": "Transaction details",
-    "home": "Home"
+    "home": "Home",
+    "users": "Users"
   },
   "language": {
     "label": "Language"
@@ -109,7 +116,9 @@
     "noCategories": {
       "expense": "No expense categories yet. <a>Create one</a> first.",
       "income": "No income categories yet. <a>Create one</a> first."
-    }
+    },
+    "restored": "What you were typing is still here.",
+    "startAgain": "Start again"
   },
   "colors": {
     "apricot": "Apricot",
@@ -153,12 +162,28 @@
     "search": "Search your transactions",
     "title": "Keyboard shortcuts",
     "sidebar": "Collapse or expand the sidebar",
-    "palette": "Open the search"
+    "palette": "Open the search",
+    "find": "Find a shortcut",
+    "none": "No shortcut for that.",
+    "then": "then",
+    "groups": {
+      "everywhere": "Everywhere",
+      "pages": "Go to a page",
+      "list": "In the list of transactions"
+    },
+    "move": "Next or previous transaction",
+    "open": "Open its details",
+    "edit": "Edit it",
+    "editNote": "Change the note in place",
+    "tick": "Select it (with Shift: everything in between)",
+    "remove": "Delete it (Undo brings it back)"
   },
   "errorPage": {
     "reload": "Reload",
     "text": "An unexpected error happened. Reloading the page usually fixes it.",
-    "title": "Something went wrong"
+    "title": "Something went wrong",
+    "card": "This card ran into a problem. The rest of the page still works.",
+    "notLoaded": "Ledgerling could not be loaded. Check your connection, then try again."
   },
   "notFound": {
     "goToDashboard": "Go to Dashboard",
@@ -182,13 +207,11 @@
     "password": "Password",
     "passwordShort": "Password must be at least 8 characters.",
     "pitchHeadline": "Know where your money goes.",
-    "pitchLead": "Track income and expenses in a calm, simple way.",
     "registerSubtitle": "Start tracking your income and expenses.",
-    "savedThisMonth": "Saved this month",
     "showPassword": "Show password",
-    "thisWeek": "This week",
     "welcomeBack": "Welcome back",
-    "passwordHint": "At least 8 characters"
+    "passwordHint": "At least 8 characters",
+    "tryDemo": "Try the demo"
   },
   "dashboard": {
     "barLabel": "Expense of the last 6 months",
@@ -251,7 +274,9 @@
       "payable": "Still to pay now",
       "receivable": "Still to collect now"
     },
-    "manage": "Manage"
+    "manage": "Manage",
+    "attention": "Worth a look",
+    "dueSoon": "Due soon"
   },
   "transactions": {
     "add": "Add transaction",
@@ -362,7 +387,17 @@
     "results_other": "{{count}} results",
     "filters": "Filters",
     "activeFilters_one": "{{count}} filter in use",
-    "activeFilters_other": "{{count}} filters in use"
+    "activeFilters_other": "{{count}} filters in use",
+    "noteOf": "Note of {{name}}",
+    "amountOf": "Amount of {{name}}",
+    "selectDone": "Done",
+    "menu": {
+      "open": "See the details",
+      "note": "Change the note",
+      "amount": "Change the amount",
+      "category": "Change the category",
+      "select": "Select"
+    }
   },
   "import": {
     "action_one": "Import {{count}} row",
@@ -646,7 +681,12 @@
     "upFromLastMonth": "Up {{size}} from the same period last month",
     "vsLastMonth": "vs the same period last month",
     "whereMoneyWent": "Where the money went",
-    "yearlyChartLabel": "Income and expense of each month of {{year}}"
+    "yearlyChartLabel": "Income and expense of each month of {{year}}",
+    "expenseOf": "Expense in {{year}}",
+    "showEmptyMonths_one": "Show {{count}} month without entries",
+    "showEmptyMonths_other": "Show {{count}} months without entries",
+    "hideEmptyMonths_one": "Hide {{count}} month without entries",
+    "hideEmptyMonths_other": "Hide {{count}} months without entries"
   },
   "insights": {
     "codes": {
@@ -974,7 +1014,6 @@
     "eyebrow": "Personal expense tracker",
     "lead": "Ledgerling is a calm, simple way to track income and expenses, plan monthly budgets and save for the things you want.",
     "getStarted": "Get started",
-    "tryDemo": "Try the demo",
     "demoHint": "No sign-up needed. Explore a ready-made account with four months of data.",
     "demoStarting": "Starting the server, this can take up to a minute…",
     "featuresTitle": "Everything you need to stay on top of your money",
@@ -1002,7 +1041,8 @@
       "devices": {
         "title": "Made for every device",
         "text": "Install it as an app, use it in 8 languages and pick a light or dark theme."
-      }
+      },
+      "quickAddExample": "coffee 35k #work · salary 15tr yesterday"
     },
     "shotsTitle": "See it in action",
     "shots": {
@@ -1234,7 +1274,7 @@
   "commandPalette": {
     "open": "Search…",
     "title": "Search",
-    "placeholder": "Type a page, a command or a transaction note",
+    "placeholder": "Search, add “coffee 35k” or work out 350000/3",
     "searchLanguage": "Type a language",
     "results": "Results",
     "toggleTheme": "Toggle theme",
@@ -1246,8 +1286,16 @@
       "pages": "Pages",
       "actions": "Commands",
       "transactions": "Transactions",
-      "languages": "Languages"
-    }
+      "languages": "Languages",
+      "sum": "Result",
+      "add": "New transaction",
+      "categories": "Categories",
+      "wallets": "Wallets",
+      "people": "People"
+    },
+    "addLine": "Add “{{note}}”",
+    "useSum": "Add a transaction",
+    "askCategory": "then the category"
   },
   "session": {
     "title": "Session expired",
@@ -1382,7 +1430,8 @@
     "archiving": "Archiving…",
     "inUseTitle": "This wallet can't be deleted",
     "inUseText": "It already has transactions or transfers. You can archive it: it keeps its balance and takes nothing new.",
-    "inUseArchived": "It has transactions or transfers, so it stays in the archive."
+    "inUseArchived": "It has transactions or transfers, so it stays in the archive.",
+    "restore": "Bring back wallet"
   },
   "debts": {
     "added": "Debt added",
@@ -1483,5 +1532,17 @@
     "subtitle": "Money you borrowed and lent, and what is still to pay back or to collect.",
     "updated": "Debt updated",
     "wallet": "Wallet"
+  },
+  "amount": {
+    "result": "That makes {{amount}}. Press Enter to use it.",
+    "keys": "Keys for a sum",
+    "plus": "Plus",
+    "minus": "Minus",
+    "times": "Times",
+    "divided": "Divided by",
+    "thousand": "Thousand"
+  },
+  "waking": {
+    "text": "The server was asleep and is waking up. That usually takes about {{seconds}} seconds."
   }
 }

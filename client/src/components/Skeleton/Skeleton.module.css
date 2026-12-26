@@ -18,7 +18,7 @@
   animation: none;
 }
 
-/* Nobody has touched the page for a while (utils/idleDecorations.js) */
+/* Nobody has touched the page for a while (utils/idleDecorations.ts) */
 :global(html[data-idle]) :is(.block, .rows, .cards) {
   animation-play-state: paused;
 }

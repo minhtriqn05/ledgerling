@@ -1,8 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import TransactionList from './TransactionList.jsx';
-import BulkBar from './BulkBar.jsx';
+import TransactionList from './TransactionList.tsx';
+import BulkBar from './BulkBar.tsx';
+
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ error: vi.fn() }) }));
 
 const food = { _id: 'c1', name: 'Food', color: '#F07D62', icon: '🍜' };
 const bills = { _id: 'c2', name: 'Bills', color: '#F19A52', icon: null };
@@ -21,17 +23,7 @@ function renderList(props = {}) {
 
 const box = (name) => screen.getByRole('checkbox', { name });
 
-afterEach(() => vi.restoreAllMocks());
-
-// Only the layout that has room is drawn. jsdom lays nothing out, so the tests say how wide the list is.
-describe.each([
-  ['the table', 1200],
-  ['the phone list', 390],
-])('TransactionList selection in %s', (_name, width) => {
-  beforeEach(() => {
-    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
-  });
-
+describe('TransactionList selection', () => {
   it('has no checkboxes when selection is not used', () => {
     render(<TransactionList transactions={rows} onEdit={vi.fn()} onDelete={vi.fn()} onTagClick={vi.fn()} />);
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
@@ -55,7 +47,24 @@ describe.each([
   it('calls onToggle with the id of the row that was clicked', async () => {
     const { onToggle } = renderList();
     await userEvent.click(box('Select Rent'));
-    expect(onToggle).toHaveBeenCalledWith('t2');
+    expect(onToggle).toHaveBeenCalledWith('t2', false);
+  });
+
+  it('with Shift it asks for every row up to that one, on the box and on the row', async () => {
+    const { onToggle } = renderList();
+    const user = userEvent.setup();
+    await user.keyboard('{Shift>}');
+    await user.click(box('Select Rent'));
+    expect(onToggle).toHaveBeenLastCalledWith('t2', true);
+    await user.click(screen.getAllByText('Food')[0]);
+    expect(onToggle).toHaveBeenLastCalledWith('t1', true);
+  });
+
+  it('a phone gets a button that brings the boxes', async () => {
+    const onSelecting = vi.fn();
+    renderList({ onSelecting });
+    await userEvent.click(screen.getByRole('button', { name: 'Select' }));
+    expect(onSelecting).toHaveBeenCalledWith(true);
   });
 
   it('the select-all box asks to select every row', async () => {

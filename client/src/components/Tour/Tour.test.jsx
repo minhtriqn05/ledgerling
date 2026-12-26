@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import Tour from './Tour.jsx';
+import Tour from './Tour.tsx';
 
 // Two elements of the tour where AppLayout would have them: the + button at the bottom right, Dashboard at the top left.
 // jsdom draws nothing, so each one says where it is (the window is 1024 x 768).

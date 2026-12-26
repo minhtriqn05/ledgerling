@@ -1,6 +1,6 @@
 // Stands in for the database of the browser (the library idb), which jsdom does not have:
 //   vi.mock('idb', () => import('../test/memoryDb.js'));
-// It has one store, and only what data/storage.js uses.
+// It has one store, and only what data/storage.ts uses.
 const rows = new Map();
 
 // What is in the store right now

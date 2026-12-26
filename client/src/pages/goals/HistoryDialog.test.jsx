@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import HistoryDialog from './HistoryDialog.jsx';
-import { deleteContribution, getGoal } from '../../api/goals.js';
-import { queryClient } from '../../data/queryClient.js';
+import HistoryDialog from './HistoryDialog.tsx';
+import { deleteContribution, getGoal } from '../../api/goals.ts';
+import { queryClient } from '../../data/queryClient.ts';
 
-vi.mock('../../api/goals.js', () => ({ getGoal: vi.fn(), deleteContribution: vi.fn() }));
+vi.mock('../../api/goals.ts', () => ({ getGoal: vi.fn(), deleteContribution: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const cash = { _id: 'w1', name: 'Cash', type: 'cash', color: '#3DB383', archived: false };
 const bank = { _id: 'w2', name: 'Vietcombank', type: 'bank', color: '#4A9FE3', archived: false };
@@ -20,7 +20,7 @@ const deposit = { _id: 'e1', amount: 500000, note: 'October bonus', date: '2026-
 const card = { _id: 'g1', name: 'New laptop', targetAmount: 2000000, savedAmount: 400000 };
 const withHistory = (savedAmount, contributions) => ({ ...card, savedAmount, contributions });
 
-// The page has its cards already, and they are the answer it keeps (allGoals in data/queries.js)
+// The page has its cards already, and they are the answer it keeps (allGoals in data/queries.ts)
 const cards = () => queryClient.getQueryData(['goals']);
 
 function renderDialog() {

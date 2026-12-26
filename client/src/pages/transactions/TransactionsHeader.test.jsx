@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import TransactionsHeader from './TransactionsHeader.jsx';
-import { readFilters } from './transactionFilters.js';
+import TransactionsHeader from './TransactionsHeader.tsx';
+import { readFilters } from './transactionFilters.ts';
 
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 
 const ID = '652f1c2e8b1a4c0012345678';
 

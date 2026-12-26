@@ -27,3 +27,9 @@
 .text strong {
   font-weight: var(--font-weight-semibold);
 }
+
+@media print {
+  .banner {
+    display: none;
+  }
+}

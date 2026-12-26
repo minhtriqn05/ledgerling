@@ -2,10 +2,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import RecurringPage from './RecurringPage.jsx';
-import { getCategories } from '../api/categories.js';
-import { deleteRecurringRule, getRecurringRules } from '../api/recurring.js';
-import { markChanged } from '../data/changes.js';
+import RecurringPage from './RecurringPage.tsx';
+import { getCategories } from '../api/categories.ts';
+import { deleteRecurringRule, getRecurringRules } from '../api/recurring.ts';
+import { markChanged } from '../data/changes.ts';
 
 const data = vi.hoisted(() => {
   const category = { _id: 'c1', name: 'Bills', type: 'expense' };
@@ -13,12 +13,12 @@ const data = vi.hoisted(() => {
   return { RENT: rule('r1', 'Rent'), GYM: rule('r2', 'Gym') };
 });
 
-vi.mock('../api/categories.js', () => ({ getCategories: vi.fn() }));
-vi.mock('../api/recurring.js', () => ({ getRecurringRules: vi.fn(), toggleRecurringRule: vi.fn(), deleteRecurringRule: vi.fn() }));
+vi.mock('../api/categories.ts', () => ({ getCategories: vi.fn() }));
+vi.mock('../api/recurring.ts', () => ({ getRecurringRules: vi.fn(), toggleRecurringRule: vi.fn(), deleteRecurringRule: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 // The rows and the form have their own tests: here a row shows the note
-vi.mock('./recurring/RuleRow.jsx', () => ({
+vi.mock('./recurring/RuleRow.tsx', () => ({
   default: ({ rule, onDelete }) => (
     <li>
       <h3>{rule.note}</h3>
@@ -26,10 +26,10 @@ vi.mock('./recurring/RuleRow.jsx', () => ({
     </li>
   ),
 }));
-vi.mock('./recurring/RuleFormDialog.jsx', () => ({ default: () => null }));
+vi.mock('./recurring/RuleFormDialog.tsx', () => ({ default: () => null }));
 
 // Reading the code of the dialogs for the first time can take longer than findBy* waits
-beforeAll(() => import('./recurring/RuleDialogs.jsx'), 60000);
+beforeAll(() => import('./recurring/RuleDialogs.tsx'), 60000);
 
 describe('RecurringPage', () => {
   it('a rule deleted while a live refresh was on its way does not come back', async () => {

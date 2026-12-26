@@ -2,18 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import DebtsPage from './DebtsPage.jsx';
-import { getDebts } from '../api/debts.js';
-import { getWallets } from '../api/wallets.js';
-import { getCategories } from '../api/categories.js';
-import { markChanged } from '../data/changes.js';
+import DebtsPage from './DebtsPage.tsx';
+import { getDebts } from '../api/debts.ts';
+import { getWallets } from '../api/wallets.ts';
+import { getCategories } from '../api/categories.ts';
+import { markChanged } from '../data/changes.ts';
 
-vi.mock('../api/debts.js', () => ({ getDebts: vi.fn() }));
-vi.mock('../api/wallets.js', () => ({ getWallets: vi.fn() }));
-vi.mock('../api/categories.js', () => ({ getCategories: vi.fn() }));
+vi.mock('../api/debts.ts', () => ({ getDebts: vi.fn() }));
+vi.mock('../api/wallets.ts', () => ({ getWallets: vi.fn() }));
+vi.mock('../api/categories.ts', () => ({ getCategories: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
-// The answer to a write says what changed (api/client.js), before the dialog hears of it
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
+// The answer to a write says what changed (api/client.ts), before the dialog hears of it
 const DEBT_CHANGED = ['debts', 'transactions'];
 function afterWrite(done) {
   markChanged(DEBT_CHANGED);
@@ -21,7 +21,7 @@ function afterWrite(done) {
 }
 
 // The dialogs have their own tests: here each one says what it was opened with, and its first button is done at once
-vi.mock('./debts/DebtFormDialog.jsx', () => ({
+vi.mock('./debts/DebtFormDialog.tsx', () => ({
   default: ({ debt, kind, wallets, categories, onSaved, onClose }) => (
     <div role="dialog" aria-label={debt ? `Edit ${debt.person}` : `New debt: ${kind}`}>
       <p>Accounts: {wallets.map((wallet) => wallet.name).join(', ') || 'none'}</p>
@@ -31,7 +31,7 @@ vi.mock('./debts/DebtFormDialog.jsx', () => ({
     </div>
   ),
 }));
-vi.mock('./debts/PaymentDialog.jsx', () => ({
+vi.mock('./debts/PaymentDialog.tsx', () => ({
   default: ({ debt, wallets, categories, onSaved }) => (
     <div role="dialog" aria-label={`Payment for ${debt.person}`}>
       <p>Accounts: {wallets.map((wallet) => wallet.name).join(', ')}</p>
@@ -40,7 +40,7 @@ vi.mock('./debts/PaymentDialog.jsx', () => ({
     </div>
   ),
 }));
-vi.mock('./debts/DebtHistoryDialog.jsx', () => ({
+vi.mock('./debts/DebtHistoryDialog.tsx', () => ({
   default: ({ debt, onClose }) => (
     <div role="dialog" aria-label={`History of ${debt.person}`}>
       <button onClick={() => afterWrite(() => {})}>Delete a payment</button>
@@ -48,7 +48,7 @@ vi.mock('./debts/DebtHistoryDialog.jsx', () => ({
     </div>
   ),
 }));
-vi.mock('./debts/DeleteDebtDialog.jsx', () => ({
+vi.mock('./debts/DeleteDebtDialog.tsx', () => ({
   default: ({ debt, onDeleted }) => (
     <div role="dialog" aria-label={`Delete ${debt.person}`}>
       <button onClick={() => afterWrite(() => onDeleted(debt))}>Confirm the delete</button>

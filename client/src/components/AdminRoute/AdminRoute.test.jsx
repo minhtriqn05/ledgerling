@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import AdminRoute from './AdminRoute.jsx';
+import AdminRoute from './AdminRoute.tsx';
 
 let mockUser = null;
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: mockUser }) }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: () => ({ user: mockUser }) }));
 
 function renderAt(path) {
   return render(

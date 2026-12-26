@@ -40,21 +40,23 @@
     "debt": "빚",
     "notSaved": "변경 사항이 저장되지 않았습니다. {{reason}}",
     "showMore": "{{count}}개 더 보기",
-    "chartFailed": "차트를 불러오지 못했습니다.",
     "net": "수입 − 지출",
-    "total": "합계"
+    "total": "합계",
+    "moreFor": "{{name}} 추가 작업",
+    "yesterday": "어제",
+    "chartNumbers": "숫자로 보기",
+    "history": "내역",
+    "refreshing": "새로 고치는 중…"
   },
   "nav": {
     "admin": "관리",
     "budgets": "예산",
     "categories": "카테고리",
-    "closeMenu": "메뉴 닫기",
     "dashboard": "대시보드",
     "goals": "저축",
     "logout": "로그아웃",
     "main": "기본 메뉴",
     "notifications": "알림",
-    "openMenu": "메뉴 열기",
     "recurring": "정기 거래",
     "reports": "보고서",
     "settings": "설정",
@@ -64,16 +66,21 @@
     "expandSidebar": "사이드바 펼치기",
     "wallets": "지갑",
     "groups": {
-      "money": "자금",
-      "planning": "계획",
-      "account": "계정"
+      "money": "내 돈",
+      "account": "계정",
+      "daily": "매일",
+      "plans": "계획",
+      "insight": "이해하기"
     },
-    "debts": "빚"
+    "debts": "빚",
+    "more": "더보기",
+    "quickAccess": "빠른 이동"
   },
   "breadcrumb": {
     "label": "이동 경로",
     "transactionDetails": "거래 상세",
-    "home": "홈"
+    "home": "홈",
+    "users": "사용자"
   },
   "language": {
     "label": "언어"
@@ -109,7 +116,9 @@
     "noCategories": {
       "expense": "지출 카테고리가 아직 없습니다. 먼저 <a>만들어 주세요</a>.",
       "income": "수입 카테고리가 아직 없습니다. 먼저 <a>만들어 주세요</a>."
-    }
+    },
+    "restored": "입력하던 내용이 그대로 있어요.",
+    "startAgain": "처음부터 다시"
   },
   "colors": {
     "apricot": "살구색",
@@ -153,12 +162,28 @@
     "search": "거래 검색",
     "title": "키보드 단축키",
     "sidebar": "사이드바 접기 또는 펼치기",
-    "palette": "검색 열기"
+    "palette": "검색 열기",
+    "find": "단축키 찾기",
+    "none": "해당하는 단축키가 없습니다.",
+    "then": "다음",
+    "groups": {
+      "everywhere": "모든 페이지",
+      "pages": "페이지로 이동",
+      "list": "거래 목록에서"
+    },
+    "move": "다음 또는 이전 거래",
+    "open": "상세 열기",
+    "edit": "수정",
+    "editNote": "행에서 바로 메모 수정",
+    "tick": "선택(Shift: 범위 선택)",
+    "remove": "삭제(실행 취소로 복구)"
   },
   "errorPage": {
     "reload": "새로 고침",
     "text": "예기치 않은 오류가 발생했습니다. 대개 페이지를 새로 고치면 해결됩니다.",
-    "title": "문제가 발생했습니다"
+    "title": "문제가 발생했습니다",
+    "card": "이 카드에 문제가 생겼습니다. 페이지의 나머지는 계속 사용할 수 있습니다.",
+    "notLoaded": "Ledgerling을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요."
   },
   "notFound": {
     "goToDashboard": "대시보드로 이동",
@@ -182,13 +207,11 @@
     "password": "비밀번호",
     "passwordShort": "비밀번호는 8자 이상이어야 합니다.",
     "pitchHeadline": "내 돈이 어디로 가는지 한눈에.",
-    "pitchLead": "수입과 지출을 차분하고 간단하게 기록하세요.",
     "registerSubtitle": "수입과 지출 기록을 시작하세요.",
-    "savedThisMonth": "이번 달 저축",
     "showPassword": "비밀번호 표시",
-    "thisWeek": "이번 주",
     "welcomeBack": "다시 오신 것을 환영합니다",
-    "passwordHint": "8자 이상"
+    "passwordHint": "8자 이상",
+    "tryDemo": "데모 체험하기"
   },
   "dashboard": {
     "barLabel": "최근 6개월 지출",
@@ -251,7 +274,9 @@
       "payable": "현재 갚을 돈",
       "receivable": "현재 받을 돈"
     },
-    "manage": "관리"
+    "manage": "관리",
+    "attention": "살펴볼 것",
+    "dueSoon": "곧 마감"
   },
   "transactions": {
     "add": "거래 추가",
@@ -362,7 +387,17 @@
     "results_other": "결과 {{count}}건",
     "filters": "필터",
     "activeFilters_one": "필터 {{count}}개 사용 중",
-    "activeFilters_other": "필터 {{count}}개 사용 중"
+    "activeFilters_other": "필터 {{count}}개 사용 중",
+    "noteOf": "{{name}} 메모",
+    "amountOf": "{{name}} 금액",
+    "selectDone": "완료",
+    "menu": {
+      "open": "자세히 보기",
+      "note": "메모 수정",
+      "amount": "금액 수정",
+      "category": "카테고리 변경",
+      "select": "선택"
+    }
   },
   "import": {
     "action_one": "{{count}}행 가져오기",
@@ -646,7 +681,12 @@
     "upFromLastMonth": "지난달 같은 기간보다 {{size}} 증가",
     "vsLastMonth": "지난달 같은 기간 대비",
     "whereMoneyWent": "돈이 쓰인 곳",
-    "yearlyChartLabel": "{{year}}년 월별 수입과 지출"
+    "yearlyChartLabel": "{{year}}년 월별 수입과 지출",
+    "expenseOf": "{{year}}년 지출",
+    "showEmptyMonths_one": "기록이 없는 {{count}}개월 보기",
+    "showEmptyMonths_other": "기록이 없는 {{count}}개월 보기",
+    "hideEmptyMonths_one": "기록이 없는 {{count}}개월 숨기기",
+    "hideEmptyMonths_other": "기록이 없는 {{count}}개월 숨기기"
   },
   "insights": {
     "codes": {
@@ -974,7 +1014,6 @@
     "eyebrow": "개인 지출 관리",
     "lead": "Ledgerling은 수입과 지출을 기록하고, 월별 예산을 세우고, 원하는 것을 위해 저축하는 일을 차분하고 간단하게 도와줍니다.",
     "getStarted": "시작하기",
-    "tryDemo": "데모 체험하기",
     "demoHint": "가입이 필요 없습니다. 4개월 치 데이터가 담긴 계정을 둘러보세요.",
     "demoStarting": "서버를 시작하는 중입니다. 최대 1분까지 걸릴 수 있습니다…",
     "featuresTitle": "돈을 한눈에 관리하는 데 필요한 모든 것",
@@ -1002,7 +1041,8 @@
       "devices": {
         "title": "모든 기기에서",
         "text": "앱으로 설치하고, 8개 언어와 라이트/다크 테마를 사용할 수 있습니다."
-      }
+      },
+      "quickAddExample": "커피 35k #work · 월급 15tr"
     },
     "shotsTitle": "실제 화면",
     "shots": {
@@ -1234,7 +1274,7 @@
   "commandPalette": {
     "open": "검색…",
     "title": "검색",
-    "placeholder": "페이지, 명령 또는 거래 메모를 입력하세요",
+    "placeholder": "검색, “커피 35k” 추가, 350000/3 계산",
     "searchLanguage": "언어를 입력하세요",
     "results": "결과",
     "toggleTheme": "테마 전환",
@@ -1246,8 +1286,16 @@
       "pages": "페이지",
       "actions": "명령",
       "transactions": "거래",
-      "languages": "언어"
-    }
+      "languages": "언어",
+      "sum": "계산 결과",
+      "add": "새 거래",
+      "categories": "카테고리",
+      "wallets": "지갑",
+      "people": "사람"
+    },
+    "addLine": "“{{note}}” 추가",
+    "useSum": "거래 추가",
+    "askCategory": "다음에 카테고리 선택"
   },
   "session": {
     "title": "세션 만료",
@@ -1382,7 +1430,8 @@
     "archiving": "보관하는 중…",
     "inUseTitle": "이 지갑은 삭제할 수 없습니다",
     "inUseText": "이미 거래나 이체가 있습니다. 보관하면 잔액은 그대로이고 새 내역은 받지 않습니다.",
-    "inUseArchived": "거래나 이체가 있어 보관함에 그대로 남습니다."
+    "inUseArchived": "거래나 이체가 있어 보관함에 그대로 남습니다.",
+    "restore": "지갑 되돌리기"
   },
   "debts": {
     "added": "빚을 추가했습니다",
@@ -1483,5 +1532,17 @@
     "subtitle": "빌린 돈과 빌려준 돈, 그리고 아직 갚거나 받아야 할 금액입니다.",
     "updated": "빚을 수정했습니다",
     "wallet": "지갑"
+  },
+  "amount": {
+    "result": "{{amount}}입니다. Enter를 눌러 적용하세요.",
+    "keys": "계산 키",
+    "plus": "더하기",
+    "minus": "빼기",
+    "times": "곱하기",
+    "divided": "나누기",
+    "thousand": "천"
+  },
+  "waking": {
+    "text": "서버가 쉬고 있어서 깨우는 중입니다. 보통 약 {{seconds}}초 걸립니다."
   }
 }

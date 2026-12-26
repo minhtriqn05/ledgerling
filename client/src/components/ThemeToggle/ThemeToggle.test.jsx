@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ThemeToggle from './ThemeToggle.jsx';
-import { updatePreferences } from '../../api/users.js';
-import { ThemeProvider } from '../../context/ThemeContext.jsx';
+import ThemeToggle from './ThemeToggle.tsx';
+import { updatePreferences } from '../../api/users.ts';
+import { ThemeProvider } from '../../context/ThemeContext.tsx';
 
-vi.mock('../../api/users.js', () => ({ updatePreferences: vi.fn(async () => ({ name: 'Tri' })) }));
-vi.mock('../../api/client.js', () => ({ getErrorMessage: () => 'failed' }));
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ updateUser: vi.fn() }) }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ error: vi.fn() }) }));
+vi.mock('../../api/users.ts', () => ({ updatePreferences: vi.fn(async () => ({ name: 'Tri' })) }));
+vi.mock('../../api/client.ts', () => ({ getErrorMessage: () => 'failed' }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: () => ({ updateUser: vi.fn() }) }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ error: vi.fn() }) }));
 
 function renderToggle() {
   render(

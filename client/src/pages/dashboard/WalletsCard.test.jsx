@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import WalletsCard from './WalletsCard.jsx';
-import { getWallets } from '../../api/wallets.js';
+import WalletsCard from './WalletsCard.tsx';
+import { getWallets } from '../../api/wallets.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/wallets.js', () => ({ getWallets: vi.fn() }));
+vi.mock('../../api/wallets.ts', () => ({ getWallets: vi.fn() }));
 
 // Wallets as the API returns them: available = balance − saved
 const cash = { _id: 'w1', name: 'Cash', type: 'cash', color: '#3DB383', balance: 1500000, saved: 500000, available: 1000000, archived: false };

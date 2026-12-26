@@ -40,21 +40,23 @@
     "debt": "借贷",
     "notSaved": "你的更改未保存。{{reason}}",
     "showMore": "再显示 {{count}} 条",
-    "chartFailed": "无法加载图表。",
     "net": "收入减支出",
-    "total": "合计"
+    "total": "合计",
+    "moreFor": "{{name}} 的更多操作",
+    "yesterday": "昨天",
+    "chartNumbers": "查看数据表",
+    "history": "历史记录",
+    "refreshing": "正在刷新…"
   },
   "nav": {
     "admin": "管理",
     "budgets": "预算",
     "categories": "分类",
-    "closeMenu": "关闭菜单",
     "dashboard": "总览",
     "goals": "储蓄",
     "logout": "退出登录",
     "main": "主导航",
     "notifications": "通知",
-    "openMenu": "打开菜单",
     "recurring": "定期",
     "reports": "报表",
     "settings": "设置",
@@ -64,16 +66,21 @@
     "expandSidebar": "展开侧边栏",
     "wallets": "钱包",
     "groups": {
-      "money": "资金",
-      "planning": "规划",
-      "account": "账户"
+      "money": "我的钱",
+      "account": "账户",
+      "daily": "每天",
+      "plans": "计划",
+      "insight": "了解"
     },
-    "debts": "借贷"
+    "debts": "借贷",
+    "more": "更多",
+    "quickAccess": "快速访问"
   },
   "breadcrumb": {
     "label": "面包屑导航",
     "transactionDetails": "交易详情",
-    "home": "首页"
+    "home": "首页",
+    "users": "用户"
   },
   "language": {
     "label": "语言"
@@ -109,7 +116,9 @@
     "noCategories": {
       "expense": "还没有支出分类。请先<a>创建一个</a>。",
       "income": "还没有收入分类。请先<a>创建一个</a>。"
-    }
+    },
+    "restored": "你刚才输入的内容还在。",
+    "startAgain": "重新开始"
   },
   "colors": {
     "apricot": "杏色",
@@ -153,12 +162,28 @@
     "search": "搜索交易",
     "title": "键盘快捷键",
     "sidebar": "收起或展开侧边栏",
-    "palette": "打开搜索"
+    "palette": "打开搜索",
+    "find": "查找快捷键",
+    "none": "没有相应的快捷键。",
+    "then": "然后",
+    "groups": {
+      "everywhere": "所有页面",
+      "pages": "前往页面",
+      "list": "在交易列表中"
+    },
+    "move": "下一笔或上一笔交易",
+    "open": "打开详情",
+    "edit": "编辑",
+    "editNote": "直接在行内修改备注",
+    "tick": "选择(按住 Shift 选择整段)",
+    "remove": "删除(可撤销)"
   },
   "errorPage": {
     "reload": "重新加载",
     "text": "发生了意外错误。重新加载页面通常可以解决。",
-    "title": "出错了"
+    "title": "出错了",
+    "card": "此卡片出了问题,页面其余部分仍可使用。",
+    "notLoaded": "Ledgerling 加载失败。请检查网络后重试。"
   },
   "notFound": {
     "goToDashboard": "前往总览",
@@ -182,13 +207,11 @@
     "password": "密码",
     "passwordShort": "密码至少需要 8 个字符。",
     "pitchHeadline": "清楚每一笔钱的去向。",
-    "pitchLead": "轻松、简单地记录收入和支出。",
     "registerSubtitle": "开始记录你的收入和支出。",
-    "savedThisMonth": "本月结余",
     "showPassword": "显示密码",
-    "thisWeek": "本周",
     "welcomeBack": "欢迎回来",
-    "passwordHint": "至少 8 个字符"
+    "passwordHint": "至少 8 个字符",
+    "tryDemo": "试用演示"
   },
   "dashboard": {
     "barLabel": "最近 6 个月的支出",
@@ -251,7 +274,9 @@
       "payable": "当前待偿还",
       "receivable": "当前待收回"
     },
-    "manage": "管理"
+    "manage": "管理",
+    "attention": "需要留意",
+    "dueSoon": "即将到期"
   },
   "transactions": {
     "add": "添加交易",
@@ -362,7 +387,17 @@
     "results_other": "{{count}} 个结果",
     "filters": "筛选",
     "activeFilters_one": "已启用 {{count}} 个筛选",
-    "activeFilters_other": "已启用 {{count}} 个筛选"
+    "activeFilters_other": "已启用 {{count}} 个筛选",
+    "noteOf": "{{name}} 的备注",
+    "amountOf": "{{name}} 的金额",
+    "selectDone": "完成",
+    "menu": {
+      "open": "查看详情",
+      "note": "修改备注",
+      "amount": "修改金额",
+      "category": "更改分类",
+      "select": "选择"
+    }
   },
   "import": {
     "action_one": "导入 {{count}} 行",
@@ -646,7 +681,12 @@
     "upFromLastMonth": "比上月同期增加 {{size}}",
     "vsLastMonth": "与上月同期相比",
     "whereMoneyWent": "钱花在了哪里",
-    "yearlyChartLabel": "{{year}} 年每个月的收入和支出"
+    "yearlyChartLabel": "{{year}} 年每个月的收入和支出",
+    "expenseOf": "{{year}} 年支出",
+    "showEmptyMonths_one": "显示 {{count}} 个没有记录的月份",
+    "showEmptyMonths_other": "显示 {{count}} 个没有记录的月份",
+    "hideEmptyMonths_one": "隐藏 {{count}} 个没有记录的月份",
+    "hideEmptyMonths_other": "隐藏 {{count}} 个没有记录的月份"
   },
   "insights": {
     "codes": {
@@ -974,7 +1014,6 @@
     "eyebrow": "个人支出记录",
     "lead": "Ledgerling 以平静简单的方式帮你记录收入与支出、制定每月预算，并为想要的东西攒钱。",
     "getStarted": "开始使用",
-    "tryDemo": "试用演示",
     "demoHint": "无需注册。体验一个已有四个月数据的现成账户。",
     "demoStarting": "正在启动服务器，最多可能需要一分钟…",
     "featuresTitle": "管好钱包所需的一切",
@@ -1002,7 +1041,8 @@
       "devices": {
         "title": "适配所有设备",
         "text": "可安装为应用，支持 8 种语言，并可选择浅色或深色主题。"
-      }
+      },
+      "quickAddExample": "咖啡 35k #work · 工资 15tr"
     },
     "shotsTitle": "实际效果",
     "shots": {
@@ -1234,7 +1274,7 @@
   "commandPalette": {
     "open": "搜索…",
     "title": "搜索",
-    "placeholder": "输入页面、命令或交易备注",
+    "placeholder": "搜索、记一笔“咖啡 35k”或计算 350000/3",
     "searchLanguage": "输入语言",
     "results": "结果",
     "toggleTheme": "切换主题",
@@ -1246,8 +1286,16 @@
       "pages": "页面",
       "actions": "命令",
       "transactions": "交易",
-      "languages": "语言"
-    }
+      "languages": "语言",
+      "sum": "结果",
+      "add": "新交易",
+      "categories": "分类",
+      "wallets": "钱包",
+      "people": "联系人"
+    },
+    "addLine": "记一笔“{{note}}”",
+    "useSum": "添加交易",
+    "askCategory": "然后选择分类"
   },
   "session": {
     "title": "登录已过期",
@@ -1382,7 +1430,8 @@
     "archiving": "正在归档…",
     "inUseTitle": "无法删除这个钱包",
     "inUseText": "它已有交易或转账。你可以把它归档：余额保留，不再接受新的记录。",
-    "inUseArchived": "它有交易或转账，因此保留在归档中。"
+    "inUseArchived": "它有交易或转账，因此保留在归档中。",
+    "restore": "恢复钱包"
   },
   "debts": {
     "added": "已添加借贷",
@@ -1483,5 +1532,17 @@
     "subtitle": "你借入和借出的钱，以及还需偿还或收回的金额。",
     "updated": "已更新借贷",
     "wallet": "钱包"
+  },
+  "amount": {
+    "result": "结果是 {{amount}}。按 Enter 使用。",
+    "keys": "计算按键",
+    "plus": "加",
+    "minus": "减",
+    "times": "乘",
+    "divided": "除",
+    "thousand": "千"
+  },
+  "waking": {
+    "text": "服务器刚才在休眠，正在唤醒，通常需要约 {{seconds}} 秒。"
   }
 }

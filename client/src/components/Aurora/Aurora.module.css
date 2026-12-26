@@ -82,12 +82,12 @@
   animation-timing-function: steps(114); /* parts of 3.8 s: 30 steps a second */
 }
 
-/* Out of the window (Aurora.jsx): the lights wait where they are, and nothing is drawn for them */
+/* Out of the window (Aurora.tsx): the lights wait where they are, and nothing is drawn for them */
 .drifting[data-offscreen] .blob {
   animation-play-state: paused;
 }
 
-/* Nobody has touched the page for a while (utils/idleDecorations.js): the lights wait where they are */
+/* Nobody has touched the page for a while (utils/idleDecorations.ts): the lights wait where they are */
 :global(html[data-idle]) .drifting .blob {
   animation-play-state: paused;
 }

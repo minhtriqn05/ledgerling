@@ -20,7 +20,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-3);
-  margin-left: auto; /* on the right also when the breadcrumb is above the page instead (a tablet, AppLayout.jsx) */
+  margin-left: auto; /* on the right also when the breadcrumb is above the page instead (a tablet, AppLayout.tsx) */
 }
 
 /* ---------- Print: only the page, without the sidebar and the footer ---------- */
