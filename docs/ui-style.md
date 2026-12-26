@@ -114,7 +114,7 @@ Six accent colors reuse the category hues: `--accent-sky` (chart-1), `--accent-c
 Eight presets in a **fixed order**: sky `#4a9fe3`, coral `#f07d62`, teal `#22ada3`, apricot `#f19a52`, periwinkle `#7d8ce8`, mint `#3db383`,
 cornflower `#5d7fd8`, lime `#94c24f` (`--chart-1` … `--chart-8`, the same in both themes).
 **These hex values are stored on the categories, wallets and goals of the users: they do not change with a redesign.**
-`validate_palette.js` on the Noir surface `#0f1316`: chroma, color blindness (worst adjacent ΔE 9.5), normal vision (22.1) and contrast (3:1 or more) pass; six
+Checked on the Noir surface `#0f1316`: chroma, color blindness (worst adjacent ΔE 9.5), normal vision (22.1) and contrast (3:1 or more) pass; six
 hues sit above its lightness band, which is expected for colors chosen for white, and which is fine here because a category is always shown with its name and its icon.
 
 ### Category icons

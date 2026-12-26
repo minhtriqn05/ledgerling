@@ -8,14 +8,15 @@
 | Full reference | [api-plan.md](api-plan.md): every endpoint with its query, body, answers and errors |
 | Postman | [postman/ledgerling.postman_collection.json](postman/ledgerling.postman_collection.json) |
 
-The 77 endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
+The <!-- facts:endpoints.count -->77<!-- /facts --> endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
 
 ## Conventions
 
 - REST with plural nouns: `/transactions`, `/transactions/:id`, `/budgets/copy`.
 - JSON in and out. Updates use `PATCH` with only the fields that change; `PUT /recurring/:id` and `PUT /goals/:id`
   replace the whole item.
-- **Success**: `{ "success": true, "data": ... }` with 200, or 201 for a new item.
+- **Success**: `{ "success": true, "data": ... }` with 200, or 201 for a new item. Only `GET /transactions/export` answers
+  with a CSV file.
 - **Error**: `{ "success": false, "message": "...", "code": "..." }`. `message` is English for people; `code` is stable
   and the app translates it.
 - **Dates** are ISO 8601 and stored in UTC. A `month=YYYY-MM` filter covers Vietnam time (UTC+7): `2026-10` means
@@ -91,7 +92,8 @@ and add `meta`:
 }
 ```
 
-- `page` is a whole number from 1 to 100,000 (default 1); `limit` from 1 to 100 (default 20).
+- `page` is a whole number from 1 to 100,000 (default 1). `limit` goes from 1 to 100 (default 20) for transactions and
+  transfers, from 1 to 50 for notifications (default 20) and for the users of the Admin page (default 10).
 - `totalPages` is `Math.ceil(total / limit)`, 0 when nothing matches; a page after the last one answers `data: []`.
 - Sorting has a fixed tie-breaker, so two pages never show the same item.
 

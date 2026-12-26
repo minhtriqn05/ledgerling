@@ -1,46 +1,63 @@
 # Testing
 
-Five kinds of checks run on every push (GitHub Actions, [ci.yml](../.github/workflows/ci.yml)), and a sixth checks the
-live site after every deploy ([live-smoke.yml](../.github/workflows/live-smoke.yml)). No test ever touches the
-production database: the API tests and the end-to-end tests use [mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server).
+The same checks run on every pull request into `main` and again after the merge (GitHub Actions,
+[ci.yml](../.github/workflows/ci.yml)); one more checks the live site after every deploy
+([live-smoke.yml](../.github/workflows/live-smoke.yml)). The API tests and the end-to-end tests use
+[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server), never the production database. Only the live
+smoke test writes there, with one temporary account that it deletes at the end.
+
+## The whole CI on your computer
+
+`npm run ci:local` in the root folder runs every step of `ci.yml` in the same order, in a clean copy of the project that
+holds only the files GitHub would see, so green here means green there. A test compares its list of steps with the
+workflow file: a step added to only one of them makes it fail.
+
+`npm run ci:local -- --quick` stays in the working folder, leaves out the browsers and the special days and needs a few minutes. `--only=e2e` runs one
+job, and `--from=<folder>` tests a copy that was put aside before the work went on. The logs go to `study/logs/`, which
+git ignores.
 
 ## Latest results
 
-Measured on 25 December 2026 on Windows 11, Node 24.22.3 (the same commands run on Ubuntu 24.04 in CI).
+Measured on <!-- facts:measured.date -->25 December 2026<!-- /facts --> on Windows 11 with Node <!-- facts:measured.node -->24.22.3<!-- /facts --> by `npm run ci:local` (the CI runs the same
+commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](measured.json).
 
 | Check | Command | Result |
 |-------|---------|--------|
+| Documents and repository | `npm run docs:check`, `npm run repo:check`, `npm run test:scripts` | no problem found |
 | Server lint | `cd server && npm run lint` | 0 warnings |
-| Server tests | `cd server && npm test` | 43 files, **794 passed** |
-| Server coverage | `cd server && npm run test:coverage` | **95.68% lines**, 91.29% branches (fails below 80% lines or branches) |
+| Server tests | `cd server && npm test` | <!-- facts:server.files -->43<!-- /facts --> files, **<!-- facts:server.tests -->794<!-- /facts --> passed** |
+| Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->95.7%<!-- /facts --> lines**, <!-- facts:server.branches -->91.1%<!-- /facts --> branches (fails below 80% lines or branches) |
 | Client lint | `cd client && npm run lint` | 0 warnings |
-| Client unit tests | `cd client && npm test` | 131 files, **1,533 passed** |
-| Client coverage | `cd client && npm run test:coverage` | **78.41% lines**; `src/utils` 95%, `src/hooks` 100% (fails below 60%, or 80% in utils and hooks) |
-| i18n | `cd client && npm run i18n:check` | 8 languages, 1,153 keys each |
-| Build | `cd client && npm run build` | OK, PWA precache of 118 entries |
-| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **395 passed**, 15 skipped (tests written for a phone only or a wide screen only) |
-| End-to-end, Firefox + WebKit | `cd client && npm run test:e2e:smoke` | **65 passed**, 1 skipped (33 `@smoke` flows × 2 browsers) |
+| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->131<!-- /facts --> files, **<!-- facts:client.tests -->1,533<!-- /facts --> passed** |
+| Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->78.7%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
+| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,153<!-- /facts --> keys each |
+| Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->102<!-- /facts --> entries |
+| Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->271 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
+| Special days | `npm run test:dates` in both folders, in two time zones | every unit test green on 5 difficult days |
+| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **<!-- facts:chrome.passed -->395<!-- /facts --> passed**, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped (tests written for a phone only or a wide screen only) |
+| End-to-end, Firefox + WebKit | `cd client && npm run test:e2e:smoke` | **<!-- facts:smoke.passed -->65<!-- /facts --> passed**, <!-- facts:smoke.skipped -->1<!-- /facts --> skipped (<!-- facts:smoke.flows -->33<!-- /facts --> `@smoke` flows × 2 browsers) |
 
 ## Server: Vitest + Supertest
 
-`server/tests/` holds 43 files. `tests/setup.js` gives every test file its own empty in-memory MongoDB and builds the
-unique indexes first, so duplicates are refused from the first test; Supertest sends real HTTP requests to the Express
-app, so the whole chain of middlewares runs.
+`server/tests/` holds <!-- facts:server.files -->43<!-- /facts --> files. One MongoDB in memory is started for the whole run (`tests/globalSetup.js`);
+`tests/setup.js` gives every file its own empty database in it and builds the unique indexes first, so duplicates are
+refused from the first test. Supertest sends real HTTP requests to the Express app, so the whole chain of middlewares
+runs.
 
 Every endpoint is tested for **success, 400, 401, 404 for another user's data and 409** where it applies. Besides the
 files per resource (`transactions.test.js`, `budgets.test.js` ...) there are cross-cutting suites:
 
 | File | What it proves |
 |------|----------------|
-| `ownership.test.js` | One table of every route with an id: user A using user B's ids always gets 404 and changes nothing |
+| `ownership.test.js` | One table of every route with an id (the debts have theirs in `debts.test.js`): user A using user B's ids always gets 404 and changes nothing |
 | `massAssignment.test.js` | Fields a client must never set (`userId`, `role`, `type`, `savedAmount` ...) are ignored |
 | `inputValidation.test.js`, `security.test.js` | MongoDB operators, oversized bodies, rate limits, headers, CORS |
 | `dataExposure.test.js` | No answer carries a password hash, a token version or another internal field |
-| `concurrency.test.js` | Parallel requests never create two budgets, two default wallets or two recurring transactions for one day |
+| `concurrency.test.js` | Requests at the same moment give one budget warning and one weekly summary, one of two equal categories, budgets or accounts, and a bulk delete from two devices never fails. `wallets.test.js` and `recurring.test.js` do the same for the default wallet and the recurring rules |
 | `crossCheck.test.js` | Stats, reports, budgets and wallet balances agree with each other on the same data |
 | `scenario.test.js` | One wallet of 10,000,000 VND goes through savings, borrowing, paying back, lending, collecting and a budgeted meal: every balance, debt and total is right after each step |
 | `upgrade.test.js` | An account made by an older version gets the new default categories once, in its language, and keeps every category, transaction and goal it had |
-| `vietnamTime.test.js` | Month borders at 00:00 +07:00, short months, leap years |
+| `vietnamTime.test.js` | Month borders at 00:00 +07:00, every page just after midnight on the 1st, the 7 days of the weekly summary. Short months and leap years are in `recurrence.test.js` |
 | `indexes.test.js` | The main queries use an index (`explain()`), never a collection scan |
 | `apiDocs.test.js` | Routes, Swagger, `docs/api-plan.md`, `docs/erd.md` and the client translations list the same endpoints, codes and fields |
 | `realtime.test.js` | Socket.IO events reach only the user's own devices; revoked tokens are disconnected |
@@ -50,11 +67,36 @@ Run one file: `npx vitest run tests/budgets.test.js` (in `server/`).
 
 ## Client: Vitest + React Testing Library
 
-131 test files sit next to the code they test (`Button.test.jsx` beside `Button.jsx`). jsdom stands in for the browser;
+The <!-- facts:client.files -->131<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.jsx`). jsdom stands in for the browser;
 `src/test/setup.js` adds the `jest-dom` matchers. The helpers in `src/utils` (formatting, Vietnam dates, CSV, the
 quick-add parser) and the hooks in `src/hooks` have the strictest threshold, because they hold the logic.
 
 Run one file: `npx vitest run src/utils/quickAdd.test.js` (in `client/`).
+
+## Special days
+
+A date function that is right in the middle of a month can be wrong on the last evening of the year. `npm run test:dates`
+(in `server/` and in `client/`) runs all unit tests again as if today were:
+
+- the last half hour of a year in Vietnam, and the first one of the next year, which is still the old year in UTC;
+- the last day of February, in a short year and in a leap year;
+- a 31st before a month of 30 days.
+
+The CI does this in UTC, where its machines and the API live, and in the time zone of Vietnam. One day by hand:
+`TEST_NOW=2028-02-29T12:00:00+07:00 npm test`.
+
+## Documents and repository
+
+| Command (root folder) | What it finds |
+|-----------------------|---------------|
+| `npm run docs:check` | tables, diagrams and numbers older than the code, wrong numbers typed by hand, a `README.vi.md` that no longer matches `README.md`, old names of a feature, dead links and anchors, pictures nobody uses, Mermaid mistakes, lines GitHub would show without their formatting |
+| `npm run repo:check` | imports with the wrong letter case (Windows forgives them, Linux does not), lock files without the Linux packages, mistakes in the workflow files, private data such as an e-mail address |
+| `npm run test:scripts` | the checks themselves: each one gets a document or a file with a mistake and has to find it |
+| `npm run docs:links` | addresses that do not open any more. It needs the internet, so it is run by hand and never by the CI |
+
+`npm run docs:sync` writes what the code says between the marks `<!-- facts:name -->` and `<!-- /facts -->` of a document:
+the number of endpoints, the list of pages, the ER diagram, the npm scripts. The words around them, and the last column of
+a table, are written by a person; a new row starts with `…`, and the check stays red until somebody has explained it.
 
 ## End-to-end: Playwright
 
@@ -63,8 +105,9 @@ in-memory database (`npm run start:e2e` in `server/`) and runs `client/e2e/*.spe
 
 - **Every test** on Chrome with a desktop viewport and with a Pixel 7 phone viewport.
 - **The main flow of each feature**, tagged `@smoke`, also on desktop Firefox and on an iPhone 14 (WebKit).
-- `a11y.spec.js` runs axe-core (WCAG 2.1 A and AA rules) on every page in the light and the dark theme, plus the dialogs,
-  the drawer, the guided tour and the command palette: no serious or critical issue is allowed.
+- `a11y.spec.js` runs axe-core (WCAG 2.1 A and AA rules) on every page, on the signed-in ones in both themes, and on the
+  user menu, the command palette, the form of a transaction, its drawer and the guided tour: no serious or critical issue
+  is allowed.
 - `debts.spec.js` plays the scenario of `scenario.test.js` through the screens and reads every number of the Dashboard after
   each step; `daily-chart.spec.js` checks the chart by day, its two colors and the list of the day that was clicked.
 - `realtime.spec.js` opens two browsers on one account; `offline.spec.js` cuts the network and checks the cached pages
@@ -72,21 +115,22 @@ in-memory database (`npm run start:e2e` in `server/`) and runs `client/e2e/*.spe
 
 Install the browsers once: `npx playwright install chromium firefox webkit`. Run one file:
 `npx playwright test e2e/budgets.spec.js --project=desktop`. A failed run leaves a report in `client/playwright-report`.
+Two runs side by side need other ports: `E2E_API_PORT=4200 E2E_APP_PORT=5274 npm run test:e2e`.
 
 ## Live smoke test
 
 `npm run test:e2e:live` (in `client/`, config `playwright.live.config.js`) checks the deployed site: `/api/health` and
 its version, Swagger, the app and its security headers, the demo account, the rate limit, and the main flow with one
 temporary account that it deletes at the end. The workflow runs it after each push to `main`, once Render serves the new
-commit.
+commit and Vercel has deployed it.
 
 ## Accessibility and performance audits
 
-The final review ([review/final-review.md](review/final-review.md)) also measured:
-
-- **Lighthouse** (first visit, production build): desktop performance 98 on `/welcome` and the Dashboard; on a throttled
-  phone 77 and 67; Accessibility, Best Practices and SEO 100 on every page.
-- **axe**: 0 violations of any impact on 28 pages × 2 themes in a one-off sweep.
+- **Lighthouse** (first visit, production build, <!-- facts:lighthouse.date -->25 December 2026<!-- /facts -->): desktop performance <!-- facts:lighthouse.welcome.desktop -->98<!-- /facts --> on `/welcome`
+  and <!-- facts:lighthouse.dashboard.desktop -->97<!-- /facts --> on the Dashboard; on a throttled phone <!-- facts:lighthouse.welcome.phone -->75–78<!-- /facts --> and <!-- facts:lighthouse.dashboard.phone -->53–57<!-- /facts -->; Accessibility, Best Practices and SEO 100 on both
+  pages. The numbers of 2 November are in [review/final-review.md](review/final-review.md).
+- **axe**: 0 violations of any impact on 28 pages × 2 themes in a one-off sweep on 1 November
+  ([review/baseline.md](review/baseline.md)).
 - **npm audit**: no high or critical advisory; 0 advisories in the client's production dependencies.
 
 ## Rules

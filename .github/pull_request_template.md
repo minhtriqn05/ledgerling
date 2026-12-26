@@ -13,8 +13,8 @@
 ## Checklist
 
 - [ ] Branch from an up-to-date `main`; Conventional Commits messages
-- [ ] Checks green: `npm run lint` and `npm run test:coverage` on both sides; `npm run i18n:check`, `npm run build`
-      and `npm run test:e2e` in `client/`
-- [ ] i18n: every new text goes through `t()` and exists in all 8 languages
+- [ ] `npm run ci:local` is green (every step of the CI, on your computer)
+- [ ] Documents: `npm run docs:sync` run; a new feature is in both READMEs and in the changelog
+- [ ] i18n: every new text goes through `t()` and exists in every language
 - [ ] API change: Swagger comment, `docs/api-plan.md` (and `docs/erd.md`), tests for 200 / 400 / 401 / 404 / 409
 - [ ] Interface change: colors and fonts from `tokens.css`, screenshots above

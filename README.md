@@ -12,11 +12,13 @@
 [![CI](https://github.com/minhtriqn05/ledgerling/actions/workflows/ci.yml/badge.svg)](https://github.com/minhtriqn05/ledgerling/actions/workflows/ci.yml)
 [![Live smoke](https://github.com/minhtriqn05/ledgerling/actions/workflows/live-smoke.yml/badge.svg)](https://github.com/minhtriqn05/ledgerling/actions/workflows/live-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2fc79c.svg)](LICENSE)
+<!-- facts:versions -->
 [![Node.js 24](https://img.shields.io/badge/node-24.x-5fa04e?logo=nodedotjs&logoColor=white)](.nvmrc)
 [![React 19](https://img.shields.io/badge/react-19-61dafb?logo=react&logoColor=black)](client/package.json)
 [![Express 5](https://img.shields.io/badge/express-5-000000?logo=express&logoColor=white)](server/package.json)
 [![MongoDB](https://img.shields.io/badge/mongodb-atlas-47a248?logo=mongodb&logoColor=white)](docs/database.md)
 [![Languages: 8](https://img.shields.io/badge/languages-8-4f9ff0)](#internationalization)
+<!-- /facts -->
 
 **[Live demo](https://ledgerling-ten.vercel.app)** ·
 **[API docs (Swagger)](https://ledgerling-api.onrender.com/api-docs)** ·
@@ -64,7 +66,7 @@ More detail lives in [docs/](docs/README.md): architecture, database, API, testi
 > about **30–60 seconds** while the server wakes up; the app shows a message while it waits. After that it is fast.
 
 The demo account is shared and reset from time to time, so please do not write anything private in it. To keep your own
-data, click **Get started** and make an account (an email and a password, nothing else).
+data, click **Get started** and make an account (a name, an email and a password, nothing else).
 
 ## Highlights
 
@@ -72,7 +74,7 @@ data, click **Get started** and make an account (an email and a password, nothin
   (Socket.IO, one private room per user; the events carry no data, the client reads the protected API again).
 - **Works offline.** Ledgerling is an installable PWA: pages and data you already opened stay readable without a
   network, and writing is locked until the connection is back, so nothing is lost or saved twice.
-- **8 languages.** English, Tiếng Việt, Français, Deutsch, Español, 简体中文, 日本語 and 한국어. Dates and numbers follow
+- **<!-- facts:languages -->8<!-- /facts --> languages.** <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Dates and numbers follow
   the language through `Intl`; the API sends stable error codes and the app translates them.
 - **Budgets and insights.** Monthly budgets per expense category with a warning from 80% and an alert above 100%,
   monthly and yearly reports, a spending calendar and tips built from simple rules (no black box).
@@ -85,9 +87,9 @@ data, click **Get started** and make an account (an email and a password, nothin
   counts as income or expense.
 - **Admin and sessions.** Role-based Admin page, disabling an account, and "log out of all devices" through a token
   version stored in every JWT.
-- **Tested end to end.** 2,327 unit and API tests, 410 Playwright tests on Chrome (desktop and phone), the main flows
-  again on Firefox and iPhone Safari, axe accessibility checks in both themes, CI on every push and a live smoke test
-  after every deploy.
+- **Tested end to end.** <!-- facts:unit.tests -->2,327<!-- /facts --> unit and API tests, <!-- facts:chrome.tests -->410<!-- /facts --> Playwright tests on Chrome (desktop and phone), the main flows
+  again on Firefox and iPhone Safari, axe accessibility checks in both themes, CI on every pull request and every push
+  to `main`, and a live smoke test after every deploy.
 
 ## Features
 
@@ -100,7 +102,7 @@ data, click **Get started** and make an account (an email and a password, nothin
 
 - Income and expense transactions with a category, a wallet, a note, up to 5 tags and a date. The same form pays a debt
   back or collects one. A "month" follows Vietnam time (UTC+7); amounts are whole VND.
-- Search, sort, filters (month, date range, type, category, wallet, tag) and pagination; the filters stay in the URL.
+- Search, sort, filters (month, date range, category, wallet, tag) and pagination; the filters stay in the URL.
 - Categories in three groups (expense, income and debt), each with a color and an icon. A new account starts with 19 of
   them, named in the language of the app. A category that still has transactions or recurring rules cannot be deleted;
   the four default debt categories can be renamed but never deleted.
@@ -165,11 +167,11 @@ data, click **Get started** and make an account (an email and a password, nothin
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark-1440.jpg">
-  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the money available in all wallets with the actual balance and what is set aside, the total income and total expense of the month, what is still to pay and to collect, the expense chart, the wallets and the budget alerts">
+  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the money available in all wallets with the actual balance and what is set aside, the total income and total expense of the month, what is still to pay and to collect, the expense chart and the wallets">
 </picture>
 
 - Dashboard: the money available now, the income and the expense of the month, what is still to pay and to collect, your
-  wallets, the state of every budget, the nearest savings goals and rule-based insights.
+  wallets, the state of every budget, the savings goals that are due first and rule-based insights.
 - Expense chart by month or by day: the chart by day shows what was spent and what was set aside, and a click on a day
   lists its transactions.
 - Reports: a monthly report compared with the month before, a yearly report and a calendar of spending per day; printable.
@@ -183,7 +185,7 @@ data, click **Get started** and make an account (an email and a password, nothin
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reports-monthly-dark-1440.jpg">
-  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and net compared with last month, and the spending of each category">
+  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and balance compared with last month, the average per day, the days without an expense, the largest expense, the chart by day and the insights">
 </picture>
 
 ![Yearly report: income and expense of the twelve months of the year](docs/screenshots/reports-yearly-1440.jpg)
@@ -200,7 +202,8 @@ data, click **Get started** and make an account (an email and a password, nothin
 ### Working fast
 
 - Quick add that understands text like `coffee 35k #work` or `salary 15tr yesterday`, and transaction templates.
-- Select several rows to move them to another category or delete them, with **Undo** after a delete.
+- Select several rows to move them to another category or to delete them (the app asks first). After deleting a single
+  transaction, **Undo** is there for 5 seconds.
 - Command palette (`Ctrl+K`), keyboard shortcuts (`N` new transaction, `/` search, `?` the list of shortcuts) and breadcrumbs.
 
 <details>
@@ -208,7 +211,7 @@ data, click **Get started** and make an account (an email and a password, nothin
 
 <br>
 
-![Command palette opened with Ctrl+K over the Dashboard: a search field and the list of pages and actions](docs/screenshots/command-palette-1440.jpg)
+![Command palette opened with Ctrl+K over the Dashboard: a search field and the list of pages](docs/screenshots/command-palette-1440.jpg)
 
 </details>
 
@@ -249,6 +252,8 @@ dark theme.
 
 ## Tech stack
 
+<!-- facts:versions -->
+
 | Part | Technology |
 |------|------------|
 | **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![Axios](https://img.shields.io/badge/Axios-5a29e4?logo=axios&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_3-22b5bf) <br> CSS Modules with design tokens, i18next, lucide-react, motion, vite-plugin-pwa |
@@ -256,8 +261,10 @@ dark theme.
 | **Database** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Realtime** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) on the same server as the API |
 | **Testing** | ![Vitest](https://img.shields.io/badge/Vitest_5-6e9f18?logo=vitest&logoColor=white) ![Testing Library](https://img.shields.io/badge/Testing_Library-e33332?logo=testinglibrary&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2ead33?logo=playwright&logoColor=white) <br> Supertest, mongodb-memory-server, axe-core, ESLint |
-| **CI/CD** | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088ff?logo=githubactions&logoColor=white) `ci.yml` on every push and pull request, `live-smoke.yml` after every deploy of `main` |
+| **CI/CD** | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088ff?logo=githubactions&logoColor=white) `ci.yml` on every pull request and every push to `main`, `live-smoke.yml` after every deploy of `main` |
 | **Hosting** | ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white) app · ![Render](https://img.shields.io/badge/Render-46e3b7?logo=render&logoColor=black) API · ![MongoDB Atlas](https://img.shields.io/badge/Atlas-47a248?logo=mongodb&logoColor=white) database |
+
+<!-- /facts -->
 
 ## Architecture
 
@@ -288,13 +295,15 @@ flowchart LR
 The server keeps one job per layer: a **route** declares the path, its Swagger comment and its validation middleware, a
 **controller** reads the request and writes the answer, a **service** holds the business logic and a **model** is the
 Mongoose schema. The client calls the API only through `client/src/api` (one Axios instance that adds the token and
-turns errors into codes). The full walk of a request, the real-time flow, offline mode and i18n are explained in
+turns the API's error codes into translated messages). The full walk of a request, the real-time flow, offline mode and i18n are explained in
 [docs/architecture.md](docs/architecture.md).
 
 ### Data model
 
-Eleven collections; every document except a user belongs to one user through `userId`. Fields, indexes and the reasons
+The database has <!-- facts:collections -->11<!-- /facts --> collections; every document except a user belongs to one user through `userId`. Fields, indexes and the reasons
 behind them: [docs/database.md](docs/database.md).
+
+<!-- facts:erd-short -->
 
 ```mermaid
 erDiagram
@@ -320,64 +329,50 @@ erDiagram
     GOAL ||--o{ CONTRIBUTION : "holds (embedded)"
     WALLET |o--o{ CONTRIBUTION : "sets money aside"
 
-    USER {
-        ObjectId _id PK
-        string name
-        string email UK
-        string passwordHash
-        string role "user | admin"
-        string status "active | disabled"
-        number tokenVersion
-        number dataVersion
-        object preferences
-        object avatar
-    }
-    CATEGORY {
-        ObjectId userId FK
-        string name "unique per user and type"
-        string type "income | expense | debt | saving"
-        string debtKind "borrow | repay | lend | collect"
-        boolean system "cannot be deleted"
-        string color
-        string icon
-    }
-    TRANSACTION {
-        ObjectId userId FK
-        ObjectId categoryId FK
-        ObjectId walletId FK
-        ObjectId recurringRuleId FK
-        ObjectId debtId FK
-        ObjectId goalId FK
-        string type "income | expense | debt"
-        string debtKind
-        number amount "whole VND"
-        string currency
-        string note
-        string_array tags
-        date date
-    }
-    WALLET {
-        ObjectId userId FK
-        string name
-        string type "cash | bank | ewallet"
-        string color
-        number initialBalance
-        boolean archived
-        boolean isDefault
-    }
-    TRANSFER {
-        ObjectId userId FK
-        ObjectId fromWalletId FK
-        ObjectId toWalletId FK
-        number amount
-        string note
-        date date
-    }
     BUDGET {
         ObjectId userId FK
         ObjectId categoryId FK
         string month "YYYY-MM"
         number amount
+    }
+    CATEGORY {
+        ObjectId userId FK
+        string name "unique per user and type"
+        string type "income | expense | debt | saving"
+        string debtKind "lend | borrow | collect | repay"
+        boolean system "cannot be deleted"
+        string color
+        string icon
+    }
+    DEBT {
+        ObjectId userId FK
+        string kind "borrow | lend"
+        string person
+        date dueDate
+    }
+    GOAL {
+        ObjectId userId FK
+        string name
+        number targetAmount
+        number savedAmount
+        date deadline
+        string color
+    }
+    CONTRIBUTION {
+        number amount "+ deposit, - withdrawal"
+        string note
+        date date
+        ObjectId walletId FK
+    }
+    NOTIFICATION {
+        ObjectId userId FK
+        string type "budget_warning | budget_over | goal_completed | recurring_created | weekly_summary"
+        string title
+        string message
+        string link
+        object params
+        boolean read
+        string dedupeKey "unique per user"
     }
     RECURRING_RULE {
         ObjectId userId FK
@@ -390,55 +385,72 @@ erDiagram
         date endDate
         boolean active
     }
-    GOAL {
+    TRANSACTION {
         ObjectId userId FK
-        string name
-        number targetAmount
-        number savedAmount
-        date deadline
-        string color
-    }
-    CONTRIBUTION {
+        ObjectId categoryId FK
         ObjectId walletId FK
-        number amount "+ deposit, - withdrawal"
+        string type "income | expense | debt"
+        number amount "whole VND"
+        string currency
         string note
         date date
-    }
-    DEBT {
-        ObjectId userId FK
-        string kind "borrow | lend"
-        string person
-        date dueDate
+        string_array tags
+        ObjectId recurringRuleId FK
+        string debtKind "lend | borrow | collect | repay"
+        ObjectId debtId FK
+        ObjectId goalId FK
     }
     TRANSACTION_TEMPLATE {
         ObjectId userId FK
-        ObjectId categoryId FK
         string name
+        ObjectId categoryId FK
         number amount
         string note
     }
-    NOTIFICATION {
+    TRANSFER {
         ObjectId userId FK
-        string type
-        string title
-        string message
-        string link
-        object params
-        boolean read
-        string dedupeKey "unique per user"
+        ObjectId fromWalletId FK
+        ObjectId toWalletId FK
+        number amount
+        string note
+        date date
+    }
+    USER {
+        string name
+        string email UK
+        string passwordHash
+        object avatar
+        number tokenVersion
+        string role "user | admin"
+        string status "active | disabled"
+        number dataVersion
+        object preferences
+    }
+    WALLET {
+        ObjectId userId FK
+        string name
+        string type "cash | bank | ewallet"
+        string color
+        number initialBalance
+        boolean archived
+        boolean isDefault
     }
 ```
+
+<!-- /facts -->
 
 ## API overview
 
 Base URL **[https://ledgerling-api.onrender.com/api](https://ledgerling-api.onrender.com/api)** (open it in a browser: it answers with links to the docs and the health check). Every answer is `{ success: true, data }` or
-`{ success: false, message, code }`. **JWT** means the header `Authorization: Bearer <token>`; **Admin** means a JWT of
+`{ success: false, message, code }`; only the CSV export is a file. **JWT** means the header `Authorization: Bearer <token>`; **Admin** means a JWT of
 an account with the `admin` role. Try every route in **[Swagger UI](https://ledgerling-api.onrender.com/api-docs)**;
 conventions, error codes, pagination and `curl` examples are in [docs/api.md](docs/api.md), and every request and
 answer in [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>All 77 endpoints</b> (click to open)</summary>
+<summary><b>All <!-- facts:endpoints.count -->77<!-- /facts --> endpoints</b> (click to open)</summary>
+
+<!-- facts:endpoints -->
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -520,17 +532,34 @@ answer in [docs/api-plan.md](docs/api-plan.md).
 | GET | `/admin/users` | Admin | List the accounts, newest first |
 | PATCH | `/admin/users/:id/status` | Admin | Disable or enable an account |
 
+<!-- /facts -->
+
 </details>
 
 ## Getting started
 
-### Requirements
+### The quickest way
 
-- **Node.js 24** (the `engines` field of both packages and [.nvmrc](.nvmrc); with nvm: `nvm use`)
-- **MongoDB**: a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster or a MongoDB server on your computer
+Two commands start the whole of Ledgerling with sample data. They need **Node.js 24** and nothing else: no database, no
+account and no `.env` file.
+
+```bash
+git clone https://github.com/minhtriqn05/ledgerling.git
+cd ledgerling
+npm run setup     # installs the packages of the API and of the app
+npm run demo      # starts both and opens http://localhost:5174
+```
+
+Click **Try the demo** there. The database lives in memory, so everything is forgotten when you stop it with `Ctrl+C`. The
+first time, MongoDB itself is downloaded: about 100 MB on macOS and Linux, 800 MB on Windows.
+
+### Requirements of the full set-up
+
+- **Node.js 24** (the `engines` field of both packages and [.nvmrc](.nvmrc); with nvm: `nvm use 24`)
+- **MongoDB**: a free [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) cluster or a MongoDB server on your computer
 - Git, and a terminal for each side
 
-### Run it locally
+### Run it with your own database
 
 ```bash
 git clone https://github.com/minhtriqn05/ledgerling.git
@@ -558,81 +587,112 @@ npm run dev
 
 **server/.env** (copy of [server/.env.example](server/.env.example))
 
+<!-- facts:env-server -->
+
 | Name | Required | Example (fake) | What it does |
 |------|----------|----------------|--------------|
 | `MONGODB_URI` | yes | `mongodb+srv://user:password@cluster0.example.mongodb.net/ledgerling` | The database connection string |
 | `JWT_SECRET` | yes | `change-me-to-a-long-random-string` | Signs the tokens |
 | `CLIENT_URL` | yes | `http://localhost:5173` | App addresses allowed by CORS and Socket.IO, comma-separated |
-| `JWT_EXPIRES_IN` | no | `7d` (default) | How long a token is valid: `12h`, `7d`, `3600` ... |
+| `JWT_EXPIRES_IN` | no | `7d` (default) | How long a token is valid: `12h`, `7d`, `60m` ... |
 | `PORT` | no | `4000` | Port of the API (Render sets its own) |
 | `NODE_ENV` | no | `production` | On Render; hides database validation details in errors |
 | `DEMO_PASSWORD` | for `npm run seed` | `demo-password-123` | Password of the demo account, at least 6 characters |
 | `RATE_LIMIT_OFF` | no | `true` | Turns the rate limits off; only for the end-to-end API |
 | `RENDER_GIT_COMMIT` | set by Render | – | Shown by `/api/health` as `version` |
 
+<!-- /facts -->
+
 The server refuses to start, with a message naming the variable, when `MONGODB_URI`, `JWT_SECRET` or `CLIENT_URL` is
 missing or `JWT_EXPIRES_IN` is not a valid duration.
 
 **client/.env** (copy of [client/.env.example](client/.env.example))
+
+<!-- facts:env-client -->
 
 | Name | Required | Example (fake) | What it does |
 |------|----------|----------------|--------------|
 | `VITE_API_URL` | yes | `http://localhost:4000/api` | The API base URL, ending in `/api` |
 | `VITE_SITE_URL` | no | `https://ledgerling.example.com` | Public address for the canonical link and share cards; default: the address Vercel gives the build |
 
+<!-- /facts -->
+
 ### npm scripts
+
+<!-- facts:scripts -->
 
 | Folder | Script | What it does |
 |--------|--------|--------------|
-| server | `npm run dev` | API with nodemon (restarts on save) |
+| root | `npm run setup` | Installs the packages of the API and of the app |
+| root | `npm run demo` | The whole app with sample data and a MongoDB in memory, opened in your browser |
+| root | `npm run ci:local` | Every step of the CI in a clean copy; `-- --quick` stays in the working folder and leaves out the browsers and the special days |
+| root | `npm run docs:sync` | Writes what the code says into the documents: tables, diagrams and numbers |
+| root | `npm run docs:check` | Fails when a document and the code disagree, or a link leads nowhere |
+| root | `npm run docs:links` | Opens every address the documents and the app show |
+| root | `npm run repo:check` | Imports, lock files, workflow files and private data |
+| root | `npm run test:scripts` | Tests of these scripts |
 | server | `npm start` | API with Node (Render uses this) |
-| server | `npm run seed` | Create or refresh the demo account |
+| server | `npm run dev` | API with nodemon (restarts on save) |
+| server | `npm run start:e2e` | API on port 4100 with a MongoDB in memory, for Playwright and the demo |
 | server | `npm run make-admin -- <email>` | Give an account the admin role |
-| server | `npm run start:e2e` | API on port 4100 with an in-memory MongoDB, for Playwright |
-| server | `npm test` / `npm run test:coverage` | Vitest + Supertest, with coverage thresholds |
+| server | `npm run seed` | Create or refresh the demo account |
+| server | `npm test` | Vitest + Supertest |
+| server | `npm run test:coverage` | The same tests, with coverage thresholds |
+| server | `npm run test:dates` | The same tests on New Year's Eve, a leap day and other difficult days |
 | server | `npm run lint` | ESLint, zero warnings allowed |
 | client | `npm run dev` | Vite dev server on port 5173 |
-| client | `npm run build` / `npm run preview` | Production build into `dist/`, and serving it |
-| client | `npm test` / `npm run test:coverage` | Vitest + React Testing Library, with coverage thresholds |
-| client | `npm run test:e2e` | Playwright: Chrome desktop and phone, then `@smoke` on Firefox and WebKit |
-| client | `npm run test:e2e:chromium` / `test:e2e:smoke` | One of the two parts above |
+| client | `npm run build` | Production build into `dist/` |
+| client | `npm run size` | Checks the JavaScript of the first load against its budget |
+| client | `npm run preview` | Serves the production build |
+| client | `npm run lint` | ESLint, zero warnings allowed |
+| client | `npm test` | Vitest + React Testing Library |
+| client | `npm run test:coverage` | The same tests, with coverage thresholds |
+| client | `npm run test:dates` | The same tests on New Year's Eve, a leap day and other difficult days |
+| client | `npm run test:e2e` | Playwright: both parts below, one after the other |
+| client | `npm run test:e2e:chromium` | Every browser test on Chrome, desktop and phone |
+| client | `npm run test:e2e:smoke` | The `@smoke` tests on Firefox and WebKit |
 | client | `npm run test:e2e:live` | Checks the deployed site with one temporary account |
-| client | `npm run lint` / `npm run i18n:check` | ESLint; every key present in all 8 languages |
+| client | `npm run generate-pwa-assets` | Makes the icons of the installed app |
+| client | `npm run i18n:check` | Every key present in every language |
+| client | `npm run og-image` | Makes the picture of a shared link |
+| client | `npm run screenshots` | Takes the pictures of the landing page again |
 | client | `npm run screenshots:docs` | Takes the pictures of `docs/screenshots` again |
-| client | `npm run og-image` / `generate-pwa-assets` | Share image and PWA icons |
+
+<!-- /facts -->
 
 ## Testing
 
-| Kind | Tools | Result (25 December 2026) |
+| Kind | Tools | Result (<!-- facts:measured.date -->25 December 2026<!-- /facts -->) |
 |------|-------|--------------------------|
-| API tests | Vitest, Supertest, mongodb-memory-server | **794 tests** in 43 files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
-| API coverage | @vitest/coverage-v8 | **95.7% lines, 91.3% branches** (the run fails below 80%) |
-| Client unit tests | Vitest, React Testing Library, jsdom | **1,533 tests** in 131 files |
-| Client coverage | @vitest/coverage-v8 | **78.4% lines**; `src/utils` 95%, `src/hooks` 100% (fails below 60% / 80%) |
-| End-to-end | Playwright on the production build | **395 passed, 15 skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **65 passed** `@smoke` tests on Firefox + iPhone 14 Safari |
-| Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page, in light and dark, plus dialogs, drawer, tour and command palette |
+| API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->794<!-- /facts --> tests** in <!-- facts:server.files -->43<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
+| API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->95.7%<!-- /facts --> lines, <!-- facts:server.branches -->91.1%<!-- /facts --> branches** (the run fails below 80%) |
+| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->1,533<!-- /facts --> tests** in <!-- facts:client.files -->131<!-- /facts --> files |
+| Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->78.7%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->100%<!-- /facts --> (fails below 60% / 80%) |
+| End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->395<!-- /facts --> passed, <!-- facts:chrome.skipped -->15<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->65<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
+| Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page (the signed-in ones in both themes), the user menu, the form of a transaction, the drawer, the tour and the command palette |
 | Live | Playwright against the deployed site | health, Swagger, the app and its headers, the demo, the rate limit and the main flow with one temporary account that is deleted at the end |
-| Static | ESLint, `i18n:check` | 0 warnings on both sides; 8 languages × 1,153 keys |
+| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,153<!-- /facts --> keys |
 
 The end-to-end tests start their own API with an in-memory database, so they never touch Atlas. How each suite is
 organised and how to run one file: [docs/testing.md](docs/testing.md).
 
 ## Performance
 
-- Every page is its own chunk (`React.lazy`), and the seven non-English languages are loaded only when chosen: the first
-  page needs about **275 kB of gzip JavaScript** (down from 370 kB).
+- Every page is its own chunk (`React.lazy`), and every language but English is loaded only when chosen: the first page
+  needs about **<!-- facts:build.firstLoad -->271 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
 - The API compresses its answers (gzip), and every list and check reads through an index
   (`server/tests/indexes.test.js` checks the main queries with `explain()`).
-- Lighthouse, first visit of the live site (19 November 2026, 2–4 runs each): **97** performance on desktop for
-  `/welcome` and **87–93** for the Dashboard; on a throttled phone **77–78** (`/welcome`) and **49–68** (Dashboard),
-  because the pages are drawn by JavaScript. Accessibility, Best Practices and SEO are **100** (SEO of the public pages
-  since each page names itself as canonical).
+- Lighthouse, first visit of the production build (<!-- facts:lighthouse.date -->25 December 2026<!-- /facts -->): performance on desktop is **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** for `/welcome` and
+  **<!-- facts:lighthouse.dashboard.desktop -->97<!-- /facts -->** for the Dashboard; on a throttled phone it is **<!-- facts:lighthouse.welcome.phone -->75–78<!-- /facts -->** and **<!-- facts:lighthouse.dashboard.phone -->53–57<!-- /facts -->**, because the pages are drawn by
+  JavaScript. Accessibility, Best Practices and SEO are **100**.
 
 ## Accessibility
 
-- axe-core runs on every page in both themes in the end-to-end suite: no serious or critical issue is allowed.
+- axe-core runs on every page in the end-to-end suite, on the signed-in ones in both themes: no serious or critical
+  issue is allowed.
 - Every text color passes WCAG AA contrast (4.5:1) on the surface it sits on; color is never the only signal (amounts
-  carry `+` / `−`, statuses have an icon or a word, the savings in the daily chart are striped).
+  carry `+` / `−`, a budget shows its percentage, other statuses have an icon or a word, the savings in the daily chart
+  are striped).
 - Full keyboard use: skip link, visible focus, focus returns to the button that opened a dialog, shortcuts.
 - All motion follows `prefers-reduced-motion`.
 
@@ -651,9 +711,9 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 
 ## Internationalization
 
-- 8 languages: English (default and source), Tiếng Việt, Français, Deutsch, Español, 简体中文, 日本語, 한국어.
-- i18next with language detection; the choice is kept in `localStorage` and in the user's preferences, and `<html lang>`
-  follows it. Chinese, Japanese and Korean switch to a system font of that script.
+- The app speaks <!-- facts:languages -->8<!-- /facts --> languages: <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. English is the default and the source of the others.
+- i18next; a first visit is in English. The choice is kept in `localStorage` and in the user's preferences, and
+  `<html lang>` follows it. Chinese, Japanese and Korean switch to a system font of that script.
 - Dates and numbers go through `Intl` (`client/src/utils/format.js`); amounts stay in VND, written `2.000.000đ` in
   Vietnamese and `2,000,000 ₫` in English.
 - The default categories and the Cash wallet of a new account are named in the language of the app.
@@ -667,7 +727,7 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 |------|------|----------|
 | API | [Render](https://render.com) web service | root `server`, build `npm ci`, start `npm start`, Node 24 from `engines`, env vars from the table above |
 | App | [Vercel](https://vercel.com) | root `client`, framework Vite, build `npm run build`, output `dist`, `VITE_API_URL` |
-| Database | [MongoDB Atlas](https://www.mongodb.com/atlas) | free M0 cluster, a database user for the API, network access for Render |
+| Database | [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) | free M0 cluster, a database user for the API, network access for Render |
 
 A push to `main` deploys both sides. Step by step, including how to redeploy and roll back:
 [docs/deployment.md](docs/deployment.md).
@@ -676,12 +736,15 @@ A push to `main` deploys both sides. Step by step, including how to redeploy and
 
 | Workflow | When | What it does |
 |----------|------|--------------|
-| [ci.yml](.github/workflows/ci.yml) | every push and pull request | server lint + tests with coverage; client lint, i18n check, tests with coverage and build; Playwright on Chrome (every test) and on Firefox + WebKit (`@smoke`) in parallel jobs |
-| [live-smoke.yml](.github/workflows/live-smoke.yml) | after every push to `main`, or by hand | waits until Render serves the new commit (`/api/health` shows it), checks that Vercel answers, then runs `npm run test:e2e:live` |
+| [ci.yml](.github/workflows/ci.yml) | every pull request into `main`, every push to `main`, or by hand | documents and repository checks; lint and tests with coverage on both sides; the build of the app and its size; the unit tests on difficult days in two time zones; Playwright on Chrome in four parts (every test) and on Firefox + WebKit (`@smoke`); **CI passed** at the end, green only when every job is |
+| [live-smoke.yml](.github/workflows/live-smoke.yml) | after every push to `main`, or by hand | waits until Render serves the new commit (`/api/health` shows it) and Vercel has deployed it, then runs `npm run test:e2e:live` |
 
-No secrets are needed: the tests use an in-memory MongoDB and the live test makes its own temporary account.
+`npm run ci:local` runs the same steps on your computer before a push. No secrets are needed: the tests use an in-memory
+MongoDB and the live test makes its own temporary account.
 
 ## Project structure
+
+<!-- facts:tree -->
 
 ```text
 ledgerling/
@@ -697,10 +760,12 @@ ledgerling/
 │       ├── context/    auth, theme, toasts, notifications, real-time socket
 │       ├── hooks/      reusable React hooks
 │       ├── i18n/       i18next set-up
-│       ├── locales/    en.json (source) + 7 translations
+│       ├── locales/    en.json (source) and its translations
 │       ├── pages/      one file or folder per page
 │       ├── styles/     tokens.css: every color, font and spacing
-│       └── utils/      formatting, Vietnam dates, CSV, quick add parser ...
+│       ├── utils/      formatting, Vietnam dates, CSV, quick add parser ...
+│       ├── assets/     the avatars and the pictures of the landing page
+│       └── test/       set-up of the unit tests
 ├── server/             Express API
 │   ├── src/
 │   │   ├── config/     environment check, database, CORS origins, Swagger
@@ -712,8 +777,11 @@ ledgerling/
 │   │   ├── utils/      shared helpers
 │   │   └── scripts/    make-admin
 │   └── tests/          Vitest + Supertest
-└── docs/               architecture, database, API, testing, deployment, screenshots, assets
+├── docs/               architecture, database, API, testing, deployment, screenshots, assets
+└── scripts/            the whole CI on your computer, documents written from the code
 ```
+
+<!-- /facts -->
 
 ## Roadmap
 
@@ -734,16 +802,16 @@ Questions and ideas are welcome in [Issues](https://github.com/minhtriqn05/ledge
 ## Acknowledgements
 
 - [React](https://react.dev), [Vite](https://vite.dev), [React Router](https://reactrouter.com),
-  [Axios](https://axios-http.com), [Recharts](https://recharts.org), [i18next](https://www.i18next.com),
+  [Axios](https://axios.rest), [Recharts](https://recharts.org), [i18next](https://www.i18next.com),
   [motion](https://motion.dev), [vite-plugin-pwa](https://vite-pwa-org.netlify.app) and
   [PapaParse](https://www.papaparse.com) on the client.
 - [Express](https://expressjs.com), [Mongoose](https://mongoosejs.com), [Socket.IO](https://socket.io),
-  [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [helmet](https://helmetjs.github.io) and
+  [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [helmet](https://helmet.js.org) and
   [bcrypt.js](https://github.com/dcodeIO/bcrypt.js) on the server.
 - [Vitest](https://vitest.dev), [Testing Library](https://testing-library.com), [Playwright](https://playwright.dev),
   [axe-core](https://github.com/dequelabs/axe-core) and
   [mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server) for the tests.
-- [React Bits](https://reactbits.dev), [GSAP](https://gsap.com) and [Lenis](https://lenis.darkroom.engineering): their
+- [React Bits](https://reactbits.dev), [GSAP](https://gsap.com) and [Lenis](https://lenis.dev): their
   demos were the inspiration for the motion of the landing page. The app itself animates with `motion` and CSS; none of
   these three is bundled.
 - Icons: [Lucide](https://lucide.dev) (ISC license). Fonts: [Manrope](https://fonts.google.com/specimen/Manrope) and
