@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getErrorMessage } from '../api/axios.js';
+import { REPO_URL } from '../config/links.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useSpotlight } from '../hooks/useSpotlight.js';
 import { formatCompact, formatPercent, formatVnd } from '../utils/format.js';
@@ -22,8 +23,6 @@ import styles from './WelcomePage.module.css';
 // Log in and Get started. "Try the demo" signs in to the shared demo account with one click.
 // The whole page is Noir in both themes (data-tone): it is the first thing anybody sees of Ledgerling.
 // All the text is in locales/*.json under "welcome".
-
-const GITHUB_URL = 'https://github.com/minhtriqn05/ledgerling';
 
 // The six cards of the bento grid: the key of their text in "welcome.features", an icon from components/Icon.jsx,
 // and how wide they are. Each one has a small drawing of what it does (the Preview functions below).
@@ -357,7 +356,7 @@ export default function WelcomePage() {
         <Logo size={26} />
         <p>{t('welcome.footerNote')}</p>
         <LegalLinks className={styles.legalLinks} linkClassName={styles.footerLink} />
-        <a href={GITHUB_URL} className={styles.footerLink} target="_blank" rel="noopener noreferrer">
+        <a href={REPO_URL} className={styles.footerLink} target="_blank" rel="noopener noreferrer">
           {t('welcome.github')}
           <span className={styles.srOnly}> {t('welcome.opensInNewTab')}</span>
         </a>

@@ -36,8 +36,8 @@ beforeEach(() => {
 
 // [function call, method, the arguments axios gets]
 const CALLS = [
-  [() => auth.register({ name: 'Tri', email: 'a@b.co', password: 'secret123' }), 'post', ['/auth/register', { name: 'Tri', email: 'a@b.co', password: 'secret123' }]],
-  [() => auth.login({ email: 'a@b.co', password: 'secret123' }), 'post', ['/auth/login', { email: 'a@b.co', password: 'secret123' }]],
+  [() => auth.register({ name: 'Tri', email: 'tri@example.com', password: 'secret123' }), 'post', ['/auth/register', { name: 'Tri', email: 'tri@example.com', password: 'secret123' }]],
+  [() => auth.login({ email: 'tri@example.com', password: 'secret123' }), 'post', ['/auth/login', { email: 'tri@example.com', password: 'secret123' }]],
   [() => auth.loginDemo(), 'post', ['/auth/demo']],
   [() => auth.getMe(), 'get', ['/auth/me']],
   [() => categories.getCategories(), 'get', ['/categories']],
