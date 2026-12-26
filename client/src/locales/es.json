@@ -37,7 +37,8 @@
     "type": "Tipo",
     "viewAll": "Ver todo",
     "back": "Volver",
-    "skipToContent": "Saltar al contenido"
+    "skipToContent": "Saltar al contenido",
+    "debt": "Deudas"
   },
   "nav": {
     "admin": "Administración",
@@ -45,7 +46,7 @@
     "categories": "Categorías",
     "closeMenu": "Cerrar menú",
     "dashboard": "Panel",
-    "goals": "Metas",
+    "goals": "Ahorro",
     "logout": "Cerrar sesión",
     "main": "Navegación principal",
     "notifications": "Notificaciones",
@@ -62,7 +63,8 @@
       "money": "Dinero",
       "planning": "Planificación",
       "account": "Cuenta"
-    }
+    },
+    "debts": "Deudas"
   },
   "breadcrumb": {
     "label": "Ruta de navegación",
@@ -100,8 +102,8 @@
     "enterAmount": "Introduce un importe mayor que 0.",
     "enterName": "Introduce un nombre.",
     "noCategories": {
-      "expense": "Aún no hay categorías de gastos. <link>Crea una</link> primero.",
-      "income": "Aún no hay categorías de ingresos. <link>Crea una</link> primero."
+      "expense": "Aún no hay categorías de gastos. <a>Crea una</a> primero.",
+      "income": "Aún no hay categorías de ingresos. <a>Crea una</a> primero."
     },
     "pickDate": "Elige una fecha."
   },
@@ -187,35 +189,60 @@
     "barLabel": "Gastos de los últimos 6 meses",
     "budgetAlerts": "Alertas de presupuesto",
     "budgetsFailed": "No se han podido cargar los presupuestos.",
-    "budgetsOnTrack": "Todos los presupuestos van bien",
     "createBudget": "Crear un presupuesto",
-    "createGoal": "Crear una meta",
+    "createGoal": "Crear una meta de ahorro",
     "donutLabel": "Gastos por categoría, total {{total}}",
     "dueFirst": "Vencen antes",
     "emptyText": "Añade tu primer ingreso o gasto y el panel se irá llenando.",
     "expenseByMonth": "Gastos por mes",
-    "goalsDone": "Todas las metas cumplidas",
-    "goalsFailed": "No se han podido cargar las metas.",
-    "goalsInvite": "Ahorra para lo que quieres. Fija una meta, añade dinero y sigue tu progreso aquí.",
+    "goalsDone": "Todas las metas de ahorro cumplidas",
+    "goalsFailed": "No se ha podido cargar el ahorro.",
+    "goalsInvite": "Ahorra para lo que quieres. Crea una meta de ahorro, aparta dinero y sigue tu progreso aquí.",
     "last6Months": "Últimos 6 meses",
     "loading": "Cargando el panel…",
     "manageBudgets": "Gestionar presupuestos",
-    "noBudgets": "Aún no hay presupuestos en {{month}}. Fija un límite mensual para una categoría y recibirás un aviso al 80 % y al 100 %.",
+    "noBudgets": "Aún no hay presupuestos en {{month}}. Fija un límite mensual para una categoría y recibirás un aviso al 80 % y al superarlo.",
     "noDeadline": "Sin fecha límite",
     "noExpenses": "Sin gastos en {{month}}.",
-    "savingsGoals": "Metas de ahorro",
+    "savingsGoals": "Ahorro",
     "spent": "gastado",
     "spendingByCategory": "Gastos por categoría",
     "subtitle": "Así va {{month}}.",
     "recent": "Transacciones recientes",
     "recentFailed": "No se pudieron cargar las transacciones recientes.",
-    "savedShare": "{{percent}} de los ingresos ahorrado",
     "greeting": {
       "night": "Es tarde, {{name}}",
       "morning": "Buenos días, {{name}}",
       "afternoon": "Buenas tardes, {{name}}",
       "evening": "Buenas noches, {{name}}"
-    }
+    },
+    "notSpent": "{{percent}} de los ingresos sin gastar",
+    "monthNet": "Ingresos menos gastos",
+    "spentPart": "Gasto real",
+    "seeDebts": "Ver cada deuda",
+    "nothingPayable": "Ahora no debes nada.",
+    "nothingReceivable": "Ahora nadie te debe dinero.",
+    "openDebts": "Abrir Deudas",
+    "chartView": "Ver por",
+    "byDay": "Por día",
+    "byMonth": "Por mes",
+    "dailyLabel": "Gastos de cada día de {{month}}",
+    "dayColumn": "{{day}}: {{total}} (gastado {{actual}}, ahorro {{saving}})",
+    "dayNothing": "{{day}}: sin gastos",
+    "dayHint": "Elige un día para ver su total y sus movimientos.",
+    "dayEmpty": "No hubo gastos ese día.",
+    "dayLoading": "Cargando los movimientos del día…",
+    "dayFailed": "No se han podido cargar los movimientos de ese día.",
+    "dailyLoading": "Cargando el gráfico diario…",
+    "dailyFailed": "No se ha podido cargar el gráfico diario.",
+    "closeDay": "Cerrar {{day}}",
+    "budgetStatus": {
+      "ok": "Bajo control",
+      "over": "Presupuesto superado",
+      "warning": "Cerca del límite"
+    },
+    "expenseByDay": "Gastos por día",
+    "dayOthers": "Otros movimientos del día (no suman en el total)"
   },
   "transactions": {
     "add": "Añadir movimiento",
@@ -287,7 +314,43 @@
     "totalsNote": "Totales de todo {{month}} en VND, sea cual sea la búsqueda o categoría de abajo.",
     "undo": "Deshacer",
     "untilDate": "Hasta el {{date}}",
-    "updated": "Movimiento actualizado"
+    "updated": "Movimiento actualizado",
+    "debt": {
+      "choose": "Elige la deuda a la que corresponde este pago.",
+      "interest": {
+        "repay": "Los intereses son un movimiento aparte: añádelos en Gastos › Banco.",
+        "collect": "Los intereses son un movimiento aparte: añádelos en Ingresos › Intereses."
+      },
+      "label": {
+        "repay": "Deuda por pagar",
+        "collect": "Préstamo por cobrar"
+      },
+      "left": "Como máximo {{amount}}: lo que queda de esta deuda.",
+      "loadFailed": "No se han podido cargar tus deudas.",
+      "loading": "Cargando tus deudas…",
+      "newDebt": "¿Pides o prestas dinero? <a>Crea la deuda en Deudas.</a>",
+      "none": {
+        "repay": "No tienes deudas que pagar. ¿Pediste dinero prestado? <a>Regístralo primero en Deudas</a>.",
+        "collect": "Ahora nadie te debe dinero. ¿Prestaste dinero? <a>Regístralo primero en Deudas</a>."
+      },
+      "of": "Deuda",
+      "openingOf": "Este movimiento abrió la deuda con {{person}}.",
+      "option": "{{person}} · quedan {{amount}}",
+      "paymentOf": "Un pago de la deuda con {{person}}.",
+      "placeholder": "Elige una deuda",
+      "tooEarly": "Un pago no puede ser anterior al día de la deuda ({{date}}).",
+      "tooMuch": "El importe supera lo que queda ({{amount}})."
+    },
+    "label": {
+      "debt": "Deuda",
+      "saving": "Ahorro"
+    },
+    "savingOf": "Meta de ahorro",
+    "savingLocked": {
+      "deposit": "Una línea de ahorro no se puede editar: elimínala y añádela de nuevo. Al eliminar esta, el dinero vuelve a estar disponible en la cartera.",
+      "withdrawal": "Una línea de ahorro no se puede editar: elimínala y añádela de nuevo. Al eliminar este retiro, el dinero vuelve a la meta de ahorro."
+    },
+    "savingNote": "Los gastos incluyen {{amount}} apartados para ahorrar."
   },
   "import": {
     "action_one": "Importar {{count}} fila",
@@ -327,7 +390,7 @@
     "deleteTemplate": "Eliminar la plantilla {{name}}",
     "filled": "Completado abajo. Cambia lo que quieras antes de guardar.",
     "noAmount": "No se ha encontrado un importe en el texto. Escríbelo abajo.",
-    "noCategories": "Aún no hay categorías. <link>Crea una</link> primero.",
+    "noCategories": "Aún no hay categorías. <a>Crea una</a> primero.",
     "placeholder": "café 35k #work · sueldo 15tr",
     "templateDeleted": "Plantilla «{{name}}» eliminada",
     "templateUsed": "«{{name}}» añadido",
@@ -345,10 +408,12 @@
     "edit": "Editar categoría",
     "editSubtitle": "Cambia el nombre, el color o el icono",
     "empty": {
+      "debt": "Aún no hay categorías de deudas",
       "expense": "Aún no hay categorías de gastos",
       "income": "Aún no hay categorías de ingresos"
     },
     "emptyText": {
+      "debt": "Cada cuenta trae las cuatro categorías de deudas. Añade las tuyas si necesitas más.",
       "expense": "Crea una para empezar a agrupar tus gastos.",
       "income": "Crea una para ver de dónde viene tu dinero."
     },
@@ -359,14 +424,34 @@
     "newSubtitle": "Nombre, tipo, color e icono",
     "subtitle": "Agrupa tu dinero tal como piensas en él.",
     "typeLabel": "Tipo de categoría",
-    "typeLocked": "El tipo no se puede cambiar una vez creada la categoría.",
+    "typeLocked": "El tipo no se puede cambiar después de crear la categoría, ni el de una categoría de deuda.",
     "updated": "Categoría actualizada",
-    "yours": "Tus categorías"
+    "yours": "Tus categorías",
+    "kindLabel": "Funciona como",
+    "chooseKindOption": "Elige un tipo",
+    "chooseKind": "Elige cómo funciona esta categoría de deuda.",
+    "kindIntro": "Una categoría de deuda funciona como uno de los cuatro tipos: su dinero se mueve igual.",
+    "kind": {
+      "borrow": "Préstamo recibido",
+      "collect": "Cobro de deuda",
+      "lend": "Préstamo dado",
+      "repay": "Pago de deuda"
+    },
+    "kindHint": {
+      "borrow": "El dinero entra en la cartera y sube lo que falta por pagar. Se usa en Deudas.",
+      "collect": "El dinero vuelve a la cartera y baja lo que falta por cobrar. Se usa en Ingresos.",
+      "lend": "El dinero sale de la cartera y sube lo que falta por cobrar. Se usa en Deudas.",
+      "repay": "El dinero sale de la cartera y baja lo que falta por pagar. Se usa en Gastos."
+    },
+    "worksAs": "Funciona como: {{kind}}",
+    "system": "Predeterminada",
+    "systemHint": "Necesaria para las deudas: se puede renombrar, pero no eliminar.",
+    "loadFailed": "No se pudieron cargar las categorías."
   },
   "budgets": {
     "add": "Añadir presupuesto",
     "added": "Presupuesto añadido",
-    "allHaveBudget": "Todas las categorías de gastos ya tienen presupuesto en {{month}}. <link>Crea una categoría nueva</link> para añadir otro.",
+    "allHaveBudget": "Todas las categorías de gastos ya tienen presupuesto en {{month}}. <a>Crea una categoría nueva</a> para añadir otro.",
     "copied_one": "{{count}} presupuesto copiado",
     "copied_other": "{{count}} presupuestos copiados",
     "copyFromLast": "Copiar del mes pasado",
@@ -381,7 +466,6 @@
     "editName": "Editar el presupuesto de {{name}}",
     "emptyText": "Fija un límite mensual para una categoría de gastos y mantén tus gastos bajo control.",
     "left": "Quedan {{amount}}",
-    "limitReached": "Límite alcanzado",
     "loading": "Cargando presupuestos…",
     "monthlyLimit": "Límite mensual",
     "noneInMonth": "Sin presupuestos en {{month}}",
@@ -426,13 +510,13 @@
   },
   "goals": {
     "addMoney": "Añadir dinero",
-    "addTo": "Añadir a la meta",
-    "added": "Meta añadida",
+    "addTo": "Añadir al ahorro",
+    "added": "Meta de ahorro añadida",
     "completed": "Cumplida",
     "completedCount_one": "{{count}} cumplida",
     "completedCount_other": "{{count}} cumplidas",
-    "count_one": "{{count}} meta",
-    "count_other": "{{count}} metas",
+    "count_one": "{{count}} meta de ahorro",
+    "count_other": "{{count}} metas de ahorro",
     "daysLeft_one": "Queda {{count}} día",
     "daysLeft_other": "Quedan {{count}} días",
     "daysOverdue_one": "{{count}} día de retraso",
@@ -440,14 +524,14 @@
     "deadline": "Fecha límite (opcional)",
     "deadlineFuture": "La fecha límite debe ser posterior a hoy.",
     "deleteDeposit": "Eliminar el depósito de {{amount}}",
-    "deleteQuestion": "¿Eliminar esta meta?",
-    "deleteText": "Se eliminarán la meta y su historial de depósitos y retiradas. Esta acción no se puede deshacer.",
+    "deleteQuestion": "¿Eliminar esta meta de ahorro?",
+    "deleteText": "Se eliminarán la meta de ahorro y su historial. El dinero apartado vuelve a estar disponible en sus carteras y sus líneas de ahorro salen de tus gastos. Esta acción no se puede deshacer.",
     "deleteWithdrawal": "Eliminar la retirada de {{amount}}",
-    "deleted": "Meta eliminada",
+    "deleted": "Meta de ahorro eliminada",
     "deposit": "Depósito",
     "due": "Vence el {{date}}",
     "dueToday": "Vence hoy",
-    "edit": "Editar meta",
+    "edit": "Editar meta de ahorro",
     "editHint": "El importe ahorrado no se cambia aquí. Usa Añadir dinero o Retirar.",
     "emptyText": "Fija una meta para aquello por lo que ahorras, añade dinero y mira cómo crece tu progreso.",
     "emptyTitle": "Aún no hay metas de ahorro",
@@ -455,11 +539,11 @@
     "entryDeleted": "Entrada eliminada",
     "historyOf": "Historial de {{name}}",
     "historyTitle": "Historial · {{name}}",
-    "loading": "Cargando metas…",
+    "loading": "Cargando el ahorro…",
     "loadingHistory": "Cargando historial…",
     "moneyAdded": "Dinero añadido",
     "namePlaceholder": "p. ej., Portátil nuevo",
-    "new": "Nueva meta",
+    "new": "Nueva meta de ahorro",
     "noHistory": "Aún no has añadido dinero. Usa Añadir dinero para empezar a ahorrar.",
     "percentSaved": "{{percent}} % ahorrado",
     "perMonth": "Ahorra {{amount}} al mes para conseguirlo",
@@ -468,15 +552,31 @@
     "savedOf": "{{saved}} ahorrados de {{target}}",
     "target": "Importe objetivo",
     "toGo": "Faltan {{amount}}",
-    "updated": "Meta actualizada",
+    "updated": "Meta de ahorro actualizada",
     "withdraw": "Retirar",
-    "withdrawFrom": "Retirar de la meta",
-    "withdrawMax": "Puedes retirar como máximo {{amount}}, el importe ahorrado en esta meta.",
+    "withdrawFrom": "Retirar del ahorro",
+    "withdrawMax": "Puedes retirar como máximo {{amount}}, lo que esta meta tiene apartado en la cartera.",
     "withdrawMoney": "Retirar dinero",
     "withdrawal": "Retirada",
     "withdrawn": "Dinero retirado",
     "totalSaved": "Ahorrado hasta ahora",
-    "totalTarget": "Todas las metas juntas"
+    "totalTarget": "Todas las metas juntas",
+    "addMoneyAny": "Apartar dinero",
+    "chooseGoal": "Elige la meta de ahorro que recibe el dinero.",
+    "chooseGoalOption": "Elegir una meta de ahorro",
+    "chooseWallet": "Elige una cartera.",
+    "receivingGoal": "Meta de ahorro que recibe el dinero",
+    "fromWallet": "Desde la cartera",
+    "backToWallet": "Vuelve a la cartera",
+    "walletAvailable": "{{name}} · {{amount}} disponible",
+    "walletHeld": "{{name}} · {{amount}} apartado",
+    "noWallet": "No hay ninguna cartera de la que sacar dinero. Añade primero una en la página Carteras.",
+    "nothingToWithdraw": "Aquí aún no hay dinero apartado.",
+    "depositUpTo": "Se pueden apartar hasta {{amount}}.",
+    "withdrawUpTo": "Se pueden retirar hasta {{amount}}.",
+    "depositMax": "Puedes apartar como máximo {{amount}}, el dinero disponible en esta cartera.",
+    "depositHint": "El dinero sigue en la cartera, pero ya no está disponible. También se añade a tus gastos como línea de ahorro.",
+    "inWallets": "Apartado en: {{list}}"
   },
   "reports": {
     "averagePerDay": "Media por día",
@@ -504,6 +604,8 @@
     "noChange": "Sin cambios respecto al mes pasado",
     "noDataLastMonth": "Sin datos el mes pasado",
     "noExpensesThisMonth": "Sin gastos este mes",
+    "noneInMonth": "Sin ingresos ni gastos en {{month}}",
+    "noneInYear": "Sin ingresos ni gastos en {{year}}",
     "noSpendDays": "Días sin gastos",
     "noTags": "No se han usado etiquetas en los gastos de {{month}}.",
     "print": "Imprimir",
@@ -539,9 +641,9 @@
       "NO_SPEND_DAYS_one": "Has tenido {{count}} día sin gastos en {{month}}.",
       "NO_SPEND_DAYS_other": "Has tenido {{count}} días sin gastos en {{month}}.",
       "NO_SPEND_NONE": "Hasta ahora has gastado todos los días de {{month}}. Prueba con un día sin gastos.",
-      "SAVINGS_GOOD": "¡Genial! Has ahorrado el {{rate}} % de tus ingresos en {{month}}.",
-      "SAVINGS_LOW": "Has ahorrado el {{rate}} % de tus ingresos en {{month}}. Intenta llegar al {{target}} % o más.",
-      "SAVINGS_NEGATIVE": "Has gastado {{amount}} más de lo que has ganado en {{month}} (tasa de ahorro {{rate}} %).",
+      "SAVINGS_GOOD": "¡Genial! En {{month}} no gastaste el {{rate}} % de tus ingresos.",
+      "SAVINGS_LOW": "En {{month}} no gastaste el {{rate}} % de tus ingresos. Intenta llegar al {{target}} % o más.",
+      "SAVINGS_NEGATIVE": "Has gastado {{amount}} más de lo que has ganado en {{month}}.",
       "SAVINGS_NO_INCOME": "Has gastado {{amount}} pero no has registrado ingresos en {{month}}."
     },
     "empty": "Aún no hay análisis para {{month}}. Añade algunos movimientos y aquí aparecerán consejos.",
@@ -559,7 +661,7 @@
     "count_other": "{{count}} notificaciones",
     "delete": "Eliminar notificación: {{title}}",
     "deleted": "Notificación eliminada",
-    "emptyText": "Aquí aparecen los avisos de presupuesto, las metas alcanzadas, los movimientos recurrentes y tu resumen semanal.",
+    "emptyText": "Aquí aparecen los avisos de presupuesto, los ahorros completados, los movimientos recurrentes y tu resumen semanal.",
     "emptyTitle": "Estás al día",
     "emptyUnreadText": "Todo está leído.",
     "emptyUnreadTitle": "No hay notificaciones sin leer",
@@ -570,9 +672,9 @@
     "markAllRead": "Marcar todas como leídas",
     "settings": {
       "budget": "Presupuestos",
-      "budgetHint": "Un aviso al llegar al 80 % de un presupuesto y una alerta al 100 %",
-      "goals": "Metas de ahorro",
-      "goalsHint": "Cuando alcanzas una meta",
+      "budgetHint": "Un aviso al llegar al 80 % de un presupuesto y una alerta al superarlo",
+      "goals": "Ahorro",
+      "goalsHint": "Cuando alcanzas una meta de ahorro",
       "recurring": "Movimientos recurrentes",
       "recurringHint": "Cuando se añaden movimientos recurrentes",
       "weekly": "Resumen semanal",
@@ -600,7 +702,7 @@
       },
       "goal_completed": {
         "message": "Has ahorrado {{target}} para «{{goal}}». ¡Bien hecho!",
-        "title": "Meta alcanzada: {{goal}}"
+        "title": "Meta de ahorro alcanzada: {{goal}}"
       },
       "recurring_created": {
         "message_one": "Se añadió {{count}} movimiento recurrente.",
@@ -672,7 +774,7 @@
     },
     "data": {
       "title": "Tus datos",
-      "text": "Descarga todo lo que tienes en Ledgerling en un único archivo JSON: perfil, categorías, transacciones, presupuestos, reglas recurrentes, objetivos y plantillas. Tu contraseña nunca se incluye.",
+      "text": "Descarga todo lo que tienes en Ledgerling en un único archivo JSON: perfil, categorías, transacciones, presupuestos, reglas recurrentes, deudas, metas de ahorro y plantillas. Tu contraseña nunca se incluye.",
       "download": "Descargar mis datos",
       "working": "Preparando…",
       "done": "Tus datos se han descargado."
@@ -856,7 +958,7 @@
     "lead": "Ledgerling es una forma tranquila y sencilla de seguir tus ingresos y gastos, planificar presupuestos mensuales y ahorrar para lo que quieres.",
     "getStarted": "Empezar",
     "tryDemo": "Probar la demo",
-    "demoHint": "Sin registro. Explora una cuenta lista con tres meses de datos.",
+    "demoHint": "Sin registro. Explora una cuenta lista con cuatro meses de datos.",
     "demoStarting": "Iniciando el servidor, puede tardar hasta un minuto…",
     "featuresTitle": "Todo lo que necesitas para controlar tu dinero",
     "features": {
@@ -866,14 +968,14 @@
       },
       "budgets": {
         "title": "Presupuestos que avisan",
-        "text": "Fija un límite mensual por categoría y recibe un aviso al 80 % y al 100 %."
+        "text": "Fija un límite mensual por categoría y recibe un aviso al 80 % y al superarlo."
       },
       "recurring": {
         "title": "Movimientos recurrentes",
         "text": "El alquiler y el sueldo se añaden solos el día correcto, cada semana o cada mes."
       },
       "goals": {
-        "title": "Metas de ahorro",
+        "title": "Ahorro",
         "text": "Ahorra para un viaje o un fondo de emergencia y mira cómo crece el progreso."
       },
       "reports": {
@@ -888,7 +990,7 @@
     "shotsTitle": "Míralo en acción",
     "shots": {
       "dashboard": {
-        "alt": "El panel de Ledgerling con los totales del mes, alertas de presupuesto, metas de ahorro y gráficos de gastos",
+        "alt": "El panel de Ledgerling con los totales del mes, alertas de presupuesto, ahorro y gráficos de gastos",
         "caption": "Panel"
       },
       "transactions": {
@@ -900,8 +1002,8 @@
         "caption": "Presupuestos"
       },
       "goals": {
-        "alt": "La página de metas de ahorro con el progreso de cada meta",
-        "caption": "Metas de ahorro"
+        "alt": "La página Ahorro con el progreso de cada meta",
+        "caption": "Ahorro"
       }
     },
     "howTitle": "Cómo funciona",
@@ -912,14 +1014,14 @@
       },
       "addMoney": {
         "title": "Añade tu dinero",
-        "text": "Anota lo que ganas y gastas, y fija presupuestos y metas cuando quieras."
+        "text": "Anota lo que ganas y gastas, y fija presupuestos y metas de ahorro cuando quieras."
       },
       "seePicture": {
         "title": "Mira el panorama completo",
         "text": "El panel y los informes muestran a dónde va tu dinero cada mes."
       }
     },
-    "footerNote": "",
+    "footerNote": "Un proyecto final individual de Nguyễn Minh Trí",
     "github": "Ver en GitHub",
     "opensInNewTab": "(se abre en una pestaña nueva)",
     "openApp": "Abrir la aplicación",
@@ -984,7 +1086,7 @@
     "EMAIL_TAKEN": "Este correo electrónico ya está registrado",
     "END_BEFORE_START": "La fecha de fin debe ser posterior a la de inicio",
     "FORBIDDEN": "No tienes permiso para hacer esto",
-    "GOAL_NOT_FOUND": "Meta no encontrada",
+    "GOAL_NOT_FOUND": "Meta de ahorro no encontrada",
     "ICON_INVALID": "Elige un icono de la lista",
     "IMPORT_CATEGORY_NOT_FOUND": "Categoría «{{name}}» ({{type}}) no encontrada",
     "IMPORT_TOO_MANY_ROWS": "Demasiadas filas para importar a la vez",
@@ -1018,13 +1120,13 @@
     "TOKEN_MISSING": "Inicia sesión para continuar.",
     "TOO_MANY_TAGS": "Un movimiento puede tener como máximo 5 etiquetas",
     "TRANSACTION_NOT_FOUND": "Movimiento no encontrado",
-    "TYPE_INVALID": "El tipo debe ser ingreso o gasto",
+    "TYPE_INVALID": "El tipo debe ser ingreso, gasto o deuda",
     "TYPE_LOCKED": "El tipo no se puede cambiar",
     "UNAUTHORIZED": "Inicia sesión para continuar.",
     "UNKNOWN": "Algo ha ido mal. Inténtalo de nuevo.",
     "USER_NOT_FOUND": "Usuario no encontrado",
     "VALIDATION_ERROR": "Revisa los valores introducidos.",
-    "WITHDRAW_TOO_MUCH": "No puedes retirar más que el importe ahorrado",
+    "WITHDRAW_TOO_MUCH": "No puedes retirar más de lo que esta meta de ahorro tiene en esta cartera",
     "WRONG_PASSWORD": "La contraseña no es correcta",
     "WALLET_NOT_FOUND": "Cartera no encontrada",
     "WALLET_EXISTS": "Ya tienes una cartera con este nombre",
@@ -1035,7 +1137,23 @@
     "WALLET_BALANCE_INVALID": "El saldo inicial debe ser un número entero de VND, 0 o más",
     "TRANSFER_NOT_FOUND": "Transferencia no encontrada",
     "TRANSFER_SAME_WALLET": "Elige dos carteras diferentes",
-    "REQUEST_ERROR": "No se pudo procesar la solicitud. Inténtalo de nuevo."
+    "REQUEST_ERROR": "No se pudo procesar la solicitud. Inténtalo de nuevo.",
+    "CATEGORY_LOCKED": "Esta categoría es necesaria para las deudas: se puede renombrar, pero no eliminar",
+    "CATEGORY_NOT_ALLOWED": "Esta categoría no se puede usar aquí",
+    "DEBT_BELOW_PAID": "El importe no puede ser menor que lo ya devuelto",
+    "DEBT_HAS_PAYMENTS": "Esta deuda aún tiene pagos: elimínalos primero o elimina la deuda completa en Deudas",
+    "DEBT_KIND_INVALID": "Elige cómo funciona esta deuda: préstamo dado, préstamo recibido, cobro o pago",
+    "DEBT_KIND_MISMATCH": "Esta categoría no puede saldar esta deuda",
+    "DEBT_NOT_FOUND": "Deuda no encontrada",
+    "DEBT_REQUIRED": "Elige la deuda a la que corresponde este pago",
+    "DUE_BEFORE_DATE": "El vencimiento no puede ser anterior al día de la deuda",
+    "PAYMENT_TOO_MUCH": "El importe supera lo que queda de esta deuda",
+    "SAVING_TOO_MUCH": "No puedes apartar más que el dinero disponible en esta cartera",
+    "TRANSACTION_LOCKED": "Una línea de ahorro no se puede editar. Elimínala y añádela de nuevo",
+    "IMPORT_TYPE_INVALID": "El tipo debe ser ingreso o gasto",
+    "SAVINGS_IN_SELECTION": "La selección contiene líneas de ahorro. Desmárcalas: se eliminan de una en una",
+    "LOCKED_IN_SELECTION": "Los movimientos de deudas y las líneas de ahorro conservan su categoría. Desmárcalos primero",
+    "PAYMENT_BEFORE_DEBT": "Un pago no puede ser anterior al día de su deuda"
   },
   "live": {
     "live": "En directo",
@@ -1079,7 +1197,7 @@
       },
       "budgets": {
         "title": "Presupuestos",
-        "text": "Fija un límite por categoría. Recibes un aviso al 80 % y al 100 %."
+        "text": "Fija un límite por categoría. Recibes un aviso al 80 % y al superarlo."
       },
       "reports": {
         "title": "Informes",
@@ -1127,11 +1245,11 @@
       "lead": "Ledgerling es un registro de gastos personales sencillo y tranquilo.",
       "what": {
         "title": "Qué hace",
-        "text": "Anotas ingresos y gastos, fijas presupuestos por categoría, ahorras para tus metas y lees informes de un mes o de un año. Está en ocho idiomas y también funciona en el móvil."
+        "text": "Anotas ingresos y gastos, fijas presupuestos por categoría, ahorras para tus metas, llevas la cuenta de tus deudas y lees informes de un mes o de un año. Está en ocho idiomas y también funciona en el móvil."
       },
       "who": {
         "title": "Quién lo hizo",
-        "text": "Es el proyecto final de un estudiante para la asignatura Desarrollo de aplicaciones web y bases de datos, clase , en la ."
+        "text": "Ledgerling es un proyecto final individual de Nguyễn Minh Trí."
       },
       "built": {
         "title": "Cómo está hecho",
@@ -1143,7 +1261,7 @@
       "lead": "Qué guarda Ledgerling sobre ti, en palabras sencillas.",
       "collect": {
         "title": "Qué se guarda",
-        "text": "Tu nombre, tu correo, tu avatar, una versión cifrada de tu contraseña (bcrypt, nunca la contraseña en sí) y todo lo que introduces: transacciones, categorías, presupuestos, reglas y metas. No hay anuncios ni herramientas de analítica."
+        "text": "Tu nombre, tu correo, tu avatar, una versión cifrada de tu contraseña (bcrypt, nunca la contraseña en sí) y todo lo que introduces: transacciones, categorías, presupuestos, reglas, deudas y metas de ahorro. No hay anuncios ni herramientas de analítica."
       },
       "where": {
         "title": "Dónde está",
@@ -1156,14 +1274,14 @@
     },
     "terms": {
       "title": "Términos",
-      "lead": "Ledgerling es un proyecto de clase, así que estos términos son breves.",
+      "lead": "Ledgerling es un proyecto individual, así que estos términos son breves.",
       "use": {
         "title": "Uso",
         "text": "Usa Ledgerling para tus propias cuentas. Guarda tu contraseña para ti y no intentes acceder a los datos de otras personas ni sobrecargar el servicio."
       },
       "data": {
         "title": "Tus datos",
-        "text": "Lo que introduces sigue siendo tuyo. Un administrador puede desactivar una cuenta que incumpla estos términos. Guarda una copia de lo importante: el servicio puede detenerse o reiniciarse al acabar la asignatura."
+        "text": "Lo que introduces sigue siendo tuyo. Un administrador puede desactivar una cuenta que incumpla estos términos. Guarda una copia de lo importante: el servicio puede detenerse o reiniciarse algún día."
       },
       "warranty": {
         "title": "Sin garantía",
@@ -1230,6 +1348,110 @@
       "deleteQuestion": "¿Eliminar esta transferencia?",
       "deleteText": "El dinero vuelve a {{from}}.",
       "deleted": "Transferencia eliminada"
+    },
+    "available": "Disponible",
+    "actual": "Saldo real",
+    "saved": "Apartado",
+    "availableAll": "Disponible en todas las carteras",
+    "over": {
+      "saved": "Son {{over}} más de lo disponible en {{wallet}} ({{available}}), así que usa dinero apartado. Puedes guardarlo igualmente.",
+      "empty": "Son {{over}} más de lo disponible en {{wallet}} ({{available}}), así que su saldo queda por debajo de cero. Puedes guardarlo igualmente.",
+      "after": "Lo disponible en {{wallet}} ha quedado en negativo: {{available}}."
     }
+  },
+  "debts": {
+    "added": "Deuda añadida",
+    "borrowedOn": "Pedido el",
+    "collect": "Cobrar",
+    "collected": "Cobrado {{amount}}",
+    "collectedDone": "Dinero cobrado",
+    "collectedShare": "{{percent}} % cobrado",
+    "deleted": "Deuda eliminada",
+    "deleteQuestion": "¿Eliminar esta deuda?",
+    "deleteText_one": "Se eliminarán la deuda y {{count}} movimiento, y los saldos de las carteras se calcularán de nuevo sin él. No se puede deshacer.",
+    "deleteText_other": "Se eliminarán la deuda y sus {{count}} movimientos, y los saldos de las carteras se calcularán de nuevo sin ellos. No se puede deshacer.",
+    "dueDate": "Vence",
+    "emptyText": "Registra el dinero que pides o prestas, devuélvelo en uno o varios pagos y sigue lo que queda.",
+    "emptyTitle": "Aún no hay deudas",
+    "filter": {
+      "all": "Todas",
+      "label": "Mostrar",
+      "none": {
+        "all": "Aún no hay deudas.",
+        "open": "No hay deudas pendientes: todo está pagado.",
+        "settled": "Aún no hay deudas saldadas."
+      },
+      "open": "Pendientes",
+      "settled": "Saldadas"
+    },
+    "form": {
+      "amount": "Capital",
+      "belowPaid": "El importe no puede ser menor que lo ya pagado ({{amount}}).",
+      "borrower": "Prestatario",
+      "dueDate": "Vencimiento (opcional)",
+      "edit": "Editar deuda",
+      "enterPerson": "Indica de quién se trata.",
+      "kind": "Tipo",
+      "kindHint": {
+        "borrow": "El dinero entra en la cartera y sube lo que te queda por pagar.",
+        "lend": "El dinero sale de la cartera y sube lo que te queda por cobrar."
+      },
+      "kindLocked": "El tipo de una deuda no se puede cambiar.",
+      "lender": "Prestamista",
+      "newBorrow": "Pedir dinero prestado",
+      "newLend": "Prestar dinero",
+      "personPlaceholder": "p. ej. Anh Nam",
+      "save": "Guardar deuda",
+      "walletIn": "A la cartera",
+      "walletOut": "Desde la cartera"
+    },
+    "history": {
+      "deleted": "Pago eliminado",
+      "deletePayment": "Eliminar el pago de {{amount}}",
+      "loading": "Cargando historial…",
+      "summaryBorrow": "{{paid}} pagados de {{principal}}",
+      "summaryLend": "{{paid}} cobrados de {{principal}}",
+      "title": "Historial · {{name}}"
+    },
+    "historyOf": "Historial de {{name}}",
+    "kind": {
+      "borrow": "Pedido prestado",
+      "lend": "Prestado"
+    },
+    "leftToCollect": "por cobrar",
+    "leftToPay": "por pagar",
+    "lentOn": "Prestado el",
+    "loading": "Cargando deudas…",
+    "newBorrow": "Pedir prestado",
+    "newLend": "Prestar",
+    "paid": "Pagado {{amount}}",
+    "paidShare": "{{percent}} % pagado",
+    "payable": "Por pagar",
+    "payBack": "Pagar",
+    "payment": {
+      "all": "Todo lo que queda ({{amount}})",
+      "amountCollect": "Importe cobrado",
+      "amountRepay": "Importe pagado",
+      "chooseInterestCategory": "Elige una categoría para los intereses.",
+      "interestCategory": "Categoría de los intereses",
+      "interestFailed": "El pago se guardó, pero los intereses no: {{reason}}",
+      "interestPaid": "Intereses pagados (opcional)",
+      "interestPaidHint": "Se guarda como un gasto aparte, no como parte de la deuda.",
+      "interestPaidNote": "Intereses pagados a {{person}}",
+      "interestReceived": "Intereses recibidos (opcional)",
+      "interestReceivedHint": "Se guarda como un ingreso aparte, no como parte de la deuda.",
+      "interestReceivedNote": "Intereses de {{person}}",
+      "titleCollect": "Cobrar a {{person}}",
+      "titleRepay": "Pagar a {{person}}"
+    },
+    "receivable": "Por cobrar",
+    "repaid": "Pago guardado",
+    "status": {
+      "open": "Pendiente",
+      "settled": "Saldada"
+    },
+    "subtitle": "El dinero que pediste y prestaste, y lo que queda por pagar o por cobrar.",
+    "updated": "Deuda actualizada",
+    "wallet": "Cartera"
   }
 }

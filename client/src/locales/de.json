@@ -37,7 +37,8 @@
     "type": "Art",
     "viewAll": "Alle anzeigen",
     "back": "Zurück",
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "debt": "Schulden"
   },
   "nav": {
     "admin": "Admin",
@@ -45,7 +46,7 @@
     "categories": "Kategorien",
     "closeMenu": "Menü schließen",
     "dashboard": "Übersicht",
-    "goals": "Sparziele",
+    "goals": "Sparen",
     "logout": "Abmelden",
     "main": "Hauptnavigation",
     "notifications": "Benachrichtigungen",
@@ -62,7 +63,8 @@
       "money": "Geld",
       "planning": "Planung",
       "account": "Konto"
-    }
+    },
+    "debts": "Schulden"
   },
   "breadcrumb": {
     "label": "Brotkrümelnavigation",
@@ -100,8 +102,8 @@
     "enterAmount": "Bitte gib einen Betrag größer als 0 ein.",
     "enterName": "Bitte gib einen Namen ein.",
     "noCategories": {
-      "expense": "Noch keine Ausgabenkategorien. <link>Erstelle zuerst eine</link>.",
-      "income": "Noch keine Einnahmenkategorien. <link>Erstelle zuerst eine</link>."
+      "expense": "Noch keine Ausgabenkategorien. <a>Erstelle zuerst eine</a>.",
+      "income": "Noch keine Einnahmenkategorien. <a>Erstelle zuerst eine</a>."
     },
     "pickDate": "Bitte wähle ein Datum."
   },
@@ -187,7 +189,6 @@
     "barLabel": "Ausgaben der letzten 6 Monate",
     "budgetAlerts": "Budgetwarnungen",
     "budgetsFailed": "Budgets konnten nicht geladen werden.",
-    "budgetsOnTrack": "Alle Budgets liegen im Rahmen",
     "createBudget": "Budget erstellen",
     "createGoal": "Sparziel erstellen",
     "donutLabel": "Ausgaben nach Kategorie, gesamt {{total}}",
@@ -196,26 +197,52 @@
     "expenseByMonth": "Ausgaben pro Monat",
     "goalsDone": "Alle Sparziele erreicht",
     "goalsFailed": "Sparziele konnten nicht geladen werden.",
-    "goalsInvite": "Spare auf etwas, das du dir wünschst. Lege ein Ziel fest, zahle Geld ein und verfolge hier den Fortschritt.",
+    "goalsInvite": "Spare auf etwas, das du dir wünschst. Erstelle ein Sparziel, lege Geld zurück und verfolge hier den Fortschritt.",
     "last6Months": "Letzte 6 Monate",
     "loading": "Übersicht wird geladen…",
     "manageBudgets": "Budgets verwalten",
-    "noBudgets": "Noch keine Budgets für {{month}}. Lege ein Monatslimit für eine Kategorie fest, dann wirst du bei 80 % und 100 % gewarnt.",
+    "noBudgets": "Noch keine Budgets für {{month}}. Lege ein Monatslimit für eine Kategorie fest, dann wirst du bei 80 % und bei Überschreitung gewarnt.",
     "noDeadline": "Keine Frist",
     "noExpenses": "Keine Ausgaben im {{month}}.",
-    "savingsGoals": "Sparziele",
+    "savingsGoals": "Sparen",
     "spent": "ausgegeben",
     "spendingByCategory": "Ausgaben nach Kategorie",
     "subtitle": "So läuft der {{month}}.",
     "recent": "Letzte Transaktionen",
     "recentFailed": "Die letzten Transaktionen konnten nicht geladen werden.",
-    "savedShare": "{{percent}} der Einnahmen gespart",
     "greeting": {
       "night": "Noch wach, {{name}}",
       "morning": "Guten Morgen, {{name}}",
       "afternoon": "Guten Tag, {{name}}",
       "evening": "Guten Abend, {{name}}"
-    }
+    },
+    "notSpent": "{{percent}} der Einnahmen nicht ausgegeben",
+    "monthNet": "Einnahmen minus Ausgaben",
+    "spentPart": "Tatsächlich ausgegeben",
+    "seeDebts": "Jede Schuld ansehen",
+    "nothingPayable": "Du schuldest gerade nichts.",
+    "nothingReceivable": "Gerade schuldet dir niemand Geld.",
+    "openDebts": "Schulden öffnen",
+    "chartView": "Anzeigen nach",
+    "byDay": "Pro Tag",
+    "byMonth": "Pro Monat",
+    "dailyLabel": "Ausgaben an jedem Tag im {{month}}",
+    "dayColumn": "{{day}}: {{total}} (ausgegeben {{actual}}, gespart {{saving}})",
+    "dayNothing": "{{day}}: keine Ausgaben",
+    "dayHint": "Wähle einen Tag, um Summe und Buchungen zu sehen.",
+    "dayEmpty": "An diesem Tag gab es keine Ausgaben.",
+    "dayLoading": "Buchungen des Tages werden geladen…",
+    "dayFailed": "Die Buchungen dieses Tages konnten nicht geladen werden.",
+    "dailyLoading": "Tagesdiagramm wird geladen…",
+    "dailyFailed": "Das Tagesdiagramm konnte nicht geladen werden.",
+    "closeDay": "{{day}} schließen",
+    "budgetStatus": {
+      "ok": "Im Rahmen",
+      "over": "Über dem Budget",
+      "warning": "Fast am Limit"
+    },
+    "expenseByDay": "Ausgaben pro Tag",
+    "dayOthers": "Weitere Buchungen des Tages (nicht in der Summe)"
   },
   "transactions": {
     "add": "Buchung hinzufügen",
@@ -287,7 +314,43 @@
     "totalsNote": "Summen für den gesamten {{month}} in VND, unabhängig von Suche oder Kategorie unten.",
     "undo": "Rückgängig",
     "untilDate": "Bis {{date}}",
-    "updated": "Buchung aktualisiert"
+    "updated": "Buchung aktualisiert",
+    "debt": {
+      "choose": "Bitte wähle die Schuld, zu der diese Zahlung gehört.",
+      "interest": {
+        "repay": "Zinsen sind eine eigene Buchung: trage sie unter Ausgaben › Bank ein.",
+        "collect": "Zinsen sind eine eigene Buchung: trage sie unter Einnahmen › Zinsen ein."
+      },
+      "label": {
+        "repay": "Zurückzuzahlende Schuld",
+        "collect": "Zurückzuholender Kredit"
+      },
+      "left": "Höchstens {{amount}}: der Rest dieser Schuld.",
+      "loadFailed": "Die Schulden konnten nicht geladen werden.",
+      "loading": "Schulden werden geladen…",
+      "newDebt": "Geld geliehen oder verliehen? <a>Lege die Schuld unter Schulden an.</a>",
+      "none": {
+        "repay": "Du hast keine Schuld zurückzuzahlen. Geld geliehen? <a>Trage es zuerst unter Schulden ein</a>.",
+        "collect": "Gerade schuldet dir niemand Geld. Geld verliehen? <a>Trage es zuerst unter Schulden ein</a>."
+      },
+      "of": "Schuld",
+      "openingOf": "Diese Buchung hat die Schuld mit {{person}} eröffnet.",
+      "option": "{{person}} · noch {{amount}}",
+      "paymentOf": "Eine Zahlung der Schuld mit {{person}}.",
+      "placeholder": "Schuld wählen",
+      "tooEarly": "Eine Zahlung darf nicht vor dem Tag der Schuld ({{date}}) liegen.",
+      "tooMuch": "Der Betrag ist höher als der Rest ({{amount}})."
+    },
+    "label": {
+      "debt": "Schulden",
+      "saving": "Sparen"
+    },
+    "savingOf": "Sparziel",
+    "savingLocked": {
+      "deposit": "Eine Sparbuchung lässt sich nicht bearbeiten: lösche sie und lege sie neu an. Ist diese gelöscht, ist das Geld in der Geldbörse wieder verfügbar.",
+      "withdrawal": "Eine Sparbuchung lässt sich nicht bearbeiten: lösche sie und lege sie neu an. Ist diese Auszahlung gelöscht, liegt das Geld wieder im Sparziel."
+    },
+    "savingNote": "Die Ausgaben enthalten {{amount}}, die zum Sparen zurückgelegt wurden."
   },
   "import": {
     "action_one": "{{count}} Zeile importieren",
@@ -327,7 +390,7 @@
     "deleteTemplate": "Vorlage {{name}} löschen",
     "filled": "Unten ausgefüllt. Vor dem Speichern kannst du alles ändern.",
     "noAmount": "Im Text wurde kein Betrag gefunden. Trage ihn unten ein.",
-    "noCategories": "Noch keine Kategorien. <link>Erstelle zuerst eine</link>.",
+    "noCategories": "Noch keine Kategorien. <a>Erstelle zuerst eine</a>.",
     "placeholder": "Kaffee 35k #work · Gehalt 15tr",
     "templateDeleted": "Vorlage „{{name}}“ gelöscht",
     "templateUsed": "„{{name}}“ hinzugefügt",
@@ -345,10 +408,12 @@
     "edit": "Kategorie bearbeiten",
     "editSubtitle": "Name, Farbe oder Symbol ändern",
     "empty": {
+      "debt": "Noch keine Schulden-Kategorien",
       "expense": "Noch keine Ausgabenkategorien",
       "income": "Noch keine Einnahmenkategorien"
     },
     "emptyText": {
+      "debt": "Jedes Konto hat die vier Schulden-Kategorien. Lege eigene an, wenn du mehr brauchst.",
       "expense": "Erstelle eine, um deine Ausgaben zu gruppieren.",
       "income": "Erstelle eine, um zu sehen, woher dein Geld kommt."
     },
@@ -359,14 +424,34 @@
     "newSubtitle": "Name, Art, Farbe und Symbol",
     "subtitle": "Ordne dein Geld so, wie du darüber denkst.",
     "typeLabel": "Art der Kategorie",
-    "typeLocked": "Die Art kann nach dem Erstellen nicht mehr geändert werden.",
+    "typeLocked": "Die Art kann nach dem Anlegen nicht geändert werden, auch nicht die einer Schulden-Kategorie.",
     "updated": "Kategorie aktualisiert",
-    "yours": "Deine Kategorien"
+    "yours": "Deine Kategorien",
+    "kindLabel": "Funktioniert wie",
+    "chooseKindOption": "Art wählen",
+    "chooseKind": "Bitte wähle, wie diese Schulden-Kategorie funktioniert.",
+    "kindIntro": "Eine Schulden-Kategorie funktioniert wie eine der vier Arten: Ihr Geld bewegt sich genauso.",
+    "kind": {
+      "borrow": "Geliehen",
+      "collect": "Rückzahlung erhalten",
+      "lend": "Verliehen",
+      "repay": "Rückzahlung"
+    },
+    "kindHint": {
+      "borrow": "Geld kommt in die Geldbörse, der noch zu zahlende Betrag steigt. Wird unter Schulden genutzt.",
+      "collect": "Geld kommt in die Geldbörse zurück, der noch zu erhaltende Betrag sinkt. Wird bei Einnahmen genutzt.",
+      "lend": "Geld verlässt die Geldbörse, der noch zu erhaltende Betrag steigt. Wird unter Schulden genutzt.",
+      "repay": "Geld verlässt die Geldbörse, der noch zu zahlende Betrag sinkt. Wird bei Ausgaben genutzt."
+    },
+    "worksAs": "Funktioniert wie: {{kind}}",
+    "system": "Standard",
+    "systemHint": "Wird für die Schulden gebraucht: Sie kann umbenannt, aber nicht gelöscht werden.",
+    "loadFailed": "Die Kategorien konnten nicht geladen werden."
   },
   "budgets": {
     "add": "Budget hinzufügen",
     "added": "Budget hinzugefügt",
-    "allHaveBudget": "Alle Ausgabenkategorien haben im {{month}} bereits ein Budget. <link>Erstelle eine neue Kategorie</link>, um ein weiteres hinzuzufügen.",
+    "allHaveBudget": "Alle Ausgabenkategorien haben im {{month}} bereits ein Budget. <a>Erstelle eine neue Kategorie</a>, um ein weiteres hinzuzufügen.",
     "copied_one": "{{count}} Budget kopiert",
     "copied_other": "{{count}} Budgets kopiert",
     "copyFromLast": "Aus dem Vormonat kopieren",
@@ -381,7 +466,6 @@
     "editName": "Budget {{name}} bearbeiten",
     "emptyText": "Lege ein Monatslimit für eine Ausgabenkategorie fest, um deine Ausgaben im Griff zu behalten.",
     "left": "{{amount}} übrig",
-    "limitReached": "Limit erreicht",
     "loading": "Budgets werden geladen…",
     "monthlyLimit": "Monatslimit",
     "noneInMonth": "Keine Budgets im {{month}}",
@@ -441,7 +525,7 @@
     "deadlineFuture": "Die Frist muss nach dem heutigen Tag liegen.",
     "deleteDeposit": "Einzahlung über {{amount}} löschen",
     "deleteQuestion": "Dieses Sparziel löschen?",
-    "deleteText": "Das Sparziel und sein Verlauf der Ein- und Auszahlungen werden gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "deleteText": "Das Sparziel und sein Verlauf werden gelöscht. Das zurückgelegte Geld ist in seinen Geldbörsen wieder verfügbar, und seine Sparbuchungen verschwinden aus den Ausgaben. Das kann nicht rückgängig gemacht werden.",
     "deleteWithdrawal": "Auszahlung über {{amount}} löschen",
     "deleted": "Sparziel gelöscht",
     "deposit": "Einzahlung",
@@ -471,12 +555,28 @@
     "updated": "Sparziel aktualisiert",
     "withdraw": "Auszahlen",
     "withdrawFrom": "Vom Sparziel auszahlen",
-    "withdrawMax": "Du kannst höchstens {{amount}} auszahlen – so viel ist für dieses Ziel gespart.",
+    "withdrawMax": "Du kannst höchstens {{amount}} auszahlen – so viel hat dieses Sparziel in der Geldbörse zurückgelegt.",
     "withdrawMoney": "Geld auszahlen",
     "withdrawal": "Auszahlung",
     "withdrawn": "Geld ausgezahlt",
     "totalSaved": "Bisher gespart",
-    "totalTarget": "Alle Ziele zusammen"
+    "totalTarget": "Alle Ziele zusammen",
+    "addMoneyAny": "Geld zurücklegen",
+    "chooseGoal": "Bitte wähle das Sparziel, das das Geld bekommt.",
+    "chooseGoalOption": "Sparziel wählen",
+    "chooseWallet": "Bitte wähle eine Geldbörse.",
+    "receivingGoal": "Sparziel, das das Geld bekommt",
+    "fromWallet": "Aus der Geldbörse",
+    "backToWallet": "Zurück in die Geldbörse",
+    "walletAvailable": "{{name}} · {{amount}} verfügbar",
+    "walletHeld": "{{name}} · {{amount}} zurückgelegt",
+    "noWallet": "Es gibt keine Geldbörse, aus der Geld kommen kann. Füge zuerst eine auf der Seite „Geldbörsen“ hinzu.",
+    "nothingToWithdraw": "Hier ist noch kein Geld zurückgelegt.",
+    "depositUpTo": "Bis zu {{amount}} können zurückgelegt werden.",
+    "withdrawUpTo": "Bis zu {{amount}} können zurückgeholt werden.",
+    "depositMax": "Du kannst höchstens {{amount}} zurücklegen – so viel ist in dieser Geldbörse verfügbar.",
+    "depositHint": "Das Geld bleibt in der Geldbörse, ist dort aber nicht mehr verfügbar. Es erscheint auch als Sparbuchung in deinen Ausgaben.",
+    "inWallets": "Zurückgelegt auf: {{list}}"
   },
   "reports": {
     "averagePerDay": "Durchschnitt pro Tag",
@@ -504,6 +604,8 @@
     "noChange": "Keine Änderung gegenüber dem Vormonat",
     "noDataLastMonth": "Keine Daten im Vormonat",
     "noExpensesThisMonth": "Keine Ausgaben in diesem Monat",
+    "noneInMonth": "Keine Einnahmen oder Ausgaben im {{month}}",
+    "noneInYear": "Keine Einnahmen oder Ausgaben im Jahr {{year}}",
     "noSpendDays": "Tage ohne Ausgaben",
     "noTags": "Im {{month}} wurden keine Schlagwörter für Ausgaben verwendet.",
     "print": "Drucken",
@@ -539,9 +641,9 @@
       "NO_SPEND_DAYS_one": "Du hattest im {{month}} {{count}} Tag ohne Ausgaben.",
       "NO_SPEND_DAYS_other": "Du hattest im {{month}} {{count}} Tage ohne Ausgaben.",
       "NO_SPEND_NONE": "Du hast im {{month}} bisher jeden Tag Geld ausgegeben. Probier mal einen Tag ohne Ausgaben.",
-      "SAVINGS_GOOD": "Super! Du hast im {{month}} {{rate}} % deiner Einnahmen gespart.",
-      "SAVINGS_LOW": "Du hast im {{month}} {{rate}} % deiner Einnahmen gespart. Peile {{target}} % oder mehr an.",
-      "SAVINGS_NEGATIVE": "Du hast im {{month}} {{amount}} mehr ausgegeben als eingenommen (Sparquote {{rate}} %).",
+      "SAVINGS_GOOD": "Super! Im {{month}} hast du {{rate}} % deiner Einnahmen nicht ausgegeben.",
+      "SAVINGS_LOW": "Im {{month}} hast du {{rate}} % deiner Einnahmen nicht ausgegeben. Peile {{target}} % oder mehr an.",
+      "SAVINGS_NEGATIVE": "Du hast im {{month}} {{amount}} mehr ausgegeben als eingenommen.",
       "SAVINGS_NO_INCOME": "Du hast im {{month}} {{amount}} ausgegeben, aber keine Einnahmen erfasst."
     },
     "empty": "Noch keine Hinweise für {{month}}. Füge ein paar Buchungen hinzu, dann erscheinen hier Tipps.",
@@ -570,9 +672,9 @@
     "markAllRead": "Alle als gelesen markieren",
     "settings": {
       "budget": "Budgets",
-      "budgetHint": "Eine Warnung bei 80 % eines Budgets und ein Alarm bei 100 %",
-      "goals": "Sparziele",
-      "goalsHint": "Wenn du ein Ziel erreichst",
+      "budgetHint": "Eine Warnung bei 80 % eines Budgets und ein Alarm bei Überschreitung",
+      "goals": "Sparen",
+      "goalsHint": "Wenn ein Sparziel erreicht ist",
       "recurring": "Daueraufträge",
       "recurringHint": "Wenn wiederkehrende Buchungen hinzugefügt werden",
       "weekly": "Wochenübersicht",
@@ -600,7 +702,7 @@
       },
       "goal_completed": {
         "message": "Du hast {{target}} für „{{goal}}“ gespart. Gut gemacht!",
-        "title": "Ziel erreicht: {{goal}}"
+        "title": "Sparziel erreicht: {{goal}}"
       },
       "recurring_created": {
         "message_one": "{{count}} wiederkehrende Buchung wurde hinzugefügt.",
@@ -672,7 +774,7 @@
     },
     "data": {
       "title": "Deine Daten",
-      "text": "Lade alles, was du in Ledgerling hast, als eine JSON-Datei herunter: Profil, Kategorien, Transaktionen, Budgets, Daueraufträge, Ziele und Vorlagen. Dein Passwort ist nie enthalten.",
+      "text": "Lade alles, was du in Ledgerling hast, als eine JSON-Datei herunter: Profil, Kategorien, Transaktionen, Budgets, Daueraufträge, Schulden, Sparziele und Vorlagen. Dein Passwort ist nie enthalten.",
       "download": "Meine Daten herunterladen",
       "working": "Wird vorbereitet…",
       "done": "Deine Daten wurden heruntergeladen."
@@ -856,7 +958,7 @@
     "lead": "Ledgerling ist eine ruhige, einfache Art, Einnahmen und Ausgaben zu verfolgen, Monatsbudgets zu planen und für Wünsche zu sparen.",
     "getStarted": "Loslegen",
     "tryDemo": "Demo ausprobieren",
-    "demoHint": "Keine Registrierung nötig. Erkunde ein fertiges Konto mit Daten aus drei Monaten.",
+    "demoHint": "Keine Registrierung nötig. Erkunde ein fertiges Konto mit Daten aus vier Monaten.",
     "demoStarting": "Server wird gestartet, das kann bis zu einer Minute dauern …",
     "featuresTitle": "Alles, was du brauchst, um dein Geld im Griff zu haben",
     "features": {
@@ -866,14 +968,14 @@
       },
       "budgets": {
         "title": "Budgets, die warnen",
-        "text": "Lege pro Kategorie ein Monatslimit fest und werde bei 80 % und 100 % gewarnt."
+        "text": "Lege pro Kategorie ein Monatslimit fest und werde bei 80 % und bei Überschreitung gewarnt."
       },
       "recurring": {
         "title": "Wiederkehrende Buchungen",
         "text": "Miete und Gehalt werden am richtigen Tag automatisch eingetragen, wöchentlich oder monatlich."
       },
       "goals": {
-        "title": "Sparziele",
+        "title": "Sparen",
         "text": "Spare für eine Reise oder einen Notgroschen und sieh zu, wie der Fortschritt wächst."
       },
       "reports": {
@@ -900,8 +1002,8 @@
         "caption": "Budgets"
       },
       "goals": {
-        "alt": "Die Sparziel-Seite mit dem Fortschritt jedes Ziels",
-        "caption": "Sparziele"
+        "alt": "Die Seite „Sparen“ mit dem Fortschritt jedes Sparziels",
+        "caption": "Sparen"
       }
     },
     "howTitle": "So funktioniert es",
@@ -912,14 +1014,14 @@
       },
       "addMoney": {
         "title": "Geld erfassen",
-        "text": "Halte fest, was du verdienst und ausgibst, und setze Budgets und Ziele, wenn du bereit bist."
+        "text": "Halte fest, was du verdienst und ausgibst, und setze Budgets und Sparziele, wenn du bereit bist."
       },
       "seePicture": {
         "title": "Das große Ganze sehen",
         "text": "Dashboard und Berichte zeigen, wohin dein Geld jeden Monat fließt."
       }
     },
-    "footerNote": "",
+    "footerNote": "Ein individuelles Abschlussprojekt von Nguyễn Minh Trí",
     "github": "Auf GitHub ansehen",
     "opensInNewTab": "(öffnet in einem neuen Tab)",
     "openApp": "App öffnen",
@@ -1018,13 +1120,13 @@
     "TOKEN_MISSING": "Bitte melde dich an, um fortzufahren.",
     "TOO_MANY_TAGS": "Eine Buchung kann höchstens 5 Schlagwörter haben",
     "TRANSACTION_NOT_FOUND": "Buchung nicht gefunden",
-    "TYPE_INVALID": "Die Art muss Einnahme oder Ausgabe sein",
+    "TYPE_INVALID": "Die Art muss Einnahme, Ausgabe oder Schuld sein",
     "TYPE_LOCKED": "Die Art kann nicht geändert werden",
     "UNAUTHORIZED": "Bitte melde dich an, um fortzufahren.",
     "UNKNOWN": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
     "USER_NOT_FOUND": "Nutzer nicht gefunden",
     "VALIDATION_ERROR": "Bitte prüfe deine Eingaben.",
-    "WITHDRAW_TOO_MUCH": "Du kannst nicht mehr auszahlen, als gespart ist",
+    "WITHDRAW_TOO_MUCH": "Du kannst nicht mehr entnehmen, als dieses Sparziel in dieser Geldbörse hat",
     "WRONG_PASSWORD": "Das Passwort ist falsch",
     "WALLET_NOT_FOUND": "Geldbörse nicht gefunden",
     "WALLET_EXISTS": "Du hast bereits eine Geldbörse mit diesem Namen",
@@ -1035,7 +1137,23 @@
     "WALLET_BALANCE_INVALID": "Der Anfangsbestand muss eine ganze Zahl in VND sein, 0 oder mehr",
     "TRANSFER_NOT_FOUND": "Überweisung nicht gefunden",
     "TRANSFER_SAME_WALLET": "Wähle zwei verschiedene Geldbörsen",
-    "REQUEST_ERROR": "Die Anfrage konnte nicht verarbeitet werden. Bitte versuche es erneut."
+    "REQUEST_ERROR": "Die Anfrage konnte nicht verarbeitet werden. Bitte versuche es erneut.",
+    "CATEGORY_LOCKED": "Diese Kategorie braucht die App für Schulden: Sie kann umbenannt, aber nicht gelöscht werden",
+    "CATEGORY_NOT_ALLOWED": "Diese Kategorie kann hier nicht verwendet werden",
+    "DEBT_BELOW_PAID": "Der Betrag darf nicht kleiner sein als das bereits Zurückgezahlte",
+    "DEBT_HAS_PAYMENTS": "Diese Schuld hat noch Rückzahlungen: Lösche sie zuerst oder lösche die ganze Schuld unter Schulden",
+    "DEBT_KIND_INVALID": "Wähle, wie diese Schuld funktioniert: verliehen, geliehen, Rückzahlung erhalten oder Rückzahlung",
+    "DEBT_KIND_MISMATCH": "Mit dieser Kategorie kann diese Schuld nicht zurückgezahlt werden",
+    "DEBT_NOT_FOUND": "Schuld nicht gefunden",
+    "DEBT_REQUIRED": "Wähle die Schuld, zu der diese Zahlung gehört",
+    "DUE_BEFORE_DATE": "Die Fälligkeit darf nicht vor dem Tag der Schuld liegen",
+    "PAYMENT_TOO_MUCH": "Der Betrag ist höher als der Rest dieser Schuld",
+    "SAVING_TOO_MUCH": "Du kannst nicht mehr zurücklegen, als in dieser Geldbörse verfügbar ist",
+    "TRANSACTION_LOCKED": "Eine Sparbuchung lässt sich nicht bearbeiten. Lösche sie und lege sie neu an",
+    "IMPORT_TYPE_INVALID": "Die Art muss Einnahme oder Ausgabe sein",
+    "SAVINGS_IN_SELECTION": "Die Auswahl enthält Sparbuchungen. Wähle sie ab: Sie werden einzeln gelöscht",
+    "LOCKED_IN_SELECTION": "Schulden- und Sparbuchungen behalten ihre Kategorie. Wähle sie zuerst ab",
+    "PAYMENT_BEFORE_DEBT": "Eine Zahlung darf nicht vor dem Tag ihrer Schuld liegen"
   },
   "live": {
     "live": "Live",
@@ -1079,7 +1197,7 @@
       },
       "budgets": {
         "title": "Budgets",
-        "text": "Lege pro Kategorie ein Limit fest. Bei 80 % und 100 % bekommst du eine Warnung."
+        "text": "Lege pro Kategorie ein Limit fest. Bei 80 % und bei Überschreitung bekommst du eine Warnung."
       },
       "reports": {
         "title": "Berichte",
@@ -1127,11 +1245,11 @@
       "lead": "Ledgerling ist ein ruhiger, einfacher Ausgabentracker für den Alltag.",
       "what": {
         "title": "Was es kann",
-        "text": "Du erfasst Einnahmen und Ausgaben, setzt Budgets pro Kategorie, sparst auf Ziele hin und liest Berichte für einen Monat oder ein Jahr. Es gibt acht Sprachen, und es funktioniert auch auf dem Handy."
+        "text": "Du erfasst Einnahmen und Ausgaben, setzt Budgets pro Kategorie, sparst auf Sparziele hin, behältst Schulden im Blick und liest Berichte für einen Monat oder ein Jahr. Es gibt acht Sprachen, und es funktioniert auch auf dem Handy."
       },
       "who": {
         "title": "Wer es gemacht hat",
-        "text": "Es ist die Abschlussarbeit eines Studierenden im Kurs Entwicklung von Webanwendungen und Datenbanken, Klasse , an der ."
+        "text": "Ledgerling ist ein individuelles Abschlussprojekt von Nguyễn Minh Trí."
       },
       "built": {
         "title": "Wie es gebaut ist",
@@ -1143,7 +1261,7 @@
       "lead": "Was Ledgerling über dich speichert, in einfachen Worten.",
       "collect": {
         "title": "Was gespeichert wird",
-        "text": "Dein Name, deine E-Mail, dein Avatar, eine verschlüsselte Form deines Passworts (bcrypt, nie das Passwort selbst) und alles, was du eingibst: Buchungen, Kategorien, Budgets, Regeln und Ziele. Es gibt keine Werbung und keine Analysewerkzeuge."
+        "text": "Dein Name, deine E-Mail, dein Avatar, eine verschlüsselte Form deines Passworts (bcrypt, nie das Passwort selbst) und alles, was du eingibst: Buchungen, Kategorien, Budgets, Regeln, Schulden und Sparziele. Es gibt keine Werbung und keine Analysewerkzeuge."
       },
       "where": {
         "title": "Wo es liegt",
@@ -1156,14 +1274,14 @@
     },
     "terms": {
       "title": "Nutzungsbedingungen",
-      "lead": "Ledgerling ist ein Kursprojekt, deshalb sind diese Bedingungen kurz.",
+      "lead": "Ledgerling ist ein Einzelprojekt, deshalb sind diese Bedingungen kurz.",
       "use": {
         "title": "Nutzung",
         "text": "Nutze Ledgerling für deine eigenen Finanzen. Behalte dein Passwort für dich und versuche nicht, auf Daten anderer zuzugreifen oder den Dienst zu überlasten."
       },
       "data": {
         "title": "Deine Daten",
-        "text": "Was du eingibst, bleibt deins. Ein Admin kann ein Konto deaktivieren, das gegen diese Bedingungen verstößt. Bewahre eine Kopie von Wichtigem auf: Der Dienst kann am Kursende eingestellt oder zurückgesetzt werden."
+        "text": "Was du eingibst, bleibt deins. Ein Admin kann ein Konto deaktivieren, das gegen diese Bedingungen verstößt. Bewahre eine Kopie von Wichtigem auf: Der Dienst kann eines Tages eingestellt oder zurückgesetzt werden."
       },
       "warranty": {
         "title": "Keine Garantie",
@@ -1230,6 +1348,110 @@
       "deleteQuestion": "Diese Überweisung löschen?",
       "deleteText": "Das Geld geht zurück nach {{from}}.",
       "deleted": "Überweisung gelöscht"
+    },
+    "available": "Verfügbar",
+    "actual": "Kontostand",
+    "saved": "Zurückgelegt",
+    "availableAll": "Verfügbar in allen Geldbörsen",
+    "over": {
+      "saved": "Das sind {{over}} mehr, als in {{wallet}} verfügbar ist ({{available}}), und greift zurückgelegtes Geld an. Du kannst trotzdem speichern.",
+      "empty": "Das sind {{over}} mehr, als in {{wallet}} verfügbar ist ({{available}}): Der Kontostand fällt unter null. Du kannst trotzdem speichern.",
+      "after": "In {{wallet}} ist der verfügbare Betrag jetzt negativ: {{available}}."
     }
+  },
+  "debts": {
+    "added": "Schuld hinzugefügt",
+    "borrowedOn": "Geliehen am",
+    "collect": "Zurückholen",
+    "collected": "Erhalten {{amount}}",
+    "collectedDone": "Geld erhalten",
+    "collectedShare": "{{percent}} % erhalten",
+    "deleted": "Schuld gelöscht",
+    "deleteQuestion": "Diese Schuld löschen?",
+    "deleteText_one": "Die Schuld und {{count}} Buchung werden gelöscht, die Stände der Geldbörsen werden ohne sie neu berechnet. Das kann nicht rückgängig gemacht werden.",
+    "deleteText_other": "Die Schuld und ihre {{count}} Buchungen werden gelöscht, die Stände der Geldbörsen werden ohne sie neu berechnet. Das kann nicht rückgängig gemacht werden.",
+    "dueDate": "Fällig",
+    "emptyText": "Trage geliehenes oder verliehenes Geld ein, zahle es in einer oder mehreren Raten zurück und behalte den Rest im Blick.",
+    "emptyTitle": "Noch keine Schulden",
+    "filter": {
+      "all": "Alle",
+      "label": "Anzeigen",
+      "none": {
+        "all": "Noch keine Schulden.",
+        "open": "Keine offenen Schulden: Alles ist zurückgezahlt.",
+        "settled": "Noch keine beglichenen Schulden."
+      },
+      "open": "Offen",
+      "settled": "Beglichen"
+    },
+    "form": {
+      "amount": "Betrag",
+      "belowPaid": "Der Betrag darf nicht kleiner sein als das bereits Zurückgezahlte ({{amount}}).",
+      "borrower": "Schuldner",
+      "dueDate": "Fälligkeit (optional)",
+      "edit": "Schuld bearbeiten",
+      "enterPerson": "Bitte gib an, um wen es geht.",
+      "kind": "Art",
+      "kindHint": {
+        "borrow": "Das Geld kommt in die Geldbörse, und was du noch zahlen musst, steigt.",
+        "lend": "Das Geld verlässt die Geldbörse, und was du noch bekommst, steigt."
+      },
+      "kindLocked": "Die Art einer Schuld kann nicht geändert werden.",
+      "lender": "Geldgeber",
+      "newBorrow": "Geld leihen",
+      "newLend": "Geld verleihen",
+      "personPlaceholder": "z. B. Anh Nam",
+      "save": "Schuld speichern",
+      "walletIn": "In die Geldbörse",
+      "walletOut": "Aus der Geldbörse"
+    },
+    "history": {
+      "deleted": "Zahlung gelöscht",
+      "deletePayment": "Zahlung über {{amount}} löschen",
+      "loading": "Verlauf wird geladen…",
+      "summaryBorrow": "{{paid}} von {{principal}} zurückgezahlt",
+      "summaryLend": "{{paid}} von {{principal}} erhalten",
+      "title": "Verlauf · {{name}}"
+    },
+    "historyOf": "Verlauf von {{name}}",
+    "kind": {
+      "borrow": "Geliehen",
+      "lend": "Verliehen"
+    },
+    "leftToCollect": "noch zu erhalten",
+    "leftToPay": "noch zurückzuzahlen",
+    "lentOn": "Verliehen am",
+    "loading": "Schulden werden geladen…",
+    "newBorrow": "Leihen",
+    "newLend": "Verleihen",
+    "paid": "Zurückgezahlt {{amount}}",
+    "paidShare": "{{percent}} % zurückgezahlt",
+    "payable": "Noch zu zahlen",
+    "payBack": "Zurückzahlen",
+    "payment": {
+      "all": "Der ganze Rest ({{amount}})",
+      "amountCollect": "Erhaltener Betrag",
+      "amountRepay": "Zurückgezahlter Betrag",
+      "chooseInterestCategory": "Bitte wähle eine Kategorie für die Zinsen.",
+      "interestCategory": "Kategorie der Zinsen",
+      "interestFailed": "Die Zahlung ist gespeichert, die Zinsen aber nicht: {{reason}}",
+      "interestPaid": "Gezahlte Zinsen (optional)",
+      "interestPaidHint": "Wird als eigene Ausgabe gespeichert, nicht als Teil der Schuld.",
+      "interestPaidNote": "Zinsen an {{person}}",
+      "interestReceived": "Erhaltene Zinsen (optional)",
+      "interestReceivedHint": "Wird als eigene Einnahme gespeichert, nicht als Teil der Schuld.",
+      "interestReceivedNote": "Zinsen von {{person}}",
+      "titleCollect": "Von {{person}} zurückholen",
+      "titleRepay": "{{person}} zurückzahlen"
+    },
+    "receivable": "Noch zu erhalten",
+    "repaid": "Rückzahlung gespeichert",
+    "status": {
+      "open": "Offen",
+      "settled": "Beglichen"
+    },
+    "subtitle": "Geliehenes und verliehenes Geld, und was noch zurückzuzahlen oder zurückzubekommen ist.",
+    "updated": "Schuld geändert",
+    "wallet": "Geldbörse"
   }
 }

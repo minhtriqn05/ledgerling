@@ -37,7 +37,8 @@
     "type": "種類",
     "viewAll": "すべて表示",
     "back": "戻る",
-    "skipToContent": "本文へ移動"
+    "skipToContent": "本文へ移動",
+    "debt": "貸し借り"
   },
   "nav": {
     "admin": "管理",
@@ -45,7 +46,7 @@
     "categories": "カテゴリ",
     "closeMenu": "メニューを閉じる",
     "dashboard": "ダッシュボード",
-    "goals": "目標",
+    "goals": "貯蓄",
     "logout": "ログアウト",
     "main": "メインナビゲーション",
     "notifications": "通知",
@@ -62,7 +63,8 @@
       "money": "お金",
       "planning": "プラン",
       "account": "アカウント"
-    }
+    },
+    "debts": "貸し借り"
   },
   "breadcrumb": {
     "label": "パンくずリスト",
@@ -100,8 +102,8 @@
     "enterAmount": "0 より大きい金額を入力してください。",
     "enterName": "名前を入力してください。",
     "noCategories": {
-      "expense": "支出カテゴリがまだありません。先に<link>作成してください</link>。",
-      "income": "収入カテゴリがまだありません。先に<link>作成してください</link>。"
+      "expense": "支出カテゴリがまだありません。先に<a>作成してください</a>。",
+      "income": "収入カテゴリがまだありません。先に<a>作成してください</a>。"
     },
     "pickDate": "日付を選択してください。"
   },
@@ -187,35 +189,60 @@
     "barLabel": "過去 6 か月の支出",
     "budgetAlerts": "予算アラート",
     "budgetsFailed": "予算を読み込めませんでした。",
-    "budgetsOnTrack": "すべての予算が順調です",
     "createBudget": "予算を作成",
-    "createGoal": "目標を作成",
+    "createGoal": "貯蓄目標を作成",
     "donutLabel": "カテゴリ別の支出、合計 {{total}}",
     "dueFirst": "期限の近い順",
     "emptyText": "最初の収入か支出を追加すると、ダッシュボードにデータが表示されます。",
     "expenseByMonth": "月別の支出",
-    "goalsDone": "すべての目標を達成しました",
-    "goalsFailed": "目標を読み込めませんでした。",
-    "goalsInvite": "欲しいもののために貯めましょう。目標を決めて入金すると、ここで進み具合を確認できます。",
+    "goalsDone": "すべての貯蓄目標を達成しました",
+    "goalsFailed": "貯蓄を読み込めませんでした。",
+    "goalsInvite": "欲しいもののために貯めましょう。貯蓄目標を作って入金すると、ここで進み具合を確認できます。",
     "last6Months": "過去 6 か月",
     "loading": "ダッシュボードを読み込み中…",
     "manageBudgets": "予算を管理",
-    "noBudgets": "{{month}} の予算はまだありません。カテゴリに月の上限を設定すると、80% と 100% で警告が届きます。",
+    "noBudgets": "{{month}} の予算はまだありません。カテゴリに月の上限を設定すると、80% と超過時に警告が届きます。",
     "noDeadline": "期限なし",
     "noExpenses": "{{month}} の支出はありません。",
-    "savingsGoals": "貯蓄目標",
+    "savingsGoals": "貯蓄",
     "spent": "支出",
     "spendingByCategory": "カテゴリ別の支出",
     "subtitle": "{{month}} の状況です。",
     "recent": "最近の取引",
     "recentFailed": "最近の取引を読み込めませんでした。",
-    "savedShare": "収入の {{percent}} を貯蓄",
     "greeting": {
       "night": "夜遅くまでお疲れさまです、{{name}}さん",
       "morning": "おはようございます、{{name}}さん",
       "afternoon": "こんにちは、{{name}}さん",
       "evening": "こんばんは、{{name}}さん"
-    }
+    },
+    "notSpent": "収入の {{percent}} が未使用",
+    "monthNet": "収入 − 支出",
+    "spentPart": "実際の支出",
+    "seeDebts": "1 件ずつ見る",
+    "nothingPayable": "今、返す借りはありません。",
+    "nothingReceivable": "今、受け取る貸しはありません。",
+    "openDebts": "貸し借りを開く",
+    "chartView": "表示",
+    "byDay": "日別",
+    "byMonth": "月別",
+    "dailyLabel": "{{month}} の日ごとの支出",
+    "dayColumn": "{{day}}：{{total}}（実際の支出 {{actual}}、貯蓄 {{saving}}）",
+    "dayNothing": "{{day}}：支出なし",
+    "dayHint": "日を選ぶと、その日の合計と取引を表示します。",
+    "dayEmpty": "この日の支出はありません。",
+    "dayLoading": "この日の取引を読み込み中…",
+    "dayFailed": "この日の取引を読み込めませんでした。",
+    "dailyLoading": "日別グラフを読み込み中…",
+    "dailyFailed": "日別グラフを読み込めませんでした。",
+    "closeDay": "{{day}} を閉じる",
+    "budgetStatus": {
+      "ok": "余裕あり",
+      "over": "予算超過",
+      "warning": "上限に近い"
+    },
+    "expenseByDay": "日別の支出",
+    "dayOthers": "その日のほかの取引（合計に含まれません）"
   },
   "transactions": {
     "add": "取引を追加",
@@ -287,7 +314,43 @@
     "totalsNote": "{{month}} 全体の合計（VND）です。下の検索やカテゴリには影響されません。",
     "undo": "元に戻す",
     "untilDate": "{{date}} まで",
-    "updated": "取引を更新しました"
+    "updated": "取引を更新しました",
+    "debt": {
+      "choose": "この支払いの対象となる貸し借りを選んでください。",
+      "interest": {
+        "repay": "利息は別の記録です：支出 › 銀行 に追加してください。",
+        "collect": "利息は別の記録です：収入 › 利息 に追加してください。"
+      },
+      "label": {
+        "repay": "返す借金",
+        "collect": "返してもらう貸し"
+      },
+      "left": "最大 {{amount}}：この貸し借りの残りです。",
+      "loadFailed": "貸し借りを読み込めませんでした。",
+      "loading": "貸し借りを読み込み中…",
+      "newDebt": "お金を借りる・貸す？ <a>「貸し借り」で作成します。</a>",
+      "none": {
+        "repay": "返す借金はありません。お金を借りましたか？ 先に<a>「貸し借り」で記録</a>してください。",
+        "collect": "今はお金を貸している相手がいません。お金を貸しましたか？ 先に<a>「貸し借り」で記録</a>してください。"
+      },
+      "of": "貸し借り",
+      "openingOf": "この記録が {{person}} との貸し借りを始めました。",
+      "option": "{{person}} · 残り {{amount}}",
+      "paymentOf": "{{person}} との貸し借りの支払いです。",
+      "placeholder": "貸し借りを選ぶ",
+      "tooEarly": "返済日を貸し借りの日（{{date}}）より前にはできません。",
+      "tooMuch": "金額が残り（{{amount}}）を超えています。"
+    },
+    "label": {
+      "debt": "貸し借り",
+      "saving": "貯蓄"
+    },
+    "savingOf": "貯蓄目標",
+    "savingLocked": {
+      "deposit": "貯蓄の記録は編集できません。削除してから追加し直してください。この記録を削除すると、そのお金はウォレットで再び使えるようになります。",
+      "withdrawal": "貯蓄の記録は編集できません。削除してから追加し直してください。この出金を削除すると、お金は貯蓄目標に戻ります。"
+    },
+    "savingNote": "支出には貯蓄に回した {{amount}} が含まれます。"
   },
   "import": {
     "action_one": "{{count}} 行を取り込む",
@@ -327,7 +390,7 @@
     "deleteTemplate": "テンプレート {{name}} を削除",
     "filled": "下に入力しました。保存する前に変更できます。",
     "noAmount": "テキストに金額が見つかりません。下に入力してください。",
-    "noCategories": "カテゴリがまだありません。先に<link>作成してください</link>。",
+    "noCategories": "カテゴリがまだありません。先に<a>作成してください</a>。",
     "placeholder": "コーヒー 35k #work · 給料 15tr",
     "templateDeleted": "テンプレート「{{name}}」を削除しました",
     "templateUsed": "「{{name}}」を追加しました",
@@ -345,10 +408,12 @@
     "edit": "カテゴリを編集",
     "editSubtitle": "名前、色、アイコンを変更",
     "empty": {
+      "debt": "貸し借りのカテゴリはまだありません",
       "expense": "支出カテゴリがまだありません",
       "income": "収入カテゴリがまだありません"
     },
     "emptyText": {
+      "debt": "どのアカウントにも 4 つの貸し借りカテゴリがあります。必要なら自分のカテゴリを追加できます。",
       "expense": "作成すると、支出を分類できるようになります。",
       "income": "作成すると、お金の入りどころがわかります。"
     },
@@ -359,14 +424,34 @@
     "newSubtitle": "名前、種類、色、アイコン",
     "subtitle": "お金を自分の考えに合わせて分類しましょう。",
     "typeLabel": "カテゴリの種類",
-    "typeLocked": "カテゴリの作成後は種類を変更できません。",
+    "typeLocked": "作成後に種類は変更できません。貸し借りカテゴリの働きも変更できません。",
     "updated": "カテゴリを更新しました",
-    "yours": "あなたのカテゴリ"
+    "yours": "あなたのカテゴリ",
+    "kindLabel": "働き",
+    "chooseKindOption": "種類を選ぶ",
+    "chooseKind": "この貸し借りカテゴリの働きを選んでください。",
+    "kindIntro": "貸し借りカテゴリは 4 つの種類のどれかと同じ働きをし、お金も同じように動きます。",
+    "kind": {
+      "borrow": "借りたお金",
+      "collect": "返済を受ける",
+      "lend": "貸したお金",
+      "repay": "返済"
+    },
+    "kindHint": {
+      "borrow": "お金がウォレットに入り、返す予定の額が増えます。「貸し借り」で使います。",
+      "collect": "お金がウォレットに戻り、受け取る予定の額が減ります。「収入」で使います。",
+      "lend": "お金がウォレットから出て、受け取る予定の額が増えます。「貸し借り」で使います。",
+      "repay": "お金がウォレットから出て、返す予定の額が減ります。「支出」で使います。"
+    },
+    "worksAs": "働き：{{kind}}",
+    "system": "標準",
+    "systemHint": "貸し借りの計算に必要です。名前は変えられますが、削除はできません。",
+    "loadFailed": "カテゴリを読み込めませんでした。"
   },
   "budgets": {
     "add": "予算を追加",
     "added": "予算を追加しました",
-    "allHaveBudget": "{{month}} はすべての支出カテゴリに予算があります。追加するには<link>新しいカテゴリを作成</link>してください。",
+    "allHaveBudget": "{{month}} はすべての支出カテゴリに予算があります。追加するには<a>新しいカテゴリを作成</a>してください。",
     "copied_one": "{{count}} 件の予算をコピーしました",
     "copied_other": "{{count}} 件の予算をコピーしました",
     "copyFromLast": "先月からコピー",
@@ -381,7 +466,6 @@
     "editName": "{{name}} の予算を編集",
     "emptyText": "支出カテゴリに月の上限を設定して、使いすぎを防ぎましょう。",
     "left": "残り {{amount}}",
-    "limitReached": "上限に達しました",
     "loading": "予算を読み込み中…",
     "monthlyLimit": "月の上限",
     "noneInMonth": "{{month}} の予算はありません",
@@ -426,13 +510,13 @@
   },
   "goals": {
     "addMoney": "入金",
-    "addTo": "目標に入金",
-    "added": "目標を追加しました",
+    "addTo": "貯蓄に入金",
+    "added": "貯蓄目標を追加しました",
     "completed": "達成済み",
     "completedCount_one": "{{count}} 件達成",
     "completedCount_other": "{{count}} 件達成",
-    "count_one": "{{count}} 件の目標",
-    "count_other": "{{count}} 件の目標",
+    "count_one": "{{count}} 件の貯蓄目標",
+    "count_other": "{{count}} 件の貯蓄目標",
     "daysLeft_one": "残り {{count}} 日",
     "daysLeft_other": "残り {{count}} 日",
     "daysOverdue_one": "{{count}} 日超過",
@@ -440,14 +524,14 @@
     "deadline": "期限（任意）",
     "deadlineFuture": "期限は明日以降にしてください。",
     "deleteDeposit": "{{amount}} の入金を削除",
-    "deleteQuestion": "この目標を削除しますか？",
-    "deleteText": "目標と入出金の履歴が削除されます。この操作は取り消せません。",
+    "deleteQuestion": "この貯蓄目標を削除しますか？",
+    "deleteText": "貯蓄目標とその履歴が削除されます。取り分けたお金はウォレットで再び使えるようになり、貯蓄の記録は支出から外れます。この操作は取り消せません。",
     "deleteWithdrawal": "{{amount}} の出金を削除",
-    "deleted": "目標を削除しました",
+    "deleted": "貯蓄目標を削除しました",
     "deposit": "入金",
     "due": "期限 {{date}}",
     "dueToday": "今日が期限",
-    "edit": "目標を編集",
+    "edit": "貯蓄目標を編集",
     "editHint": "貯蓄額はここでは変更できません。「入金」または「出金」を使ってください。",
     "emptyText": "貯めたいものの目標を決めて入金し、進み具合を見守りましょう。",
     "emptyTitle": "貯蓄目標はまだありません",
@@ -455,11 +539,11 @@
     "entryDeleted": "履歴を削除しました",
     "historyOf": "{{name}} の履歴",
     "historyTitle": "履歴 · {{name}}",
-    "loading": "目標を読み込み中…",
+    "loading": "貯蓄を読み込み中…",
     "loadingHistory": "履歴を読み込み中…",
     "moneyAdded": "入金しました",
     "namePlaceholder": "例：新しいノートパソコン",
-    "new": "新しい目標",
+    "new": "新しい貯蓄目標",
     "noHistory": "まだ入金がありません。「入金」から貯蓄を始めましょう。",
     "percentSaved": "{{percent}}% 貯蓄済み",
     "perMonth": "毎月 {{amount}} 貯めると達成できます",
@@ -468,15 +552,31 @@
     "savedOf": "{{saved}} / {{target}} 貯蓄済み",
     "target": "目標金額",
     "toGo": "あと {{amount}}",
-    "updated": "目標を更新しました",
+    "updated": "貯蓄目標を更新しました",
     "withdraw": "出金",
-    "withdrawFrom": "目標から出金",
-    "withdrawMax": "出金できるのは最大 {{amount}}（この目標の貯蓄額）です。",
+    "withdrawFrom": "貯蓄から出金",
+    "withdrawMax": "出金できるのは最大 {{amount}} です（この貯蓄目標がこのウォレットに取り分けている額）。",
     "withdrawMoney": "出金",
     "withdrawal": "出金",
     "withdrawn": "出金しました",
     "totalSaved": "これまでの貯蓄",
-    "totalTarget": "すべての目標の合計"
+    "totalTarget": "すべての目標の合計",
+    "addMoneyAny": "貯蓄に入金",
+    "chooseGoal": "入金先の貯蓄目標を選んでください。",
+    "chooseGoalOption": "貯蓄目標を選ぶ",
+    "chooseWallet": "ウォレットを選んでください。",
+    "receivingGoal": "入金先の貯蓄目標",
+    "fromWallet": "入金元のウォレット",
+    "backToWallet": "戻すウォレット",
+    "walletAvailable": "{{name}} · 使える金額 {{amount}}",
+    "walletHeld": "{{name}} · 取り分け {{amount}}",
+    "noWallet": "お金を取り分けるウォレットがありません。まず「ウォレット」ページで追加してください。",
+    "nothingToWithdraw": "まだ取り分けたお金がありません。",
+    "depositUpTo": "最大 {{amount}} まで取り分けられます。",
+    "withdrawUpTo": "最大 {{amount}} まで戻せます。",
+    "depositMax": "取り分けられるのは最大 {{amount}} です（このウォレットで使える金額）。",
+    "depositHint": "お金はウォレットに残りますが、使える金額からは外れます。支出にも貯蓄として記録されます。",
+    "inWallets": "取り分け先：{{list}}"
   },
   "reports": {
     "averagePerDay": "1 日あたりの平均",
@@ -504,6 +604,8 @@
     "noChange": "先月から変化なし",
     "noDataLastMonth": "先月のデータなし",
     "noExpensesThisMonth": "今月の支出はありません",
+    "noneInMonth": "{{month}} の収入・支出はありません",
+    "noneInYear": "{{year}} 年の収入・支出はありません",
     "noSpendDays": "支出なしの日数",
     "noTags": "{{month}} の支出にタグは使われていません。",
     "print": "印刷",
@@ -539,9 +641,9 @@
       "NO_SPEND_DAYS_one": "{{month}} は支出のない日が {{count}} 日ありました。",
       "NO_SPEND_DAYS_other": "{{month}} は支出のない日が {{count}} 日ありました。",
       "NO_SPEND_NONE": "{{month}} はここまで毎日支出があります。支出ゼロの日に挑戦してみましょう。",
-      "SAVINGS_GOOD": "素晴らしい！{{month}} は収入の {{rate}}% を貯蓄できました。",
-      "SAVINGS_LOW": "{{month}} は収入の {{rate}}% を貯蓄しました。{{target}}% 以上を目指しましょう。",
-      "SAVINGS_NEGATIVE": "{{month}} は支出が収入を {{amount}} 上回りました（貯蓄率 {{rate}}%）。",
+      "SAVINGS_GOOD": "素晴らしい！{{month}} は収入の {{rate}}% を使わずに残せました。",
+      "SAVINGS_LOW": "{{month}} は収入の {{rate}}% を使わずに残しました。{{target}}% 以上を目指しましょう。",
+      "SAVINGS_NEGATIVE": "{{month}} は支出が収入を {{amount}} 上回りました。",
       "SAVINGS_NO_INCOME": "{{month}} は {{amount}} の支出がありますが、収入の記録がありません。"
     },
     "empty": "{{month}} の分析はまだありません。取引を追加すると、ここにヒントが表示されます。",
@@ -559,7 +661,7 @@
     "count_other": "通知 {{count}} 件",
     "delete": "通知を削除：{{title}}",
     "deleted": "通知を削除しました",
-    "emptyText": "予算の警告、達成した目標、定期取引、週のまとめがここに表示されます。",
+    "emptyText": "予算の警告、達成した貯蓄、定期取引、週のまとめがここに表示されます。",
     "emptyTitle": "すべて確認済みです",
     "emptyUnreadText": "すべて既読です。",
     "emptyUnreadTitle": "未読の通知はありません",
@@ -570,9 +672,9 @@
     "markAllRead": "すべて既読にする",
     "settings": {
       "budget": "予算",
-      "budgetHint": "予算の 80% で警告、100% でアラート",
-      "goals": "貯蓄目標",
-      "goalsHint": "目標を達成したとき",
+      "budgetHint": "予算の 80% で警告、超過でアラート",
+      "goals": "貯蓄",
+      "goalsHint": "貯蓄目標を達成したとき",
       "recurring": "定期取引",
       "recurringHint": "定期取引が追加されたとき",
       "weekly": "週のまとめ",
@@ -600,7 +702,7 @@
       },
       "goal_completed": {
         "message": "「{{goal}}」のために {{target}} を貯めました。お疲れさまです！",
-        "title": "目標を達成：{{goal}}"
+        "title": "貯蓄目標を達成：{{goal}}"
       },
       "recurring_created": {
         "message_one": "定期取引を {{count}} 件追加しました。",
@@ -672,7 +774,7 @@
     },
     "data": {
       "title": "データ",
-      "text": "Ledgerling にあるすべてのデータを 1 つの JSON ファイルとしてダウンロードできます（プロフィール、カテゴリ、取引、予算、定期ルール、目標、テンプレート）。パスワードは含まれません。",
+      "text": "Ledgerling にあるすべてのデータを 1 つの JSON ファイルとしてダウンロードできます（プロフィール、カテゴリ、取引、予算、定期ルール、貸し借り、貯蓄目標、テンプレート）。パスワードは含まれません。",
       "download": "データをダウンロード",
       "working": "準備中…",
       "done": "データをダウンロードしました。"
@@ -856,7 +958,7 @@
     "lead": "Ledgerling は、収入と支出の記録、毎月の予算づくり、欲しいもののための貯金を、穏やかでシンプルに続けられるアプリです。",
     "getStarted": "はじめる",
     "tryDemo": "デモを試す",
-    "demoHint": "登録は不要です。3か月分のデータが入った用意済みのアカウントを体験できます。",
+    "demoHint": "登録は不要です。4か月分のデータが入った用意済みのアカウントを体験できます。",
     "demoStarting": "サーバーを起動しています。最大1分ほどかかることがあります…",
     "featuresTitle": "お金をしっかり管理するために必要なすべて",
     "features": {
@@ -866,14 +968,14 @@
       },
       "budgets": {
         "title": "知らせてくれる予算",
-        "text": "カテゴリごとに月の上限を決めると、80% と 100% で通知されます。"
+        "text": "カテゴリごとに月の上限を決めると、80% と超過時に通知されます。"
       },
       "recurring": {
         "title": "定期的な取引",
         "text": "家賃や給与が、毎週または毎月、正しい日に自動で追加されます。"
       },
       "goals": {
-        "title": "貯蓄目標",
+        "title": "貯蓄",
         "text": "旅行や緊急資金のために貯めて、進み具合を確認できます。"
       },
       "reports": {
@@ -888,7 +990,7 @@
     "shotsTitle": "実際の画面",
     "shots": {
       "dashboard": {
-        "alt": "月の合計、予算アラート、貯蓄目標、支出グラフを表示した Ledgerling のダッシュボード",
+        "alt": "月の合計、予算アラート、貯蓄、支出グラフを表示した Ledgerling のダッシュボード",
         "caption": "ダッシュボード"
       },
       "transactions": {
@@ -900,8 +1002,8 @@
         "caption": "予算"
       },
       "goals": {
-        "alt": "各目標の進捗を表示した貯蓄目標ページ",
-        "caption": "貯蓄目標"
+        "alt": "各貯蓄目標の進み具合を表示した貯蓄ページ",
+        "caption": "貯蓄"
       }
     },
     "howTitle": "使い方",
@@ -912,14 +1014,14 @@
       },
       "addMoney": {
         "title": "お金を記録",
-        "text": "収入と支出を記録し、準備ができたら予算と目標を設定しましょう。"
+        "text": "収入と支出を記録し、準備ができたら予算と貯蓄目標を設定しましょう。"
       },
       "seePicture": {
         "title": "全体像を見る",
         "text": "ダッシュボードとレポートで、毎月お金がどこに使われたかがわかります。"
       }
     },
-    "footerNote": "",
+    "footerNote": "Nguyễn Minh Trí による個人の最終プロジェクト",
     "github": "GitHub で見る",
     "opensInNewTab": "（新しいタブで開きます）",
     "openApp": "アプリを開く",
@@ -984,7 +1086,7 @@
     "EMAIL_TAKEN": "このメールアドレスはすでに登録されています",
     "END_BEFORE_START": "終了日は開始日より後にしてください",
     "FORBIDDEN": "この操作を行う権限がありません",
-    "GOAL_NOT_FOUND": "目標が見つかりません",
+    "GOAL_NOT_FOUND": "貯蓄目標が見つかりません",
     "ICON_INVALID": "一覧からアイコンを選択してください",
     "IMPORT_CATEGORY_NOT_FOUND": "カテゴリ「{{name}}」（{{type}}）が見つかりません",
     "IMPORT_TOO_MANY_ROWS": "一度に取り込むには行数が多すぎます",
@@ -1018,13 +1120,13 @@
     "TOKEN_MISSING": "続けるにはログインしてください。",
     "TOO_MANY_TAGS": "1 件の取引に付けられるタグは最大 5 個です",
     "TRANSACTION_NOT_FOUND": "取引が見つかりません",
-    "TYPE_INVALID": "種類は収入または支出にしてください",
+    "TYPE_INVALID": "種類は収入、支出、貸し借りのいずれかにしてください",
     "TYPE_LOCKED": "種類は変更できません",
     "UNAUTHORIZED": "続けるにはログインしてください。",
     "UNKNOWN": "問題が発生しました。もう一度お試しください。",
     "USER_NOT_FOUND": "ユーザーが見つかりません",
     "VALIDATION_ERROR": "入力内容を確認してください。",
-    "WITHDRAW_TOO_MUCH": "貯蓄額を超えて出金することはできません",
+    "WITHDRAW_TOO_MUCH": "この貯蓄目標がこのウォレットに取り分けている額を超えて引き出すことはできません",
     "WRONG_PASSWORD": "パスワードが正しくありません",
     "WALLET_NOT_FOUND": "ウォレットが見つかりません",
     "WALLET_EXISTS": "同じ名前のウォレットがすでにあります",
@@ -1035,7 +1137,23 @@
     "WALLET_BALANCE_INVALID": "開始残高は 0 以上の整数（VND）にしてください",
     "TRANSFER_NOT_FOUND": "振替が見つかりません",
     "TRANSFER_SAME_WALLET": "異なる 2 つのウォレットを選んでください",
-    "REQUEST_ERROR": "リクエストを処理できませんでした。もう一度お試しください。"
+    "REQUEST_ERROR": "リクエストを処理できませんでした。もう一度お試しください。",
+    "CATEGORY_LOCKED": "このカテゴリは貸し借りの計算に必要です。名前は変更できますが、削除はできません",
+    "CATEGORY_NOT_ALLOWED": "このカテゴリはここでは使えません",
+    "DEBT_BELOW_PAID": "金額は返済済みの額より少なくできません",
+    "DEBT_HAS_PAYMENTS": "この貸し借りにはまだ返済があります。先に返済を削除するか、貸し借りの画面で全体を削除してください",
+    "DEBT_KIND_INVALID": "貸し借りの種類を選んでください：貸した、借りた、返済を受ける、返済",
+    "DEBT_KIND_MISMATCH": "このカテゴリではこの貸し借りを返済できません",
+    "DEBT_NOT_FOUND": "貸し借りが見つかりません",
+    "DEBT_REQUIRED": "この支払いの対象となる貸し借りを選んでください",
+    "DUE_BEFORE_DATE": "期限を貸し借りの日より前にはできません",
+    "PAYMENT_TOO_MUCH": "金額がこの貸し借りの残りを超えています",
+    "SAVING_TOO_MUCH": "このウォレットの使える金額を超えて貯蓄に回すことはできません",
+    "TRANSACTION_LOCKED": "貯蓄の記録は編集できません。削除してから追加し直してください",
+    "IMPORT_TYPE_INVALID": "種類は収入または支出にしてください",
+    "SAVINGS_IN_SELECTION": "選択した中に貯蓄の記録があります。選択を外してください。貯蓄の記録は 1 件ずつ削除します",
+    "LOCKED_IN_SELECTION": "貸し借りと貯蓄の記録のカテゴリは変更できません。先に選択を外してください",
+    "PAYMENT_BEFORE_DEBT": "返済日を貸し借りの日より前にはできません"
   },
   "live": {
     "live": "ライブ",
@@ -1079,7 +1197,7 @@
       },
       "budgets": {
         "title": "予算",
-        "text": "カテゴリごとに上限を設定できます。80% と 100% で警告が出ます。"
+        "text": "カテゴリごとに上限を設定できます。80% と超過時に警告が出ます。"
       },
       "reports": {
         "title": "レポート",
@@ -1127,11 +1245,11 @@
       "lead": "Ledgerling は、シンプルで落ち着いた個人向けの家計管理ツールです。",
       "what": {
         "title": "できること",
-        "text": "収入と支出の記録、カテゴリごとの予算設定、目標に向けた貯蓄、月次や年次のレポートの確認ができます。8 言語に対応し、スマートフォンでも使えます。"
+        "text": "収入と支出の記録、カテゴリごとの予算設定、貯蓄目標に向けた貯蓄、貸し借りの管理、月次や年次のレポートの確認ができます。8 言語に対応し、スマートフォンでも使えます。"
       },
       "who": {
         "title": "作った人",
-        "text": " の授業「Web アプリケーションとデータベース開発」（クラス ）で、学生 1 人が制作した最終プロジェクトです。"
+        "text": "Ledgerling は Nguyễn Minh Trí による個人の最終プロジェクトです。"
       },
       "built": {
         "title": "作り方",
@@ -1143,7 +1261,7 @@
       "lead": "Ledgerling が保存する情報をわかりやすく説明します。",
       "collect": {
         "title": "保存するもの",
-        "text": "名前、メールアドレス、アバター、暗号化したパスワード（bcrypt。パスワードそのものは保存しません）、そして入力した取引、カテゴリ、予算、ルール、目標です。広告や分析ツールはありません。"
+        "text": "名前、メールアドレス、アバター、暗号化したパスワード（bcrypt。パスワードそのものは保存しません）、そして入力した取引、カテゴリ、予算、ルール、貸し借り、貯蓄目標です。広告や分析ツールはありません。"
       },
       "where": {
         "title": "保存場所",
@@ -1156,14 +1274,14 @@
     },
     "terms": {
       "title": "利用規約",
-      "lead": "Ledgerling は授業の課題なので、規約は短くまとめています。",
+      "lead": "Ledgerling は個人のプロジェクトなので、規約は短くまとめています。",
       "use": {
         "title": "利用について",
         "text": "Ledgerling はご自身のお金の記録に使ってください。パスワードは他人に教えず、他の人のデータへのアクセスやサービスに過大な負荷をかける行為はしないでください。"
       },
       "data": {
         "title": "あなたのデータ",
-        "text": "入力した内容はあなたのものです。規約に違反するアカウントは管理者が無効化することがあります。大切なものはコピーを保管してください。授業の終了時にサービスを停止またはリセットすることがあります。"
+        "text": "入力した内容はあなたのものです。規約に違反するアカウントは管理者が無効化することがあります。大切なものはコピーを保管してください。将来、サービスを停止またはリセットすることがあります。"
       },
       "warranty": {
         "title": "保証なし",
@@ -1230,6 +1348,110 @@
       "deleteQuestion": "この振替を削除しますか？",
       "deleteText": "お金は {{from}} に戻ります。",
       "deleted": "振替を削除しました"
+    },
+    "available": "使える金額",
+    "actual": "実際の残高",
+    "saved": "取り分け済み",
+    "availableAll": "全ウォレットで使える金額",
+    "over": {
+      "saved": "{{wallet}} の使える金額（{{available}}）を {{over}} 超えています。取り分けたお金を使うことになりますが、このまま保存できます。",
+      "empty": "{{wallet}} の使える金額（{{available}}）を {{over}} 超えています。残高がマイナスになりますが、このまま保存できます。",
+      "after": "{{wallet}} の使える金額がマイナスになりました：{{available}}。"
     }
+  },
+  "debts": {
+    "added": "貸し借りを追加しました",
+    "borrowedOn": "借りた日",
+    "collect": "受け取る",
+    "collected": "受け取り済み {{amount}}",
+    "collectedDone": "受け取りを記録しました",
+    "collectedShare": "{{percent}}% 受け取り済み",
+    "deleted": "貸し借りを削除しました",
+    "deleteQuestion": "この貸し借りを削除しますか？",
+    "deleteText_one": "この貸し借りと {{count}} 件の記録が削除され、ウォレットの残高は計算し直されます。元に戻せません。",
+    "deleteText_other": "この貸し借りと {{count}} 件の記録が削除され、ウォレットの残高は計算し直されます。元に戻せません。",
+    "dueDate": "期限",
+    "emptyText": "借りたお金や貸したお金を記録し、1 回でも分割でも返して、残りを確認しましょう。",
+    "emptyTitle": "貸し借りはまだありません",
+    "filter": {
+      "all": "すべて",
+      "label": "表示",
+      "none": {
+        "all": "貸し借りはまだありません。",
+        "open": "未完了の貸し借りはありません。すべて返済済みです。",
+        "settled": "完済した貸し借りはまだありません。"
+      },
+      "open": "未完了",
+      "settled": "完済"
+    },
+    "form": {
+      "amount": "元金",
+      "belowPaid": "金額は返済済みの額（{{amount}}）より少なくできません。",
+      "borrower": "借りた人",
+      "dueDate": "期限（任意）",
+      "edit": "貸し借りを編集",
+      "enterPerson": "相手の名前を入力してください。",
+      "kind": "種類",
+      "kindHint": {
+        "borrow": "お金がウォレットに入り、返す残りが増えます。",
+        "lend": "お金がウォレットから出て、受け取る残りが増えます。"
+      },
+      "kindLocked": "貸し借りの種類は変更できません。",
+      "lender": "貸してくれた人",
+      "newBorrow": "お金を借りる",
+      "newLend": "お金を貸す",
+      "personPlaceholder": "例：Anh Nam",
+      "save": "貸し借りを保存",
+      "walletIn": "入金するウォレット",
+      "walletOut": "出金するウォレット"
+    },
+    "history": {
+      "deleted": "支払いを削除しました",
+      "deletePayment": "{{amount}} の支払いを削除",
+      "loading": "履歴を読み込み中…",
+      "summaryBorrow": "{{principal}} のうち {{paid}} を返済済み",
+      "summaryLend": "{{principal}} のうち {{paid}} を受け取り済み",
+      "title": "履歴 · {{name}}"
+    },
+    "historyOf": "{{name}} の履歴",
+    "kind": {
+      "borrow": "借りた",
+      "lend": "貸した"
+    },
+    "leftToCollect": "受け取る残り",
+    "leftToPay": "返す残り",
+    "lentOn": "貸した日",
+    "loading": "貸し借りを読み込み中…",
+    "newBorrow": "借りる",
+    "newLend": "貸す",
+    "paid": "返済済み {{amount}}",
+    "paidShare": "{{percent}}% 返済済み",
+    "payable": "返す残り",
+    "payBack": "返済する",
+    "payment": {
+      "all": "残り全額（{{amount}}）",
+      "amountCollect": "受け取った額",
+      "amountRepay": "返済額",
+      "chooseInterestCategory": "利息のカテゴリを選んでください。",
+      "interestCategory": "利息のカテゴリ",
+      "interestFailed": "支払いは保存しましたが、利息は保存できませんでした：{{reason}}",
+      "interestPaid": "支払った利息（任意）",
+      "interestPaidHint": "貸し借りとは別の支出として保存します。",
+      "interestPaidNote": "{{person}} への利息",
+      "interestReceived": "受け取った利息（任意）",
+      "interestReceivedHint": "貸し借りとは別の収入として保存します。",
+      "interestReceivedNote": "{{person}} からの利息",
+      "titleCollect": "{{person}} から受け取る",
+      "titleRepay": "{{person}} に返済"
+    },
+    "receivable": "受け取る残り",
+    "repaid": "返済を記録しました",
+    "status": {
+      "open": "未完了",
+      "settled": "完済"
+    },
+    "subtitle": "借りたお金と貸したお金、そして返す・返してもらう残りの額。",
+    "updated": "貸し借りを更新しました",
+    "wallet": "ウォレット"
   }
 }
