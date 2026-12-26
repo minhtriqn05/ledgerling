@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { isPhone } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
 
 // Breadcrumbs: every signed-in page has one, made from the route configuration, and it starts with a Home icon that leads to
 // the landing page. On a phone the icon and the level above are shown ("Home ‹ Reports"); the links that are visible are the
 // ones to click on either screen.
-const API_URL = 'http://localhost:4100/api';
 const PASSWORD = 'secret123';
 const PAGES = ['/', '/transactions', '/categories', '/budgets', '/recurring', '/savings', '/debts', '/reports', '/notifications', '/settings'];
 

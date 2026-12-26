@@ -25,9 +25,9 @@ describe("POST /api/auth/register", () => {
   });
 
   it.each([
-    [{ email: "a@b.co", password: "secret123" }, "Name is required"],
+    [{ email: "a@example.com", password: "secret123" }, "Name is required"],
     [{ name: "A", email: "not-an-email", password: "secret123" }, "Email is invalid"],
-    [{ name: "A", email: "a@b.co", password: "12345" }, "Password must be at least 6 characters"],
+    [{ name: "A", email: "a@example.com", password: "12345" }, "Password must be at least 6 characters"],
   ])("refuses invalid input (400): %o", async (body, message) => {
     const res = await api().post("/api/auth/register").send(body);
     expect(res.status).toBe(400);

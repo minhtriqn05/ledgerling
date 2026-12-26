@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { isPhone } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
 
 // The expense chart of the Dashboard: by month (as before) or by day, one column per day with the money really spent and
 // the money set aside for savings in two colors.
-const API_URL = 'http://localhost:4100/api';
 
 async function register(page, testInfo, label) {
   const email = `e2e-daily-${label}-${testInfo.project.name}-${Date.now()}@example.com`;

@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-// The API started by playwright.config.js (in-memory database)
-const API_URL = 'http://localhost:4100/api';
+import { API_URL } from './helpers/servers.js';
 
 // A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
 async function register(page, testInfo, label) {

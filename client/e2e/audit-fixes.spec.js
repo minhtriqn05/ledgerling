@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { isPhone } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
+import { waitUntilStill } from './helpers/still.js';
 
 // The bugs found by the full audit (docs/review/ui-audit.md), one test each, so they cannot
 // come back: things drawn over each other, cut words, a page that scrolls sideways, chart tooltips, hover bounce,
@@ -194,8 +196,7 @@ test('the hero of a page keeps its size when the count arrives (Spanish, 1440 px
   for (const path of ['/transactions', '/budgets', '/wallets']) {
     await page.goto(path);
     await expect(page.locator('main h1')).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(500);
+    await waitUntilStill(page);
     expect(await page.evaluate(() => window.__shift), `${path} jumped`).toBeLessThan(0.02);
   }
 });
@@ -348,9 +349,6 @@ test('a page nobody touches stops its endless decorations after 8 s, and they go
 
 // ---------- Large and long data (a new account filled through the API) ----------
 
-// The API started by playwright.config.js (in-memory database)
-const API_URL = 'http://localhost:4100/api';
-
 async function registerFresh(page, testInfo, label) {
   await page.goto('/register');
   await page.getByLabel('Name').fill('Audit Tester');
@@ -459,8 +457,7 @@ test('Categories: with many categories the form is not pushed down when the list
   });
   await page.goto('/categories');
   await expect(page.getByText('Category number 24')).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(500);
+  await waitUntilStill(page);
   expect(await page.evaluate(() => window.__shift)).toBeLessThan(0.05);
 });
 

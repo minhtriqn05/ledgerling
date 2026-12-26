@@ -1,10 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { dateField } from './helpers/controls.js';
 import { isPhone } from './helpers/device.js';
-
-// The API Playwright starts (see playwright.config.js). Used to put data in quickly, so each test only
-// clicks through the part it is about.
-const API_URL = 'http://localhost:4100/api';
+import { API_URL } from './helpers/servers.js';
 
 // A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
 async function register(page, testInfo, label) {
@@ -273,6 +270,8 @@ test('delete a row, then Undo brings it back and it is never deleted', { tag: '@
     { category: 'Food', amount: 10000, note: 'Lunch' },
     { category: 'Food', amount: 20000, note: 'Dinner' },
   ]);
+  // The clock of the page runs as usual, but the test can move it forward
+  await page.clock.install();
   await page.goto('/transactions');
   await expect(page.getByText('2 transactions', { exact: true })).toBeVisible();
 
@@ -289,9 +288,12 @@ test('delete a row, then Undo brings it back and it is never deleted', { tag: '@
   await expect(visibleNotes(page, 'Lunch')).toBeVisible();
   await expect(page.getByText('2 transactions', { exact: true })).toBeVisible();
 
-  // 3. Wait longer than the 5 seconds: it was never deleted
-  await page.waitForTimeout(6000);
+  // 3. The 5 seconds are over: nothing asks the server to delete it
+  const deletes = [];
+  page.on('request', (request) => request.method() === 'DELETE' && deletes.push(request.url()));
+  await page.clock.fastForward(6000);
   expect(await transactionCount(page)).toBe(2);
+  expect(deletes).toEqual([]);
   await page.reload();
   await expect(visibleNotes(page, 'Lunch')).toBeVisible();
 });

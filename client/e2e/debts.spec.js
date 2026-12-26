@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { chooseOption } from './helpers/controls.js';
+import { API_URL } from './helpers/servers.js';
 
 // Debts: money that is borrowed and lent, paid back in the transaction form and on the Debts page. The first test plays
 // the worked example of the requirements: one account that starts with 10,000,000 ₫, together with savings and a budget.
-
-// The API started by playwright.config.js (in-memory database)
-const API_URL = 'http://localhost:4100/api';
 
 // A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
 async function register(page, testInfo, label) {

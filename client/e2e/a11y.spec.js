@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { isPhone } from './helpers/device.js';
+import { waitUntilStill } from './helpers/still.js';
 
 // Phase 21: accessibility check with axe-core. Every page below must have no violation of impact "serious" or "critical"
 // (labels, color contrast, alt text, button names, heading order, ...). The signed-in pages use the demo account, which has data.
@@ -17,8 +18,7 @@ function describeViolations(violations) {
 async function expectNoSeriousViolations(page) {
   // Animations (count-up, reveal) change colors and opacity while they run, which would give false contrast results
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(500);
+  await waitUntilStill(page);
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   const serious = violations.filter((v) => LEVELS.includes(v.impact));
   expect(serious, describeViolations(serious)).toEqual([]);

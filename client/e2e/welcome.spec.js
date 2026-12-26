@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { API_URL } from './helpers/servers.js';
 
 // Phase 21: the public landing page, the one-click demo account and the "Get started" card.
 // The API (playwright.config.js, in-memory database) seeds the demo account when it starts (server/src/e2e.js).
-const API_URL = 'http://localhost:4100/api';
 
 // On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
 async function openMenuIfNeeded(page) {

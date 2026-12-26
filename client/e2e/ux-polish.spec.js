@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { isPhone } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
+import { waitUntilStill } from './helpers/still.js';
 
 // The UX polish phase: Settings in sections, the way back, collapsing, the language picker, the user menu, the command
 // palette, the tour, the Session expired dialog and the small helpers. Every test runs on a desktop and on a phone screen.
-const API_URL = 'http://localhost:4100/api';
 const PASSWORD = 'secret123';
 const SECTIONS = ['Profile', 'Security', 'Appearance', 'Preferences', 'Notifications', 'App', 'Data', 'Danger zone'];
 
@@ -265,7 +266,7 @@ test.describe('collapsing', () => {
     await expect(account).toBeInViewport({ ratio: 1 });
     await page.keyboard.press('[');
     await expect(page.locator('[data-sidebar="collapsed"]')).toBeVisible();
-    await page.waitForTimeout(400);
+    await waitUntilStill(page);
     await expect(account).toBeInViewport({ ratio: 1 });
     await expect(page.getByTestId('sidebar-toggle')).toBeInViewport({ ratio: 1 });
   });
@@ -516,6 +517,14 @@ test.describe('the tour', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
   const tour = (page) => page.getByTestId('tour');
 
+  // The tour opens half a second after the page (hooks/useTour.js): opens the page again and moves its clock past that
+  async function reloadPastTheStart(page) {
+    await page.clock.install();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+    await page.clock.fastForward(2000);
+  }
+
   test('opens on the first sign-in, goes through its steps and does not come back after Done', async ({ page }, testInfo) => {
     await register(page, testInfo, 'tour');
     await expect(tour(page)).toBeVisible();
@@ -531,9 +540,7 @@ test.describe('the tour', () => {
 
     await expect(tour(page)).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('ledgerling.tourSeen'))).toBe('1');
-    await page.reload();
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-    await page.waitForTimeout(800);
+    await reloadPastTheStart(page);
     await expect(tour(page)).toHaveCount(0);
   });
 
@@ -542,9 +549,7 @@ test.describe('the tour', () => {
     await tour(page).getByRole('button', { name: 'Skip' }).click();
     await expect(tour(page)).toHaveCount(0);
 
-    await page.reload();
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-    await page.waitForTimeout(800);
+    await reloadPastTheStart(page);
     await expect(tour(page)).toHaveCount(0);
 
     await openMenuIfNeeded(page);
@@ -568,7 +573,7 @@ test.describe('the tour', () => {
       const card = tour(page).locator('h2').locator('..');
       await expect(card).toBeVisible();
       // The card moves for a moment: read it once it stopped
-      await page.waitForTimeout(450);
+      await waitUntilStill(page);
       const box = await card.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.y).toBeGreaterThanOrEqual(0);

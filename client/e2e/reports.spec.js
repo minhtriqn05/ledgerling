@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { isPhone } from './helpers/device.js';
-
-// The API started by playwright.config.js (in-memory database)
-const API_URL = 'http://localhost:4100/api';
+import { API_URL } from './helpers/servers.js';
 
 // On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
 async function openMenuIfNeeded(page) {

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { chooseOption } from './helpers/controls.js';
+import { API_URL } from './helpers/servers.js';
 
 // Phase 23: wallets and transfers. Every test starts with a new account, so its numbers are its own.
-const API_URL = 'http://localhost:4100/api';
 
 async function openMenuIfNeeded(page) {
   const menuButton = page.getByRole('button', { name: 'Open menu' });

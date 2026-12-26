@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { API_URL } from './helpers/servers.js';
 
 // Phase 19: the Admin page and who may open it.
 // The API started by playwright.config.js (in-memory database) already holds one admin account (server/src/e2e.js).
-const API_URL = 'http://localhost:4100/api';
 const ADMIN = { email: 'admin@e2e.test', password: 'secret123' };
 const PASSWORD = 'secret123';
 

@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { chooseOption } from './helpers/controls.js';
 import { isPhone } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
 
 // The UI upgrade: languages, category icons and the details drawer.
-
-const API_URL = 'http://localhost:4100/api';
 
 // Opens the menu on a phone (it is a dropdown there); on a desktop the sidebar is always open.
 async function openMenu(page, testInfo, label = 'Open menu') {

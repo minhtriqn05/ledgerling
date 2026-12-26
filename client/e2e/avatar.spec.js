@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { isPhone } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
 
 // Avatars: a ready-made one or an uploaded photo, shown in the menu at once and kept after a reload.
 // The API (playwright.config.js, in-memory database) seeds the demo account and one admin when it starts.
-const API_URL = 'http://localhost:4100/api';
 const PASSWORD = 'secret123';
 
 // On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
