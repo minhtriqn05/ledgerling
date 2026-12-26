@@ -35,6 +35,7 @@
     "make-admin": "node src/scripts/make-admin.ts",
     "migrate": "node src/scripts/migrate.ts",
     "seed": "node src/seed.ts",
+    "demo:pack": "node src/packDemo.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:dates": "node ../scripts/test-dates.mjs",
