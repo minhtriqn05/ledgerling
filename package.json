@@ -1,7 +1,7 @@
 {
   "name": "ledgerling",
   "version": "1.0.0",
-  "description": "Ledgerling, a personal expense tracker (React + Express + MongoDB). Solo course project.",
+  "description": "Ledgerling, a personal expense tracker (React + Express + MongoDB). An individual final project by Nguyễn Minh Trí.",
   "keywords": [
     "expense-tracker",
     "personal-finance",
@@ -16,8 +16,7 @@
     "socket-io",
     "i18n",
     "jwt",
-    "rest-api",
-    "course-project"
+    "rest-api"
   ],
   "homepage": "https://ledgerling-ten.vercel.app",
   "bugs": {

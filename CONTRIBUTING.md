@@ -1,8 +1,8 @@
 # Contributing
 
-Ledgerling is my individual course project, so the code is written and reviewed by one person.
-Bug reports and ideas are very welcome as issues. Pull requests from others are read, but they may wait until the course
-has ended before they are merged.
+Ledgerling is an individual final project by Nguyễn Minh Trí, so the code is written and reviewed by one person. Bug
+reports and ideas are very welcome as issues. Pull requests from others are read, but they may wait a while before they
+are merged.
 
 By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 

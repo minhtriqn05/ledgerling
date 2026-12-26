@@ -1,7 +1,7 @@
 {
   "name": "ledgerling-server",
   "version": "1.0.0",
-  "description": "Ledgerling REST API: Node.js + Express 5 + MongoDB (Mongoose), JWT auth, Socket.IO, Swagger. Course project, ",
+  "description": "Ledgerling REST API: Node.js + Express 5 + MongoDB (Mongoose), JWT auth, Socket.IO, Swagger. An individual final project by Nguyễn Minh Trí.",
   "keywords": [
     "expense-tracker",
     "rest-api",
