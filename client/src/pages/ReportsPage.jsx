@@ -12,7 +12,7 @@ import YearlyTab from './reports/YearlyTab.jsx';
 import CalendarTab from './reports/CalendarTab.jsx';
 import styles from './ReportsPage.module.css';
 
-// Reports with three tabs: Monthly, Yearly and Calendar. Plan: docs/plans/reports.md.
+// Reports with three tabs: Monthly, Yearly and Calendar.
 // The tab and the period live in the URL (?tab=calendar&month=2026-10 or ?tab=yearly&year=2026), so F5 and shared
 // links show the same report, and the insights on the Dashboard can link straight to a tab.
 

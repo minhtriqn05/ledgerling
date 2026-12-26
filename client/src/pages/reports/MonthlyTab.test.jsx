@@ -111,8 +111,17 @@ describe('MonthlyTab', () => {
     );
     renderTab();
 
-    expect(await screen.findByText('No transactions in October 2026')).toBeInTheDocument();
+    expect(await screen.findByText('No income or expenses in October 2026')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add transaction' })).toBeInTheDocument();
+  });
+
+  it('shows the report when savings taken back make up for exactly what was spent', async () => {
+    // No income, and an expense of 0: 1,000,000 was spent and 1,000,000 taken back from a savings goal
+    getMonthlyReport.mockResolvedValue(makeReport({ totals: { income: 0, expense: 0, balance: 0 } }));
+    renderTab();
+
+    expect(await screen.findByText(/Electricity/)).toBeInTheDocument();
+    expect(screen.queryByText(/No income or expenses/)).not.toBeInTheDocument();
   });
 
   it('copes with a month that has income but no expenses', async () => {

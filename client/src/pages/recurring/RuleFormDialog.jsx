@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { createRecurringRule, updateRecurringRule } from '../../api/recurring.js';
 import { getErrorMessage } from '../../api/axios.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { formatNumber } from '../../utils/format.js';
+import { formatNumber, vndSymbol } from '../../utils/format.js';
 import { toDateInput, todayInput } from '../../utils/vnDate.js';
 import Modal from '../../components/Modal/Modal.jsx';
 import SegmentedControl from '../../components/SegmentedControl/SegmentedControl.jsx';
@@ -101,7 +101,7 @@ export default function RuleFormDialog({ rule, categories, onSaved, onClose }) {
               value={amount ? formatNumber(Number(amount)) : ''}
               onChange={changeAmount}
             />
-            <span>₫</span>
+            <span>{vndSymbol()}</span>
           </div>
         </div>
 
@@ -109,7 +109,7 @@ export default function RuleFormDialog({ rule, categories, onSaved, onClose }) {
           <legend className={styles.label}>{t('common.category')}</legend>
           {typeCategories.length === 0 ? (
             <p className={styles.hint}>
-              <Trans i18nKey={`form.noCategories.${type}`} components={{ link: <Link to="/categories" /> }} />
+              <Trans i18nKey={`form.noCategories.${type}`} components={{ a: <Link to="/categories" /> }} />
             </p>
           ) : (
             <div className={styles.categoryPicker}>

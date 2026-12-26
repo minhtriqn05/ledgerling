@@ -31,7 +31,7 @@ describe('GetStarted', () => {
 
     expect(screen.getByRole('link', { name: 'Add your first transaction' })).toHaveAttribute('href', '/transactions');
     expect(screen.getByRole('link', { name: 'Set a budget' })).toHaveAttribute('href', '/budgets');
-    expect(screen.getByRole('link', { name: 'Create a savings goal' })).toHaveAttribute('href', '/goals');
+    expect(screen.getByRole('link', { name: 'Create a savings goal' })).toHaveAttribute('href', '/savings');
     await waitFor(() => expect(getGoals).toHaveBeenCalled());
     expect(screen.getByText('0 of 3 done')).toBeInTheDocument();
     expect(document.querySelectorAll('[data-done="true"]')).toHaveLength(0);

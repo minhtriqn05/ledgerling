@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError } from 'axios';
+import { isLanguage } from '../../../server/src/utils/languages.js';
 import i18n from '../i18n/index.js';
+import { LANGUAGES } from '../i18n/languages.js';
 import api, { getErrorMessage, translateApiError } from './axios.js';
 import { getActiveRequests } from '../utils/requestTracker.js';
 import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.js';
@@ -75,6 +77,45 @@ describe('the count of requests on their way', () => {
       },
     });
     expect(during).toBe(1);
+  });
+});
+
+// The server names the default categories of a new account in this language. It also writes the notes of the savings
+// lines in it, as long as the account has not saved a language of its own.
+describe('the X-Language header', () => {
+  afterEach(() => i18n.changeLanguage('en'));
+
+  // The language a request names when it leaves
+  async function languageSentWith(method, url) {
+    let headers = null;
+    const adapter = (config) => {
+      headers = config.headers;
+      return Promise.resolve({ status: 200, data: {}, headers: {}, config, statusText: '' });
+    };
+    await api.request({ method, url, adapter });
+    return headers.get('X-Language');
+  }
+
+  it.each([
+    ['get', '/categories'],
+    ['post', '/goals/g1/contributions'],
+    ['put', '/goals/g1'],
+    ['patch', '/debts/d1'],
+    ['delete', '/debts/d1'],
+    // Also before there is a session, and from the bell, which asks in the background
+    ['post', '/auth/register'],
+    ['get', '/notifications/unread-count'],
+  ])('goes out with %s %s', async (method, url) => {
+    expect(await languageSentWith(method, url)).toBe('en');
+    await i18n.changeLanguage('vi');
+    expect(await languageSentWith(method, url)).toBe('vi');
+  });
+
+  it.each(LANGUAGES.map(({ name, code }) => [name, code]))('names %s with a code the server knows', async (_name, code) => {
+    await i18n.changeLanguage(code);
+    const sent = await languageSentWith('get', '/categories');
+    expect(sent).toBe(code);
+    expect(isLanguage(sent)).toBe(true);
   });
 });
 

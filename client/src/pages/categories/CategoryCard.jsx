@@ -4,11 +4,14 @@ import Card from '../../components/Card/Card.jsx';
 import Button from '../../components/Button/Button.jsx';
 import IconButton from '../../components/IconButton/IconButton.jsx';
 import CategoryMark from '../../components/CategoryMark/CategoryMark.jsx';
+import Icon from '../../components/Icon.jsx';
 import styles from './CategoryCard.module.css';
 
 // One category in the grid. The card gets the category's own color (from the API) as --tone:
 // the stripe on top and the icon tile use it.
 // Delete is confirmed inside the card: its content swaps to a question with Cancel / Delete.
+// A debt category says which of the four debt kinds it works as. A system one (Cho vay, Đi vay, Thu nợ, Trả nợ) is needed
+// by the debt rules: it can be renamed, so it has the edit button, but no delete button.
 export default function CategoryCard({ category, onEdit, onDelete }) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
@@ -50,16 +53,30 @@ export default function CategoryCard({ category, onEdit, onDelete }) {
         <CategoryMark category={category} size="lg" />
         <span className={styles.actions}>
           <IconButton needsNetwork icon="edit" size={16} label={t('common.editName', { name: category.name })} onClick={() => onEdit(category)} />
-          <IconButton needsNetwork
-            icon="trash"
-            size={16}
-            label={t('common.deleteName', { name: category.name })}
-            danger
-            onClick={() => setConfirming(true)}
-          />
+          {!category.system && (
+            <IconButton
+              needsNetwork
+              icon="trash"
+              size={16}
+              label={t('common.deleteName', { name: category.name })}
+              danger
+              onClick={() => setConfirming(true)}
+            />
+          )}
         </span>
       </div>
       <h2 className={styles.name}>{category.name}</h2>
+      {category.type === 'debt' && (
+        <p className={styles.kind}>
+          {t('categories.worksAs', { kind: t(`categories.kind.${category.debtKind}`) })}
+        </p>
+      )}
+      {category.system && (
+        <p className={styles.system} title={t('categories.systemHint')}>
+          <Icon name="lock" size={12} />
+          {t('categories.system')}
+        </p>
+      )}
     </Card>
   );
 }

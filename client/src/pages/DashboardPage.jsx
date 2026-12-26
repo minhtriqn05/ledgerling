@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { getSummary } from '../api/stats.js';
 import { getErrorMessage } from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { formatCompact, formatNumber, formatPercent } from '../utils/format.js';
-import { currentMonth, formatMonth, formatMonthShort, vietnamHour } from '../utils/vnDate.js';
+import { formatCompact, formatPercent } from '../utils/format.js';
+import { currentMonth, formatMonth, vietnamHour } from '../utils/vnDate.js';
 import PageHeader from '../components/PageHeader/PageHeader.jsx';
 import MonthPicker from '../components/MonthPicker/MonthPicker.jsx';
 import CollapsibleCard from '../components/CollapsibleCard/CollapsibleCard.jsx';
@@ -13,24 +14,24 @@ import Button from '../components/Button/Button.jsx';
 import EmptyState from '../components/EmptyState/EmptyState.jsx';
 import LoadingState from '../components/LoadingState/LoadingState.jsx';
 import ErrorState from '../components/ErrorState/ErrorState.jsx';
-import Icon from '../components/Icon.jsx';
-import CountUp from '../components/Motion/CountUp.jsx';
-import Reveal from '../components/Motion/Reveal.jsx';
 import BudgetAlerts from './dashboard/BudgetAlerts.jsx';
+import DashboardHero from './dashboard/DashboardHero.jsx';
+import DebtListDialog from './dashboard/DebtListDialog.jsx';
 import GetStarted from './dashboard/GetStarted.jsx';
 import RecentTransactions from './dashboard/RecentTransactions.jsx';
 import SavingsGoals from './dashboard/SavingsGoals.jsx';
+import SpendingChart from './dashboard/SpendingChart.jsx';
 import WalletsCard from './dashboard/WalletsCard.jsx';
 import CategoryMark from '../components/CategoryMark/CategoryMark.jsx';
 import InsightsCard from './reports/InsightsCard.jsx';
-import { CategoryDonut, MonthlyExpenseChart } from './dashboard/DashboardCharts.jsx';
+import { CategoryDonut } from './dashboard/DashboardCharts.jsx';
 import { useLiveRefresh } from '../hooks/useLiveRefresh.js';
 import styles from './DashboardPage.module.css';
 
-// Header: the hero with the balance of the month, income and expense with their last 6 months.
+// Header: the hero with the money now, the income and the expense of the month, and the debts (DashboardHero.jsx).
 // Below it two columns: the charts and the newest transactions on the left, a narrower rail with the wallets, budget alerts,
-// goals and insights on the right. All the numbers of the hero and the charts come from GET /api/stats/summary.
-// The cards of the rail load their own data. Plan: docs/plans/premium-redesign.md.
+// savings and insights on the right. The numbers of the hero, the monthly chart and the categories come from
+// GET /api/stats/summary. The other cards load their own data.
 
 // The first words of the hero, by the hour in Vietnam (keys in dashboard.greeting)
 function greetingKey(hour) {
@@ -38,41 +39,6 @@ function greetingKey(hour) {
   if (hour < 12) return 'morning';
   if (hour < 18) return 'afternoon';
   return 'evening';
-}
-
-// A line may break only after a group separator (20,|800,|000), so a very large amount wraps by groups of digits
-// instead of leaving its card. An amount that fits stays on one line, as before.
-const breakAfterSeparators = (text) => text.split(/(?<=[^\d-])/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
-
-// The amount with a smaller, softer ₫ next to it
-const heroAmount = (value) => (
-  <>
-    {breakAfterSeparators(formatNumber(value))}
-    <small>&nbsp;₫</small>
-  </>
-);
-
-// Income or expense in the hero, with six small capsules: the same number over the last months, the chosen month lit.
-function HeroTile({ tone, icon, label, value, series }) {
-  const biggest = Math.max(...series, 1);
-  return (
-    <Reveal as="article" index={1} className={`${styles.tile} ${styles[tone]}`}>
-      <div className={styles.tileHead}>
-        <span className={styles.tileIcon}>
-          <Icon name={icon} size={16} />
-        </span>
-        <span>{label}</span>
-      </div>
-      <strong data-testid={`stat-${tone}`} className={styles.tileValue}>
-        <CountUp value={value} format={heroAmount} />
-      </strong>
-      <span className={styles.spark} aria-hidden="true">
-        {series.map((amount, index) => (
-          <span key={index} className={index === series.length - 1 ? styles.sparkNow : ''} style={{ height: `${Math.max((amount / biggest) * 100, 8)}%` }} />
-        ))}
-      </span>
-    </Reveal>
-  );
 }
 
 export default function DashboardPage() {
@@ -85,8 +51,10 @@ export default function DashboardPage() {
   const [loadError, setLoadError] = useState('');
   // "Try again" changes this, which runs the effect below again
   const [reloadKey, setReloadKey] = useState(0);
+  // The list of debts that is open: null, 'borrow' (still to pay back) or 'lend' (still to collect)
+  const [debtList, setDebtList] = useState(null);
 
-  // Everything in the hero and the charts comes from one request, repeated whenever the month changes.
+  // Everything in the hero and the monthly charts comes from one request, repeated whenever the month changes.
   useEffect(() => {
     let cancelled = false; // StrictMode runs effects twice in dev; ignore an outdated answer
     getSummary(month)
@@ -107,7 +75,7 @@ export default function DashboardPage() {
   }, [month, reloadKey]);
 
   // Another device changed something: the numbers change in place, without a loading state
-  useLiveRefresh(['transactions', 'categories', 'budgets', 'goals', 'recurring'], () => setReloadKey((key) => key + 1));
+  useLiveRefresh(['transactions', 'categories', 'budgets', 'goals', 'debts', 'wallets', 'recurring'], () => setReloadKey((key) => key + 1));
 
   // Shows "Loading…" again and clears an old error; every change that reloads the data calls this first.
   function startLoading() {
@@ -126,39 +94,20 @@ export default function DashboardPage() {
   }
 
   const ready = !loading && !loadError;
-  // Nothing in the 6-month window at all: the numbers and charts would only show zeros.
-  const hasData = ready && summary.byMonth.some((m) => m.income > 0 || m.expense > 0);
-
-  // The numbers in the hero. byMonth ends with the chosen month.
-  function renderHeroStats() {
-    const savedShare = summary.totalIncome > 0 ? Math.round((summary.balance / summary.totalIncome) * 100) : null;
-    return (
-      <section className={styles.heroStats} aria-label={t('common.totalsFor', { period: formatMonth(month) })}>
-        <Reveal as="article" className={styles.balance}>
-          <span className="eyebrow">{t('common.balance')}</span>
-          <strong data-testid="stat-balance" className={styles.balanceValue}>
-            <CountUp value={summary.balance} format={heroAmount} />
-          </strong>
-          {savedShare !== null && savedShare > 0 && (
-            <span className={styles.saved}>
-              <Icon name="sprout" size={14} />
-              {t('dashboard.savedShare', { percent: formatPercent(savedShare) })}
-            </span>
-          )}
-        </Reveal>
-        <HeroTile tone="income" icon="arrowDownLeft" label={t('common.totalIncome')} value={summary.totalIncome} series={summary.byMonth.map((m) => m.income)} />
-        <HeroTile tone="expense" icon="arrowUpRight" label={t('common.totalExpense')} value={summary.totalExpense} series={summary.byMonth.map((m) => m.expense)} />
-      </section>
-    );
-  }
+  // An account without a single transaction gets the first steps instead of the charts. The API says which one that is:
+  // totals of 0 do not (a debt that was borrowed and paid back adds up to 0). An older API does not send the flag yet.
+  const hasTransactions = ready && (summary.hasTransactions ?? summary.byMonth.some((m) => m.income !== 0 || m.expense !== 0));
+  // The money in the wallets shows as soon as there is some, also before the first transaction
+  const hasMoney = ready && Boolean(summary.accounts?.balance || summary.accounts?.saved);
 
   // The part under the hero shows one of four states: loading, error, empty or the two columns.
   function renderContent() {
     if (loading) return <LoadingState skeleton="cards">{t('dashboard.loading')}</LoadingState>;
     if (loadError) return <ErrorState message={loadError} onRetry={retry} />;
 
-    if (!hasData) {
-      // The "Get started" card shows the first steps and ticks the budget and goal steps by itself.
+    if (!hasTransactions) {
+      // The "Get started" card shows the first steps and ticks the budget and savings steps by itself. Budgets can be there
+      // before the first expense, and their card shows every budget of the month.
       return (
         <>
           <GetStarted />
@@ -171,25 +120,20 @@ export default function DashboardPage() {
               {t('transactions.add')}
             </Button>
           </EmptyState>
+          <BudgetAlerts month={month} onlyWithBudgets />
         </>
       );
     }
 
-    const categories = summary.expenseByCategory;
+    // The money set aside is in a category of the app itself, so it has the name of the app in the user's language
+    const categories = summary.expenseByCategory.map((c) => (c.type === 'saving' ? { ...c, name: t('transactions.label.saving') } : c));
     const categoryTotal = categories.reduce((sum, c) => sum + c.total, 0);
     const biggest = categories.length > 0 ? categories[0].total : 0; // the API sorts biggest first
-    const monthlyExpense = summary.byMonth.map((m) => ({
-      month: m.month,
-      label: formatMonthShort(m.month),
-      expense: m.expense,
-    }));
 
     return (
       <div className={styles.columns}>
         <div className={styles.mainColumn}>
-          <CollapsibleCard id="dashboard.expenseByMonth" icon="chart" tone="sky" title={t('dashboard.expenseByMonth')} subtitle={t('dashboard.last6Months')}>
-            <MonthlyExpenseChart data={monthlyExpense} selected={month} />
-          </CollapsibleCard>
+          <SpendingChart month={month} byMonth={summary.byMonth} />
 
           <CollapsibleCard id="dashboard.spendingByCategory" icon="pie" tone="sun" title={t('dashboard.spendingByCategory')} subtitle={formatMonth(month)}>
             {categories.length === 0 ? (
@@ -238,12 +182,14 @@ export default function DashboardPage() {
         eyebrow={user?.name ? t(`dashboard.greeting.${greetingKey(vietnamHour())}`, { name: user.name }) : undefined}
         title={t('nav.dashboard')}
         subtitle={t('dashboard.subtitle', { month: formatMonth(month) })}
-        stats={hasData ? renderHeroStats() : null}
+        stats={hasTransactions || hasMoney ? <DashboardHero month={month} summary={summary} onOpenDebts={setDebtList} /> : null}
       >
         <MonthPicker month={month} onChange={changeMonth} />
       </PageHeader>
 
       {renderContent()}
+
+      <AnimatePresence>{debtList && <DebtListDialog key={debtList} kind={debtList} onClose={() => setDebtList(null)} />}</AnimatePresence>
     </div>
   );
 }

@@ -146,12 +146,12 @@ li[role='presentation'] + li[role='presentation'] .groupLabel {
   letter-spacing: 0.04em;
 }
 
+/* A long option takes a second line instead of losing its end: the end is often the amount (a wallet and what is
+   available there, a debt and what is left of it). */
 .optionLabel {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   transition: transform var(--duration-fast) var(--ease-out);
 }
 

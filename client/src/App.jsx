@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import AppLayout from './components/AppLayout/AppLayout.jsx';
 import AuthLayout from './components/AuthLayout/AuthLayout.jsx';
@@ -22,6 +22,7 @@ const BudgetsPage = lazy(() => import('./pages/BudgetsPage.jsx'));
 const RecurringPage = lazy(() => import('./pages/RecurringPage.jsx'));
 const GoalsPage = lazy(() => import('./pages/GoalsPage.jsx'));
 const WalletsPage = lazy(() => import('./pages/WalletsPage.jsx'));
+const DebtsPage = lazy(() => import('./pages/DebtsPage.jsx'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage.jsx'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage.jsx'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'));
@@ -32,6 +33,12 @@ const StaticPage = lazy(() => import('./pages/StaticPage.jsx'));
 const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
+
+// The savings page ("Tiết kiệm") used to be /goals: an old link or notification still opens it
+function GoalsRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/savings${search}`} replace />;
+}
 
 export default function App() {
   // Subscribes to the language, so everything below renders again when it changes
@@ -68,7 +75,9 @@ export default function App() {
               <Route path="/categories" element={<CategoriesPage />} />
               <Route path="/budgets" element={<BudgetsPage />} />
               <Route path="/recurring" element={<RecurringPage />} />
-              <Route path="/goals" element={<GoalsPage />} />
+              <Route path="/savings" element={<GoalsPage />} />
+              <Route path="/goals" element={<GoalsRedirect />} />
+              <Route path="/debts" element={<DebtsPage />} />
               <Route path="/wallets" element={<WalletsPage />} />
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />

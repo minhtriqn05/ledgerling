@@ -14,7 +14,7 @@ import CountLineChart from './admin/AdminCharts.jsx';
 import styles from './AdminPage.module.css';
 
 // The Admin page (only an admin gets here, see AdminRoute): three number cards, two line charts of the last 30 days
-// and the way to the table of accounts (AdminUsersPage). Plan: docs/plans/admin.md.
+// and the way to the table of accounts (AdminUsersPage).
 export default function AdminPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();

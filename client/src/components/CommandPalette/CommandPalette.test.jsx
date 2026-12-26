@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import CommandPalette from './CommandPalette.jsx';
@@ -73,6 +73,30 @@ describe('CommandPalette', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('shows a group and a row once when the matches of two groups alternate, and the arrows follow the screen', async () => {
+    const user = userEvent.setup();
+    renderPalette();
+    const options = () => screen.getAllByRole('option').map((option) => option.textContent);
+    const active = () => screen.getByRole('option', { selected: true }).textContent;
+
+    // Transactions and Toggle theme begin with t; pages and commands with a t further on come after them
+    await user.type(input(), 't');
+    expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-labelledby'))).toHaveLength(2);
+    expect(options()[0]).toBe('Transactions');
+    expect(options()).toContain('Toggle theme');
+    const seen = [active()];
+    for (let i = 1; i < options().length; i += 1) {
+      await user.keyboard('{ArrowDown}');
+      seen.push(active());
+    }
+    expect(seen).toEqual(options());
+
+    // One more letter: no row of the longer list stays behind
+    await user.type(input(), 'o');
+    expect(options()).toEqual([...new Set(options())]);
+    expect(options()).not.toContain('Budgets');
+  });
+
   it('moves with the arrows and goes around at the ends', async () => {
     const user = userEvent.setup();
     renderPalette();
@@ -138,6 +162,64 @@ describe('CommandPalette', () => {
 
     await user.click(row);
     expect(screen.getByTestId('where')).toHaveTextContent('/transactions?from=2026-10-14&to=2026-10-14&q=Coffee+beans');
+  });
+
+  it('names a debt transaction without a note by its category and person, and signs the amount by the way its money goes', async () => {
+    const user = userEvent.setup();
+    const debtTransaction = (debtKind, category, person) => ({
+      _id: debtKind,
+      note: '',
+      type: 'debt',
+      debtKind,
+      amount: 2000000,
+      date: '2026-12-10T05:00:00.000Z',
+      category: { name: category },
+      debt: { _id: `debt-${debtKind}`, person },
+    });
+    getTransactions.mockResolvedValue({
+      items: [
+        debtTransaction('borrow', 'Borrow', 'Anh Nam'),
+        debtTransaction('repay', 'Repay debt', 'Anh Nam'),
+        debtTransaction('lend', 'Lend', 'Chị Hoa'),
+        debtTransaction('collect', 'Collect debt', 'Chị Hoa'),
+      ],
+      meta: {},
+    });
+    renderPalette();
+
+    await user.type(input(), 'motorbike');
+
+    // Money that comes into the wallet has a plus, money that leaves it a minus
+    expect(await screen.findByRole('option', { name: /^Borrow · Anh Nam/ })).toHaveTextContent('10 Dec 2026 · +2,000,000 ₫');
+    expect(screen.getByRole('option', { name: /^Repay debt · Anh Nam/ })).toHaveTextContent('10 Dec 2026 · −2,000,000 ₫');
+    expect(screen.getByRole('option', { name: /^Lend · Chị Hoa/ })).toHaveTextContent('10 Dec 2026 · −2,000,000 ₫');
+    expect(screen.getByRole('option', { name: /^Collect debt · Chị Hoa/ })).toHaveTextContent('10 Dec 2026 · +2,000,000 ₫');
+  });
+
+  it('names a savings line without a note by the Savings label, in the language of the app', async () => {
+    const user = userEvent.setup();
+    // The hidden savings category of an account that was made in Vietnamese
+    const saving = {
+      _id: 's1',
+      note: '',
+      type: 'expense',
+      amount: 500000,
+      date: '2026-12-10T05:00:00.000Z',
+      category: { name: 'Tiết kiệm' },
+      goal: { _id: 'g1', name: 'Macbook' },
+    };
+    // The second one took money back from the goal
+    getTransactions.mockResolvedValue({ items: [saving, { ...saving, _id: 's2', amount: -200000 }], meta: {} });
+    renderPalette();
+
+    await user.type(input(), 'macbook');
+    const rows = await screen.findAllByRole('option', { name: /^Savings/ });
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('10 Dec 2026 · −500,000 ₫');
+    expect(rows[1]).toHaveTextContent('10 Dec 2026 · +200,000 ₫');
+
+    await act(() => i18n.changeLanguage('de'));
+    expect(screen.getAllByRole('option', { name: /^Sparen/ })).toHaveLength(2);
   });
 
   it('does not search for one letter, and waits for the typing to stop', async () => {

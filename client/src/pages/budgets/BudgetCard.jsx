@@ -8,7 +8,8 @@ import CategoryMark from '../../components/CategoryMark/CategoryMark.jsx';
 import styles from './BudgetCard.module.css';
 
 // One budget in the grid: category dot + name, "spent / amount", a progress bar and a "left / over" line.
-// The bar and the last line take their color from budget.status: ok (green), warning (yellow, 80% and up), over (red, 100% and up).
+// The bar and the last line take their color from budget.status: ok (green, below 80%), warning (yellow, 80% to 100%),
+// over (red, above 100%).
 // Delete is confirmed inside the card, like on the Categories page.
 export default function BudgetCard({ budget, onEdit, onDelete }) {
   const { t } = useTranslation();

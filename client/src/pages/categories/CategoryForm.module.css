@@ -12,6 +12,12 @@
   border: none;
 }
 
+/* The debt kind has a label above a picker, laid out like the groups with a legend */
+.picker {
+  display: flex;
+  flex-direction: column;
+}
+
 .legend {
   margin-bottom: var(--space-1);
   padding: 0;

@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDateDMY, formatDayMonth, formatSignedVnd } from '../../utils/format.js';
+import { formatDateDMY, formatDayMonth } from '../../utils/format.js';
+import { amountTone, categoryName, formatTransactionAmount, isSavingLine, transactionTitle } from '../../utils/transactionKinds.js';
 import IconButton from '../../components/IconButton/IconButton.jsx';
 import CategoryMark from '../../components/CategoryMark/CategoryMark.jsx';
 import Icon from '../../components/Icon.jsx';
 import Reveal from '../../components/Motion/Reveal.jsx';
+import KindLabel from './KindLabel.jsx';
 import styles from './TransactionList.module.css';
 
 // Marks a transaction that a recurring rule created
@@ -62,6 +64,8 @@ function SelectAll({ label, checked, indeterminate, onChange }) {
 // onTagClick(tag) is called when a tag chip is clicked.
 // Selection (bulk actions) is on when onToggle is given: selectedIds is a Set of transaction ids,
 // onToggle(id) flips one row and onToggleAll(checked) selects or clears every row shown.
+// A debt transaction has the "Vay nợ" label and the person in its title; a savings line shows "Tiết kiệm" as its
+// category and has no edit button (it is deleted and added again). The sign follows the money of the wallet.
 export default function TransactionList({
   transactions,
   onOpen,
@@ -117,7 +121,7 @@ export default function TransactionList({
                     <input
                       type="checkbox"
                       className={styles.check}
-                      aria-label={t('common.selectName', { name: item.note || item.category.name })}
+                      aria-label={t('common.selectName', { name: transactionTitle(t, item) })}
                       checked={selectedIds.has(item._id)}
                       onChange={() => onToggle(item._id)}
                     />
@@ -130,19 +134,20 @@ export default function TransactionList({
                     <button
                       type="button"
                       className={styles.noteButton}
-                      aria-label={t('transactions.openDetails', { name: item.note || item.category.name })}
+                      aria-label={t('transactions.openDetails', { name: transactionTitle(t, item) })}
                       onClick={() => open(item)}
                     >
-                      {item.note || <span className={styles.muted}>—</span>}
+                      {item.note || (item.debt ? transactionTitle(t, item) : <span className={styles.muted}>—</span>)}
                     </button>
                   </span>
                 </td>
                 <td>
                   <span className={styles.chip} style={{ '--tone': item.category.color }}>
                     <i className={styles.chipDot} aria-hidden="true" />
-                    {item.category.name}
+                    {categoryName(t, item)}
                   </span>
                   {item.recurringRuleId && <RecurringLabel />}
+                  <KindLabel transaction={item} />
                 </td>
                 <td className={styles.muted}>{formatDateDMY(item.date)}</td>
                 <td>
@@ -150,15 +155,17 @@ export default function TransactionList({
                     <TagChips tags={item.tags} onTagClick={onTagClick} />
                   </span>
                 </td>
-                <td className={`${styles.alignRight} ${styles.amount} ${styles[item.type]}`}>
-                  {formatSignedVnd(item.amount, item.type)}
+                <td className={`${styles.alignRight} ${styles.amount} ${styles[amountTone(item)]}`}>
+                  {formatTransactionAmount(item)}
                 </td>
                 <td className={styles.alignRight}>
                   <span className={styles.rowActions}>
-                    <IconButton needsNetwork icon="edit" label={t('common.editName', { name: item.note || item.category.name })} onClick={() => onEdit(item)} />
+                    {!isSavingLine(item) && (
+                      <IconButton needsNetwork icon="edit" label={t('common.editName', { name: transactionTitle(t, item) })} onClick={() => onEdit(item)} />
+                    )}
                     <IconButton needsNetwork
                       icon="trash"
-                      label={t('common.deleteName', { name: item.note || item.category.name })}
+                      label={t('common.deleteName', { name: transactionTitle(t, item) })}
                       danger
                       onClick={() => onDelete(item)}
                     />
@@ -185,7 +192,7 @@ export default function TransactionList({
                   <input
                     type="checkbox"
                     className={styles.check}
-                    aria-label={t('common.selectName', { name: item.note || item.category.name })}
+                    aria-label={t('common.selectName', { name: transactionTitle(t, item) })}
                     checked={selectedIds.has(item._id)}
                     onChange={() => onToggle(item._id)}
                   />
@@ -193,13 +200,14 @@ export default function TransactionList({
                 <button type="button" className={styles.mobileRow} onClick={() => open(item)}>
                   <CategoryMark category={item.category} size="lg" />
                   <span className={styles.mobileText}>
-                    <strong>{item.note || item.category.name}</strong>
+                    <strong>{transactionTitle(t, item)}</strong>
                     <span>
-                      {item.category.name} · {formatDayMonth(item.date)}
+                      {categoryName(t, item)} · {formatDayMonth(item.date)}
                       {item.recurringRuleId && <RecurringLabel />}
+                      <KindLabel transaction={item} />
                     </span>
                   </span>
-                  <span className={`${styles.amount} ${styles[item.type]}`}>{formatSignedVnd(item.amount, item.type)}</span>
+                  <span className={`${styles.amount} ${styles[amountTone(item)]}`}>{formatTransactionAmount(item)}</span>
                 </button>
               </div>
               {/* Outside the row button: a button cannot hold other buttons */}

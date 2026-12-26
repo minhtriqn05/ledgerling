@@ -6,8 +6,8 @@ import { getErrorMessage } from '../api/axios.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useLiveRefresh } from '../hooks/useLiveRefresh.js';
 import { useLoad } from '../hooks/useLoad.js';
-import { formatNumber, formatPercent } from '../utils/format.js';
-import { activeWallets, totalBalance } from '../utils/wallets.js';
+import { formatNumber, formatPercent, formatVnd, vndGap, vndSymbol } from '../utils/format.js';
+import { activeWallets, walletTotals } from '../utils/wallets.js';
 import PageHeader from '../components/PageHeader/PageHeader.jsx';
 import Button from '../components/Button/Button.jsx';
 import LoadingState from '../components/LoadingState/LoadingState.jsx';
@@ -24,7 +24,7 @@ import styles from './WalletsPage.module.css';
 const TRANSFERS_PER_PAGE = 10;
 
 // The wallets as cards (every user has Cash), the wallets that are archived, and the history of the transfers.
-// A transfer moves money between two wallets and is not income or expense. Plan: docs/plans/bonus-wallets.md.
+// A transfer moves money between two wallets and is not income or expense.
 export default function WalletsPage() {
   const { t } = useTranslation();
   const toast = useToast();
@@ -85,20 +85,32 @@ export default function WalletsPage() {
     }
   }
 
-  // The total, and a thin bar with how it is split: one piece per wallet that holds money
+  // The money that can be used in all the wallets (the balance minus what is set aside for savings), the balance and what
+  // is set aside, and a thin bar with how the balance is split: one piece per wallet that holds money
   function renderTotal() {
-    const total = totalBalance(list);
+    const totals = walletTotals(list);
     const holding = list.filter((wallet) => wallet.balance > 0);
     const held = holding.reduce((sum, wallet) => sum + wallet.balance, 0);
 
     return (
       <section className={styles.total} aria-label={t('wallets.totalAll')}>
         <div className={styles.totalNumber}>
-          <span className="eyebrow">{t('wallets.totalAll')}</span>
-          <strong data-testid="wallets-total">
-            {formatNumber(total)}
-            <small>&nbsp;₫</small>
+          <span className="eyebrow">{t('wallets.availableAll')}</span>
+          <strong data-testid="wallets-available">
+            {formatNumber(totals.available)}
+            <small>
+              {vndGap()}
+              {vndSymbol()}
+            </small>
           </strong>
+          <span className={styles.totalSplit}>
+            <span>
+              {t('wallets.actual')} <b data-testid="wallets-total">{formatVnd(totals.balance)}</b>
+            </span>
+            <span>
+              {t('wallets.saved')} <b data-testid="wallets-saved">{formatVnd(totals.saved)}</b>
+            </span>
+          </span>
         </div>
         {holding.length > 0 && (
           <div className={styles.split}>

@@ -44,6 +44,9 @@ api.interceptors.request.use((config) => {
   if (socketId && config.method !== 'get') {
     config.headers['X-Socket-Id'] = socketId;
   }
+  // The language the app shows: the server writes in it what it makes for this person (the default categories of a new
+  // account, the note of a savings line) when the account has no language saved
+  config.headers['X-Language'] = i18n.resolvedLanguage || i18n.language;
   return config;
 });
 

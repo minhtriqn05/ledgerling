@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -27,11 +27,11 @@ const savedRule = {
   ended: false,
 };
 
-function renderDialog(rule = null) {
+function renderDialog(rule = null, props = {}) {
   const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
   render(
     <MemoryRouter>
-      <RuleFormDialog rule={rule} categories={categories} {...handlers} />
+      <RuleFormDialog rule={rule} categories={categories} {...handlers} {...props} />
     </MemoryRouter>
   );
   return handlers;
@@ -46,6 +46,13 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Today is 29 October 2026, so the calendar opens near the days the tests pick: with the real date they would be further away, and the
+  // tests slower, every month. Only the clock is frozen: the calendar still needs real timers.
+  vi.useFakeTimers({ now: new Date('2026-10-29T05:00:00.000Z'), toFake: ['Date'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('RuleFormDialog', () => {
@@ -77,6 +84,14 @@ describe('RuleFormDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Income' }));
     expect(screen.getByRole('button', { name: 'Salary' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Bills' })).not.toBeInTheDocument();
+  });
+
+  it('links to Categories when the type has none yet', async () => {
+    renderDialog(null, { categories: categories.filter((category) => category.type === 'expense') });
+    await userEvent.click(screen.getByRole('button', { name: 'Income' }));
+
+    expect(screen.getByText(/^No income categories yet\./)).toHaveTextContent('No income categories yet. Create one first.');
+    expect(screen.getByRole('link', { name: 'Create one' })).toHaveAttribute('href', '/categories');
   });
 
   it('refuses a missing amount, a missing category and an end date that is not after the start', async () => {

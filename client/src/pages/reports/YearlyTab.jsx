@@ -27,11 +27,13 @@ export default function YearlyTab({ year }) {
 
   const { totals, months, topExpenseMonth } = report;
 
-  if (totals.income === 0 && totals.expense === 0) {
+  // No income and no expense in any month. The totals of the year are not enough to know it: savings set aside in one
+  // month and taken back in another add up to 0.
+  if (months.every((m) => m.income === 0 && m.expense === 0)) {
     return (
       <EmptyState
         icon="chart"
-        title={t('transactions.noneInMonth', { month: year })}
+        title={t('reports.noneInYear', { year })}
         text={t('reports.emptyText')}
       >
         <Button needsNetwork icon="plus" onClick={() => navigate('/transactions')}>

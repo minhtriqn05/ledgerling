@@ -5,7 +5,8 @@ import api from './axios.js';
 // When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
 
 // Returns my wallets, the default one first. Each one has `name`, `type`, `color`, `initialBalance`, `archived`, `isDefault`,
-// its totals (`income`, `expense`, `transfersIn`, `transfersOut`) and its `balance`.
+// its totals (`income`, `expense`, `debtIn`, `debtOut`, `transfersIn`, `transfersOut`) and three numbers: `balance` (the
+// money really there), `saved` (set aside for savings goals) and `available` (balance − saved).
 export async function getWallets() {
   const response = await api.get('/wallets');
   return response.data.data;

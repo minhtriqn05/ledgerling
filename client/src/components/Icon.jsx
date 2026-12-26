@@ -296,6 +296,22 @@ const paths = {
       <path d="m13 6 6 6-6 6" />
     </>
   ),
+  // A hand that gives a coin, for debts (money lent and borrowed)
+  debt: (
+    <>
+      <circle cx="16" cy="6" r="3" />
+      <path d="M2 15h3l4.5 1.5h3a1.5 1.5 0 0 1 0 3H9" />
+      <path d="m12.5 19.5 6-2.5a1.6 1.6 0 0 1 2 2.3L15 22H5l-3-1.5" />
+    </>
+  ),
+  // A piggy bank, for savings
+  piggyBank: (
+    <>
+      <path d="M19 9.5c1.2.4 2 1.6 2 3v1.5h-1.5c-.6 1.3-1.6 2.3-2.8 3V20h-3v-2h-3.4v2h-3v-3.2C5.1 15.6 4 13.9 4 12c0-3.3 3.1-6 7-6h3l3.5-2v4z" />
+      <path d="M15 11h.01" />
+      <path d="M2 10.5c0 1.2.7 2 2 2" />
+    </>
+  ),
 };
 
 export default function Icon({ name, size = 20 }) {

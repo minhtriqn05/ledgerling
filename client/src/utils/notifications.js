@@ -7,7 +7,7 @@ import { formatMonth } from './vnDate.js';
 export const NOTIFICATION_STYLE = {
   budget_warning: { icon: 'gauge', tone: 'sun' },
   budget_over: { icon: 'alert', tone: 'coral' },
-  goal_completed: { icon: 'target', tone: 'mint' },
+  goal_completed: { icon: 'piggyBank', tone: 'mint' },
   recurring_created: { icon: 'repeat', tone: 'sky' },
   weekly_summary: { icon: 'reports', tone: 'periwinkle' },
 };
@@ -20,7 +20,7 @@ export function styleOf(type) {
 // The switches of Notification settings, in the order they are shown. Each one turns off the types listed here.
 export const NOTIFICATION_SWITCHES = [
   { key: 'budget', icon: 'gauge', types: ['budget_warning', 'budget_over'] },
-  { key: 'goals', icon: 'target', types: ['goal_completed'] },
+  { key: 'goals', icon: 'piggyBank', types: ['goal_completed'] },
   { key: 'recurring', icon: 'repeat', types: ['recurring_created'] },
   { key: 'weekly', icon: 'reports', types: ['weekly_summary'] },
 ];

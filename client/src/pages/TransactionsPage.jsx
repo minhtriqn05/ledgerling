@@ -38,7 +38,7 @@ import { useLiveRefresh } from '../hooks/useLiveRefresh.js';
 import styles from './TransactionsPage.module.css';
 
 // The hero with the month picker and the three totals of the month, then a card with the search box, the filters,
-// the list and the pager. Plans: docs/plans/transactions-page.md, then the search and paging change on feature/transactions-search.
+// the list and the pager.
 
 // Wait this long after the last key before searching, so one request is sent per word and not per letter.
 const SEARCH_DELAY_MS = 300;
@@ -522,7 +522,7 @@ export default function TransactionsPage() {
   // "All categories", then the categories grouped by type (a group without categories is left out)
   const categoryOptions = [
     { value: 'all', label: t('transactions.allCategories') },
-    ...['expense', 'income']
+    ...['expense', 'income', 'debt']
       .map((type) => ({
         group: t(`common.${type}`),
         options: categories.filter((c) => c.type === type).map((c) => ({ value: c._id, label: categoryLabel(c) })),
@@ -550,7 +550,10 @@ export default function TransactionsPage() {
                 <HeroStat tone="expense" icon="arrowUpRight" label={t('common.expense')} value={totalValue(() => formatSignedVnd(summary.totalExpense, 'expense'))} />
                 <HeroStat icon="wallet" label={t('transactions.net')} value={totalValue(() => formatVnd(summary.balance))} />
               </HeroStats>
-              <p className={styles.summaryNote}>{t('transactions.totalsNote', { month: formatMonth(month) })}</p>
+              <p className={styles.summaryNote}>
+                {t('transactions.totalsNote', { month: formatMonth(month) })}
+                {showTotals && summary.savingExpense > 0 && ` ${t('transactions.savingNote', { amount: formatVnd(summary.savingExpense) })}`}
+              </p>
             </>
           ) : null
         }

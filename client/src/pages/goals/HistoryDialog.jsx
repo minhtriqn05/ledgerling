@@ -11,7 +11,8 @@ import LoadingState from '../../components/LoadingState/LoadingState.jsx';
 import ErrorState from '../../components/ErrorState/ErrorState.jsx';
 import styles from './HistoryDialog.module.css';
 
-// The money added to and taken out of one goal, newest first, with a delete button for an entry made by mistake.
+// The money set aside for one goal and taken back, newest first, each with its account, and a delete button for an
+// entry made by mistake (it also takes its savings line out of the expenses).
 // It loads the goal itself (the list on the page has no history). `goal` is the card's goal: only its id and name are used.
 // onChanged(goal) receives the goal returned after a delete, so the page can show the new saved amount.
 export default function HistoryDialog({ goal, onChanged, onClose }) {
@@ -82,6 +83,7 @@ export default function HistoryDialog({ goal, onChanged, onClose }) {
                     <span className={styles.kind}>{isDeposit ? t('goals.deposit') : t('goals.withdrawal')}</span>
                     <span className={styles.meta}>
                       {formatDate(entry.date)}
+                      {entry.wallet && ` · ${entry.wallet.name}`}
                       {entry.note && ` · ${entry.note}`}
                     </span>
                   </div>

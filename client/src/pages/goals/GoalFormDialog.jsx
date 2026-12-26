@@ -4,7 +4,7 @@ import { createGoal, updateGoal } from '../../api/goals.js';
 import { getErrorMessage } from '../../api/axios.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { cssVar } from '../../utils/cssVar.js';
-import { formatNumber } from '../../utils/format.js';
+import { formatNumber, vndSymbol } from '../../utils/format.js';
 import { toDateInput, todayInput } from '../../utils/vnDate.js';
 import Modal from '../../components/Modal/Modal.jsx';
 import Button from '../../components/Button/Button.jsx';
@@ -108,7 +108,7 @@ export default function GoalFormDialog({ goal, onSaved, onClose }) {
               value={target ? formatNumber(Number(target)) : ''}
               onChange={changeTarget}
             />
-            <span>₫</span>
+            <span>{vndSymbol()}</span>
           </div>
         </div>
 

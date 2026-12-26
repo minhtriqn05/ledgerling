@@ -4,15 +4,17 @@ import api from './axios.js';
 // Each function returns the `data` part of the API answer ({ success: true, data }).
 // When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
 
-// Returns my goals: the ones still to reach first (nearest deadline first), completed goals last. Each one has
-// `name`, `targetAmount`, `savedAmount`, `deadline` (or null), `color`, `progress` (0–100), `remaining` and `completed`.
-// The list has no `contributions`: use getGoal() for the history.
+// Returns my savings goals ("Tiết kiệm"): the ones still to reach first (nearest deadline first), completed goals last.
+// Each one has `name`, `targetAmount`, `savedAmount`, `deadline` (or null), `color`, `progress` (0–100), `remaining`,
+// `completed` and `wallets` ([{ wallet, saved }]: where its money is set aside). The list has no `contributions`: use
+// getGoal() for the history.
 export async function getGoals() {
   const response = await api.get('/goals');
   return response.data.data;
 }
 
-// The goal with its `contributions`, newest first. Each one has `_id`, `amount` (negative = withdrawal), `note` and `date`.
+// The goal with its `contributions`, newest first. Each one has `_id`, `amount` (negative = withdrawal), `note`, `date`
+// and `wallet`.
 export async function getGoal(id) {
   const response = await api.get(`/goals/${id}`);
   return response.data.data;
@@ -36,8 +38,10 @@ export async function deleteGoal(id) {
   return response.data.data;
 }
 
-// contribution: { amount, note, date } – a positive amount adds money, a negative one withdraws it.
-// note and date ('YYYY-MM-DD', default today) are optional. Returns the goal with its new savedAmount and history.
+// contribution: { amount, walletId, note, date } – a positive amount sets money aside from the wallet (at most what it has
+// available), a negative one takes it back to that wallet (at most what the goal holds there). walletId (default: the
+// default wallet), note and date ('YYYY-MM-DD', default today) are optional. Each one is also a savings line in the
+// expenses. Returns the goal with its new savedAmount and history.
 export async function addContribution(id, contribution) {
   const response = await api.post(`/goals/${id}/contributions`, contribution);
   return response.data.data;

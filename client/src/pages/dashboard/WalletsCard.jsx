@@ -4,20 +4,21 @@ import { getWallets } from '../../api/wallets.js';
 import { useLoad } from '../../hooks/useLoad.js';
 import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
 import { formatVnd } from '../../utils/format.js';
-import { activeWallets, totalBalance, walletIcon } from '../../utils/wallets.js';
+import { activeWallets, walletIcon, walletTotals } from '../../utils/wallets.js';
 import Button from '../../components/Button/Button.jsx';
 import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.jsx';
 import Icon from '../../components/Icon.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
 import styles from './WalletsCard.module.css';
 
-// "Your wallets" card: the money in all the wallets together, and how much each one holds.
+// "Your wallets" card: the money that can be used in all the wallets together (the balance minus what is set aside for
+// savings), the balance and what is set aside, and how much can be used in each wallet.
 // It loads its own data, so a failed request only affects this card.
 export default function WalletsCard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: wallets, loading, error, reload, refresh } = useLoad(getWallets, []);
-  useLiveRefresh(['wallets', 'transactions'], refresh);
+  useLiveRefresh(['wallets', 'transactions', 'goals', 'debts'], refresh);
 
   function renderBody() {
     if (loading) return <LoadingState skeleton="rows" count={2}>{t('wallets.loading')}</LoadingState>;
@@ -32,11 +33,20 @@ export default function WalletsCard() {
       );
     }
 
+    const totals = walletTotals(wallets);
     return (
       <>
         <p className={styles.total}>
-          <span className="eyebrow">{t('wallets.totalAll')}</span>
-          <strong data-testid="wallets-total">{formatVnd(totalBalance(wallets))}</strong>
+          <span className="eyebrow">{t('wallets.availableAll')}</span>
+          <strong data-testid="wallets-available">{formatVnd(totals.available)}</strong>
+          <span className={styles.split}>
+            <span>
+              {t('wallets.actual')} <b data-testid="wallets-total">{formatVnd(totals.balance)}</b>
+            </span>
+            <span>
+              {t('wallets.saved')} <b>{formatVnd(totals.saved)}</b>
+            </span>
+          </span>
         </p>
         <ul className={styles.list}>
           {activeWallets(wallets).map((wallet) => (
@@ -45,7 +55,7 @@ export default function WalletsCard() {
                 <Icon name={walletIcon(wallet.type)} size={16} />
               </span>
               <span className={styles.name}>{wallet.name}</span>
-              <span className={styles.amount}>{formatVnd(wallet.balance)}</span>
+              <span className={styles.amount}>{formatVnd(wallet.available ?? wallet.balance)}</span>
             </li>
           ))}
         </ul>

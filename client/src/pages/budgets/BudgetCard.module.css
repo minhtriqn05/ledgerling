@@ -12,8 +12,8 @@
 }
 
 .warning {
-  --tone: var(--accent-sun);
-  --status-text: color-mix(in srgb, var(--accent-sun) 45%, var(--color-text));
+  --tone: var(--color-warning);
+  --status-text: var(--color-warning-text);
 }
 
 .over {

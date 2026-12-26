@@ -75,6 +75,14 @@ describe('TransferDialog', () => {
     expect(screen.getByLabelText('Amount')).toHaveValue('12,345');
   });
 
+  it('warns when more leaves the wallet than what is available in it, and still moves the money', async () => {
+    const { onSaved } = renderDialog();
+    await userEvent.type(screen.getByLabelText('Amount'), '250000');
+    expect(screen.getByText(/more than what is available/)).toHaveTextContent('This is 50,000 ₫ more than what is available in Cash (200,000 ₫)');
+    await save();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  });
+
   it('asks for two different wallets and sends nothing', async () => {
     renderDialog();
     await choose('To', 'Cash');

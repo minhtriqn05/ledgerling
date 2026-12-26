@@ -7,7 +7,9 @@ export const navItems = [
   { labelKey: 'nav.wallets', path: '/wallets', icon: 'wallet', group: 'money' },
   { labelKey: 'nav.reports', path: '/reports', icon: 'reports', group: 'money' },
   { labelKey: 'nav.budgets', path: '/budgets', icon: 'gauge', group: 'planning' },
-  { labelKey: 'nav.goals', path: '/goals', icon: 'target', group: 'planning' },
+  // Savings goals ("Tiết kiệm"). The page lived at /goals before; App.jsx sends that address here.
+  { labelKey: 'nav.goals', path: '/savings', icon: 'piggyBank', group: 'planning' },
+  { labelKey: 'nav.debts', path: '/debts', icon: 'debt', group: 'planning' },
   { labelKey: 'nav.recurring', path: '/recurring', icon: 'repeat', group: 'planning' },
   { labelKey: 'nav.categories', path: '/categories', icon: 'categories', group: 'planning' },
   { labelKey: 'nav.notifications', path: '/notifications', icon: 'bell', group: 'account' },

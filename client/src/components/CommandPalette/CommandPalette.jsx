@@ -6,7 +6,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useThemeChoice } from '../../hooks/useThemeChoice.js';
 import { LANGUAGES } from '../../i18n/languages.js';
 import { filterCommands, pageCommands, transactionPath } from '../../utils/commands.js';
-import { formatDate, formatSignedVnd } from '../../utils/format.js';
+import { formatDate } from '../../utils/format.js';
+import { formatTransactionAmount, transactionTitle } from '../../utils/transactionKinds.js';
 import Icon from '../Icon.jsx';
 import Modal from '../Modal/Modal.jsx';
 import styles from './CommandPalette.module.css';
@@ -89,11 +90,14 @@ export default function CommandPalette({ onClose, onQuickAdd }) {
     id: `transaction:${transaction._id}`,
     group: 'transactions',
     icon: 'transactions',
-    label: transaction.note || transaction.category.name,
-    detail: `${formatDate(transaction.date)} · ${formatSignedVnd(transaction.amount, transaction.type)}`,
+    label: transactionTitle(t, transaction),
+    detail: `${formatDate(transaction.date)} · ${formatTransactionAmount(transaction)}`,
     run: () => navigate(transactionPath(transaction)),
   }));
-  const items = [...filterCommands(commands, query), ...results];
+  // The best match first, then the rest of its group, then the next group: a group has one heading, and the arrow keys
+  // go down the list as it is on screen
+  const ranked = [...filterCommands(commands, query), ...results];
+  const items = [...new Set(ranked.map((command) => command.group))].flatMap((group) => ranked.filter((command) => command.group === group));
   const safeActive = Math.min(active, Math.max(items.length - 1, 0));
 
   const optionId = (index) => `${listId}-${index}`;

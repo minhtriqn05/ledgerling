@@ -15,7 +15,7 @@ import CategoryForm from './categories/CategoryForm.jsx';
 import { useLiveRefresh } from '../hooks/useLiveRefresh.js';
 import styles from './CategoriesPage.module.css';
 
-// The list is on the left (Expense / Income switch + cards),
+// The list is on the left (Expense / Income / Debt switch + cards),
 // the "New category" / "Edit category" form on the right (below the list on smaller screens).
 
 // Same order as the API: by name, ignoring upper / lower case.
@@ -107,15 +107,13 @@ export default function CategoriesPage() {
   }
 
   const ready = !loading && !loadError;
-  const expenseCount = categories.filter((c) => c.type === 'expense').length;
-  const incomeCount = categories.filter((c) => c.type === 'income').length;
   const visible = categories.filter((c) => c.type === activeType);
 
-  // The counts appear once the list has loaded.
-  const typeOptions = [
-    { value: 'expense', label: ready ? `${t('common.expense')} · ${expenseCount}` : t('common.expense') },
-    { value: 'income', label: ready ? `${t('common.income')} · ${incomeCount}` : t('common.income') },
-  ];
+  // The three groups, with their counts once the list has loaded
+  const typeOptions = ['expense', 'income', 'debt'].map((type) => {
+    const label = t(`common.${type}`);
+    return { value: type, label: ready ? `${label} · ${categories.filter((c) => c.type === type).length}` : label };
+  });
 
   // The left column shows one of four states: loading, error, empty or the cards.
   function renderList() {

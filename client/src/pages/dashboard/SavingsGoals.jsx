@@ -14,7 +14,7 @@ import styles from './SavingsGoals.module.css';
 // How many goals the card shows
 const MAX_GOALS = 2;
 
-// "Savings goals" card: the 2 goals that are not completed yet and are due first.
+// "Savings" card: the 2 savings goals that are not completed yet and are due first.
 // The API already sorts the goals that way (not completed first, nearest deadline first, goals without a deadline after them).
 // Like the budget alerts, it loads its own data, so a failed request never breaks the rest of the dashboard.
 // The card has five states: loading, error, no goals yet, all completed, or the goals.
@@ -24,7 +24,8 @@ export default function SavingsGoals() {
   // null while loading, then the list of goals
   const { data: goals, error, refresh } = useLoad(getGoals, []);
   const failed = Boolean(error);
-  useLiveRefresh('goals', refresh);
+  // "transactions" too: deleting a savings line there takes its money back from the goal
+  useLiveRefresh(['goals', 'transactions'], refresh);
 
   const openGoals = (goals ?? []).filter((g) => !g.completed).slice(0, MAX_GOALS);
 
@@ -36,7 +37,7 @@ export default function SavingsGoals() {
       return (
         <div className={styles.invite}>
           <p className={styles.note}>{t('dashboard.goalsInvite')}</p>
-          <Button needsNetwork icon="plus" onClick={() => navigate('/goals')}>
+          <Button needsNetwork icon="plus" onClick={() => navigate('/savings')}>
             {t('dashboard.createGoal')}
           </Button>
         </div>
@@ -93,12 +94,12 @@ export default function SavingsGoals() {
   return (
     <CollapsibleCard
       id="dashboard.savingsGoals"
-      icon="target"
+      icon="piggyBank"
       tone="mint"
       title={t('dashboard.savingsGoals')}
       subtitle={t('dashboard.dueFirst')}
       actions={
-        <Button variant="secondary" size="sm" onClick={() => navigate('/goals')}>
+        <Button variant="secondary" size="sm" onClick={() => navigate('/savings')}>
           {t('common.viewAll')}
         </Button>
       }

@@ -4,7 +4,7 @@ import { createWallet, updateWallet } from '../../api/wallets.js';
 import { getErrorMessage } from '../../api/axios.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { cssVar } from '../../utils/cssVar.js';
-import { formatNumber } from '../../utils/format.js';
+import { formatNumber, vndSymbol } from '../../utils/format.js';
 import { WALLET_TYPES } from '../../utils/wallets.js';
 import Alert from '../../components/Alert/Alert.jsx';
 import Button from '../../components/Button/Button.jsx';
@@ -104,7 +104,7 @@ export default function WalletFormDialog({ wallet, onSaved, onClose }) {
               value={initial ? formatNumber(Number(initial)) : ''}
               onChange={changeInitial}
             />
-            <span>₫</span>
+            <span>{vndSymbol()}</span>
           </div>
           <p className={fields.hint}>{isEdit && wallet.isDefault ? t('wallets.defaultHint') : t('wallets.initialHint')}</p>
         </div>
