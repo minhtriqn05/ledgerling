@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { io as connect } from "socket.io-client";
 import jwt from "jsonwebtoken";
 import app from "../src/app.js";
@@ -22,6 +22,7 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   open.splice(0).forEach((socket) => socket.close());
 });
 
@@ -57,9 +58,9 @@ function refused(auth) {
 }
 
 // Waits for the next matching event of a socket, or fails after a moment
-function nextEvent(socket, event, matches = () => true) {
+function nextEvent(socket, event, matches = () => true, within = 2000) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`no ${event} arrived`)), 2000);
+    const timer = setTimeout(() => reject(new Error(`no ${event} arrived`)), within);
     function listener(payload) {
       if (!matches(payload)) return;
       clearTimeout(timer);
@@ -161,6 +162,43 @@ describe("data:changed", () => {
     await settle();
     expect(bobSocket.received).toEqual([]);
   });
+
+  it("is said again, once, to a device that connects a moment later: it may have asked for its numbers before", async () => {
+    const user = await registerUser();
+    const stranger = await registerUser();
+    await addTransaction(user);
+    await addTransaction(user);
+
+    const phone = await connected(user.token);
+    const other = await connected(stranger.token);
+    await settle();
+    expect(phone.received).toEqual([{ event: "data:changed", payload: { resource: "transactions" } }]);
+    expect(other.received).toEqual([]);
+  });
+
+  it("is not said to a device that connects later than that: its numbers are newer", async () => {
+    const user = await registerUser();
+    await addTransaction(user);
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 10 * 1000 });
+    const phone = await connected(user.token);
+    await settle();
+    expect(phone.received).toEqual([]);
+  });
+
+  // The demo account in front of a class
+  it("is collected for more than five devices: they hear of several changes once, all at the same moment", async () => {
+    const user = await registerUser();
+    const crowd = await Promise.all(Array.from({ length: 6 }, () => connected(user.token)));
+    await addTransaction(user);
+    await addTransaction(user);
+    await settle();
+    crowd.forEach(({ received }) => expect(received).toEqual([]));
+
+    // A second for each of the six
+    await Promise.all(crowd.map((socket) => nextEvent(socket, "data:changed", changed("transactions"), 7000)));
+    await settle();
+    crowd.forEach(({ received }) => expect(received).toHaveLength(1));
+  }, 15000);
 
   it("skips the device that made the change (X-Socket-Id), not the others", async () => {
     const user = await registerUser();

@@ -38,16 +38,19 @@ function limiter(max, options = {}) {
   });
 }
 
-// Counts requests per visitor address (see visitorAddress), in the memory of this server.
+// Counts requests per visitor address (see visitorAddress), in the memory of this server. Everybody on one Wi-Fi has the same
+// address: the numbers leave room for a whole class that uses the app at the same moment, and still stop a program.
 // The counters start again from 0 when the server restarts, which is fine for a small project.
 // Every call makes new counters, so each app made by createApp() has its own.
 
-// All of /api: 300 requests / 15 minutes. The health check is free, so a monitor never uses up the limit.
-export function apiLimiter() {
-  return limiter(300, { skip: (req) => req.path === "/health" });
-}
+// All of /api: 3,000 requests / 15 minutes. The health check is free, so a monitor never uses up the limit.
+export const apiLimiter = () => limiter(3000, { skip: (req) => req.path === "/health" });
 
-// Login and register: 20 requests / 15 minutes, to slow down password guessing
-export function authLimiter() {
-  return limiter(20);
-}
+// 20 logins / 15 minutes that were refused, to slow down password guessing. The ones that succeed do not count.
+export const loginLimiter = () => limiter(20, { skipSuccessfulRequests: true });
+
+// 60 new accounts / 15 minutes
+export const registerLimiter = () => limiter(60);
+
+// "Try the demo" 200 times / 15 minutes: it has no password to guess
+export const demoLimiter = () => limiter(200);

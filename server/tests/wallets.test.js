@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import Transaction from "../src/models/Transaction.js";
 import Wallet from "../src/models/Wallet.js";
 import Transfer from "../src/models/Transfer.js";
-import { ensureDefaultWallet } from "../src/services/walletService.js";
+import { ensureDefaultWallet } from "../src/services/defaultWallet.js";
 import { api, auth, findCategory, registerUser } from "./helpers.js";
 
 const NEW_WALLET = { name: "Vietcombank", type: "bank", color: "#4A9FE3", initialBalance: 1000000 };

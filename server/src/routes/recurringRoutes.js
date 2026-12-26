@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { list, create, update, toggle, remove } from "../controllers/recurringController.js";
-import { validateRecurringRule, validateRecurringId } from "../middlewares/validateRecurring.js";
+import { validateRecurringRule, validateRecurringId, validateRecurringToggle } from "../middlewares/validateRecurring.js";
 import { requireAuth } from "../middlewares/requireAuth.js";
 
 const router = Router();
@@ -104,7 +104,8 @@ router.post("/", validateRecurringRule, create);
  *     description: |
  *       Send the whole rule: a missing note becomes empty and a missing endDate removes the end date.
  *       Changing frequency or startDate recalculates nextRunDate: the first date of the new schedule after the last
- *       transaction the rule created (startDate if it has created none).
+ *       transaction the rule created (startDate if it has created none). When only the day moves, that is a date after
+ *       the month (weekly: the week) of that transaction, so no month gets two; a startDate from today on is used as it is.
  *       Transactions already created are never changed.
  *     tags: [Recurring]
  *     security:
@@ -167,6 +168,8 @@ router.put("/:id", validateRecurringId, validateRecurringRule, update);
  *     description: |
  *       A rule that is off creates nothing. Turning it back on skips the dates that passed while it was off:
  *       nextRunDate becomes the first date of the schedule from today on.
+ *       Say in `active` how the rule should be: one that is like that already stays as it is. Without a body the rule
+ *       changes to the other state.
  *     tags: [Recurring]
  *     security:
  *       - bearerAuth: []
@@ -176,6 +179,16 @@ router.put("/:id", validateRecurringId, validateRecurringRule, update);
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               active:
+ *                 type: boolean
+ *                 example: false
  *     responses:
  *       200:
  *         description: The rule with its new active value
@@ -189,6 +202,16 @@ router.put("/:id", validateRecurringId, validateRecurringRule, update);
  *                   example: true
  *                 data:
  *                   $ref: '#/components/schemas/RecurringRule'
+ *       400:
+ *         description: Active is neither true nor false
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               success: false
+ *               message: Active must be true or false
+ *               code: VALIDATION_ERROR
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  *       404:
@@ -202,7 +225,7 @@ router.put("/:id", validateRecurringId, validateRecurringRule, update);
  *               message: Recurring rule not found
  *               code: RULE_NOT_FOUND
  */
-router.patch("/:id/toggle", validateRecurringId, toggle);
+router.patch("/:id/toggle", validateRecurringId, validateRecurringToggle, toggle);
 
 /**
  * @openapi

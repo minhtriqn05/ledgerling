@@ -12,6 +12,33 @@ let io = null;
 
 const roomOf = (userId) => `user:${userId}`;
 
+// A device asks for its numbers first and connects a moment later. What changed in between is said again when it connects:
+// it would show the old numbers until the next change otherwise.
+const JUST_NOW_MS = 10 * 1000;
+let changes = []; // { room, resource, at } of the last moments
+
+const justNow = () => changes.filter(({ at }) => Date.now() - at < JUST_NOW_MS);
+
+// The demo account is shared: a whole class can be connected to it, and every change makes each of these devices ask for its
+// numbers again. For more than a few devices the news is collected and said to all of them together. The more there are, the
+// longer it waits, so they never ask for more than about one answer a second.
+const FEW_DEVICES = 5;
+const WAIT_PER_DEVICE_MS = 1000;
+const collected = new Map(); // room -> the Set of resources that wait
+
+function collect(room, resource, devices) {
+  if (collected.has(room)) {
+    collected.get(room).add(resource);
+    return;
+  }
+  collected.set(room, new Set([resource]));
+  setTimeout(() => {
+    const resources = collected.get(room);
+    collected.delete(room);
+    resources.forEach((name) => io?.to(room).emit("data:changed", { resource: name }));
+  }, devices * WAIT_PER_DEVICE_MS).unref();
+}
+
 export function attachSocket(httpServer) {
   io = new Server(httpServer, {
     cors: { origin: allowedOrigins() },
@@ -31,7 +58,10 @@ export function attachSocket(httpServer) {
   });
 
   io.on("connection", (socket) => {
-    socket.join(roomOf(socket.data.user.id));
+    const own = roomOf(socket.data.user.id);
+    socket.join(own);
+    const missed = justNow().filter(({ room }) => room === own);
+    new Set(missed.map(({ resource }) => resource)).forEach((resource) => socket.emit("data:changed", { resource }));
   });
 
   return io;
@@ -46,7 +76,14 @@ export async function closeSocket() {
 // `except` is the socket of the device that made the change; it has already updated itself.
 export function emitDataChanged(userId, resource, { except } = {}) {
   if (!io) return;
-  const target = io.to(roomOf(userId));
+  const room = roomOf(userId);
+  changes = [...justNow(), { room, resource, at: Date.now() }];
+  const devices = io.sockets.adapter.rooms.get(room)?.size ?? 0;
+  if (devices > FEW_DEVICES) {
+    collect(room, resource, devices);
+    return;
+  }
+  const target = io.to(room);
   (except ? target.except(except) : target).emit("data:changed", { resource });
 }
 

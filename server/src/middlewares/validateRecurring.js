@@ -33,4 +33,12 @@ export function validateRecurringRule(req, res, next) {
   next();
 }
 
+// The wanted state may be left out: the rule then changes to the other one
+export function validateRecurringToggle(req, res, next) {
+  const { active } = req.body ?? {};
+  if (active !== undefined && typeof active !== "boolean") throw httpError(400, "Active must be true or false");
+  req.body = { active };
+  next();
+}
+
 export const validateRecurringId = validIdParam("id", "Recurring rule not found", "RULE_NOT_FOUND");

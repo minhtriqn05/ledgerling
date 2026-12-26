@@ -1,18 +1,9 @@
-import Category from "../models/Category.js";
 import Transaction from "../models/Transaction.js";
-import { EXPENSE, INCOME, SAVING, dayOf, fillGaps, monthOf, toObjectId } from "../utils/aggregation.js";
+import { EXPENSE, INCOME, fillGaps, inMonths, monthOf, toObjectId } from "../utils/aggregation.js";
+import { cardsOf } from "../utils/cards.js";
 import { VND } from "../utils/currency.js";
-import {
-  currentMonth,
-  currentYear,
-  monthDays,
-  monthProgress,
-  monthRange,
-  monthsFrom,
-  shiftMonth,
-  yearRange,
-} from "../utils/month.js";
-import { processDueRules } from "./recurringService.js";
+import { comparedRange, currentMonth, currentYear, monthProgress, monthsFrom, shiftMonth, yearRange } from "../utils/month.js";
+import { openBooksOfToday, processDueRules } from "./recurringService.js";
 
 // The report lists the 5 biggest categories and tags
 const TOP_LIMIT = 5;
@@ -27,92 +18,52 @@ export function changePercent(current, previous) {
   return round1(((current - previous) / Math.abs(previous)) * 100);
 }
 
-// The numbers of a list of rows { income, expense }, with what is left
-const withBalance = ({ income, expense }) => ({ income, expense, balance: income - expense });
+// The numbers of a row { income, expense }, with what is left
+const withBalance = ({ income = 0, expense = 0 }) => ({ income, expense, balance: income - expense });
 
-const CATEGORY_FIELDS = "name color icon";
-
-// The rows of the monthly report: 5 queries that run at the same time
-function loadRows(owner, { month, previousMonth, currency }) {
-  const { from, to } = monthRange(month);
-  const inMonth = { userId: owner, currency, date: { $gte: from, $lt: to } };
-  // The two months are next to each other, so one range covers both
-  const inBoth = { userId: owner, currency, date: { $gte: monthRange(previousMonth).from, $lt: to } };
-
-  return Promise.all([
-    // 1. Income and expense of this month and last month
-    Transaction.aggregate([
-      { $match: inBoth },
-      { $group: { _id: monthOf("$date"), income: INCOME, expense: EXPENSE } },
-    ]),
-
-    // 2. Expense per category in both months (for the share, and the change from last month)
-    Transaction.aggregate([
-      { $match: { ...inBoth, type: "expense" } },
-      { $group: { _id: { categoryId: "$categoryId", month: monthOf("$date") }, total: { $sum: "$amount" } } },
-    ]),
-
-    // 3. Expense per day of this month and its savings part
-    Transaction.aggregate([
-      { $match: { ...inMonth, type: "expense" } },
-      { $group: { _id: dayOf("$date"), total: { $sum: "$amount" }, saving: SAVING } },
-    ]),
-
-    // 4. Expense per tag: a transaction with 2 tags counts in both. $unwind makes one row per tag.
-    Transaction.aggregate([
-      { $match: { ...inMonth, type: "expense", tags: { $exists: true, $ne: [] } } },
-      { $unwind: "$tags" },
-      { $group: { _id: "$tags", total: { $sum: "$amount" }, count: { $sum: 1 } } },
-      { $sort: { total: -1, _id: 1 } },
-      { $limit: TOP_LIMIT },
-    ]),
-
-    // 5. The single biggest expense of the month (the latest one when two are equal). Money set aside for a savings
-    // goal counts in the expenses, but it was not spent, so a savings line is never "the largest expense".
-    Transaction.findOne({ ...inMonth, type: "expense", goalId: { $exists: false } })
-      .sort({ amount: -1, date: -1 })
-      .populate("categoryId", CATEGORY_FIELDS)
-      .lean(),
+// The totals of the days before that a month is compared with
+async function loadPreviousTotals(owner, month, currency) {
+  const { from, to } = comparedRange(month);
+  const [row = {}] = await Transaction.aggregate([
+    { $match: { userId: owner, currency, date: { $gte: from, $lt: to } } },
+    { $group: { _id: null, income: INCOME, expense: EXPENSE } },
   ]);
+  return withBalance(row);
 }
 
-// One entry per expense category of the two months, with this month's and last month's total, the biggest first
-async function categoryTotals(owner, rows, month) {
-  const byCategory = new Map();
-  for (const { _id, total } of rows) {
-    const id = String(_id.categoryId);
-    const entry = byCategory.get(id) ?? { categoryId: _id.categoryId, total: 0, previousTotal: 0 };
-    entry[_id.month === month ? "total" : "previousTotal"] = total;
-    byCategory.set(id, entry);
-  }
-  const entries = [...byCategory.values()];
-  const categories = await Category.find({ _id: { $in: entries.map((entry) => entry.categoryId) }, userId: owner })
-    .select(`${CATEGORY_FIELDS} type`)
-    .lean();
-  const categoryOf = new Map(categories.map((category) => [String(category._id), category]));
+// Expense per tag: a transaction with 2 tags counts in both. $unwind makes one row per tag.
+const loadTopTags = (inMonth) =>
+  Transaction.aggregate([
+    { $match: { ...inMonth, type: "expense", tags: { $exists: true, $ne: [] } } },
+    { $unwind: "$tags" },
+    { $group: { _id: "$tags", total: { $sum: "$amount" }, count: { $sum: 1 } } },
+    { $sort: { total: -1, _id: 1 } },
+    { $limit: TOP_LIMIT },
+    { $project: { _id: 0, tag: "$_id", total: 1, count: 1 } },
+  ]);
+
+// The single biggest expense of the month (the latest one when two are equal). Money set aside for a savings goal counts in
+// the expenses, but it was not spent, so a savings line is never "the largest expense".
+const findLargest = (inMonth) =>
+  Transaction.findOne({ ...inMonth, type: "expense", goalId: { $exists: false } }).sort({ amount: -1, date: -1 });
+
+// The expense categories with their share of this month and their change from the days before it is compared with
+function withShares(spending) {
   // What the shares are part of: the categories with an expense. Savings taken back make their category negative and the
   // total expense smaller, so shares of the total could go far above 100%.
-  const spent = entries.reduce((sum, entry) => sum + Math.max(0, entry.total), 0);
-
-  return entries
-    .filter((entry) => categoryOf.has(String(entry.categoryId)))
-    .map(({ categoryId, total, previousTotal }) => {
-      const { name, color, icon, type } = categoryOf.get(String(categoryId));
-      return {
-        categoryId,
-        name,
-        color,
-        // A category saved before icons existed has none
-        icon: icon ?? null,
-        // "saving" for the category of the money set aside for goals, which has the name of the app in the client
-        type,
-        total,
-        percent: spent > 0 ? round1((Math.max(0, total) / spent) * 100) : 0,
-        previousTotal,
-        changePercent: changePercent(total, previousTotal),
-      };
-    })
-    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "en"));
+  const spent = spending.reduce((sum, { total }) => sum + Math.max(0, total), 0);
+  return spending.map(({ category: { _id, name, color, icon, type }, total, previousTotal }) => ({
+    categoryId: _id,
+    name,
+    color,
+    icon,
+    // "saving" for the category of the money set aside for goals, which has the name of the app in the client
+    type,
+    total,
+    percent: spent > 0 ? round1((Math.max(0, total) / spent) * 100) : 0,
+    previousTotal,
+    changePercent: changePercent(total, previousTotal),
+  }));
 }
 
 // How many of the first `completedDays` days had no expense. Today may still get one, so only finished days count. A day
@@ -122,46 +73,44 @@ function countNoSpendDays(dailyExpense, completedDays) {
   return dailyExpense.slice(0, completedDays).filter(isNoSpend).length;
 }
 
-const toLargestExpense = ({ _id, amount, note, date, categoryId: category }) => ({
+const toLargestExpense = ({ _id, amount, note, date, categoryId }, categories) => ({
   _id,
   amount,
   note,
   date,
-  category: { _id: category._id, name: category.name, color: category.color, icon: category.icon ?? null },
+  category: cardsOf(categories, "name color icon")(categoryId),
 });
 
-// Everything the Monthly report needs.
-// Returns { report, categories, saving }: `report` is what the API sends (top 5 only). The two others are only used by
-// the insights: `categories` lists EVERY expense category of the two months but the savings one (setting more money aside
-// is never a warning), and `saving` is the part of the month's expense that was set aside for savings goals, not spent.
+// The month as the report and the insights see it.
+// Returns { report, categories, saving }: `report` is what the API sends (top 5 only), without its tags and its comparison.
+// The two others are for the insights: `categories` lists EVERY expense category of the two months but the savings one
+// (setting more money aside is never a warning), and `saving` is the part of the month's expense that was set aside for
+// goals, not spent.
 // Debt transactions are neither income nor expense, so no total here counts them; savings lines are expenses.
-// Only transactions in one currency are summed, so 10 USD is never added as 10 VND.
 // `today` is a "YYYY-MM-DD" in Vietnam time; it only decides how many days of the month have passed.
-export async function loadMonthlyReport(userId, { month, currency, today }) {
-  const owner = toObjectId(userId);
-  const previousMonth = shiftMonth(month, -1);
-  const [monthRows, categoryRows, dayRows, tagRows, largest] = await loadRows(owner, { month, previousMonth, currency });
+export async function loadMonth(userId, { month, currency, today }, books) {
+  const [monthRows, spending, dailyExpense, largest, allCategories] = await Promise.all([
+    books.monthRows(month, currency),
+    books.spending(month, currency),
+    books.days(month, currency),
+    findLargest(inMonths(toObjectId(userId), month, month, currency)),
+    books.categories(),
+  ]);
 
-  const [previousTotals, totals] = fillGaps("month", [previousMonth, month], monthRows, { income: 0, expense: 0 }).map(withBalance);
-  const change = (field) => changePercent(totals[field], previousTotals[field]);
-  const categories = await categoryTotals(owner, categoryRows, month);
-  const dailyExpense = fillGaps("date", monthDays(month), dayRows, { total: 0, saving: 0 });
+  const totals = withBalance(monthRows.find((row) => row._id === month) ?? {});
+  const categories = withShares(spending);
   const { elapsedDays, completedDays } = monthProgress(month, today);
 
   const report = {
     month,
     currency,
     totals,
-    previousMonth,
-    previousTotals,
-    changes: { income: change("income"), expense: change("expense"), balance: change("balance") },
     topCategories: categories.filter((c) => c.total > 0).slice(0, TOP_LIMIT),
     dailyExpense,
     // Below 0 when more savings were taken back than was spent: nothing was spent per day then
     averagePerDay: elapsedDays > 0 ? Math.round(Math.max(0, totals.expense) / elapsedDays) : 0,
     noSpendDays: countNoSpendDays(dailyExpense, completedDays),
-    largestExpense: largest && toLargestExpense(largest),
-    topTags: tagRows.map(({ _id: tag, total, count }) => ({ tag, total, count })),
+    largestExpense: largest && toLargestExpense(largest, allCategories),
   };
   return {
     report,
@@ -172,9 +121,21 @@ export async function loadMonthlyReport(userId, { month, currency, today }) {
 
 // GET /reports/monthly. Like every report, it first creates the recurring transactions that are due, so the numbers include them.
 export async function getMonthlyReport(userId, { month = currentMonth(), currency = VND }) {
-  await processDueRules(userId);
-  const { report } = await loadMonthlyReport(userId, { month, currency });
-  return report;
+  const books = await openBooksOfToday(userId);
+  const owner = toObjectId(userId);
+  const [{ report }, previousTotals, topTags] = await Promise.all([
+    loadMonth(userId, { month, currency }, books),
+    loadPreviousTotals(owner, month, currency),
+    loadTopTags(inMonths(owner, month, month, currency)),
+  ]);
+  const change = (field) => changePercent(report.totals[field], previousTotals[field]);
+  return {
+    ...report,
+    previousMonth: shiftMonth(month, -1),
+    previousTotals,
+    changes: { income: change("income"), expense: change("expense"), balance: change("balance") },
+    topTags,
+  };
 }
 
 // Income and expense of the 12 months of a year, the year's totals and the month with the most spending

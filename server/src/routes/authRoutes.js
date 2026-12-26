@@ -30,7 +30,7 @@ const router = Router();
  *                 example: tri@example.com
  *               password:
  *                 type: string
- *                 minLength: 6
+ *                 minLength: 8
  *                 maxLength: 72
  *                 example: secret123
  *               language:
@@ -48,14 +48,14 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/AuthResponse'
  *       400:
- *         description: Invalid input ("Name is required", "Name must be at most 50 characters", "Email is invalid", "Password must be at least 6 characters", "Password must be at most 72 characters")
+ *         description: Invalid input ("Name is required", "Name must be at most 50 characters", "Email is invalid", "Password must be at least 8 characters", "Password must be at most 72 characters")
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
  *               success: false
- *               message: Password must be at least 6 characters
+ *               message: Password must be at least 8 characters
  *               code: PASSWORD_TOO_SHORT
  *       409:
  *         description: Email is already registered
@@ -142,7 +142,7 @@ router.post("/login", validateLogin, login);
  * /auth/demo:
  *   post:
  *     summary: Sign in to the demo account
- *     description: One click for the "Try the demo" button. Returns a token for the shared demo account (demo@example.com, full of sample data made by `npm run seed`). No body is needed. The demo account cannot change its password, log out of all devices or be deleted (403 DEMO_READ_ONLY). It shares the login rate limit.
+ *     description: One click for the "Try the demo" button. Returns a token for the shared demo account (demo@example.com, full of sample data made by `npm run seed`). No body is needed. The demo account cannot change its password, log out of all devices or be deleted (403 DEMO_READ_ONLY). Each visitor keeps the theme and the language of their own device.
  *     tags: [Auth]
  *     responses:
  *       200:
@@ -187,6 +187,8 @@ router.post("/demo", demo);
  *                   example: true
  *                 data:
  *                   $ref: '#/components/schemas/User'
+ *                 meta:
+ *                   $ref: '#/components/schemas/UnreadMeta'
  *       401:
  *         description: Token missing, invalid or expired, or the account no longer exists
  *         content:

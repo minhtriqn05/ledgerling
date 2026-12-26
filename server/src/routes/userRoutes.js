@@ -246,7 +246,7 @@ router.delete("/me/avatar", blockDemo, deleteAvatar);
  * /users/me/preferences:
  *   patch:
  *     summary: Change my preferences (theme, first day of the week, language, notifications)
- *     description: Only the fields in the body change, the others keep their value. At least one field is needed. A notification switch that is off means that kind of notification is never created.
+ *     description: Only the fields in the body change, the others keep their value. At least one field is needed. A notification switch that is off means that kind of notification is never created. The demo account does not save the theme and the language, because its visitors share it.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []

@@ -1,8 +1,9 @@
-import { availableParallelism, totalmem } from "node:os";
+import { availableParallelism, freemem } from "node:os";
 import { defineConfig } from "vitest/config";
 
-// Test files at the same time: one processor stays free for MongoDB, and every file needs up to 1 GB of memory
-const WORKERS = Math.max(1, Math.min(availableParallelism() - 1, Math.floor(totalmem() / 2 ** 30)));
+// Test files at the same time: one processor stays free for MongoDB, and every file needs up to half a GB of the memory that is
+// free now. More of them only wait for each other, until the tests that hash many passwords run out of time.
+const WORKERS = Math.max(1, Math.min(availableParallelism() - 1, Math.floor(freemem() / 2 ** 29)));
 
 export default defineConfig({
   test: {

@@ -22,7 +22,7 @@ import { notifyBudgetThresholds } from "./budgetAlertService.js";
 import { ensureWeeklySummary } from "./notificationService.js";
 import { processDueRules } from "./recurringService.js";
 import { DATA_VERSION } from "./upgradeService.js";
-import { ensureDefaultWallet } from "./walletService.js";
+import { ensureDefaultWallet } from "./defaultWallet.js";
 
 // Fills the demo account (demo@example.com) with the believable data of demo/plan.js, for the landing page's "Try the demo".
 // Only the demo user's own documents are deleted and made again; nobody else's data is touched.

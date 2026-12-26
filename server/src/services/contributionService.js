@@ -8,9 +8,10 @@ import { dayNoon, todayInVietnam } from "../utils/month.js";
 import { lineAmounts, walletOf } from "../utils/savingLines.js";
 import { savingNote } from "../utils/savingNotes.js";
 import { findSystemCategory } from "./categoryService.js";
+import { ensureDefaultWallet } from "./defaultWallet.js";
 import { findOwnedGoal, goalNotFound, withHistory } from "./goalService.js";
 import { notifyGoalCompleted } from "./notificationService.js";
-import { ensureDefaultWallet, findOwnedWallet, findUsableWallet, getWallet } from "./walletService.js";
+import { findOwnedWallet, findUsableWallet, getWallet } from "./walletService.js";
 
 // The money that goes into a savings goal and comes out of it. Each deposit or withdrawal is a contribution of the goal,
 // and also a savings line in the expenses with the same _id, so it counts in the total expense of its month; a withdrawal

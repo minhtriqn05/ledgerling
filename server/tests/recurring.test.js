@@ -294,16 +294,60 @@ describe("recurring rules: processDueRules", () => {
     expect(days.at(-1)).toBe("2026-10-30");
   });
 
-  it("runs on GET /transactions, GET /stats/summary, GET /budgets and GET /recurring", async () => {
+  it.each([
+    "/auth/me",
+    "/dashboard",
+    "/transactions",
+    "/stats/summary",
+    "/stats/daily",
+    "/budgets",
+    "/wallets",
+    "/lookups?lists=wallets",
+    "/recurring",
+    "/reports/monthly",
+    "/reports/yearly",
+    "/insights",
+  ])("runs on GET %s", async (path) => {
     setToday("2026-10-30");
     const user = await newUser();
+    const rule = await createRule(user, { startDate: "2026-10-01" });
 
-    for (const path of ["/api/transactions", "/api/stats/summary", "/api/budgets", "/api/recurring"]) {
-      const rule = await createRule(user, { startDate: "2026-10-01" });
-      const res = await api().get(path).set(auth(user.token));
-      expect(res.status).toBe(200);
-      expect(await runDays(rule._id)).toEqual(["2026-10-01"]);
-    }
+    await api().get(`/api${path}`).set(auth(user.token)).expect(200);
+    expect(await runDays(rule._id)).toEqual(["2026-10-01"]);
+  });
+
+  it("counts what it creates in the same answer of the wallets, and its notification on the bell", async () => {
+    setToday("2026-10-30");
+    const user = await newUser();
+    const first = async (path) => {
+      await createRule(user, { amount: 250000, startDate: "2026-10-01" });
+      return (await api().get(`/api${path}`).set(auth(user.token)).expect(200)).body;
+    };
+
+    expect((await first("/wallets")).data).toMatchObject([{ balance: -250000 }]);
+    expect((await first("/lookups?lists=wallets")).data.wallets).toMatchObject([{ balance: -500000 }]);
+    // One notification of each of the three passes
+    expect((await first("/auth/me")).meta).toEqual({ unreadNotifications: 3 });
+  });
+
+  it("shows one moment in all parts of the dashboard, also when more dates are due than one pass creates", async () => {
+    setToday("2026-10-30");
+    const user = await newUser();
+    // 71 due dates: the first pass stops after 60 of them, before those of this month
+    await createRule(user, { amount: 45000, frequency: "weekly", startDate: "2025-06-27" });
+
+    const dashboard = async () => (await api().get("/api/dashboard").set(auth(user.token)).expect(200)).body.data;
+    const { summary, daily, recent, wallets } = await dashboard();
+    expect(await Transaction.countDocuments({ userId: user.user._id })).toBe(60);
+    expect(wallets[0].balance).toBe(-60 * 45000);
+    expect(summary).toMatchObject({ totalExpense: 0, expenseByCategory: [], accounts: { balance: -60 * 45000 } });
+    expect(daily.days.every(({ actual }) => actual === 0)).toBe(true);
+    expect(recent).toEqual([]);
+
+    const next = await dashboard();
+    expect(next.wallets[0].balance).toBe(-71 * 45000);
+    expect(next.summary.totalExpense).toBe(5 * 45000);
+    expect(next.recent).toHaveLength(5);
   });
 
   it("counts the created transactions in the same answer of the summary and the budgets", async () => {
@@ -452,6 +496,32 @@ describe("recurring rules: toggle", () => {
     expect(await runDays(rule._id)).toEqual([]);
   });
 
+  it("takes the wanted state: a list that is a little old cannot turn it the wrong way", async () => {
+    setToday("2026-10-30");
+    const user = await newUser();
+    const rule = await createRule(user, { startDate: "2026-10-01" });
+    const turn = (active) => api().patch(`/api/recurring/${rule._id}/toggle`).set(auth(user.token)).send({ active });
+
+    // It is on already, and stays so: the date that is due is not skipped
+    expect((await turn(true)).body.data.active).toBe(true);
+    await listTransactions(user);
+    expect(await runDays(rule._id)).toEqual(["2026-10-01"]);
+
+    // Turned off on two devices
+    expect((await turn(false)).body.data.active).toBe(false);
+    expect((await turn(false)).body.data.active).toBe(false);
+    expect((await turn(true)).body.data.active).toBe(true);
+  });
+
+  it("refuses a state that is neither on nor off", async () => {
+    const user = await newUser();
+    const rule = await createRule(user, { startDate: "2030-01-01" });
+    const res = await api().patch(`/api/recurring/${rule._id}/toggle`).set(auth(user.token)).send({ active: "no" });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("Active must be true or false");
+    expect((await RecurringRule.findById(rule._id)).active).toBe(true);
+  });
+
   it("turning it back on keeps a next run that is still ahead", async () => {
     setToday("2026-10-30");
     const user = await newUser();
@@ -534,6 +604,60 @@ describe("recurring rules: update", () => {
       "2026-10-21",
       "2026-10-28",
     ]);
+  });
+
+  // The rule has run in this month already, on the 5th
+  it.each([
+    ["a later day that has passed", "2026-09-10", "2026-11-10"],
+    ["a later day still to come", "2026-09-28", "2026-11-28"],
+    ["an earlier day", "2026-09-03", "2026-11-03"],
+  ])("moving a monthly rule to %s does not book this month twice", async (name, startDate, expected) => {
+    setToday("2026-10-20");
+    const user = await newUser();
+    const rule = await createRule(user, { startDate: "2026-09-05" });
+    await listTransactions(user);
+
+    const res = await putRule(user, rule, { startDate });
+
+    expect(vietnamDay(new Date(res.body.data.nextRunDate))).toBe(expected);
+    await listTransactions(user);
+    expect(await runDays(rule._id)).toEqual(["2026-09-05", "2026-10-05"]);
+  });
+
+  it("moving a monthly rule books the month that has had no run yet", async () => {
+    setToday("2026-10-20");
+    const user = await newUser();
+    const rule = await createRule(user, { startDate: "2026-09-25" });
+    await listTransactions(user);
+
+    await putRule(user, rule, { startDate: "2026-09-15" });
+
+    await listTransactions(user);
+    expect(await runDays(rule._id)).toEqual(["2026-09-25", "2026-10-15"]);
+  });
+
+  it("moving a weekly rule to a later weekday does not book this week twice", async () => {
+    setToday("2026-10-28"); // a Wednesday
+    const user = await newUser();
+    const rule = await createRule(user, { frequency: "weekly", startDate: "2026-10-19" }); // Mondays
+    await listTransactions(user);
+
+    const res = await putRule(user, rule, { startDate: "2026-10-23" }); // Fridays
+
+    expect(vietnamDay(new Date(res.body.data.nextRunDate))).toBe("2026-11-06");
+    await listTransactions(user);
+    expect(await runDays(rule._id)).toEqual(["2026-10-19", "2026-10-26"]);
+  });
+
+  it("a new start date from today on is a date somebody chose, also in a month that has had its run", async () => {
+    setToday("2026-10-08");
+    const user = await newUser();
+    const rule = await createRule(user, { startDate: "2026-09-05" });
+    await listTransactions(user);
+
+    const res = await putRule(user, rule, { startDate: "2026-10-20" });
+
+    expect(vietnamDay(new Date(res.body.data.nextRunDate))).toBe("2026-10-20");
   });
 
   it("moving the start date to the future moves the next run there, and keeps old transactions", async () => {

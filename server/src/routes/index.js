@@ -2,6 +2,8 @@ import { Router } from "express";
 import authRoutes from "./authRoutes.js";
 import categoryRoutes from "./categoryRoutes.js";
 import transactionRoutes from "./transactionRoutes.js";
+import dashboardRoutes from "./dashboardRoutes.js";
+import lookupRoutes from "./lookupRoutes.js";
 import statsRoutes from "./statsRoutes.js";
 import budgetRoutes from "./budgetRoutes.js";
 import tagRoutes from "./tagRoutes.js";
@@ -22,15 +24,17 @@ import { apiIndex, health } from "../controllers/healthController.js";
 const router = Router();
 
 router.use("/auth", authRoutes);
-// liveChanges: after a write that succeeded, the other devices of the user hear that this resource changed
+// liveChanges: after a write that succeeded, every device of the user hears that this resource changed
 router.use("/categories", liveChanges("categories"), categoryRoutes);
 router.use("/transactions", liveChanges("transactions"), transactionRoutes);
+router.use("/dashboard", dashboardRoutes);
+router.use("/lookups", lookupRoutes);
 router.use("/stats", statsRoutes);
 router.use("/budgets", liveChanges("budgets"), budgetRoutes);
 router.use("/tags", tagRoutes);
 router.use("/recurring", liveChanges("recurring"), recurringRoutes);
 // Money set aside for a goal is a savings line among the transactions
-router.use("/goals", liveChanges(["goals", "transactions"]), goalRoutes);
+router.use("/goals", liveChanges("goals", "transactions"), goalRoutes);
 router.use("/reports", reportRoutes);
 router.use("/insights", insightRoutes);
 router.use("/templates", liveChanges("templates"), templateRoutes);
@@ -38,7 +42,7 @@ router.use("/wallets", liveChanges("wallets"), walletRoutes);
 // A transfer only changes wallet balances, so the other devices hear "wallets"
 router.use("/transfers", liveChanges("wallets"), transferRoutes);
 // The money of a debt is in its transactions
-router.use("/debts", liveChanges(["debts", "transactions"]), debtRoutes);
+router.use("/debts", liveChanges("debts", "transactions"), debtRoutes);
 router.use("/notifications", liveChanges("notifications"), notificationRoutes);
 router.use("/users", userRoutes);
 router.use("/admin", adminRoutes);

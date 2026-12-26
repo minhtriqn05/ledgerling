@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import request from "supertest";
 import app from "../src/app.js";
 
@@ -39,4 +40,18 @@ export async function findCategory(token, name) {
   const category = res.body.data.find((c) => c.name === name);
   if (!category) throw new Error(`category ${name} not found`);
   return category;
+}
+
+// What a task asks the database, one line per command: ["find users", "aggregate transactions", ...]
+export async function commandsOf(task) {
+  const client = mongoose.connection.getClient();
+  const commands = [];
+  const listen = ({ commandName, command }) => commands.push(`${commandName} ${command[commandName]}`);
+  client.on("commandStarted", listen);
+  try {
+    await task();
+  } finally {
+    client.off("commandStarted", listen);
+  }
+  return commands;
 }

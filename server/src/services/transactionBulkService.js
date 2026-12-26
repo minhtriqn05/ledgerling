@@ -3,7 +3,7 @@ import Transaction from "../models/Transaction.js";
 import { httpError } from "../utils/httpError.js";
 import { findUsualCategory } from "./categoryService.js";
 import { debtsClosedBy, deleteDebtsById } from "./debtService.js";
-import { ensureDefaultWallet } from "./walletService.js";
+import { ensureDefaultWallet } from "./defaultWallet.js";
 
 // Many transactions with one request: the CSV import, and the actions on the selected lines of the list.
 

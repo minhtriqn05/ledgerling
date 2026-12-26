@@ -17,6 +17,9 @@ router.use(requireAuth);
  *       First creates the transactions of my recurring rules that are due up to today (see the Recurring tag).
  *       Every day and month is read in Vietnam time (UTC+7), so an expense at 23:30 on the last day of a month
  *       counts in that month and on that day. Only transactions in one currency are summed.
+ *
+ *       A month that is still running is compared with the same days of the month before: 1-15 October with
+ *       1-15 September. From its last day on, a month is compared with the whole month before.
  *     tags: [Reports]
  *     security:
  *       - bearerAuth: []
@@ -40,12 +43,14 @@ router.use(requireAuth);
  *     responses:
  *       200:
  *         description: |
- *           - `totals` / `previousTotals`: income, expense and balance (income - expense) of the month and of the month before.
- *           - `changes`: percent change from last month with 1 decimal (`12.5`, `-8`); `null` when last month was 0.
+ *           - `totals` / `previousTotals`: income, expense and balance (income - expense) of the month, and of the days of the
+ *             month before that it is compared with.
+ *           - `changes`: percent change from those days with 1 decimal (`12.5`, `-8`); `null` when they had 0.
  *             A positive expense change means MORE spending.
  *           - `topCategories`: up to 5 expense categories, biggest first. `percent` is the share of all the categories with an
  *             expense (savings taken back lower the total expense, but never push a share above 100),
- *             `changePercent` the change from the same category last month (`null` when it was 0). `icon` is `null` when the category has none.
+ *             `changePercent` the change from the same category in those days (`null` when it had 0). `icon` is `null` when the
+ *             category has none.
  *           - `dailyExpense`: one entry for EVERY day of the month, 0 for days without expenses. `saving` is the part of
  *             `total` set aside for savings goals, below 0 when money was taken back.
  *           - `averagePerDay`: expense / days that have started (the whole month for a past month, up to today for the current

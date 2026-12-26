@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { api, auth, registerUser } from "./helpers.js";
+import User from "../src/models/User.js";
+import { hashPassword } from "../src/utils/passwords.js";
+import { api, auth, findCategory, registerUser } from "./helpers.js";
 
 describe("POST /api/auth/register", () => {
   it("creates an account (201) and returns a token without the password hash", async () => {
@@ -12,6 +14,7 @@ describe("POST /api/auth/register", () => {
     expect(typeof res.body.data.token).toBe("string");
     expect(res.body.data.user).toMatchObject({ name: "Minh Tri", email: "tri@example.com" });
     expect(res.body.data.user.passwordHash).toBeUndefined();
+    expect(res.body.meta).toEqual({ unreadNotifications: 0, hasTransactions: false });
   });
 
   it("refuses an email that is already registered (409), whatever its case", async () => {
@@ -27,7 +30,7 @@ describe("POST /api/auth/register", () => {
   it.each([
     [{ email: "a@example.com", password: "secret123" }, "Name is required"],
     [{ name: "A", email: "not-an-email", password: "secret123" }, "Email is invalid"],
-    [{ name: "A", email: "a@example.com", password: "12345" }, "Password must be at least 6 characters"],
+    [{ name: "A", email: "a@example.com", password: "1234567" }, "Password must be at least 8 characters"],
   ])("refuses invalid input (400): %o", async (body, message) => {
     const res = await api().post("/api/auth/register").send(body);
     expect(res.status).toBe(400);
@@ -43,6 +46,27 @@ describe("POST /api/auth/login", () => {
     expect(res.status).toBe(200);
     expect(typeof res.body.data.token).toBe("string");
     expect(res.body.data.user.email).toBe(email);
+  });
+
+  it("says whether the account has a transaction", async () => {
+    const { email, password, token } = await registerUser();
+    const other = await registerUser();
+    async function eatOut(person) {
+      const food = await findCategory(person, "Food");
+      await api().post("/api/transactions").set(auth(person)).send({ categoryId: food._id, amount: 50000 }).expect(201);
+    }
+    const logIn = async () => (await api().post("/api/auth/login").send({ email, password })).body.meta;
+
+    await eatOut(other.token);
+    expect(await logIn()).toEqual({ unreadNotifications: 0, hasTransactions: false });
+    await eatOut(token);
+    expect(await logIn()).toEqual({ unreadNotifications: 0, hasTransactions: true });
+  });
+
+  it("still lets an old account in whose password is shorter than a new one may be", async () => {
+    await User.create({ name: "Old", email: "old@example.com", passwordHash: await hashPassword("123456") });
+    const res = await api().post("/api/auth/login").send({ email: "old@example.com", password: "123456" });
+    expect(res.status).toBe(200);
   });
 
   it("refuses a wrong password (401)", async () => {

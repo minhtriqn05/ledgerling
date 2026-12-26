@@ -309,15 +309,46 @@ describe("POST /api/auth/demo after the seed", () => {
     expect(res.body.code).toBe("DEMO_UNAVAILABLE");
   });
 
-  it("shares the login limit: the 21st request in 15 minutes is refused with 429 RATE_LIMITED", async () => {
+  it("has room for a class behind one address: only the 201st request in 15 minutes is refused with 429 RATE_LIMITED", async () => {
     const limited = createApp({ rateLimit: true });
-    for (let i = 0; i < 20; i += 1) {
+    for (let i = 0; i < 200; i += 1) {
       expect((await request(limited).post("/api/auth/demo")).status).toBe(200);
     }
     const res = await request(limited).post("/api/auth/demo");
 
     expect(res.status).toBe(429);
     expect(res.body.code).toBe("RATE_LIMITED");
+  });
+});
+
+describe("the language and the theme of the demo", () => {
+  const preferencesOf = async (token) => (await api().get("/api/auth/me").set(auth(token))).body.data.preferences;
+
+  it("one visitor's choice is not the next one's: it is answered as usual, and not saved", async () => {
+    const token = (await demo()).body.data.token;
+    const before = await preferencesOf(token);
+    const res = await api().patch("/api/users/me/preferences").set(auth(token)).send({ theme: "light", language: "ko", weekStartsOn: "sunday" });
+    expect(res.status).toBe(200);
+
+    const next = await preferencesOf((await demo()).body.data.token);
+    expect(next).toEqual({ ...before, weekStartsOn: "sunday" });
+    expect(next.language).toBeUndefined();
+    await api().patch("/api/users/me/preferences").set(auth(token)).send({ weekStartsOn: before.weekStartsOn });
+  });
+
+  it("the server writes in the language of the device, also when an older version of the app saved another one", async () => {
+    await User.updateOne({ email: DEMO_EMAIL }, { "preferences.language": "ko" });
+    const { token } = (await demo()).body.data;
+    const goal = (await api().get("/api/goals").set(auth(token))).body.data.find(({ status }) => status !== "reached");
+    const res = await api()
+      .post(`/api/goals/${goal._id}/contributions`)
+      .set(auth(token))
+      .set("X-Language", "fr")
+      .send({ amount: 1000 });
+    expect(res.status).toBe(201);
+    const line = await Transaction.findOne({ goalId: goal._id }).sort({ createdAt: -1 });
+    expect(line.note).toMatch(/^Épargne de .+ pour /);
+    await User.updateOne({ email: DEMO_EMAIL }, { $unset: { "preferences.language": "" } });
   });
 });
 

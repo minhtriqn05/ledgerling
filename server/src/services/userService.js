@@ -20,17 +20,20 @@ async function updateUser(userId, update) {
   return user;
 }
 
+// The demo account belongs to all its visitors at once: what one of them chooses here stays on their own device
+const OF_THE_DEVICE = ["theme", "language"];
+
 // Changes only the preferences that are sent. $set on one path each (not on the whole object),
 // so a preference that is not sent keeps its value.
-export async function updatePreferences(userId, { notifications = {}, ...others }) {
+export async function updatePreferences({ id, isDemo }, { notifications = {}, ...others }) {
   const changes = {};
   for (const [key, value] of Object.entries(notifications)) {
     changes[`preferences.notifications.${key}`] = value;
   }
   for (const [key, value] of Object.entries(others)) {
-    changes[`preferences.${key}`] = value;
+    if (!isDemo || !OF_THE_DEVICE.includes(key)) changes[`preferences.${key}`] = value;
   }
-  return updateUser(userId, { $set: changes });
+  return updateUser(id, { $set: changes });
 }
 
 export const updateProfile = (userId, { name }) => updateUser(userId, { $set: { name } });

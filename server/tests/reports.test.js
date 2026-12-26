@@ -1,7 +1,7 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 import { changePercent } from "../src/services/reportService.js";
-import { daysInMonth, monthDays, monthProgress, yearRange } from "../src/utils/month.js";
+import { comparedRange, daysInMonth, monthDays, monthProgress, yearRange } from "../src/utils/month.js";
 
 // A small, known set of transactions; every expected number below is worked out by hand.
 // All data is in 2025, so it is always a finished month whatever day the tests run on.
@@ -223,6 +223,34 @@ describe("GET /api/reports/monthly", () => {
     expect(data.topCategories.every((c) => c.changePercent === null)).toBe(true);
   });
 
+  describe("while the month is running", () => {
+    afterEach(() => vi.useRealTimers());
+
+    it("compares it with the same days of the month before", async () => {
+      // Before the user signs up: the token lasts an hour from "now"
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-10T12:00:00+07:00") });
+      const { token } = await registerUser();
+      const [food, salary] = await Promise.all(["Food", "Salary"].map(async (name) => (await findCategory(token, name))._id));
+      const add = (categoryId, amount, date) => api().post("/api/transactions").set(auth(token)).send({ categoryId, amount, date: `${date}+07:00` });
+      await add(food, 100000, "2026-11-01T00:30:00");
+      await add(food, 50000, "2026-11-10T23:30:00");
+      await add(salary, 1000000, "2026-11-05T08:00:00");
+      // From the 11th on nothing counts
+      await add(food, 700000, "2026-11-11T00:30:00");
+      await add(salary, 9000000, "2026-11-30T08:00:00");
+      await add(food, 300000, "2026-12-03T12:00:00");
+      await add(salary, 1500000, "2026-12-05T08:00:00");
+
+      const running = (await getMonthly("?month=2026-12", token)).body.data;
+      expect(running.previousTotals).toEqual({ income: 1000000, expense: 150000, balance: 850000 });
+      expect(running.changes).toEqual({ income: 50, expense: 100, balance: 41.2 });
+      expect(running.topCategories).toMatchObject([{ name: "Food", total: 300000, previousTotal: 150000, changePercent: 100 }]);
+
+      // November is over: it has all its days
+      expect((await getMonthly("?month=2026-11", token)).body.data.totals).toEqual({ income: 10000000, expense: 850000, balance: 9150000 });
+    });
+  });
+
   it("returns zeros for a month without transactions", async () => {
     const res = await getMonthly("?month=2025-02");
 
@@ -373,6 +401,21 @@ describe("month helpers", () => {
     expect(monthProgress("2025-10", "2025-10-10")).toEqual({ daysInMonth: 31, elapsedDays: 10, completedDays: 9 });
     expect(monthProgress("2025-09", "2025-10-10")).toEqual({ daysInMonth: 30, elapsedDays: 30, completedDays: 30 });
     expect(monthProgress("2025-11", "2025-10-10")).toEqual({ daysInMonth: 30, elapsedDays: 0, completedDays: 0 });
+  });
+
+  it("compares a month with as many days of the month before as it has itself", () => {
+    const september = { from: new Date("2026-09-01T00:00+07:00"), to: new Date("2026-10-01T00:00+07:00") };
+    expect(comparedRange("2026-10", "2026-10-01")).toEqual({ ...september, to: new Date("2026-09-02T00:00+07:00") });
+    expect(comparedRange("2026-10", "2026-10-15")).toEqual({ ...september, to: new Date("2026-09-16T00:00+07:00") });
+    // Complete on its last day, over, or still to come: the whole month before
+    for (const today of ["2026-10-30", "2026-10-31", "2026-11-20", "2026-08-20"]) {
+      expect(comparedRange("2026-10", today), today).toEqual(september);
+    }
+    // February has no 30th, and on the last day of February all of January counts
+    const [january, february, march] = ["2026-01", "2026-02", "2026-03"].map((month) => new Date(`${month}-01T00:00+07:00`));
+    expect(comparedRange("2026-03", "2026-03-30")).toEqual({ from: february, to: march });
+    expect(comparedRange("2026-02", "2026-02-28")).toEqual({ from: january, to: february });
+    expect(comparedRange("2026-02", "2026-02-27")).toEqual({ from: january, to: new Date("2026-01-28T00:00+07:00") });
   });
 
   it("calculates the change in percent", () => {

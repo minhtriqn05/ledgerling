@@ -145,13 +145,18 @@ export function ensureWeeklySummary(userId) {
 // Filtering by userId as well means another user's notification looks like it does not exist (404)
 const notFound = () => httpError(404, "Notification not found", "NOTIFICATION_NOT_FOUND");
 
-// query = req.listQuery, already checked and with defaults (see validateListNotifications)
+// query = req.listQuery, already checked and with defaults (see validateListNotifications).
+// meta also has the number for the bell: the weekly summary may just have changed it.
 export async function listNotifications(userId, { unread, ...paging }) {
   await ensureWeeklySummary(userId);
 
   const filter = { userId };
   if (unread) filter.read = false;
-  return findPage(Notification.find(filter).sort({ createdAt: -1, _id: -1 }), paging);
+  const [{ items, meta }, { count }] = await Promise.all([
+    findPage(Notification.find(filter).sort({ createdAt: -1, _id: -1 }), paging),
+    countUnread(userId),
+  ]);
+  return { items, meta: { ...meta, unreadNotifications: count } };
 }
 
 export async function countUnread(userId) {

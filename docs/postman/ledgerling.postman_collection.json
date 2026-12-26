@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Ledgerling API",
-    "description": "Auth, Categories, Transactions, Stats, Budgets, Tags, CSV import, Recurring, Goals (savings), Reports, Quick entry (icons, templates, bulk actions), Notifications, Wallets and Debts requests for the Ledgerling API. Run Register (or Login) first: its test script saves the token into {{token}}, and every other request sends it as a Bearer token.",
+    "description": "Auth, Categories, Transactions, Stats, Dashboard, Budgets, Tags, CSV import, Recurring, Goals (savings), Reports, Quick entry (icons, templates, bulk actions), Notifications, Wallets and Debts requests for the Ledgerling API. Run Register (or Login) first: its test script saves the token into {{token}}, and every other request sends it as a Bearer token.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -2179,7 +2179,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"type\": \"income\",\n  \"userId\": \"000000000000000000000000\",\n  \"amount\": 5000.5,\n  \"currency\": \"usd\",\n  \"note\": \"  trimmed  \",\n  \"date\": \"2026-10-15T08:00:00Z\"\n}",
+              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"type\": \"income\",\n  \"userId\": \"000000000000000000000000\",\n  \"amount\": 5000,\n  \"currency\": \"usd\",\n  \"note\": \"  trimmed  \",\n  \"date\": \"2026-10-15T08:00:00Z\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2248,6 +2248,93 @@
               ]
             },
             "description": "October 2026 in Vietnam time. Must contain the 23:30 month-end one and the Oct 1st 00:00 one, but not the Nov 1st 00:30 one. limit=100 so the Oct 1st one is not pushed to page 2 when the account has more than 20 October transactions."
+          }
+        },
+        {
+          "name": "List transactions (month=2026-10, with totals)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('The totals of the month come along', function () {",
+                  "  const { totals } = pm.response.json().meta;",
+                  "  pm.expect(totals.totalIncome).to.be.a('number');",
+                  "  pm.expect(totals.totalExpense).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions?month=2026-10&totals=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-10"
+                },
+                {
+                  "key": "totals",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "totals=true adds the totals of the whole month to meta, whatever the page and the other filters are."
+          }
+        },
+        {
+          "name": "List transactions (totals with a date range)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions?from=2026-10-01&totals=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-10-01"
+                },
+                {
+                  "key": "totals",
+                  "value": "true"
+                }
+              ]
+            }
           }
         },
         {
@@ -3294,7 +3381,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Use either month or from/to, not both\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Use either month or from/to, not both' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Use either month or from/to, not both' });",
                   "});"
                 ]
               }
@@ -3338,7 +3425,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be before or equal to to\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be before or equal to to' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be before or equal to to' });",
                   "});"
                 ]
               }
@@ -3382,7 +3469,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -3422,7 +3509,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"To must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -3462,7 +3549,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Search must be a string\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Search must be a string' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Search must be a string' });",
                   "});"
                 ]
               }
@@ -3506,7 +3593,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Sort must be one of date, -date, amount, -amount\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Sort must be one of date, -date, amount, -amount' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Sort must be one of date, -date, amount, -amount' });",
                   "});"
                 ]
               }
@@ -3546,7 +3633,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Page must be a whole number from 1\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Page must be a whole number from 1' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Page must be a whole number from 1' });",
                   "});"
                 ]
               }
@@ -3586,7 +3673,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3626,7 +3713,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3839,7 +3926,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3883,7 +3970,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3923,7 +4010,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3963,7 +4050,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Page must be a whole number from 1\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Page must be a whole number from 1' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Page must be a whole number from 1' });",
                   "});"
                 ]
               }
@@ -4003,7 +4090,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -4043,7 +4130,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -4083,7 +4170,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -4123,7 +4210,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -4163,7 +4250,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -4203,7 +4290,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"To must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -4243,7 +4330,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"To must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -7168,6 +7255,242 @@
               ]
             },
             "description": "No transactions use it any more: expect 200."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Dashboard (current month)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Has every part of the page', function () {",
+                  "  pm.expect(data).to.have.all.keys('month', 'summary', 'daily', 'insights', 'budgets', 'recent', 'wallets', 'goals', 'debts');",
+                  "});",
+                  "pm.test('The parts are about the same month', function () {",
+                  "  pm.expect(data.summary.month).to.eql(data.month);",
+                  "  pm.expect(data.daily.month).to.eql(data.month);",
+                  "});",
+                  "pm.test('At most 5 of the newest transactions', function () {",
+                  "  pm.expect(data.recent.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            },
+            "description": "Everything the Dashboard shows of a month in one request. Each part is the data of its own route: GET /stats/summary, /stats/daily, /insights, /budgets, /transactions (the 5 newest), /wallets, /goals and /debts."
+          }
+        },
+        {
+          "name": "Dashboard (month invalid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('MONTH_INVALID');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard?month=2026-13",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-13"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dashboard (no token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lookups (categories and wallets)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Only the two lists that were asked for', function () {",
+                  "  pm.expect(data).to.have.all.keys('categories', 'wallets');",
+                  "});",
+                  "pm.test('Every account has a wallet and categories', function () {",
+                  "  pm.expect(data.categories.length).to.be.above(0);",
+                  "  pm.expect(data.wallets.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lookups?lists=categories,wallets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lookups"
+              ],
+              "query": [
+                {
+                  "key": "lists",
+                  "value": "categories,wallets"
+                }
+              ]
+            },
+            "description": "The lists that forms and filters choose from: one or more of categories, wallets, templates and tags, with a comma between them. Each list is the data of its own route."
+          }
+        },
+        {
+          "name": "Lookups (a list that does not exist)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lookups?lists=wallets,users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lookups"
+              ],
+              "query": [
+                {
+                  "key": "lists",
+                  "value": "wallets,users"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lookups (no token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lookups?lists=wallets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lookups"
+              ],
+              "query": [
+                {
+                  "key": "lists",
+                  "value": "wallets"
+                }
+              ]
+            }
           }
         }
       ]
@@ -12805,7 +13128,7 @@
                   "  pm.response.to.have.status(400);",
                   "});",
                   "pm.test('Says why', function () {",
-                  "  pm.expect(pm.response.json().message).to.eql('Icon must be a single emoji');",
+                  "  pm.expect(pm.response.json().message).to.eql('Icon must be an icon name or a single emoji');",
                   "});"
                 ]
               }
@@ -13748,7 +14071,7 @@
                   "  pm.expect(goal.link).to.eql('/savings');",
                   "});",
                   "pm.test('Has meta', function () {",
-                  "  pm.expect(body.meta).to.have.keys('page', 'limit', 'total', 'totalPages');",
+                  "  pm.expect(body.meta).to.have.keys('page', 'limit', 'total', 'totalPages', 'unreadNotifications');",
                   "});",
                   "pm.collectionVariables.set('notificationId', goal._id);"
                 ]

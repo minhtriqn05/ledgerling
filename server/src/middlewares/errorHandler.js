@@ -1,8 +1,14 @@
 import { DEFAULT_CODES } from "../utils/httpError.js";
 import { DUPLICATE_KEY } from "../utils/mongoErrors.js";
 
+// A refused request has changed nothing, whatever liveChanges announced before its route ran
+function refuse(res, status, answer) {
+  res.removeHeader("X-Changed");
+  res.status(status).json({ success: false, ...answer });
+}
+
 export function notFound(req, res) {
-  res.status(404).json({ success: false, message: "Route not found", code: "ROUTE_NOT_FOUND" });
+  refuse(res, 404, { message: "Route not found", code: "ROUTE_NOT_FOUND" });
 }
 
 // Map known error types to a status code, a client-safe message and a stable code
@@ -45,5 +51,5 @@ function normalizeError(err) {
 export function errorHandler(err, req, res, _next) {
   const { status, message, code } = normalizeError(err);
   if (status >= 500 && status !== 503) console.error(err);
-  res.status(status).json({ success: false, message, code });
+  refuse(res, status, { message, code });
 }

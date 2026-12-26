@@ -109,6 +109,16 @@ router.use(requireAuth);
  *           maxLength: 100
  *           example: lunch
  *       - in: query
+ *         name: totals
+ *         required: false
+ *         description: |
+ *           "true" adds meta.totals: the income and the expense of the whole month, whatever the other filters are (the same
+ *           numbers as GET /stats/summary). Not with from or to.
+ *         schema:
+ *           type: string
+ *           enum: ["true"]
+ *           example: "true"
+ *       - in: query
  *         name: sort
  *         required: false
  *         description: |
@@ -157,7 +167,13 @@ router.use(requireAuth);
  *                   items:
  *                     $ref: '#/components/schemas/Transaction'
  *                 meta:
- *                   $ref: '#/components/schemas/PaginationMeta'
+ *                   allOf:
+ *                     - $ref: '#/components/schemas/PaginationMeta'
+ *                     - type: object
+ *                       description: totals only with totals=true
+ *                       properties:
+ *                         totals:
+ *                           $ref: '#/components/schemas/MonthTotals'
  *             example:
  *               success: true
  *               data:
@@ -184,9 +200,10 @@ router.use(requireAuth);
  *         description: |
  *           Invalid filter: "Use either month or from/to, not both", "Month must be in YYYY-MM format",
  *           "From must be a date in YYYY-MM-DD format", "To must be a date in YYYY-MM-DD format",
- *           "From must be before or equal to to", "Type must be income or expense", "Category id is invalid",
- *           "Wallet id is invalid", "Each tag must be 1-20 letters, digits or hyphens",
- *           "Search must be a string", "Search must be at most 100 characters",
+ *           "From must be before or equal to to", "Totals are for a month, not for from/to",
+ *           "Type must be income, expense or debt", "Category id is invalid", "Wallet id is invalid",
+ *           "Each tag must be 1-20 letters, digits or hyphens", "Search must be a string",
+ *           "Search must be at most 100 characters",
  *           "Sort must be one of date, -date, amount, -amount", "Page must be a whole number from 1",
  *           "Page must be at most 100000", "Limit must be a whole number from 1 to 100"
  *         content:

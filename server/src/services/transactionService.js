@@ -12,7 +12,8 @@ import {
   noDebtHere,
   saveDebtChanges,
 } from "./debtService.js";
-import { WALLET_FIELDS, ensureDefaultWallet, findUsableWallet } from "./walletService.js";
+import { ensureDefaultWallet } from "./defaultWallet.js";
+import { WALLET_FIELDS, findUsableWallet } from "./walletService.js";
 
 // One transaction: read, create, change, delete. The list and the export are in transactionListService.js, the import and
 // the bulk actions in transactionBulkService.js.

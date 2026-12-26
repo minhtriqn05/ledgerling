@@ -125,3 +125,15 @@ export function monthProgress(month, today = todayInVietnam()) {
   const dayNumber = Number(today.slice(8, 10));
   return { daysInMonth: total, elapsedDays: dayNumber, completedDays: dayNumber - 1 };
 }
+
+// The part of the month before that a month is compared with: { from, to }, to is exclusive. A running month has only some of
+// its days, so it is compared with the same days: 1-15 October with 1-15 September. From its last day on, a month is
+// compared with the whole month before, like every finished one.
+export function comparedRange(month, today = todayInVietnam()) {
+  const previous = shiftMonth(month, -1);
+  const { from, to } = monthRange(previous);
+  const { daysInMonth: total, elapsedDays } = monthProgress(month, today);
+  // On 30 March there is no 30 February: all of February then
+  if (elapsedDays === 0 || elapsedDays >= Math.min(total, daysInMonth(previous))) return { from, to };
+  return { from, to: nextDayStart(`${previous}-${String(elapsedDays).padStart(2, "0")}`) };
+}

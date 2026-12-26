@@ -1,13 +1,15 @@
 import RecurringRule from "../models/RecurringRule.js";
 import Transaction from "../models/Transaction.js";
 import { httpError } from "../utils/httpError.js";
+import { checkedRules } from "../utils/memory.js";
 import { DUPLICATE_KEY } from "../utils/mongoErrors.js";
 import { dayNoon, nextDayStart, todayInVietnam, vietnamDay } from "../utils/month.js";
-import { firstRunDayFrom, nextRunDay } from "../utils/recurrence.js";
+import { firstRunDayFrom, nextPeriodStart, nextRunDay } from "../utils/recurrence.js";
+import { openBooks } from "./books.js";
 import { findUsualCategory } from "./categoryService.js";
 import { notifyRecurringCreated } from "./notificationService.js";
 import { emitDataChanged } from "./realtimeService.js";
-import { ensureDefaultWallet } from "./walletService.js";
+import { ensureDefaultWallet } from "./defaultWallet.js";
 
 // Shows the category's name and color instead of just its id
 const CATEGORY_FIELDS = "name color icon type";
@@ -72,17 +74,29 @@ async function runRule(firstRule, before, walletId) {
 }
 
 // Creates every transaction that is due up to today (Vietnam time) for the user's active rules.
-// There is no cron job, because the free Render server sleeps when nobody is using it:
-// the routes that show transactions call this first. It is safe to call many times at once.
-export async function processDueRules(userId) {
-  const before = nextDayStart(todayInVietnam());
+// There is no cron job, because the free Render server sleeps when nobody is using it: the routes that show transactions,
+// or numbers made of them, call this first. The rules are looked at once a day, and again after one of them changed; the
+// requests in between do not ask the database. It is safe to call many times at once.
+export function processDueRules(userId) {
+  const today = todayInVietnam();
+  return checkedRules.get(`${today} ${userId}`, () => runDueRules(userId, today));
+}
+
+// The books of a user (books.js) with everything that is due up to today in them. A service that is handed the books of a
+// bigger answer reads those as they are, so all parts of that answer show the same moment.
+export async function openBooksOfToday(userId) {
+  await processDueRules(userId);
+  return openBooks(userId);
+}
+
+async function runDueRules(userId, today) {
+  const before = nextDayStart(today);
   const rules = await RecurringRule.find({ userId, active: true, nextRunDate: { $lt: before } }).populate(
     "categoryId",
     CATEGORY_FIELDS
   );
 
-  // A rule does not name a wallet, so what it creates goes to the default wallet.
-  // Only looked up when a rule is due: this runs on most page loads.
+  // A rule does not name a wallet, so what it creates goes to the default wallet
   const wallet = rules.length > 0 ? await ensureDefaultWallet(userId) : null;
   const created = [];
   for (const rule of rules) {
@@ -121,13 +135,17 @@ export async function createRule(userId, { startDate, endDate, ...data }) {
 
 // The first date of the new schedule after the last transaction the rule created (startDate if it has created none).
 // Without this, changing monthly to weekly would create every past week again.
+// When only the day moves, the month (or the week) of that transaction has had its run: a salary that came on the 5th and
+// comes on the 10th from now on is not booked twice this month. A start date from today on is a date somebody chose.
 async function recalculateNextRun(rule, frequency, startDay) {
   const last = await Transaction.findOne({ recurringRuleId: rule._id }).sort({ date: -1 }).select("date").lean();
   if (!last) return dayNoon(startDay);
 
+  const lastDay = vietnamDay(last.date);
+  const onlyDayMoves = rule.frequency === frequency && startDay < todayInVietnam();
   // nextDayStart is 00:00 of the day after the last transaction, so vietnamDay gives that day
-  const dayAfterLast = vietnamDay(nextDayStart(vietnamDay(last.date)));
-  return dayNoon(firstRunDayFrom(frequency, startDay, dayAfterLast));
+  const from = onlyDayMoves ? nextPeriodStart(frequency, lastDay) : vietnamDay(nextDayStart(lastDay));
+  return dayNoon(firstRunDayFrom(frequency, startDay, from));
 }
 
 // Only the rule changes: the transactions it already created stay as they are.
@@ -147,8 +165,11 @@ export async function updateRule(userId, id, { startDate, endDate, ...data }) {
 }
 
 // Turning a rule back on skips the dates that passed while it was off, so pausing does not create a pile of transactions.
-export async function toggleRule(userId, id) {
+// active: the wanted state. A list that somebody looks at can be older than a change on another device, so the rule may be
+// like that already. Without it the rule changes to the other state.
+export async function toggleRule(userId, id, active) {
   const rule = await findOwned(userId, id);
+  if (active === rule.active) return rule;
   rule.active = !rule.active;
 
   const today = todayInVietnam();
