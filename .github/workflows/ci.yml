@@ -1,4 +1,6 @@
-# Runs on every push and on every pull request into main.
+# Runs on every pull request into main and on every push to main. A push to another branch runs nothing by itself (its
+# pull request does), so no commit is tested twice.
+# `npm run ci:local` runs the same steps on a computer: scripts/lib/steps.mjs has the list, and a test keeps the two equal.
 # No secrets are needed: the tests use mongodb-memory-server (an empty MongoDB in memory), never Atlas.
 # Ubuntu 24.04 by name, not ubuntu-latest: that label moves to Ubuntu 26 from October 2026, and the browsers of
 # `playwright install --with-deps` and the MongoDB binary of mongodb-memory-server are known to work on 24.04.
@@ -6,15 +8,47 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
-# A new push to the same branch stops the run that is still going
+# A new push to a pull request stops the run of its older commit. A run of main always finishes, so every commit of main
+# has its own answer.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # The MongoDB of the tests: downloaded once, then kept between the runs under its version
+  MONGOMS_VERSION: 8.2.11
+  MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
 
 jobs:
+  repo:
+    name: Documents and repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      # The documents are compared with the real routes and schemas, which need the packages of the server (not MongoDB)
+      - run: npm ci
+        working-directory: server
+        env:
+          MONGOMS_DISABLE_POSTINSTALL: 1
+      # Imports with the wrong letter case, lock files without the Linux packages, mistakes in these files, private data
+      - run: npm run repo:check
+      - run: npm run docs:check
+      - run: npm run test:scripts
+
   server:
     name: Server lint, tests and coverage
     runs-on: ubuntu-24.04
@@ -29,11 +63,17 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: server/package-lock.json
+      - uses: actions/cache@v5
+        with:
+          path: ${{ env.MONGOMS_DOWNLOAD_DIR }}
+          key: mongodb-ubuntu-24.04-${{ env.MONGOMS_VERSION }}
       - run: npm ci
       - run: npm run lint
       # Vitest + Supertest (NODE_ENV=test is set in vitest.config.js). Fails below the coverage thresholds of
       # vitest.config.js: 80% of the lines and of the branches.
       - run: npm run test:coverage
+      # Only a warning: a new advisory can appear on a day nobody changed anything
+      - run: npm audit --omit=dev || echo "::warning::npm audit of the server did not end clean, the log of this step says why"
 
   client:
     name: Client lint, tests, coverage and build
@@ -56,24 +96,70 @@ jobs:
       # 80% in src/utils and src/hooks.
       - run: npm run test:coverage
       - run: npm run build
+      # The JavaScript a first visit downloads has a budget (client/scripts/size-check.js)
+      - run: npm run size
+      - run: npm audit --omit=dev || echo "::warning::npm audit of the client did not end clean, the log of this step says why"
+
+  # The unit tests again on the days where dates go wrong: New Year's Eve and the first minutes of the year in Vietnam, the
+  # end of February with and without a 29th, the last day of a month before a shorter one (scripts of both packages)
+  dates:
+    name: Tests on special days (${{ matrix.side }}, ${{ matrix.zone }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        zone: [UTC, Asia/Ho_Chi_Minh]
+        side: [server, client]
+    env:
+      TZ: ${{ matrix.zone }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.side }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.side }}/package-lock.json
+      - uses: actions/cache@v5
+        if: matrix.side == 'server'
+        with:
+          path: ${{ env.MONGOMS_DOWNLOAD_DIR }}
+          key: mongodb-ubuntu-24.04-${{ env.MONGOMS_VERSION }}
+      - run: npm ci
+      - run: npm run test:dates
 
   e2e:
-    name: End-to-end tests (${{ matrix.name }})
+    name: Browser tests (${{ matrix.name }})
     runs-on: ubuntu-24.04
-    # About 20 minutes of tests, plus room for the retries of the browser install below
-    timeout-minutes: 60
+    # About 6 minutes of tests each, plus room for the retries of the browser install below
+    timeout-minutes: 45
     strategy:
-      # One browser failing does not stop the other run
+      # One part failing does not stop the others
       fail-fast: false
       matrix:
         include:
-          - name: Chrome, desktop and phone, every test
+          - name: Chrome, part 1 of 4
             browsers: chromium
-            script: test:e2e:chromium
-            report: playwright-report-chromium
-          - name: Firefox and iPhone Safari, the @smoke tests
+            command: test:e2e:chromium -- --shard=1/4
+            report: playwright-report-chrome-1
+          - name: Chrome, part 2 of 4
+            browsers: chromium
+            command: test:e2e:chromium -- --shard=2/4
+            report: playwright-report-chrome-2
+          - name: Chrome, part 3 of 4
+            browsers: chromium
+            command: test:e2e:chromium -- --shard=3/4
+            report: playwright-report-chrome-3
+          - name: Chrome, part 4 of 4
+            browsers: chromium
+            command: test:e2e:chromium -- --shard=4/4
+            report: playwright-report-chrome-4
+          - name: Firefox and iPhone Safari, the main flows
             browsers: firefox webkit
-            script: test:e2e:smoke
+            command: test:e2e:smoke
             report: playwright-report-smoke
     defaults:
       run:
@@ -87,6 +173,10 @@ jobs:
           cache-dependency-path: |
             client/package-lock.json
             server/package-lock.json
+      - uses: actions/cache@v5
+        with:
+          path: ${{ env.MONGOMS_DOWNLOAD_DIR }}
+          key: mongodb-ubuntu-24.04-${{ env.MONGOMS_VERSION }}
       - run: npm ci
       # Playwright starts the API from /server (in-memory database), so its packages are needed too
       - run: npm ci
@@ -106,7 +196,7 @@ jobs:
           done
           exit 1
       # Builds the app, starts the API and vite preview, then runs the tests (client/playwright.config.js)
-      - run: npm run ${{ matrix.script }}
+      - run: npm run ${{ matrix.command }}
       # The report is only kept when a test failed, to see why
       - uses: actions/upload-artifact@v6
         if: failure()
@@ -116,3 +206,20 @@ jobs:
             client/playwright-report
             client/test-results
           retention-days: 7
+
+  # One line to look at, and one name for a rule that protects main: green only when every job above is green
+  passed:
+    name: CI passed
+    if: always()
+    needs: [repo, server, client, dates, e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every job is green
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then exit 1; fi
+          done

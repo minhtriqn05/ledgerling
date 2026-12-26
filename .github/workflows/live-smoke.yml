@@ -39,7 +39,8 @@ jobs:
       # Render may skip a deploy when nothing in server/ changed; the commit it runs is then fine too.
       - name: Wait until Render runs this commit (15 minutes at most)
         run: |
-          for attempt in $(seq 1 90); do
+          deadline=$((SECONDS + 900))
+          while [ "$SECONDS" -lt "$deadline" ]; do
             version=$(curl -fsS --max-time 60 "$LIVE_API_URL/health" | jq -r '.data.version // empty' || true)
             if [ "$version" = "$GITHUB_SHA" ]; then
               echo "Render runs $GITHUB_SHA"
@@ -49,7 +50,7 @@ jobs:
               echo "Render runs $version, whose server/ is the same as in $GITHUB_SHA"
               exit 0
             fi
-            echo "Attempt $attempt: Render runs ${version:-nothing yet}, waiting for $GITHUB_SHA"
+            echo "$((SECONDS / 60)) min: Render runs ${version:-nothing yet}, waiting for $GITHUB_SHA"
             sleep 10
           done
           echo "Render still does not run $GITHUB_SHA after 15 minutes"
@@ -61,13 +62,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for attempt in $(seq 1 90); do
+          deadline=$((SECONDS + 900))
+          while [ "$SECONDS" -lt "$deadline" ]; do
             state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses" --jq '[.[] | select(.context == "Vercel")][0].state // empty' || true)
             case "$state" in
               success) echo "Vercel has deployed $GITHUB_SHA"; exit 0 ;;
               failure|error) echo "The Vercel deploy of $GITHUB_SHA failed ($state)"; exit 1 ;;
             esac
-            echo "Attempt $attempt: Vercel status ${state:-not there yet}, waiting"
+            echo "$((SECONDS / 60)) min: Vercel status ${state:-not there yet}, waiting"
             sleep 10
           done
           echo "Vercel has still not deployed $GITHUB_SHA after 15 minutes"
