@@ -1,0 +1,57 @@
+/* What the scenes of the landing page have in common. A scene is higher than the window: its content is pinned while the film
+   behind it moves on. --scene: how high. Without the film (data-still on the page) it is as high as the window. */
+.scene {
+  --edge: clamp(var(--space-4), 5vw, 5.5rem);
+
+  position: relative;
+  height: var(--scene, 100vh);
+}
+
+.pinned {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  padding-inline: var(--edge);
+  overflow: hidden;
+}
+
+/* The picture under a scene, for whoever sees no film, or not yet: a phone gets the film with the first scroll. It goes as slowly as
+   the film comes (Backdrop.module.css), so the words never stand over the night. */
+.stillPicture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+:global([data-playing]) .stillPicture {
+  opacity: 0;
+  transition: opacity 800ms var(--ease-out);
+}
+
+:global([data-still]) .scene {
+  height: auto;
+}
+
+:global([data-still]) .pinned {
+  position: relative;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.headline {
+  font-size: var(--font-size-headline);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.title {
+  font-size: var(--font-size-chapter);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  text-wrap: balance;
+}

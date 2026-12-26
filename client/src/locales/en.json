@@ -1010,88 +1010,120 @@
     }
   },
   "welcome": {
-    "documentTitle": "Personal expense tracker",
-    "eyebrow": "Personal expense tracker",
-    "lead": "Ledgerling is a calm, simple way to track income and expenses, plan monthly budgets and save for the things you want.",
-    "getStarted": "Get started",
+    "documentTitle": "Where did the money go?",
     "demoHint": "No sign-up needed. Explore a ready-made account with four months of data.",
     "demoStarting": "Starting the server, this can take up to a minute…",
-    "featuresTitle": "Everything you need to stay on top of your money",
-    "features": {
-      "transactions": {
-        "title": "Track every transaction",
-        "text": "Add income and expenses in seconds, with categories, tags and a quick-add line like “coffee 35k #work”."
-      },
-      "budgets": {
-        "title": "Budgets that warn you",
-        "text": "Set a monthly limit for each category and get a heads-up at 80% and when you go over it."
-      },
-      "recurring": {
-        "title": "Recurring transactions",
-        "text": "Rent and salary add themselves on the right day, every week or every month."
-      },
-      "goals": {
-        "title": "Savings",
-        "text": "Save for a trip or an emergency fund and watch the progress grow."
-      },
-      "reports": {
-        "title": "Reports and insights",
-        "text": "Monthly, yearly and calendar reports, plus plain-language insights about your spending."
-      },
-      "devices": {
-        "title": "Made for every device",
-        "text": "Install it as an app, use it in 8 languages and pick a light or dark theme."
-      },
-      "quickAddExample": "coffee 35k #work · salary 15tr yesterday"
-    },
-    "shotsTitle": "See it in action",
-    "shots": {
-      "dashboard": {
-        "alt": "The Ledgerling dashboard with the monthly totals, budget alerts, savings and spending charts",
-        "caption": "Dashboard"
-      },
-      "transactions": {
-        "alt": "The transactions list with search, filters and category icons",
-        "caption": "Transactions"
-      },
-      "budgets": {
-        "alt": "The budgets page with progress bars, one budget over its limit",
-        "caption": "Budgets"
-      },
-      "goals": {
-        "alt": "The Savings page with the progress of each savings goal",
-        "caption": "Savings"
-      }
-    },
-    "howTitle": "How it works",
-    "steps": {
-      "signUp": {
-        "title": "Create an account",
-        "text": "Sign up in under a minute, or try the demo first."
-      },
-      "addMoney": {
-        "title": "Add your money",
-        "text": "Record what you earn and spend, then set budgets and savings goals when you are ready."
-      },
-      "seePicture": {
-        "title": "See the big picture",
-        "text": "The dashboard and reports show where your money goes every month."
-      }
-    },
     "footerNote": "An individual final project by Nguyễn Minh Trí",
     "github": "View on GitHub",
     "opensInNewTab": "(opens in a new tab)",
     "openApp": "Open app",
-    "trust": {
-      "label": "What comes with it",
-      "languages": "8 languages",
-      "install": "Install it as an app",
-      "sync": "Live sync across devices",
-      "themes": "Noir and Porcelain themes"
-    },
     "closing": {
-      "title": "Your money, finally in one calm place.",
-      "text": "Make an account in under a minute and add your first transaction today."
+      "title": "Tonight you know where it went",
+      "text": "An account takes less than a minute.",
+      "button": "Create a free account"
+    },
+    "day": "One day",
+    "chart": "The chart",
+    "tryIt": "Try it",
+    "sections": "Parts of this page",
+    "night": {
+      "title": "Where did all the money go?",
+      "text": "You spent <amount>{{amount}}</amount> today. Scroll down and see where it went.",
+      "seeDay": "See one day",
+      "through": "Step through. It is light outside."
+    },
+    "mist": {
+      "title": "When the mist lifts, you see it all",
+      "text": "Every small amount has a name, a place and a day. None of them just disappears."
+    },
+    "cards": {
+      "label": "Examples of cards in the app",
+      "line": "One line and it is saved",
+      "coffee": "coffee 35k",
+      "foodToday": "Food, today",
+      "budget": "Food budget this month",
+      "used": "{{percent}} used",
+      "left": "{{amount}} left",
+      "owes": "Nam still owes you",
+      "due": "Due on {{date}}"
+    },
+    "thought": "Coffee, 35. Lunch, 45. Fuel, 60. Milk tea, 45. Nothing big, and still the wallet is empty by the end of the month. Ledgerling does not tell you to spend less. It only makes every đồng visible, and you decide.",
+    "oneDay": {
+      "title": "A day in the life of your money",
+      "moments": "The moments of the day",
+      "examples": "The amounts and names on this page are examples.",
+      "coffee": {
+        "name": "Coffee",
+        "text": "Type one line while you wait for it. Category and day fill themselves in.",
+        "line": "milk coffee 35k",
+        "when": "07:02, on the way to class"
+      },
+      "lunch": {
+        "name": "Lunch",
+        "text": "Paid in cash. Each wallet says what is really left to spend, savings not counted.",
+        "wallet": "Cash wallet",
+        "saved": "Set aside for the trip home"
+      },
+      "fuel": {
+        "name": "Fuel",
+        "text": "When a budget runs low you hear it early, not after it is gone.",
+        "budget": "Getting around",
+        "added": "{{amount}} for fuel was just added"
+      },
+      "tea": {
+        "name": "Milk tea",
+        "text": "Nam pays back half of what he borrowed. The debt shrinks by itself and does not count as income.",
+        "paid": "Nam paid back"
+      },
+      "evening": {
+        "name": "Looking back",
+        "text": "Four small amounts, one clear number.",
+        "today": "Today",
+        "available": "Available to spend"
+      }
+    },
+    "fields": {
+      "title": "The terraces become a chart",
+      "text": "One month, laid out in layers by category. Point at it, touch it or use the arrow keys to see each day.",
+      "label": "Spending added up through December in six categories, {{total}} in all",
+      "upTo": "Up to {{day}}: {{amount}}",
+      "shopping": "Shopping",
+      "study": "Study"
+    },
+    "write": {
+      "title": "Write it like a message",
+      "text": "Try a line of your own. It is read right here on your device and sent nowhere.",
+      "label": "Your line",
+      "example1": "milk tea 45k yesterday",
+      "example2": "rent 1.5tr",
+      "example3": "wedding gift 500k",
+      "example4": "lunch 45,000 #work",
+      "noAmount": "Add an amount, for example 35k",
+      "noCategory": "Not sure, you choose",
+      "noNote": "None"
+    },
+    "ours": {
+      "title": "Made for the way we really spend",
+      "gifts": {
+        "title": "Weddings and funerals",
+        "text": "They have their own category from the first day, because the season never asks first."
+      },
+      "debts": {
+        "title": "Who owes whom",
+        "text": "Lent, borrowed, paid back bit by bit. Never mixed up with what you earn or spend."
+      },
+      "languages": {
+        "title": "Eight languages",
+        "text": "Vietnamese, English, Japanese, Korean, Chinese, French, German and Spanish."
+      },
+      "offline": {
+        "title": "Opens without a network",
+        "text": "Install it like an app. Your last numbers are there, also in a basement."
+      },
+      "free": {
+        "title": "Free",
+        "text": "No ads, and the code is open for everybody to read."
+      }
     }
   },
   "onboarding": {
@@ -1221,8 +1253,11 @@
   },
   "offline": {
     "banner": "You're offline – showing saved data",
-    "note": "Adding, editing and deleting are turned off until you're back online.",
-    "locked": "Not available while you're offline"
+    "note": "You can still add, edit and delete transactions. They are sent when you are back online.",
+    "locked": "Not available while you're offline",
+    "debtWhy": "A debt payment needs a connection: what is left of the debt may have changed on another device.",
+    "transferWhy": "A transfer needs a connection: what is in the two wallets may have changed on another device.",
+    "asleep": "Available as soon as the server is awake"
   },
   "card": {
     "collapse": "Collapse {{title}}",
@@ -1544,5 +1579,39 @@
   },
   "waking": {
     "text": "The server was asleep and is waking up. That usually takes about {{seconds}} seconds."
+  },
+  "outbox": {
+    "waiting": "Waiting to sync",
+    "kept": "Saved on this device. It is sent as soon as the server answers.",
+    "waitingOffline_one": "{{count}} change is safe on this device and goes out when you are back online.",
+    "waitingOffline_other": "{{count}} changes are safe on this device and go out when you are back online.",
+    "waitingOnline_one": "{{count}} change saved here, waiting for the server",
+    "waitingOnline_other": "{{count}} changes saved here, waiting for the server",
+    "needsYou_one": "{{count}} change needs your decision",
+    "needsYou_other": "{{count}} changes need your decision",
+    "logoutText_one": "{{count}} change has not reached the server yet. Keep it on this device and it is sent the next time you log in here.",
+    "logoutText_other": "{{count}} changes have not reached the server yet. Keep them on this device and they are sent the next time you log in here.",
+    "needsYouText": "The server did not take them as they are. Nothing was written over.",
+    "decide": "Review",
+    "conflictText": "It was also changed on another device. Which version do you want to keep?",
+    "mine": "On this device",
+    "theirs": "On the server",
+    "deleted": "Deleted",
+    "keepMine": "Keep mine",
+    "takeTheirs": "Take the server's",
+    "notAdded": "Not added: {{reason}}",
+    "notChanged": "Not changed: {{reason}}",
+    "notDeleted": "Not deleted: {{reason}}",
+    "discard": "Discard",
+    "allDecided": "Everything is settled.",
+    "logoutTitle": "Log out now?",
+    "logoutSent": "Everything has reached the server by now.",
+    "logoutKeep": "Log out, keep them here",
+    "logoutDiscard": "Log out and discard them",
+    "stay": "Stay"
+  },
+  "update": {
+    "ready": "A new version is ready",
+    "now": "Update"
   }
 }

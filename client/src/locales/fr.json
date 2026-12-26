@@ -1010,88 +1010,120 @@
     }
   },
   "welcome": {
-    "documentTitle": "Suivi de dépenses personnelles",
-    "eyebrow": "Suivi de dépenses personnelles",
-    "lead": "Ledgerling est une façon simple et sereine de suivre vos revenus et dépenses, de planifier des budgets mensuels et d’épargner pour ce qui compte.",
-    "getStarted": "Commencer",
+    "documentTitle": "Où est passé l’argent ?",
     "demoHint": "Sans inscription. Explorez un compte prêt à l’emploi avec quatre mois de données.",
     "demoStarting": "Démarrage du serveur, cela peut prendre jusqu’à une minute…",
-    "featuresTitle": "Tout ce qu’il faut pour garder la main sur votre argent",
-    "features": {
-      "transactions": {
-        "title": "Suivez chaque transaction",
-        "text": "Ajoutez revenus et dépenses en quelques secondes, avec catégories, étiquettes et saisie rapide comme « café 35k #work »."
-      },
-      "budgets": {
-        "title": "Des budgets qui vous alertent",
-        "text": "Fixez une limite mensuelle par catégorie et soyez prévenu à 80 % et en cas de dépassement."
-      },
-      "recurring": {
-        "title": "Transactions récurrentes",
-        "text": "Le loyer et le salaire s’ajoutent tout seuls au bon jour, chaque semaine ou chaque mois."
-      },
-      "goals": {
-        "title": "Épargne",
-        "text": "Épargnez pour un voyage ou un fonds d’urgence et regardez la progression grandir."
-      },
-      "reports": {
-        "title": "Rapports et analyses",
-        "text": "Rapports mensuels, annuels et en calendrier, avec des analyses claires de vos dépenses."
-      },
-      "devices": {
-        "title": "Pour tous vos appareils",
-        "text": "Installez-la comme une application, utilisez-la en 8 langues et choisissez un thème clair ou sombre."
-      },
-      "quickAddExample": "café 35k #work · salaire 15tr"
-    },
-    "shotsTitle": "Aperçu en action",
-    "shots": {
-      "dashboard": {
-        "alt": "Le tableau de bord Ledgerling avec les totaux du mois, les alertes de budget, l’épargne et les graphiques de dépenses",
-        "caption": "Tableau de bord"
-      },
-      "transactions": {
-        "alt": "La liste des transactions avec recherche, filtres et icônes de catégorie",
-        "caption": "Transactions"
-      },
-      "budgets": {
-        "alt": "La page des budgets avec des barres de progression, dont un budget dépassé",
-        "caption": "Budgets"
-      },
-      "goals": {
-        "alt": "La page Épargne avec la progression de chaque objectif",
-        "caption": "Épargne"
-      }
-    },
-    "howTitle": "Comment ça marche",
-    "steps": {
-      "signUp": {
-        "title": "Créez un compte",
-        "text": "Inscrivez-vous en moins d’une minute, ou essayez d’abord la démo."
-      },
-      "addMoney": {
-        "title": "Ajoutez votre argent",
-        "text": "Notez ce que vous gagnez et dépensez, puis fixez budgets et objectifs d’épargne quand vous êtes prêt."
-      },
-      "seePicture": {
-        "title": "Voyez la vue d’ensemble",
-        "text": "Le tableau de bord et les rapports montrent où va votre argent chaque mois."
-      }
-    },
     "footerNote": "Un projet final individuel de Nguyễn Minh Trí",
     "github": "Voir sur GitHub",
     "opensInNewTab": "(s’ouvre dans un nouvel onglet)",
     "openApp": "Ouvrir l’application",
-    "trust": {
-      "label": "Ce qui est inclus",
-      "languages": "8 langues",
-      "install": "S’installe comme une application",
-      "sync": "Synchronisation en direct entre appareils",
-      "themes": "Thèmes Noir et Porcelaine"
-    },
     "closing": {
-      "title": "Votre argent, enfin au calme au même endroit.",
-      "text": "Créez un compte en moins d’une minute et ajoutez votre première transaction dès aujourd’hui."
+      "title": "Ce soir, vous savez où il est passé",
+      "text": "Créer un compte prend moins d’une minute.",
+      "button": "Créer un compte gratuit"
+    },
+    "day": "Une journée",
+    "chart": "Le graphique",
+    "tryIt": "Essayer",
+    "sections": "Parties de cette page",
+    "night": {
+      "title": "Où est passé tout l’argent ?",
+      "text": "Vous avez dépensé <amount>{{amount}}</amount> aujourd’hui. Faites défiler pour voir où.",
+      "seeDay": "Voir une journée",
+      "through": "Passez de l’autre côté, il fait jour."
+    },
+    "mist": {
+      "title": "Quand la brume se lève, tout est clair",
+      "text": "Chaque petite somme a un nom, une place et une date. Plus aucune ne disparaît."
+    },
+    "cards": {
+      "label": "Exemples de cartes de l’application",
+      "line": "Une phrase et c’est noté",
+      "coffee": "café 35k",
+      "foodToday": "Alimentation, aujourd’hui",
+      "budget": "Budget alimentation du mois",
+      "used": "{{percent}} utilisés",
+      "left": "Reste {{amount}}",
+      "owes": "Nam vous doit encore",
+      "due": "À rendre le {{date}}"
+    },
+    "thought": "Café, 35. Déjeuner, 45. Essence, 60. Thé au lait, 45. Rien de gros, et pourtant le portefeuille est vide à la fin du mois. Ledgerling ne vous dit pas de dépenser moins. Il rend chaque đồng visible, et c’est vous qui décidez.",
+    "oneDay": {
+      "title": "Une journée de votre argent",
+      "moments": "Les moments de la journée",
+      "examples": "Les montants et les noms de cette page sont des exemples.",
+      "coffee": {
+        "name": "Café",
+        "text": "Écrivez une ligne en l’attendant. La catégorie et le jour se remplissent seuls.",
+        "line": "café au lait 35k",
+        "when": "07:02, en route pour les cours"
+      },
+      "lunch": {
+        "name": "Déjeuner",
+        "text": "Payé en espèces. Chaque portefeuille dit ce qu’il reste vraiment, épargne non comprise.",
+        "wallet": "Portefeuille espèces",
+        "saved": "Mis de côté pour rentrer au pays"
+      },
+      "fuel": {
+        "name": "Essence",
+        "text": "Quand un budget s’épuise, vous le savez avant, pas après.",
+        "budget": "Déplacements",
+        "added": "{{amount}} d’essence viennent d’être ajoutés"
+      },
+      "tea": {
+        "name": "Thé au lait",
+        "text": "Nam rembourse la moitié. La dette diminue seule et ne compte pas comme un revenu.",
+        "paid": "Nam a rendu"
+      },
+      "evening": {
+        "name": "Le bilan",
+        "text": "Quatre petites sommes, un chiffre clair.",
+        "today": "Aujourd’hui",
+        "available": "Disponible à dépenser"
+      }
+    },
+    "fields": {
+      "title": "Les rizières deviennent un graphique",
+      "text": "Un mois en couches, par catégorie. Survolez, touchez ou utilisez les flèches pour voir chaque jour.",
+      "label": "Dépenses cumulées de décembre en six catégories, {{total}} au total",
+      "upTo": "Jusqu’au {{day}} : {{amount}}",
+      "shopping": "Achats",
+      "study": "Études"
+    },
+    "write": {
+      "title": "Écrivez comme un message",
+      "text": "Essayez avec votre phrase. Elle est lue ici, sur votre appareil, et n’est envoyée nulle part.",
+      "label": "Votre phrase",
+      "example1": "café 45k 24/12",
+      "example2": "logement 1,5tr",
+      "example3": "netflix 120k",
+      "example4": "pizza 90.000 #amis",
+      "noAmount": "Ajoutez un montant, par exemple 35k",
+      "noCategory": "Pas sûr, à vous de choisir",
+      "noNote": "Aucune"
+    },
+    "ours": {
+      "title": "Pensé pour nos vraies dépenses",
+      "gifts": {
+        "title": "Mariages et deuils",
+        "text": "Ils ont leur catégorie dès le premier jour, car la saison ne prévient jamais."
+      },
+      "debts": {
+        "title": "Qui doit combien à qui",
+        "text": "Prêté, emprunté, rendu petit à petit. Jamais mélangé à vos revenus ou dépenses."
+      },
+      "languages": {
+        "title": "Huit langues",
+        "text": "Vietnamien, anglais, japonais, coréen, chinois, français, allemand et espagnol."
+      },
+      "offline": {
+        "title": "S’ouvre sans réseau",
+        "text": "Installez-le comme une application. Vos derniers chiffres sont là, même au sous-sol."
+      },
+      "free": {
+        "title": "Gratuit",
+        "text": "Pas de publicité, et le code est ouvert à tous."
+      }
     }
   },
   "onboarding": {
@@ -1221,8 +1253,11 @@
   },
   "offline": {
     "banner": "Vous êtes hors ligne – données enregistrées affichées",
-    "note": "L’ajout, la modification et la suppression sont désactivés jusqu’au retour de la connexion.",
-    "locked": "Indisponible hors ligne"
+    "note": "Vous pouvez toujours ajouter, modifier et supprimer des transactions. Elles partiront dès votre retour en ligne.",
+    "locked": "Indisponible hors ligne",
+    "debtWhy": "Un remboursement nécessite une connexion : le reste à payer a pu changer sur un autre appareil.",
+    "transferWhy": "Un transfert nécessite une connexion : le contenu des deux portefeuilles a pu changer sur un autre appareil.",
+    "asleep": "Disponible dès que le serveur est réveillé"
   },
   "card": {
     "collapse": "Réduire {{title}}",
@@ -1544,5 +1579,39 @@
   },
   "waking": {
     "text": "Le serveur dormait et se réveille. Cela prend en général environ {{seconds}} secondes."
+  },
+  "outbox": {
+    "waiting": "En attente d'envoi",
+    "kept": "Enregistré sur cet appareil. L'envoi se fera dès que le serveur répondra.",
+    "waitingOffline_one": "{{count}} modification est gardée sur cet appareil et partira dès votre retour en ligne.",
+    "waitingOffline_other": "{{count}} modifications sont gardées sur cet appareil et partiront dès votre retour en ligne.",
+    "waitingOnline_one": "{{count}} modification gardée ici, en attente du serveur",
+    "waitingOnline_other": "{{count}} modifications gardées ici, en attente du serveur",
+    "needsYou_one": "{{count}} modification attend votre décision",
+    "needsYou_other": "{{count}} modifications attendent votre décision",
+    "logoutText_one": "{{count}} modification n'est pas encore arrivée au serveur. Gardée sur cet appareil, elle partira à votre prochaine connexion ici.",
+    "logoutText_other": "{{count}} modifications ne sont pas encore arrivées au serveur. Gardées sur cet appareil, elles partiront à votre prochaine connexion ici.",
+    "needsYouText": "Le serveur ne les a pas acceptées telles quelles. Rien n'a été écrasé.",
+    "decide": "Voir",
+    "conflictText": "Elle a aussi été modifiée sur un autre appareil. Quelle version garder ?",
+    "mine": "Sur cet appareil",
+    "theirs": "Sur le serveur",
+    "deleted": "Supprimée",
+    "keepMine": "Garder la mienne",
+    "takeTheirs": "Prendre celle du serveur",
+    "notAdded": "Non ajoutée : {{reason}}",
+    "notChanged": "Non modifiée : {{reason}}",
+    "notDeleted": "Non supprimée : {{reason}}",
+    "discard": "Abandonner",
+    "allDecided": "Tout est réglé.",
+    "logoutTitle": "Se déconnecter maintenant ?",
+    "logoutSent": "Tout est maintenant arrivé au serveur.",
+    "logoutKeep": "Se déconnecter, garder ici",
+    "logoutDiscard": "Se déconnecter et abandonner",
+    "stay": "Rester"
+  },
+  "update": {
+    "ready": "Une nouvelle version est prête",
+    "now": "Mettre à jour"
   }
 }

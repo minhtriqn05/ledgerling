@@ -1010,88 +1010,120 @@
     }
   },
   "welcome": {
-    "documentTitle": "Quản lý chi tiêu cá nhân",
-    "eyebrow": "Quản lý chi tiêu cá nhân",
-    "lead": "Ledgerling giúp bạn theo dõi thu chi, lập ngân sách hằng tháng và tiết kiệm cho những điều bạn muốn một cách nhẹ nhàng, đơn giản.",
-    "getStarted": "Bắt đầu",
+    "documentTitle": "Tiền đi đâu hết rồi?",
     "demoHint": "Không cần đăng ký. Khám phá một tài khoản có sẵn với dữ liệu bốn tháng.",
     "demoStarting": "Đang khởi động máy chủ, việc này có thể mất tới một phút…",
-    "featuresTitle": "Mọi thứ bạn cần để nắm rõ tiền bạc",
-    "features": {
-      "transactions": {
-        "title": "Ghi lại mọi giao dịch",
-        "text": "Thêm thu nhập và chi tiêu trong vài giây, kèm danh mục, nhãn và dòng nhập nhanh như “cà phê 35k #work”."
-      },
-      "budgets": {
-        "title": "Ngân sách biết cảnh báo",
-        "text": "Đặt hạn mức hằng tháng cho từng danh mục và nhận cảnh báo khi dùng 80% và khi vượt ngân sách."
-      },
-      "recurring": {
-        "title": "Giao dịch định kỳ",
-        "text": "Tiền nhà và lương tự được thêm đúng ngày, hằng tuần hoặc hằng tháng."
-      },
-      "goals": {
-        "title": "Tiết kiệm",
-        "text": "Để dành cho một chuyến đi hay quỹ khẩn cấp và xem tiến độ tăng dần."
-      },
-      "reports": {
-        "title": "Báo cáo và gợi ý",
-        "text": "Báo cáo theo tháng, năm và lịch, cùng những nhận xét dễ hiểu về chi tiêu của bạn."
-      },
-      "devices": {
-        "title": "Dùng được trên mọi thiết bị",
-        "text": "Cài như một ứng dụng, dùng với 8 ngôn ngữ và chọn giao diện sáng hoặc tối."
-      },
-      "quickAddExample": "VD: cơm trưa 45k hoặc lương 15tr hôm qua"
-    },
-    "shotsTitle": "Xem thực tế",
-    "shots": {
-      "dashboard": {
-        "alt": "Trang tổng quan của Ledgerling với tổng thu chi trong tháng, cảnh báo ngân sách, tiết kiệm và biểu đồ chi tiêu",
-        "caption": "Tổng quan"
-      },
-      "transactions": {
-        "alt": "Danh sách giao dịch với tìm kiếm, bộ lọc và biểu tượng danh mục",
-        "caption": "Giao dịch"
-      },
-      "budgets": {
-        "alt": "Trang ngân sách với thanh tiến độ, có một ngân sách vượt hạn mức",
-        "caption": "Ngân sách"
-      },
-      "goals": {
-        "alt": "Trang Tiết kiệm với tiến độ của từng khoản tiết kiệm",
-        "caption": "Tiết kiệm"
-      }
-    },
-    "howTitle": "Cách hoạt động",
-    "steps": {
-      "signUp": {
-        "title": "Tạo tài khoản",
-        "text": "Đăng ký trong chưa đầy một phút, hoặc dùng thử bản demo trước."
-      },
-      "addMoney": {
-        "title": "Thêm tiền của bạn",
-        "text": "Ghi lại thu và chi, rồi đặt ngân sách và khoản tiết kiệm khi bạn sẵn sàng."
-      },
-      "seePicture": {
-        "title": "Nhìn toàn cảnh",
-        "text": "Trang tổng quan và báo cáo cho thấy tiền của bạn đi đâu mỗi tháng."
-      }
-    },
     "footerNote": "Đồ án cuối kỳ cá nhân của Nguyễn Minh Trí",
     "github": "Xem trên GitHub",
     "opensInNewTab": "(mở trong tab mới)",
     "openApp": "Mở ứng dụng",
-    "trust": {
-      "label": "Đi kèm với ứng dụng",
-      "languages": "8 ngôn ngữ",
-      "install": "Cài như một ứng dụng",
-      "sync": "Đồng bộ tức thì giữa các thiết bị",
-      "themes": "Giao diện Noir và Porcelain"
-    },
     "closing": {
-      "title": "Tiền của bạn, cuối cùng cũng gọn trong một nơi.",
-      "text": "Tạo tài khoản trong chưa đầy một phút và thêm giao dịch đầu tiên ngay hôm nay."
+      "title": "Tối nay đã biết tiền đi đâu",
+      "text": "Tạo tài khoản chưa tới một phút.",
+      "button": "Tạo tài khoản miễn phí"
+    },
+    "day": "Một ngày",
+    "chart": "Biểu đồ",
+    "tryIt": "Thử ngay",
+    "sections": "Các phần của trang",
+    "night": {
+      "title": "Tiền đi đâu hết rồi?",
+      "text": "Hôm nay bạn đã tiêu <amount>{{amount}}</amount>. Cuộn xuống để xem nó đi những đâu.",
+      "seeDay": "Xem một ngày",
+      "through": "Bước qua, trời đã sáng."
+    },
+    "mist": {
+      "title": "Sương tan thì thấy rõ",
+      "text": "Mỗi khoản nhỏ có tên, có chỗ, có ngày. Không còn khoản nào biến mất."
+    },
+    "cards": {
+      "label": "Ví dụ các thẻ trong app",
+      "line": "Ghi một câu là xong",
+      "coffee": "cà phê 35k",
+      "foodToday": "Ăn uống, hôm nay",
+      "budget": "Ngân sách ăn uống tháng này",
+      "used": "Đã dùng {{percent}}",
+      "left": "Còn {{amount}}",
+      "owes": "Nam còn nợ bạn",
+      "due": "Hạn trả {{date}}"
+    },
+    "thought": "Cà phê 35. Cơm trưa 45. Đổ xăng 60. Trà sữa 45. Chẳng khoản nào lớn, vậy mà cuối tháng ví vẫn trống. Ledgerling không dạy bạn tiêu ít đi. Nó chỉ làm từng đồng hiện rõ, để bạn tự quyết.",
+    "oneDay": {
+      "title": "Một ngày của đồng tiền",
+      "moments": "Các mốc trong ngày",
+      "examples": "Số tiền và tên trong trang là ví dụ.",
+      "coffee": {
+        "name": "Cà phê",
+        "text": "Gõ một câu trong lúc chờ nước. Danh mục và ngày tự điền.",
+        "line": "cà phê sữa 35k",
+        "when": "07:02, trên đường tới trường"
+      },
+      "lunch": {
+        "name": "Cơm trưa",
+        "text": "Trả tiền mặt. Mỗi ví nói đúng số còn tiêu được, không tính phần đã để dành.",
+        "wallet": "Ví tiền mặt",
+        "saved": "Để dành về quê"
+      },
+      "fuel": {
+        "name": "Đổ xăng",
+        "text": "Ngân sách sắp chạm thì nhắc sớm, không đợi tới lúc vượt.",
+        "budget": "Đi lại",
+        "added": "Vừa thêm {{amount}} tiền xăng"
+      },
+      "tea": {
+        "name": "Trà sữa",
+        "text": "Nam trả lại một nửa. Khoản nợ tự bớt, và không bị tính nhầm là thu nhập.",
+        "paid": "Nam đã trả"
+      },
+      "evening": {
+        "name": "Nhìn lại",
+        "text": "Bốn khoản nhỏ, một con số rõ ràng.",
+        "today": "Hôm nay",
+        "available": "Có thể sử dụng"
+      }
+    },
+    "fields": {
+      "title": "Ruộng bậc thang thành biểu đồ",
+      "text": "Một tháng xếp lớp theo từng loại chi. Rê, chạm hoặc bấm phím mũi tên để xem từng ngày.",
+      "label": "Chi tiêu cộng dồn tháng 12 theo sáu loại, tổng {{total}}",
+      "upTo": "Tới {{day}}: {{amount}}",
+      "shopping": "Mua sắm",
+      "study": "Học tập"
+    },
+    "write": {
+      "title": "Gõ như nhắn tin",
+      "text": "Thử một câu của bạn. Trang này đọc ngay trên máy, không gửi đi đâu.",
+      "label": "Câu của bạn",
+      "example1": "trà sữa 45k hôm qua",
+      "example2": "tiền trọ 1,5tr",
+      "example3": "mừng cưới chị Hoa 500k",
+      "example4": "cơm trưa 45.000 #truong",
+      "noAmount": "Thêm số tiền, ví dụ 35k",
+      "noCategory": "Chưa rõ, bạn chọn",
+      "noNote": "Không có"
+    },
+    "ours": {
+      "title": "Hợp cách tiêu tiền của mình",
+      "gifts": {
+        "title": "Hiếu hỉ có chỗ riêng",
+        "text": "Có sẵn danh mục từ ngày đầu, vì mùa cưới chẳng bao giờ hẹn trước."
+      },
+      "debts": {
+        "title": "Ai nợ ai, bao nhiêu",
+        "text": "Cho mượn, đi mượn, trả dần từng lần. Không lẫn vào thu nhập hay chi tiêu."
+      },
+      "languages": {
+        "title": "Tám ngôn ngữ",
+        "text": "Tiếng Việt, Anh, Nhật, Hàn, Trung, Pháp, Đức, Tây Ban Nha."
+      },
+      "offline": {
+        "title": "Mất mạng vẫn mở được",
+        "text": "Cài như một app. Số liệu lần trước luôn có sẵn, kể cả dưới tầng hầm."
+      },
+      "free": {
+        "title": "Miễn phí",
+        "text": "Không quảng cáo, mã nguồn mở cho ai cũng xem được."
+      }
     }
   },
   "onboarding": {
@@ -1221,8 +1253,11 @@
   },
   "offline": {
     "banner": "Bạn đang ngoại tuyến – đang hiển thị dữ liệu đã lưu",
-    "note": "Thêm, sửa và xoá sẽ bị tắt cho đến khi bạn có mạng trở lại.",
-    "locked": "Không dùng được khi ngoại tuyến"
+    "note": "Bạn vẫn thêm, sửa, xoá khoản thu chi được. Có mạng lại thì tự gửi.",
+    "locked": "Không dùng được khi ngoại tuyến",
+    "debtWhy": "Trả nợ, thu nợ cần có mạng: số nợ còn lại có thể đã đổi trên máy khác.",
+    "transferWhy": "Chuyển tiền giữa hai ví cần có mạng: số tiền trong hai ví có thể đã đổi trên máy khác.",
+    "asleep": "Máy chủ dậy là dùng được ngay"
   },
   "card": {
     "collapse": "Thu gọn {{title}}",
@@ -1544,5 +1579,39 @@
   },
   "waking": {
     "text": "Máy chủ đang ngủ và đang được đánh thức. Thường mất khoảng {{seconds}} giây."
+  },
+  "outbox": {
+    "waiting": "Chờ đồng bộ",
+    "kept": "Đã lưu trên máy này. Máy chủ trả lời là tự gửi.",
+    "waitingOffline_one": "{{count}} thay đổi đã nằm trên máy này, có mạng là tự gửi.",
+    "waitingOffline_other": "{{count}} thay đổi đã nằm trên máy này, có mạng là tự gửi.",
+    "waitingOnline_one": "Đã lưu {{count}} thay đổi trên máy, đang chờ máy chủ",
+    "waitingOnline_other": "Đã lưu {{count}} thay đổi trên máy, đang chờ máy chủ",
+    "needsYou_one": "{{count}} thay đổi cần bạn xử lý",
+    "needsYou_other": "{{count}} thay đổi cần bạn xử lý",
+    "logoutText_one": "{{count}} thay đổi chưa gửi lên máy chủ. Giữ lại trên máy này thì lần sau bạn đăng nhập ở đây sẽ tự gửi.",
+    "logoutText_other": "{{count}} thay đổi chưa gửi lên máy chủ. Giữ lại trên máy này thì lần sau bạn đăng nhập ở đây sẽ tự gửi.",
+    "needsYouText": "Máy chủ chưa nhận các thay đổi này. Chưa có gì bị ghi đè.",
+    "decide": "Xem và chọn",
+    "conflictText": "Khoản này cũng vừa được sửa trên máy khác. Bạn muốn giữ bản nào?",
+    "mine": "Bản trên máy này",
+    "theirs": "Bản trên máy chủ",
+    "deleted": "Đã xoá",
+    "keepMine": "Giữ bản máy này",
+    "takeTheirs": "Lấy bản máy chủ",
+    "notAdded": "Chưa thêm được: {{reason}}",
+    "notChanged": "Chưa sửa được: {{reason}}",
+    "notDeleted": "Chưa xoá được: {{reason}}",
+    "discard": "Bỏ thay đổi này",
+    "allDecided": "Đã xử lý xong hết.",
+    "logoutTitle": "Đăng xuất luôn?",
+    "logoutSent": "Mọi thay đổi đã lên máy chủ.",
+    "logoutKeep": "Đăng xuất, giữ lại trên máy",
+    "logoutDiscard": "Đăng xuất và bỏ",
+    "stay": "Ở lại"
+  },
+  "update": {
+    "ready": "Có bản mới",
+    "now": "Cập nhật"
   }
 }

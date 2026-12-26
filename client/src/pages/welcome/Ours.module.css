@@ -1,0 +1,87 @@
+.ours {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--film-space) var(--film-edge);
+}
+
+/* Not five equal boxes: the first two are what people do not expect from an expense tracker */
+.points {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points > li {
+  position: relative;
+  display: flex;
+  grid-column: span 2;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 260px;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--film-night);
+  color: var(--film-pearl);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.points > li:nth-child(-n + 2) {
+  grid-column: span 3;
+  min-height: 320px;
+}
+
+/* The shade that keeps the words readable over every light */
+.points > li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(transparent 20%, var(--film-shade) 78%);
+}
+
+.points > li > :first-child {
+  z-index: -1;
+}
+
+.points h3,
+.points p {
+  position: relative;
+}
+
+.points h3 {
+  font-size: var(--font-size-xl);
+}
+
+.points p {
+  max-width: 34em;
+  margin: var(--space-2) 0 0;
+}
+
+.points:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .points {
+    grid-template-columns: none;
+    grid-auto-columns: min(76vw, 300px);
+    grid-auto-flow: column;
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-4);
+  }
+
+  .points > li,
+  .points > li:nth-child(-n + 2) {
+    grid-column: auto;
+    min-height: 300px;
+    scroll-snap-align: start;
+  }
+}
