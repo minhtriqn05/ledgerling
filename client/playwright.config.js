@@ -1,4 +1,4 @@
-import { availableParallelism, totalmem } from 'node:os';
+import { availableParallelism, freemem } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 import { API_URL, APP_PORT, APP_URL } from './e2e/helpers/servers.js';
 
@@ -16,9 +16,9 @@ const TOUR_SEEN = [{ name: 'ledgerling.tourSeen', value: '1' }];
 const DIST = `--outDir dist-e2e/${APP_PORT}`;
 
 // Browsers at the same time: one for every two processors, like Playwright's own rule, but also at most one for every
-// 2 GB of memory. A laptop with 12 processors and 8 GB would open 6, run out of memory, and tests that need 10 seconds
-// would run out of their 30.
-const WORKERS = Math.max(1, Math.min(Math.floor(availableParallelism() / 2), Math.floor(totalmem() / 2 ** 31)));
+// 0.75 GB of memory that is free now. A laptop with 12 processors and 8 GB would open 6, run out of memory, and tests that
+// need 10 seconds would run out of their 30.
+const WORKERS = Math.max(1, Math.min(Math.floor(availableParallelism() / 2), Math.floor(freemem() / (0.75 * 2 ** 30))));
 
 export default defineConfig({
   testDir: './e2e',
@@ -33,8 +33,8 @@ export default defineConfig({
     baseURL: APP_URL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    // The build registers a service worker that keeps API answers for offline use. Only e2e/offline.spec.js is about
-    // it; everywhere else it is blocked, so every test reads the API itself.
+    // The build registers a service worker that keeps the files of the app. Only e2e/offline.spec.js is about it; everywhere
+    // else it is blocked, so every test loads the build from the server.
     serviceWorkers: 'block',
     storageState: {
       cookies: [],
@@ -51,8 +51,8 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, grep: /@smoke/, workers: 1 },
-    // Playwright's WebKit draws without the GPU: the endless background animations (three lights blurred by 64px, the
-    // logo coin) cost about 0.6 s per frame there, so every click waits for the page to hold still. With reduced
+    // Playwright's WebKit draws without the GPU: the endless decorations of the public pages (three drifting lights, the coin
+    // of the logo) cost up to 0.6 s per frame there, so every click waits for the page to hold still. With reduced
     // motion, which the app follows, a frame takes 16 ms. A real iPhone moves those layers on its GPU.
     // The iPhone's 3 device pixels per CSS pixel make every frame 9 times bigger to draw: on the 4 processors of the CI
     // one click waited up to 7 s for the page to hold still, and the admin test ran out of its 30 s (F-041). The iPhone

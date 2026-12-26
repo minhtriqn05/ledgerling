@@ -1,14 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { openDemo } from './helpers/account.js';
 import { isPhone } from './helpers/device.js';
 
 // The whole app can be used with the keyboard: a dialog, the drawer and the command palette keep the focus inside
 // while they are open, Escape closes them, and the focus goes back to what opened them (not to the top of the page).
-
-async function signInAsDemo(page) {
-  await page.goto('/welcome');
-  await page.getByRole('button', { name: 'Try the demo' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
 
 // Presses Tab many times and says whether the focus ever reached something of the page behind the open dialog.
 // (After the last button of a native modal dialog the browser may move the focus to its own toolbar, where
@@ -26,7 +21,7 @@ async function focusStaysIn(page, dialog) {
 }
 
 test('a dialog keeps the focus, Escape closes it, and the focus goes back to its button', async ({ page }) => {
-  await signInAsDemo(page);
+  await openDemo(page);
   await page.goto('/transactions');
   const add = page.getByRole('button', { name: 'Add transaction' }).first();
   // The button waits for the list to load (a disabled button cannot take the focus)
@@ -44,7 +39,7 @@ test('a dialog keeps the focus, Escape closes it, and the focus goes back to its
 });
 
 test('the drawer of a transaction keeps the focus, and Escape gives it back to the row', async ({ page }, testInfo) => {
-  await signInAsDemo(page);
+  await openDemo(page);
   await page.goto('/transactions');
   // A wide screen shows a table with an "Open details" button per row; a phone shows cards that are buttons themselves
   const open =
@@ -65,7 +60,7 @@ test('the drawer of a transaction keeps the focus, and Escape gives it back to t
 
 test('the command palette keeps the focus in its search box, and Escape gives it back', async ({ page }, testInfo) => {
   test.skip(isPhone(testInfo), 'the search button is inside the menu on a phone');
-  await signInAsDemo(page);
+  await openDemo(page);
   const search = page.getByRole('button', { name: /Search/ }).first();
   await search.focus();
   await page.keyboard.press('Enter');

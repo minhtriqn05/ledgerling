@@ -161,6 +161,10 @@ test('a template chip saves a transaction in one click; "Save as template" makes
   await page.getByRole('button', { name: 'Quick add' }).click();
   const third = page.getByRole('dialog', { name: 'Quick add' });
   await third.getByRole('button', { name: 'Delete template Commute' }).click();
+  const question = page.getByRole('dialog', { name: 'Delete this template?' });
+  await expect(question).toContainText('Commute');
+  await question.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(question).toBeHidden();
   await expect(third.getByRole('button', { name: /^Commute/ })).toHaveCount(0);
   await expect(third.getByRole('button', { name: /^Morning coffee/ })).toBeVisible();
 });
@@ -170,8 +174,10 @@ test('a category icon picked in the form shows on its card and in the lists', as
   await page.goto('/categories');
 
   await page.getByLabel('Name').fill('Gym');
-  await page.getByRole('button', { name: 'dumbbell' }).click();
-  await expect(page.getByRole('button', { name: 'dumbbell' })).toHaveAttribute('aria-pressed', 'true');
+  // The dumbbell
+  const icon = page.getByRole('button', { name: 'Health, icon 3' });
+  await icon.click();
+  await expect(icon).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Create category' }).click();
   await expect(page.getByRole('heading', { name: 'Gym', level: 2 })).toBeVisible();
   await expect(
@@ -282,7 +288,7 @@ test('delete a row, then Undo brings it back and it is never deleted', { tag: '@
   await expect(visibleNotes(page, 'Lunch')).toBeVisible();
 });
 
-test('a deleted row is really deleted after 5 seconds, and at once when the page is left', async ({ page }, testInfo) => {
+test('a deleted row is really deleted after 5 seconds, also when the page was left', async ({ page }, testInfo) => {
   test.setTimeout(60000);
   await register(page, testInfo, 'undo2');
   await seed(page, [
@@ -299,7 +305,7 @@ test('a deleted row is really deleted after 5 seconds, and at once when the page
   expect(await transactionCount(page)).toBe(3);
   await expect.poll(() => transactionCount(page), { timeout: 15000 }).toBe(2);
 
-  // 2. Leaving the page deletes what is still waiting, without the 5 seconds
+  // 2. The time goes on when the page is left: Undo is still on the screen, and without it the row is deleted all the same
   await expect(page.getByText('2 transactions', { exact: true })).toBeVisible();
   await deleteRow(page, testInfo, 'Dinner');
   await expect(visibleNotes(page, 'Dinner')).toHaveCount(0);
@@ -307,7 +313,9 @@ test('a deleted row is really deleted after 5 seconds, and at once when the page
   // The menu link (the breadcrumb of the page has a link with the same name)
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-  await expect.poll(() => transactionCount(page), { timeout: 3000 }).toBe(1);
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  expect(await transactionCount(page)).toBe(2);
+  await expect.poll(() => transactionCount(page), { timeout: 15000 }).toBe(1);
 });
 
 test('keyboard shortcuts: ? lists them, / jumps to the search box, N is ignored while typing', async ({ page }, testInfo) => {

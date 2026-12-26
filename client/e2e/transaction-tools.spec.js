@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { register } from './helpers/account.js';
-import { chooseOption } from './helpers/controls.js';
+import { chooseOption, showFilters } from './helpers/controls.js';
 import { API_URL } from './helpers/servers.js';
 
 // Creates transactions through the API for the signed-in user. rows: [{ category: 'Food', amount, note, tags }]
@@ -66,6 +66,7 @@ test('search, page through the results and keep the filters after F5', async ({ 
   await expect(visibleNotes(page, /^Coffee \d+$/)).toHaveCount(10);
 
   // A new filter goes back to page 1; Clear filters empties the search box and the URL
+  await showFilters(page);
   await chooseOption(page.getByLabel('Sort'), 'Lowest amount');
   await expect(page).toHaveURL(/sort=amount/);
   await expect(page).not.toHaveURL(/page=/);
@@ -191,7 +192,7 @@ test('importing a file with a bad row marks it and imports only the good rows', 
     buffer: Buffer.from('Date,Note\n2026-10-01,Lunch\n'),
   });
   await expect(dialog.getByText(/has no Type, Category, Amount column/)).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Import 0 rows' })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Import', exact: true })).toBeDisabled();
 
   // Row 2 uses a category that does not exist
   const csv = [

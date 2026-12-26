@@ -126,6 +126,7 @@ test('turn a rule off and on, edit it, then delete it and keep its transactions'
   const deleteDialog = page.getByRole('dialog', { name: 'Delete this rule?' });
   await expect(deleteDialog.getByText('Transactions already created will be kept')).toBeVisible();
   await deleteDialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(deleteDialog).toBeHidden();
   await expect(row).toBeVisible();
 
   await page.getByRole('button', { name: 'Delete Freelance' }).click();
@@ -154,5 +155,5 @@ test('a category with a rule cannot be deleted', async ({ page }, testInfo) => {
   await page.goto('/categories');
   await page.getByRole('button', { name: /Delete.*Clothing/ }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(page.getByText('Category still has recurring rules')).toBeVisible();
+  await expect(page.getByText(/^This category still has recurring rules, so it can't be deleted yet\./)).toBeVisible();
 });

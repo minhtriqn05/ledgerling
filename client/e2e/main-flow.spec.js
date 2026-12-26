@@ -41,7 +41,7 @@ test('register → add a transaction → see it everywhere → log out', { tag: 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' }).click();
   const expenseCard = page.locator('article', { hasText: 'Total Expense' });
   await expect(expenseCard).toContainText('185,000');
-  await expect(page.locator('article', { hasText: 'Balance' })).toContainText('185,000');
+  await expect(page.locator('article', { hasText: 'Income minus expense' })).toContainText('185,000');
 
   // 6. Log out: a visitor on "/" lands on the landing page, and any other protected page sends us to the login page
   await openMenuIfNeeded(page);

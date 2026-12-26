@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openDemo } from './helpers/account.js';
 import { API_URL } from './helpers/servers.js';
 
 // Pages are loaded when they are opened, and the API sends security headers.
@@ -32,15 +33,9 @@ test('the Login page does not download the charts library, the Dashboard does', 
   await page.waitForLoadState('networkidle');
   expect(await chartScripts()).toEqual([]);
 
-  // Register: the Dashboard (with charts) opens, and only now its code is downloaded
-  const email = `perf-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Perf Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  // The Dashboard of an account with transactions opens, and only now the code of its charts is downloaded
+  await openDemo(page);
+  await expect(page.locator('.recharts-wrapper').first()).toBeVisible();
   expect((await chartScripts()).length).toBeGreaterThan(0);
 });
 
