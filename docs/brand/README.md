@@ -24,7 +24,7 @@ An old Vietnamese coin, round outside and square inside, made of four glass L.
 - **Rejected on the way:** a solid coin (reads as a stop button), a coin with corner brackets (reads as a QR scan icon),
   a coin with ruled lines (reads as a chip), a brilliant cut (a mosaic tile once it was exactly symmetric), a compass rose (too fine when small).
 
-## The motion (`client/src/components/Logo/Logo.module.css`)
+## The motion (the css files of `client/src/components/Logo/`)
 
 | When | What happens | What it says |
 |---|---|---|

@@ -201,7 +201,7 @@ Library: `motion` (`motion/react`). One main curve, `--ease-out` `cubic-bezier(0
 - **User menu** (`components/UserMenu/`): Profile, Settings, Theme (three round icon buttons), Keyboard shortcuts, Take the tour and Log out.
 - **Command palette** (`components/CommandPalette/`): Ctrl+K / Cmd+K, or the search button. Pages, Commands and Transactions.
 - **Guided tour** (`components/Tour/`), **top progress bar**, **skip link**, **session expired** dialog, **language switcher**, **breadcrumb**, **back** button, **collapsible cards** (`components/CollapsibleCard/`): as their components describe.
-- **Breakpoints:** ≤1280px the rail of the Dashboard moves under the charts; ≤1100px the numbers of the hero in 2 columns; ≤960px the login in one column; <768px the sidebar turns into the bar + panel; ≤640px the transactions table becomes a list. No horizontal page scroll at any width.
+- **Breakpoints:** ≤1280px the rail of the Dashboard moves under the charts; ≤1100px the numbers of the hero in 2 columns; ≤960px the login in one column; <768px the sidebar turns into the bar + panel; the transactions table becomes a list as soon as the list has less than 860px of room. No horizontal page scroll at any width.
 
 ## 7. Screens
 
@@ -222,11 +222,13 @@ Library: `motion` (`motion/react`). One main curve, `--ease-out` `cubic-bezier(0
 
 ## 8. Components
 
-The real pages use React components in `client/src/components/`: `Button` (primary / secondary / danger, optional left icon, `size="sm"`), `IconButton`, `TextField`, `Alert`, `OverAvailableNote` (an amber note under an amount that is more than what is available in the wallet; it warns, it never blocks), `Card` + `CardHeader`, `CollapsibleCard`, `PageHeader` + `HeroStats` / `HeroStat`, `Aurora`, `ThemeToggle`, `SegmentedControl`, `EmptyState` (soft lights behind an icon), `MonthPicker` and `Modal` (a native `<dialog>` over the blurred page; Escape, the X and a click outside close it; an element with `data-autofocus` gets the focus).
+The real pages use React components in `client/src/components/`: `Button` (primary / secondary / danger, optional left icon, `size="sm"`), `IconButton`, `TextField`, `Alert`, `OverAvailableNote` (an amber note under an amount that is more than what is available in the wallet; it warns, it never blocks), `Card` + `CardHeader`, `CollapsibleCard`, `PageHeader` + `HeroStats` / `HeroStat`, `Aurora`, `ThemeToggle`, `SegmentedControl`, `EmptyState` (soft lights behind an icon), `MonthPicker` and `Modal` (a native `<dialog>` over the blurred page; Escape, the X and a click outside close it; an element with `data-autofocus` gets the focus). `Modal`, `Drawer`, `ConfirmDialog` and `MessageDialog` stand on the same `Dialog`. The buttons of a form or a question stand in one row (`DialogActions`), which they share equally on a phone. Small parts that repeat in lists have one component each: `Amount` (with its sign, income in green), `IconTile`, `StatusDot`, `Pager`, `SrOnly`.
 
 **Form controls – no browser defaults.** Every list, date, file field and checkbox is drawn by Ledgerling, so it looks the same in every browser and follows the chosen language:
 
+- `Form` (`components/Form/`): the parts every form is made of: `AmountField` with its quick amounts, `CategoryField`, `WalletField`, `DateField`, `NoteField`, and `FormDialog` with the buttons. A form only says which fields it has.
 - `Popover`: the floating card under a field. It is a browser popover, so it shows in the top layer (above an open dialog, never cut off), opens above the field when there is no room below and closes on a click outside.
+- `PickerButton` (`components/Popover/`): the closed box of `Select` and `DatePicker`. `PeriodPicker`: the round control with two arrows behind `MonthPicker` and `YearPicker`.
 - `Select` (`components/Select/`): a combobox button that looks like an input (`field`) or a pill (`pill`), a list with optional group titles, a sliding highlight, a check on the chosen option. Keyboard: arrows, Home / End, Enter / Space, Escape, typing a letter jumps to an option.
 - `DatePicker` (`components/DatePicker/`): the field shows the day in the user's language; the calendar has month arrows, weekdays from Monday, today with a dot, the chosen day as a pearl circle, and Today / Clear. Full keyboard support.
 - **CSV drop zone** (Import dialog), **checkboxes** (global style in `global.css`: an 18px rounded box that fills with `--color-primary`, a bar for "some selected"), and a search box with its own round ×.
@@ -235,16 +237,16 @@ The real pages use React components in `client/src/components/`: `Button` (prima
 
 ## 9. Charts (Recharts)
 
-Colors are read from the tokens with `cssVar()` because SVG needs real color values. Code: `pages/dashboard/DashboardCharts.jsx`, `pages/reports/ReportCharts.jsx`, `pages/admin/AdminCharts.jsx`.
+Colors are read from the tokens with `cssVar()` because SVG needs real color values. Code: `pages/dashboard/DashboardCharts.jsx`, `pages/reports/ReportCharts.jsx`, `pages/admin/AdminCharts.jsx`; what they share (the tooltip card, the axis, the way they grow in) is in `components/Chart/`.
 The expense by day (`pages/dashboard/DailyExpenseChart.jsx`) is plain HTML and CSS instead, because every day in it is a button. `pages/dashboard/SpendingChart.jsx` holds the switch between day and month, and the device remembers the choice.
 
 - **Expense by month:** tall capsules (up to 64px wide, 16px corners) on a track, with a small bright dash near the top (`Capsule`). The chosen month is lit in `--chart-highlight-from` → `-to`, the others are quiet. No axis or grid: the amount stands above each capsule.
 - **Expense by day:** one column per day, at most 22px wide, on a solid hairline grid. Two series: what was actually spent in `--chart-spent` at the bottom, what was set aside in the stripes of `--pattern-saved` on top, with a 2px gap between them. A column stands on the baseline and is rounded only at the top (`--radius-xs`). The legend above the chart has the total of each series. A day without spending says `0₫`, today is bold. One Tab stop for the chart, then the arrows, Home and End; a click or Enter opens the day under the chart with its totals and its transactions (`DayDetails.jsx`). On a phone a column keeps 30px, so the chart scrolls sideways and starts at today.
 - **Spending by category:** a ring (inner radius 74%) of rounded segments with 4° gaps, starting at 12 o'clock; the total in the middle; a ranked list with bars next to it.
-- **Daily expense (Reports):** a smooth 2px line with a fading fill (28% → 0%), a solid hairline grid, round ticks (0 / 6M / 12M…) from `niceTicks()`.
+- **Daily expense (Reports):** a smooth 2px line with a fading fill (28% → 0%), a solid hairline grid, round ticks (0 / 6M / 12M…) from `amountSteps()` (`utils/axisSteps.js`).
 - **Yearly:** pairs of 12px capsules, income and expense, with a legend in the card header.
 - **The small capsules in the hero:** plain HTML, six months, this month lit. Decoration next to the real number.
-- **Hover:** a raised tooltip card with colored dots and full amounts; lines show a 5px dot with a ring in the surface color. The card stands just above the chart, centred on the column (or the day) under the pointer and held inside the width of the chart; the donut's card stands above the ring, centred. So it never covers a bar, the line or the total in the middle. It moves at once (no glide) and a touch outside the chart hides it (`TOOLTIP_PROPS`, `useTapAway` in `pages/dashboard/DashboardCharts.jsx`).
+- **Hover:** a raised tooltip card with colored dots and full amounts; lines show a 5px dot with a ring in the surface color. The card stands just above the chart, centred on the column (or the day) under the pointer and held inside the width of the chart; the donut's card stands above the ring, centred. So it never covers a bar, the line or the total in the middle. It moves at once (no glide) and a touch outside the chart hides it (`ChartTooltip`, `TOOLTIP_PROPS`, `useTapAway` in `components/Chart/`).
 - Never two y-axes in one chart; text always uses text colors; gridlines are solid, never dashed.
 
 ## 10. Where things live
@@ -252,7 +254,7 @@ The expense by day (`pages/dashboard/DailyExpenseChart.jsx`) is plain HTML and C
 | File | What it holds |
 |---|---|
 | `client/src/styles/tokens.css` | Every design value: Porcelain in `:root`, Noir in the block below it |
-| `client/src/styles/global.css` | Base page styles, the lights and the grain of the canvas, checkboxes, `.eyebrow` |
+| `client/src/styles/global.css` | Base page styles, the lights and the grain of the canvas, the focus ring, `data-hue` (the colors of income, expense and warning), checkboxes, `.eyebrow` |
 | `client/src/components/` | Shared React components used by the real pages (§8) |
 | `client/src/components/AppLayout/` | The frame: sidebar, top bar, the phone bar |
 | `client/src/components/Aurora/` | The light of the hero |

@@ -3,17 +3,17 @@
   "node": "24.22.3",
   "server": {
     "tests": 794,
-    "lines": 95.65,
-    "branches": 91.05
+    "lines": 95.21,
+    "branches": 90.89
   },
   "client": {
-    "tests": 1533,
-    "lines": 78.66,
-    "utils": 94.96,
+    "tests": 1557,
+    "lines": 81.98,
+    "utils": 94.99,
     "hooks": 100
   },
   "chrome": {
-    "passed": 395,
+    "passed": 397,
     "skipped": 15
   },
   "smoke": {
@@ -21,8 +21,8 @@
     "skipped": 1
   },
   "build": {
-    "firstLoadKb": 270.8,
-    "precache": 102
+    "firstLoadKb": 274,
+    "precache": 113
   },
   "lighthouse": {
     "date": "2026-12-25",
