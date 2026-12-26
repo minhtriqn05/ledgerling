@@ -34,7 +34,11 @@ async function start() {
     console.warn("Could not check the demo account:", err.message);
   }
 
-  const server = app.listen(PORT, () => {
+  const server = app.listen(PORT, (error) => {
+    if (error) {
+      console.error(`The server cannot use port ${PORT}: ${error.message}`);
+      process.exit(1);
+    }
     console.log(`Server running on http://localhost:${PORT}`);
   });
   // The real-time events share the port of the API
