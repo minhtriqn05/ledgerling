@@ -10,7 +10,7 @@ const MAX_INSIGHTS = 6;
 const CATEGORY_CHANGE_PERCENT = 20;
 // Budgets are in VND, so the budget rule only runs for VND reports
 const BUDGET_CURRENCY = "VND";
-// Savings rate (income - expense) / income: at or above this is "good"
+// Savings rate (income - what was really spent) / income: at or above this is "good"
 const GOOD_SAVINGS_PERCENT = 20;
 // This many days without spending is worth celebrating
 const GOOD_NO_SPEND_DAYS = 5;
@@ -93,10 +93,10 @@ function budgetInsights(month, budgets, progress, today) {
       type: "budget-forecast",
       severity: "warning",
       message:
-        b.spent >= b.amount
+        b.spent > b.amount
           ? `You are already over your ${b.category.name} budget (${money(b.spent)} of ${money(b.amount)}).`
           : `At this pace you will spend about ${money(b.projected)} on ${b.category.name} by the end of the month, over your ${money(b.amount)} budget.`,
-      code: b.spent >= b.amount ? "BUDGET_OVER" : "BUDGET_FORECAST",
+      code: b.spent > b.amount ? "BUDGET_OVER" : "BUDGET_FORECAST",
       params: { spent: b.spent, budget: b.amount, projected: Math.round(b.projected), category: b.category.name },
       link: `/budgets?month=${month}`,
     }));
@@ -126,30 +126,33 @@ function noSpendInsight(month, report, progress) {
   }];
 }
 
-// Savings rate = (income - expense) / income
-function savingsInsight(month, report) {
-  const { income, expense } = report.totals;
+// Savings rate = (income - spent) / income, the part of the income that was not spent. The expense of a month includes the
+// money set aside for savings goals; that money was kept, so it is taken out here. The sentences say "not spent": in the
+// app "savings" is the money set aside for a goal.
+function savingsInsight(month, report, saving) {
+  const { income } = report.totals;
+  const spent = report.totals.expense - saving;
   const link = `/reports?tab=monthly&month=${month}`;
   if (income === 0) {
-    if (expense === 0) return [];
+    if (spent <= 0) return [];
     return [{
       type: "savings-rate",
       severity: "warning",
-      message: `You spent ${money(expense)} but recorded no income in ${monthName(month)}.`,
+      message: `You spent ${money(spent)} but recorded no income in ${monthName(month)}.`,
       code: "SAVINGS_NO_INCOME",
-      params: { amount: expense, month },
+      params: { amount: spent, month },
       link,
     }];
   }
 
-  const rate = Math.round(((income - expense) / income) * 100);
+  const rate = Math.round(((income - spent) / income) * 100);
   if (rate < 0) {
     return [{
       type: "savings-rate",
       severity: "warning",
-      message: `You spent ${money(expense - income)} more than you earned in ${monthName(month)} (savings rate ${rate}%).`,
+      message: `You spent ${money(spent - income)} more than you earned in ${monthName(month)}.`,
       code: "SAVINGS_NEGATIVE",
-      params: { amount: expense - income, month, rate },
+      params: { amount: spent - income, month, rate },
       link,
     }];
   }
@@ -158,8 +161,8 @@ function savingsInsight(month, report) {
     severity: rate >= GOOD_SAVINGS_PERCENT ? "success" : "info",
     message:
       rate >= GOOD_SAVINGS_PERCENT
-        ? `Great! You saved ${rate}% of your income in ${monthName(month)}.`
-        : `You saved ${rate}% of your income in ${monthName(month)}. Aim for ${GOOD_SAVINGS_PERCENT}% or more.`,
+        ? `Great! In ${monthName(month)}, ${rate}% of your income was not spent.`
+        : `In ${monthName(month)}, ${rate}% of your income was not spent. Aim for ${GOOD_SAVINGS_PERCENT}% or more.`,
     code: rate >= GOOD_SAVINGS_PERCENT ? "SAVINGS_GOOD" : "SAVINGS_LOW",
     params: { rate, month, target: GOOD_SAVINGS_PERCENT },
     link,
@@ -182,18 +185,19 @@ function largestExpenseInsight(report) {
 
 // The rules, as a pure function of the numbers (so every rule can be tested with made-up numbers).
 // Returns at most 6 insights, warnings first. A month without transactions has none.
-// - report, categories: from loadMonthlyReport()
+// - report, categories, saving: from loadMonthlyReport()
 // - budgets: the month's budgets with `amount`, `spent` and `category.name` (from budgetsOfMonth), [] whenunused
 // - today: "YYYY-MM-DD" in Vietnam time
-export function buildInsights({ month, report, categories, budgets, today }) {
-  // Nothing was recorded: "31 days without spending" would only be noise
-  if (report.totals.income === 0 && report.totals.expense === 0) return [];
+export function buildInsights({ month, report, categories, saving = 0, budgets, today }) {
+  // Nothing was recorded: "31 days without spending" would only be noise. The totals alone do not say so: savings taken
+  // back can make up for exactly what was spent.
+  if (report.totals.income === 0 && report.totals.expense === 0 && !report.largestExpense) return [];
 
   const progress = monthProgress(month, today);
   const found = [
     ...budgetInsights(month, budgets, progress, today),
     ...categoryInsights(month, categories),
-    ...savingsInsight(month, report),
+    ...savingsInsight(month, report, saving),
     ...noSpendInsight(month, report, progress),
     ...largestExpenseInsight(report),
   ];
@@ -205,8 +209,8 @@ export function buildInsights({ month, report, categories, budgets, today }) {
 export async function getInsights(userId, { month = currentMonth(), currency = "VND" }) {
   await processDueRules(userId);
   const today = todayInVietnam();
-  const { report, categories } = await loadMonthlyReport(userId, { month, currency, today });
+  const { report, categories, saving } = await loadMonthlyReport(userId, { month, currency, today });
   // Budgets only matter while the month is running
   const budgets = month === currentMonth() && currency === BUDGET_CURRENCY ? await budgetsOfMonth(userId, month) : [];
-  return { month, currency, insights: buildInsights({ month, report, categories, budgets, today }) };
+  return { month, currency, insights: buildInsights({ month, report, categories, saving, budgets, today }) };
 }

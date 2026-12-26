@@ -14,10 +14,14 @@ const CATEGORY_FIELDS = "name color icon type";
 const MAX_RUNS_PER_PASS = 60;
 const DUPLICATE_KEY = 11000;
 
-// The category must belong to the same user, otherwise it looks like it does not exist (404)
+// The category must belong to the same user, otherwise it looks like it does not exist (404).
+// A rule repeats an income or an expense: a debt payment needs its debt, and savings are set aside on the Savings page.
 async function checkOwnedCategory(userId, categoryId) {
-  const category = await Category.exists({ _id: categoryId, userId });
+  const category = await Category.findOne({ _id: categoryId, userId }).select("type").lean();
   if (!category) throw httpError(404, "Category not found", "CATEGORY_NOT_FOUND");
+  if (category.type !== "income" && category.type !== "expense") {
+    throw httpError(400, "This category cannot be used here", "CATEGORY_NOT_ALLOWED");
+  }
 }
 
 // Filtering by userId as well means another user's rule looks like it does not exist (404)

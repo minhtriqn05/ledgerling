@@ -33,9 +33,16 @@ const router = Router();
  *                 minLength: 6
  *                 maxLength: 72
  *                 example: secret123
+ *               language:
+ *                 type: string
+ *                 enum: [en, vi, fr, de, es, zh-CN, ja, ko]
+ *                 description: |
+ *                   Optional: the language the default categories are named in (vi gives Ăn uống, Lương, Cho vay...).
+ *                   Left out, the X-Language header that the app sends, else English.
+ *                 example: vi
  *     responses:
  *       201:
- *         description: Account created
+ *         description: Account created, with its default income, expense and debt categories
  *         content:
  *           application/json:
  *             schema:

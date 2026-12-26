@@ -43,12 +43,15 @@ router.use(requireAuth);
  *           - `totals` / `previousTotals`: income, expense and balance (income - expense) of the month and of the month before.
  *           - `changes`: percent change from last month with 1 decimal (`12.5`, `-8`); `null` when last month was 0.
  *             A positive expense change means MORE spending.
- *           - `topCategories`: up to 5 expense categories, biggest first. `percent` is the share of the month's expense,
+ *           - `topCategories`: up to 5 expense categories, biggest first. `percent` is the share of all the categories with an
+ *             expense (savings taken back lower the total expense, but never push a share above 100),
  *             `changePercent` the change from the same category last month (`null` when it was 0). `icon` is `null` when the category has none.
- *           - `dailyExpense`: one entry for EVERY day of the month, 0 for days without expenses.
+ *           - `dailyExpense`: one entry for EVERY day of the month, 0 for days without expenses. `saving` is the part of
+ *             `total` set aside for savings goals, below 0 when money was taken back.
  *           - `averagePerDay`: expense / days that have started (the whole month for a past month, up to today for the current
- *             month, 0 for a future month), rounded to a whole number.
- *           - `noSpendDays`: finished days without any expense (today is not counted, it may still get one).
+ *             month, 0 for a future month), rounded to a whole number, never below 0.
+ *           - `noSpendDays`: finished days without any expense (a day that only took savings back is one; today is not
+ *             counted, it may still get one).
  *           - `largestExpense`: the biggest single expense, or `null` when there is none.
  *           - `topTags`: up to 5 tags with the most expense. A transaction with 2 tags counts in both.
  *
@@ -95,6 +98,7 @@ router.use(requireAuth);
  *                           name: { type: string, example: Bills }
  *                           color: { type: string, example: "#F19A52" }
  *                           icon: { type: string, nullable: true, example: null }
+ *                           type: { type: string, enum: [expense, saving], description: saving = money set aside for savings goals }
  *                           total: { type: number, example: 1000000 }
  *                           percent: { type: number, example: 80 }
  *                           previousTotal: { type: number, example: 800000 }
@@ -106,6 +110,7 @@ router.use(requireAuth);
  *                         properties:
  *                           date: { type: string, example: "2026-10-01" }
  *                           total: { type: number, example: 0 }
+ *                           saving: { type: number, example: 0 }
  *                     averagePerDay: { type: number, example: 40323 }
  *                     noSpendDays: { type: integer, example: 27 }
  *                     largestExpense:

@@ -15,7 +15,8 @@ router.use(requireAuth);
  *     summary: List my notifications, newest first
  *     description: |
  *       First creates this week's summary if there is none in the last 7 days and the user has at least one transaction
- *       (and the "weekly" switch is on). There is no cron job, so listing is the moment the week is checked.
+ *       that is not a savings line (and the "weekly" switch is on). There is no cron job, so listing is the moment the
+ *       week is checked.
  *     tags: [Notifications]
  *     security:
  *       - bearerAuth: []

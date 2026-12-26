@@ -18,6 +18,10 @@ router.use(requireAuth);
  * /categories:
  *   get:
  *     summary: List my categories (sorted by type, then name)
+ *     description: |
+ *       Income, expense and debt categories. The hidden savings category (it only labels the savings lines) is never
+ *       listed. An account made before the debt categories existed gets the new default categories on the first request
+ *       that says its language (saved on the account, or in the X-Language header); its older categories stay.
  *     tags: [Categories]
  *     security:
  *       - bearerAuth: []
@@ -27,7 +31,7 @@ router.use(requireAuth);
  *         required: false
  *         schema:
  *           type: string
- *           enum: [income, expense]
+ *           enum: [income, expense, debt]
  *     responses:
  *       200:
  *         description: The categories of the signed-in user
@@ -44,14 +48,14 @@ router.use(requireAuth);
  *                   items:
  *                     $ref: '#/components/schemas/Category'
  *       400:
- *         description: Type must be income or expense
+ *         description: Type must be income, expense or debt
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
  *               success: false
- *               message: Type must be income or expense
+ *               message: Type must be income, expense or debt
  *               code: TYPE_INVALID
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
@@ -80,8 +84,13 @@ router.get("/", validateListCategories, list);
  *                 example: Food
  *               type:
  *                 type: string
- *                 enum: [income, expense]
+ *                 enum: [income, expense, debt]
  *                 example: expense
+ *               debtKind:
+ *                 type: string
+ *                 enum: [lend, borrow, collect, repay]
+ *                 description: Required for a debt category, refused for any other - which of the four debt kinds it works as
+ *                 example: borrow
  *               color:
  *                 type: string
  *                 pattern: '^#[0-9A-Fa-f]{6}$'
@@ -108,15 +117,18 @@ router.get("/", validateListCategories, list);
  *                 data:
  *                   $ref: '#/components/schemas/Category'
  *       400:
- *         description: Invalid input ("Name is required", "Name must be at most 30 characters", "Type must be income or expense", "Color must be a hex code like #FF7043", "Icon must be a single emoji")
+ *         description: Invalid input ("Name is required", "Name must be at most 30 characters", "Type must be income, expense or debt", "A debt category works as one of lend, borrow, collect, repay", "Only a debt category has a debt kind", "Color must be a hex code like #FF7043", "Icon must be a single emoji")
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               success: false
- *               message: Color must be a hex code like #FF7043
- *               code: COLOR_INVALID
+ *             examples:
+ *               color:
+ *                 summary: A bad color
+ *                 value: { success: false, message: "Color must be a hex code like #FF7043", code: COLOR_INVALID }
+ *               kind:
+ *                 summary: A debt category without its kind
+ *                 value: { success: false, message: "A debt category works as one of lend, borrow, collect, repay", code: DEBT_KIND_INVALID }
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  *       409:
@@ -178,7 +190,8 @@ router.get("/:id", validateCategoryId, getOne);
  * @openapi
  * /categories/{id}:
  *   patch:
- *     summary: Update the name, color and/or icon of a category (type cannot be changed)
+ *     summary: Update the name, color and/or icon of a category (type and debt kind cannot be changed)
+ *     description: A system debt category (Cho vay, Đi vay, Thu nợ, Trả nợ) can be renamed like any other.
  *     tags: [Categories]
  *     security:
  *       - bearerAuth: []
@@ -223,7 +236,7 @@ router.get("/:id", validateCategoryId, getOne);
  *                 data:
  *                   $ref: '#/components/schemas/Category'
  *       400:
- *         description: Invalid input ("Nothing to update", "Type cannot be changed", "Name is required", "Name must be at most 30 characters", "Color must be a hex code like #FF7043", "Icon must be a single emoji")
+ *         description: Invalid input ("Nothing to update", "Type cannot be changed" - also for a debtKind in the body, "Name is required", "Name must be at most 30 characters", "Color must be a hex code like #FF7043", "Icon must be a single emoji")
  *         content:
  *           application/json:
  *             schema:
@@ -261,8 +274,10 @@ router.patch("/:id", validateCategoryId, validateUpdateCategory, update);
  * @openapi
  * /categories/{id}:
  *   delete:
- *     summary: Delete a category (409 if transactions still use it)
- *     description: The budgets of the category (every month) and its transaction templates are deleted together with it.
+ *     summary: Delete a category (409 if transactions still use it, or for a system category)
+ *     description: |
+ *       The budgets of the category (every month) and its transaction templates are deleted together with it.
+ *       The four default debt categories are needed by the debt rules and can never be deleted (409 CATEGORY_LOCKED).
  *     tags: [Categories]
  *     security:
  *       - bearerAuth: []
@@ -302,15 +317,18 @@ router.patch("/:id", validateCategoryId, validateUpdateCategory, update);
  *               message: Category not found
  *               code: CATEGORY_NOT_FOUND
  *       409:
- *         description: The category is still used by at least one transaction. Move or delete those transactions first.
+ *         description: The category is still used by at least one transaction (move or delete those transactions first), or it is a system category
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               success: false
- *               message: Category still has transactions
- *               code: CATEGORY_IN_USE
+ *             examples:
+ *               inUse:
+ *                 summary: Still used
+ *                 value: { success: false, message: Category still has transactions, code: CATEGORY_IN_USE }
+ *               system:
+ *                 summary: A system category
+ *                 value: { success: false, message: This category is needed by the app and cannot be deleted, code: CATEGORY_LOCKED }
  */
 router.delete("/:id", validateCategoryId, remove);
 

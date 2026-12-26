@@ -10,7 +10,7 @@ import { processDueRules } from "./recurringService.js";
 const CATEGORY_FIELDS = "name color icon";
 // A budget has no currency: it is in VND, so only VND expenses count as spent
 const BUDGET_CURRENCY = "VND";
-// Warnings at 80% and 100% of the budget
+// Below 80% a budget is "ok", from 80% up to 100% (the limit itself included) "warning", above 100% "over"
 const WARNING_PERCENT = 80;
 const OVER_PERCENT = 100;
 
@@ -51,12 +51,13 @@ async function spentByCategory(userId, month, categoryIds) {
 
 // The budget as JSON plus how much of it is used.
 // percent is shown with 1 decimal (85.3). The status uses the exact ratio, not the rounded number,
-// so 79.96% is shown as 80 but is still "ok" (it is below 80%).
+// so 79.96% is shown as 80 but is still "ok" (it is below 80%), and 100.04% is shown as 100 but is "over".
+// Spending exactly the limit is still a warning: the budget is over only once more than the limit is spent.
 function withProgress(budget, spent) {
   const exactPercent = (spent / budget.amount) * 100;
   const percent = Math.round(exactPercent * 10) / 10;
   let status = "ok";
-  if (exactPercent >= OVER_PERCENT) status = "over";
+  if (exactPercent > OVER_PERCENT) status = "over";
   else if (exactPercent >= WARNING_PERCENT) status = "warning";
 
   return { ...budget.toJSON(), spent, remaining: budget.amount - spent, percent, status };

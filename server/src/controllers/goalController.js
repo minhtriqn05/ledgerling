@@ -27,12 +27,13 @@ export async function remove(req, res) {
   res.status(200).json({ success: true, data });
 }
 
+// The note of the savings line is written in the user's language
 export async function addContribution(req, res) {
-  const data = await goalService.addContribution(req.user.id, req.params.id, req.body);
+  const data = await goalService.addContribution(req.user.id, req.params.id, req.body, req.user.language);
   res.status(201).json({ success: true, data });
 }
 
 export async function removeContribution(req, res) {
-  const data = await goalService.removeContribution(req.user.id, req.params.id, req.params.contributionId);
+  const data = await goalService.removeContribution(req.user.id, req.params.id, req.params.contributionId, req.user.language);
   res.status(200).json({ success: true, data });
 }
