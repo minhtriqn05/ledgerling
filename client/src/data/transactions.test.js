@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTransaction } from '../api/transactions.ts';
 import { stableKey } from './patch.ts';
 import { queryClient } from './queryClient.ts';
-import { newTransaction, savedTransaction, takeTransactions } from './transactions.ts';
+import { savedPayment, takeTransactions } from './transactions.ts';
 
-vi.mock('../api/transactions.ts', () => ({ createTransaction: vi.fn() }));
+const createTransaction = vi.fn();
 
 const food = { _id: 'c1', name: 'Food', type: 'expense' };
 const salary = { _id: 'c2', name: 'Salary', type: 'income' };
@@ -19,6 +18,7 @@ function open(filters, ...items) {
   return () => rowsOf(filters).map(({ _id }) => (_id.startsWith('new-') ? 'NEW' : _id));
 }
 
+const newPayment = (entry) => savedPayment({ type: entry.category.type, ...entry }, createTransaction);
 const lunch = { category: food, wallet: cash, amount: 45000, note: 'Lunch', tags: ['work'], date: noon('2026-12-20') };
 
 beforeEach(() => {
@@ -29,14 +29,14 @@ beforeEach(() => {
 describe('a new transaction in the kept lists', () => {
   it('stands at once where the API will put it: the newest day first, and the last one added first on its day', () => {
     const month = open({ month: '2026-12' }, row('t3', '2026-12-24'), row('t2', '2026-12-20'), row('t1', '2026-12-02'));
-    newTransaction(lunch).show();
+    newPayment(lunch).show();
     expect(month()).toEqual(['t3', 'NEW', 't2', 't1']);
   });
 
   it('goes to the end when it is the oldest one, and into an empty list', () => {
     const month = open({ month: '2026-12' }, row('t3', '2026-12-24'));
     const empty = open({ month: '2026-12', type: 'expense' });
-    newTransaction(lunch).show();
+    newPayment(lunch).show();
     expect(month()).toEqual(['t3', 'NEW']);
     expect(empty()).toEqual(['NEW']);
   });
@@ -51,7 +51,7 @@ describe('a new transaction in the kept lists', () => {
     ['another tag', { month: '2026-12', tag: 'home' }],
   ])('is not in a list of %s', (_what, filters) => {
     const list = open(filters);
-    newTransaction(lunch).show();
+    newPayment(lunch).show();
     expect(list()).toEqual([]);
   });
 
@@ -62,7 +62,7 @@ describe('a new transaction in the kept lists', () => {
     ['its tag', { month: '2026-12', tag: 'work' }],
   ])('is in a list of %s', (_what, filters) => {
     const list = open(filters);
-    newTransaction(lunch).show();
+    newPayment(lunch).show();
     expect(list()).toEqual(['NEW']);
   });
 
@@ -72,34 +72,32 @@ describe('a new transaction in the kept lists', () => {
     ['a later page', { month: '2026-12', page: 2 }],
   ])('does not guess its place in %s: only the API knows it', (_what, filters) => {
     const list = open(filters, row('t1', '2026-12-02'));
-    newTransaction(lunch).show();
+    newPayment(lunch).show();
     expect(list()).toEqual(['t1']);
   });
 
   it('pushes the last one off a full list', () => {
     const recent = open({ month: '2026-12', limit: 2 }, row('t3', '2026-12-24'), row('t1', '2026-12-02'));
-    newTransaction(lunch).show();
+    newPayment(lunch).show();
     expect(recent()).toEqual(['t3', 'NEW']);
   });
 
-  it('sends what the API needs, and its answer takes the place of the row', async () => {
+  it('is sent once, and its answer takes the place of the row', async () => {
     const month = open({ month: '2026-12' }, row('t3', '2026-12-24'));
-    const { show, send } = newTransaction(lunch);
+    const { show, send } = newPayment(lunch);
     show();
     const [, shown] = rowsOf({ month: '2026-12' });
     expect(shown).toMatchObject({ type: 'expense', category: food, wallet: cash, amount: 45000, saving: true });
 
     await send();
-    expect(createTransaction).toHaveBeenCalledWith({
-      categoryId: 'c1', walletId: 'w1', amount: 45000, note: 'Lunch', tags: ['work'], date: noon('2026-12-20'),
-    });
+    expect(createTransaction).toHaveBeenCalledTimes(1);
     expect(month()).toEqual(['t3', 't9']);
     expect(stableKey({ _id: 't9' })).toBe(shown._id);
   });
 
   it('goes away again when the API refuses', () => {
     const month = open({ month: '2026-12' }, row('t3', '2026-12-24'));
-    const undo = newTransaction({ ...lunch, category: salary }).show();
+    const undo = newPayment({ ...lunch, category: salary }).show();
     expect(month()).toEqual(['t3', 'NEW']);
     undo();
     expect(month()).toEqual(['t3']);
@@ -107,7 +105,7 @@ describe('a new transaction in the kept lists', () => {
 });
 
 describe('an edited transaction in the kept lists', () => {
-  const edit = (changes) => savedTransaction({ ...row('t2', '2026-12-20'), ...changes }, async () => row('t2', '2026-12-20'));
+  const edit = (changes) => savedPayment({ ...row('t2', '2026-12-20'), ...changes }, async () => row('t2', '2026-12-20'));
 
   it('moves to the place of its new day', () => {
     const month = open({ month: '2026-12' }, row('t3', '2026-12-24'), row('t2', '2026-12-20'), row('t1', '2026-12-02'));

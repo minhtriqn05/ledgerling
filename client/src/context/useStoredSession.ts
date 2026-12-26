@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react';
 import type { Session } from '../api/auth.ts';
 import type { User } from '../api/types.ts';
-import { leaveDeletions } from '../data/deletions.ts';
+import type { PackedDemo } from '../demo/packedDemo.ts';
 import { keepUnread } from '../data/notifications.ts';
 import { queryClient } from '../data/queryClient.ts';
 import { keepStarted } from '../data/started.ts';
 import { answersOwner, forgetAnswers, forgetCopy, keepAnswersOf } from '../data/storage.ts';
+import { closeOutbox, openOutbox } from '../outbox/outbox.ts';
 import { dropDrafts } from '../utils/drafts.ts';
+import { noteDemoWaits } from './demoWaits.ts';
 
 // The user is one of the kept answers (data/storage.ts): the next visit then opens the app at once, before the API has said
 // who the token belongs to
@@ -36,8 +38,19 @@ export function useStoredSession() {
     setSessionExpired(false);
   }
 
+  // The demo before the server is awake (earlyDemo.ts): everything but a token
+  function enter({ user: visitor, meta }: PackedDemo) {
+    keepAnswersOf(visitor._id);
+    void openOutbox();
+    setSessionExpired(false);
+    updateUser(visitor);
+    keepUnread(meta.unreadNotifications);
+    keepStarted(true);
+  }
+
   function save(session: Pick<Session, 'token' | 'user'> & Partial<Session>) {
     keepAnswersOf(session.user._id);
+    void openOutbox();
     localStorage.setItem('token', session.token);
     takeToken(session.token);
     updateUser(session.user);
@@ -54,9 +67,10 @@ export function useStoredSession() {
 
   // The user goes. The token is the last thing: that is when the other tabs look who is still signed in (useTokenChanges.ts).
   function clear() {
-    leaveDeletions();
     void forgetAnswers();
+    closeOutbox();
     localStorage.removeItem('token');
+    noteDemoWaits(false);
     setToken(null);
     setUser(null);
   }
@@ -68,5 +82,5 @@ export function useStoredSession() {
     setSessionExpired(false);
   }
 
-  return { token, user, sessionExpired, updateUser, save, takeToken, expire, clear, end };
+  return { token, user, sessionExpired, updateUser, enter, save, takeToken, expire, clear, end };
 }

@@ -1,22 +1,35 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import type { AnswerOf } from '../api/types.ts';
 import { markAllChanged } from '../data/changes.ts';
-import { deleteWaiting } from '../data/deletions.ts';
 import { keepUnread } from '../data/notifications.ts';
 import { answersOwner, keepAnswersOf } from '../data/storage.ts';
+import { sendHeld } from '../outbox/sender.ts';
 import { reloadPage } from '../utils/leaving.ts';
+import { demoWaits } from './demoWaits.ts';
 import { useSessionCheck } from './useSessionCheck.ts';
 import { useSignIn } from './useSignIn.ts';
 import { useStoredSession } from './useStoredSession.ts';
 import { useTokenChanges } from './useTokenChanges.ts';
+
+// The page was loaded again while the demo waited for the server: it opens once more, on the page it was on. Answers whether that is
+// still to come.
+function useDemoAgain(open: () => Promise<boolean>) {
+  const [isComing, setIsComing] = useState(demoWaits);
+  const openAgain = useEffectEvent(() => void open().catch(() => {}).finally(() => setIsComing(false)));
+  useEffect(() => {
+    if (demoWaits()) openAgain();
+  }, []);
+  return isComing;
+}
 
 // Holds the signed-in user and the JWT for the whole app.
 type AuthValue = ReturnType<typeof useAuthValue>;
 const AuthContext = createContext<AuthValue | null>(null);
 
 function useAuthValue() {
-  const { token, user, sessionExpired, updateUser, save, takeToken, expire, clear, end } = useStoredSession();
-  const { login, loginAsDemo, register } = useSignIn(save);
+  const { token, user, sessionExpired, updateUser, enter, save, takeToken, expire, clear, end } = useStoredSession();
+  const { login, loginAsDemo, register } = useSignIn({ save, enter, leave: expire });
+  const demoIsComing = useDemoAgain(loginAsDemo);
 
   // The socket (SocketContext.tsx) or the first question about the token heard that it stopped working
   function expireSession() {
@@ -54,14 +67,14 @@ function useAuthValue() {
   }
 
   function logout() {
-    deleteWaiting();
+    sendHeld();
     end();
   }
 
   return {
     user,
     token,
-    loading,
+    loading: loading || demoIsComing,
     // The API has said who the stored token belongs to. Before that, user is the person this device remembers.
     checked,
     login,

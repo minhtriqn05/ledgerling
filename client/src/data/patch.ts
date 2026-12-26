@@ -13,6 +13,8 @@ interface Step {
 }
 const history = new WeakMap<Query, Step[]>();
 const dataOf = ({ queryKey }: Query): unknown => queryClient.getQueryData(queryKey);
+// The answer is as old as it was: what waits on this device still has to be laid over it (outbox/overlay.ts)
+const sameAge = ({ state }: Query) => ({ updatedAt: state.dataUpdatedAt });
 const keptUnder = (key: QueryKey) => queryClient.getQueryCache().findAll({ queryKey: key });
 
 // Steps end with the next answer of the API, or with anything else that has changed what the last one left
@@ -27,7 +29,7 @@ function addStep(query: Query, update: Update): Step | null {
   const next = before === undefined ? before : update(before, query.queryKey);
   if (next === before) return null;
   const steps = stepsOf(query);
-  const step = { update, before, after: queryClient.setQueryData(query.queryKey, next) };
+  const step = { update, before, after: queryClient.setQueryData(query.queryKey, next, sameAge(query)) };
   history.set(query, [...steps, step]);
   return step;
 }
@@ -43,7 +45,7 @@ function takeBack(query: Query, step: Step) {
     other.before = before;
     return other.update(before, query.queryKey);
   }, step.before);
-  const after = queryClient.setQueryData(query.queryKey, data);
+  const after = queryClient.setQueryData(query.queryKey, data, sameAge(query));
   const last = left.at(-1);
   if (last) last.after = after;
   history.set(query, left);
@@ -84,12 +86,17 @@ export const temporaryId = () => `new-${++nextId}`;
 export const isNew = ({ _id }: Item) => _id.startsWith('new-');
 
 const firstIds = new Map<string, string>();
+const newIds = new Map<string, string>();
 // For the key of a row or a card: it stays the same when the API gives a new thing its id, so it is not drawn from nothing again
 export const stableKey = ({ _id }: Item) => firstIds.get(_id) ?? _id;
 
 export function nowCalled(temporary: string, id: string) {
-  if (temporary !== id) firstIds.set(id, temporary);
+  if (temporary === id) return;
+  firstIds.set(id, temporary);
+  newIds.set(temporary, id);
 }
+// For a drawer that is open since before the API gave a new thing its id
+export const idNow = (id: string) => newIds.get(id) ?? id;
 
 // The API has answered: update(data) puts what it said into the kept answers. What is on screen has been asked for again by
 // now (changes.ts), and that request goes on; the rest still has to be asked for when its page opens.
