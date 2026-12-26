@@ -51,14 +51,14 @@
   background: linear-gradient(0deg, color-mix(in srgb, var(--shade) 86%, transparent) 0%, transparent 62%);
 }
 
-/* On a phone the text goes over the whole width */
+/* On a phone the text goes over the whole width, and its smallest lines stand at the foot */
 @media (max-width: 767px) {
   .left::after {
     background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--shade) 72%, transparent) 0%,
-      color-mix(in srgb, var(--shade) 66%, transparent) 62%,
-      color-mix(in srgb, var(--shade) 40%, transparent) 100%
+      color-mix(in srgb, var(--shade) 66%, transparent) 50%,
+      color-mix(in srgb, var(--shade) 78%, transparent) 100%
     );
   }
 }

@@ -66,7 +66,7 @@ async function askedAgain(route: Route, asked: Question): Promise<Answer | null>
 // what it changed, and under an Idempotency-Key the answer is remembered with it.
 function write(group: RouteGroup, route: Route, asked: Question): Promise<Answer | KeptAnswerDoc> {
   const { userId, req, res } = asked;
-  const key = keyOf(req);
+  const key = route.isSecret ? null : keyOf(req);
   return change(route.whose?.(asked) ?? userId, async () => {
     const kept = key && (await findAnswer(userId, key, req));
     if (kept) return kept;

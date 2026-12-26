@@ -26,24 +26,25 @@ const month = (back) => {
   return day.toISOString().slice(0, 7);
 };
 // i: how often it was asked before. The questions differ, so no answer is one that was just worked out. most: at most this
-// many milliseconds for 95 of 100 answers.
+// many milliseconds for 95 of 100 answers. few: a file with everything is only asked for a few times, one after the other.
 const QUESTIONS = [
   { name: 'The list of a month', most: 50, path: (i) => `/transactions?month=${month(i % 12)}` },
   { name: 'The list, further down', most: 50, path: (i) => `/transactions?page=${1 + (i % 40)}&limit=50` },
   { name: 'A word in the notes', most: 50, path: (i) => `/transactions?q=${encodeURIComponent(`Line ${i}`)}` },
   { name: 'The Dashboard', most: 150, path: (i) => `/dashboard?month=${month(i % 12)}` },
   { name: 'The report of a year', path: () => `/reports/yearly?year=${month(0).slice(0, 4)}` },
+  { name: 'Everything as a file', few: true, path: () => '/users/me/export' },
 ];
 const MOST_MEMORY_MB = 300;
 
 const at = (sorted, share) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))];
 const round = (ms) => Math.round(ms * 10) / 10;
 
-async function timesOf(task, atOnce = 1) {
+async function timesOf(task, atOnce = 1, asked = times) {
   const all = [];
   let next = 0;
   const one = async () => {
-    while (next < times) {
+    while (next < asked) {
       const i = next;
       next += 1;
       const started = performance.now();
@@ -64,8 +65,9 @@ async function measure(size) {
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const ask = (path) => fetch(`${API}${path}`, { headers });
   const rows = [];
-  for (const { name, most, path } of QUESTIONS) {
-    rows.push({ name, most, ...(await timesOf((i) => ask(path(i)))), together: (await timesOf((i) => ask(path(i)), 10)).p95 });
+  for (const { name, most, few, path } of QUESTIONS) {
+    const once = await timesOf((i) => ask(path(i)), 1, few ? 5 : times);
+    rows.push({ name, most, ...once, together: few ? undefined : (await timesOf((i) => ask(path(i)), 10)).p95 });
   }
   const { data: categories } = await (await ask('/categories')).json();
   const { _id: categoryId } = categories.find(({ type }) => type === 'expense');

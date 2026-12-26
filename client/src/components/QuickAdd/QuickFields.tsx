@@ -11,6 +11,7 @@ import NoteField from '../Form/NoteField.tsx';
 import WaitForCategories from '../Form/WaitForCategories.tsx';
 import WalletField from '../Form/WalletField.tsx';
 import OverAvailableNote from '../OverAvailableNote/OverAvailableNote.tsx';
+import DebtHint from './DebtHint.tsx';
 import TagsField from './TagsField.tsx';
 import type { useQuickAddData } from './useQuickAddData.ts';
 import type { useQuickFields } from './useQuickFields.ts';
@@ -73,6 +74,7 @@ export default function QuickFields({ data, fields, change, wallet, saving, onCl
           disabled={saving}
           onClose={onClose}
         />
+        <DebtHint note={note} onClose={onClose} />
       </FieldGroup>
 
       <WalletField

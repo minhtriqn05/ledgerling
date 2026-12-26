@@ -8,7 +8,8 @@
   align-items: center;
   gap: var(--space-5);
   box-sizing: border-box;
-  width: min(1240px, calc(100% - 2 * var(--space-4)));
+  /* The logo stands over the first letter of the headline: its own padding goes off the edge */
+  width: calc(100% - 2 * max(var(--space-2), var(--film-edge) - var(--space-4)));
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-full);

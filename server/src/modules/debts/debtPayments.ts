@@ -59,6 +59,9 @@ export async function checkDebtChanges(userId: string, transaction: TransactionD
     if (changes.debtId !== undefined) throw noDebtHere();
     const debt = await findOwnedDebt(userId, transaction.debtId!);
     checkOpening(debt, await amountsOf(userId, debt._id), changes);
+    // Whoever has the debt open sees another amount or day now (debtService.updateDebt)
+    debt.markModified("person");
+    await debt.save();
   } else if (changes.amount !== undefined || changes.date !== undefined || changes.debtId !== undefined) {
     const { amount = transaction.amount, date = transaction.date, debtId = transaction.debtId! } = changes;
     await checkPayment(userId, { debtId, debtKind: transaction.debtKind as DebtKind, amount, date }, transaction);

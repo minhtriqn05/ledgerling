@@ -7,18 +7,20 @@ import { isNarrowed, type Filters } from './transactionFilters.ts';
 interface NoTransactionsProps {
   filters: Filters;
   onClearSearch: () => void;
+  onSearchAll: () => void; // in every month
   onClearFilters: () => void;
   onAdd: () => void;
 }
 
 // An empty list: the search found nothing, the filters fit nothing, or the month has no transactions yet.
-export default function NoTransactions({ filters, onClearSearch, onClearFilters, onAdd }: NoTransactionsProps) {
+export default function NoTransactions({ filters, onClearSearch, onSearchAll, onClearFilters, onAdd }: NoTransactionsProps) {
   const { t } = useTranslation();
-  const { q, month } = filters;
+  const { q, month, hasRange } = filters;
 
   if (q) {
     return (
-      <EmptyState art="lost" title={t('transactions.noMatch', { q })} text={t('transactions.noMatchText')}>
+      <EmptyState art="lost" title={t('transactions.noMatch', { q })} text={hasRange ? t('transactions.noMatchText') : t('transactions.noMatchInMonth', { month: formatMonth(month) })}>
+        {!hasRange && <Button onClick={onSearchAll}>{t('transactions.searchAllMonths')}</Button>}
         <Button variant="secondary" onClick={onClearSearch}>
           {t('transactions.clearSearch')}
         </Button>

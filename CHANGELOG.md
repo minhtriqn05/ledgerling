@@ -75,6 +75,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The menu has groups that fold, and the texts of the landing page and the admin page are only downloaded there.
 - The theme changes from its button like a coin that grows, in under half a second.
 - An amount never breaks into two lines; a long one gets smaller.
+- A new account is first asked how much money it has, so its balance does not start below zero, and its first steps stay on the
+  Dashboard until they are done or closed. The first transaction is written right there.
+- The month on the Dashboard begins with what was really spent; what was set aside stands below it.
+- A search that finds nothing in a month offers to look in every month.
+- On a phone, import and export are behind one button that says what they are.
+- The demo says that everybody shares it, before it opens and in the forms where something is entered.
 - Colors, fonts, corners and spaces stand in three files, and `npm run lint` finds a value that stands anywhere else.
 - Reports are printed on A4 without the frame of the app.
 - The server is written in TypeScript, which Node.js runs without a build step, and cut by feature. Every route is written down
@@ -129,6 +135,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Money set aside for a goal in the same moment as the first look at the recurring rules of the day could block the account until the
+  server was started again.
+- A new transaction whose answer got lost with the network, and that was edited or deleted before the network came back, kept its old
+  amount or came back.
+- A new transaction whose answer got lost could be edited over what another device had made of it meanwhile, without a question.
+- What was being saved while its page was left was offered again as a draft, although the server had it.
+- Two devices could write over each other's amount, day or wallet of a debt.
+- What an account had sent in the last days stayed in the browser after a log out and after the account was deleted.
+- The export of an account with tens of thousands of transactions took more memory than the server has.
 - On a phone, the first tap after typing an amount was lost: the row with the plus and minus keys went away under the finger.
 - Small buttons and links were hard to hit with a finger. Everything that can be pressed now takes a touch of 44 pixels.
 - Long words, as in French or German, made the page wider than a phone of 320 pixels.

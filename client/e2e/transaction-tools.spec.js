@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { register } from './helpers/account.js';
-import { chooseOption, showFilters } from './helpers/controls.js';
+import { chooseFileAction, chooseOption, showFilters } from './helpers/controls.js';
 import { API_URL } from './helpers/servers.js';
 
 // Creates transactions through the API for the signed-in user. rows: [{ category: 'Food', amount, note, tags }]
@@ -143,7 +143,7 @@ test('export the list as a CSV file, then import that same file', { tag: '@smoke
 
   // 1. Export: a file is downloaded with the right name and content
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export CSV' }).click();
+  await chooseFileAction(page, 'Export CSV');
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^ledgerling-\d{4}-\d{2}\.csv$/);
   const file = testInfo.outputPath('export.csv');
@@ -158,7 +158,7 @@ test('export the list as a CSV file, then import that same file', { tag: '@smoke
   expect(content).toContain("'=SUM(A1)"); // a formula is made harmless in the file
 
   // 2. Import the same file: the preview shows 3 good rows
-  await page.getByRole('button', { name: 'Import CSV' }).click();
+  await chooseFileAction(page, 'Import CSV');
   const dialog = page.getByRole('dialog', { name: 'Import CSV' });
   await dialog.getByLabel('CSV file').setInputFiles(file);
   await expect(dialog.getByText('3 rows found.')).toContainText('All rows look fine.');
@@ -182,7 +182,7 @@ test('importing a file with a bad row marks it and imports only the good rows', 
   await register(page, testInfo, 'badrow');
 
   await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Import CSV' }).click();
+  await chooseFileAction(page, 'Import CSV');
   const dialog = page.getByRole('dialog', { name: 'Import CSV' });
 
   // A file that is not an export is refused with a message

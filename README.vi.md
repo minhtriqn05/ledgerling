@@ -710,12 +710,12 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 |------|---------|---------------------|
 | Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1.044<!-- /facts --> test** trong <!-- facts:server.files -->62<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
 | Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->93,9%<!-- /facts --> dòng, <!-- facts:server.branches -->91,2%<!-- /facts --> nhánh** (dưới 80% là fail) |
-| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2.304<!-- /facts --> test** trong <!-- facts:client.files -->217<!-- /facts --> file |
+| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2.304<!-- /facts --> test** trong <!-- facts:client.files -->223<!-- /facts --> file |
 | Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->88%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99,4%<!-- /facts --> (dưới 60% / 80% là fail) |
 | End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->559<!-- /facts --> pass, <!-- facts:chrome.skipped -->33<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->75<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
 | Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang (các trang sau đăng nhập ở cả hai giao diện), menu người dùng, form giao dịch, drawer, tour và bảng lệnh |
 | Site thật | Playwright trên bản đã deploy | health, Swagger, ứng dụng và header của nó, demo, rate limit và luồng chính với một tài khoản tạm bị xoá khi xong |
-| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.297<!-- /facts --> key |
+| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.306<!-- /facts --> key |
 
 Test end-to-end tự khởi động API riêng với cơ sở dữ liệu trong bộ nhớ, nên không bao giờ đụng tới Atlas. Cách tổ chức
 từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/testing.md).

@@ -41,3 +41,12 @@ export async function showFilters(page) {
   const button = page.getByRole('button', { name: /^Filters/ });
   if ((await button.isVisible()) && (await button.getAttribute('aria-expanded')) === 'false') await button.click();
 }
+
+// "Import" and "Export" of the Transactions page: on a phone they are in the menu behind one button
+export async function chooseFileAction(page, name) {
+  const menu = page.getByRole('button', { name: 'Import and export' });
+  await expect(menu.or(page.getByRole('button', { name })).first()).toBeVisible();
+  if (!(await menu.isVisible())) return page.getByRole('button', { name }).click();
+  await menu.click();
+  return page.getByRole('menuitem', { name }).click();
+}

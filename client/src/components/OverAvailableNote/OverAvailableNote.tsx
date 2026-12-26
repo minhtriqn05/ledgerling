@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { Wallet } from '../../api/types.ts';
 import { formatVnd } from '../../utils/format.ts';
-import { overAvailable } from '../../utils/wallets.ts';
+import { isUnset, overAvailable } from '../../utils/wallets.ts';
+import Hint from '../Form/Hint.tsx';
 import Icon from '../Icon.tsx';
 import styles from './OverAvailableNote.module.css';
 
@@ -17,6 +18,14 @@ interface OverAvailableNoteProps {
 export default function OverAvailableNote({ wallet, amount, takenBefore }: OverAvailableNoteProps) {
   const { t } = useTranslation();
   const result = overAvailable(wallet, amount, takenBefore);
+  // Without a warning: this is the first thing a new person enters
+  if (result?.belowZero && isUnset(wallet!)) {
+    return (
+      <div className={styles.region} role="status">
+        <Hint>{t('wallets.over.unset', { wallet: wallet!.name, after: formatVnd(-result.over) })}</Hint>
+      </div>
+    );
+  }
   return (
     <div className={styles.region} role="status">
       {result && (

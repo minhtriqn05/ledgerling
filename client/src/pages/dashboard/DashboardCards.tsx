@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Debt } from '../../api/types.ts';
+import { useAuth } from '../../context/AuthContext.tsx';
+import { endFirstSteps, hasFirstSteps, keepFirstSteps } from '../../utils/firstSteps.ts';
 import { formatMonth } from '../../utils/vnDate.ts';
 import KeepApart from '../../components/ErrorBoundary/KeepApart.tsx';
 import InsightsCard from '../reports/InsightsCard.tsx';
@@ -28,9 +31,25 @@ interface DashboardCardsProps {
   onOpenDebts: (kind: Debt['kind']) => void;
 }
 
+// The steps that a new account has not done yet, above its first numbers
+function OpenSteps() {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(() => hasFirstSteps(user?._id));
+  if (!open) return null;
+
+  function close() {
+    endFirstSteps();
+    setOpen(false);
+  }
+  return <GetStarted hasTransactions onClose={close} />;
+}
+
 export function DashboardCards({ month, summary, onOpenDebts }: DashboardCardsProps) {
   return (
     <>
+      <KeepApart>
+        <OpenSteps />
+      </KeepApart>
       <KeepApart>
         <MonthFlow month={month} summary={summary} />
       </KeepApart>
@@ -70,6 +89,10 @@ export function DashboardCards({ month, summary, onOpenDebts }: DashboardCardsPr
 // savings steps by itself. Budgets can be there before the first expense, and their card shows every budget of the month.
 export function FirstSteps({ month }: { month: string }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user && !user.isDemo) keepFirstSteps(user._id);
+  }, [user]);
   return (
     <>
       <GetStarted />

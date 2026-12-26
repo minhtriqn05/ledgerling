@@ -67,6 +67,12 @@ describe('confirmed', () => {
     expect(waiting).toMatchObject({ state: 'waiting', transactionId: 't9', before: { _id: 't9' }, after: { _id: 't9', amount: 5000 }, version: 0 });
   });
 
+  it('asks before it writes over what another device made of a new one whose first answer was lost', () => {
+    const first = create('new-1', { state: 'sending', tried: true });
+    const [, waiting] = confirmed([first, update('new-1', 5000)], first.id, row('t9', { amount: 50, version: 1 }), 77);
+    expect(waiting).toMatchObject({ transactionId: 't9', version: 0 });
+  });
+
   it('leaves other transactions alone', () => {
     const other = update('t2', 5);
     const first = remove('t1');

@@ -71,6 +71,7 @@ export const authRoutes: RouteGroup = {
           'Raises the token version, so every token made before (on every device, this one included) stops working. The answer holds a new token for the device that asked, which stays signed in. The app uses it for "Log out of all other devices".',
         access: "user",
         answer: Session,
+        isSecret: true,
         notForDemo: true,
       },
       async ({ userId, res }) => {

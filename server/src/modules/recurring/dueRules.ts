@@ -1,4 +1,4 @@
-import { change } from "../../core/db/change.ts";
+import { change, currentChange } from "../../core/db/change.ts";
 import { EVERYTHING, say, when } from "../../core/events/events.ts";
 import { createMemory } from "../../core/memory.ts";
 import { dayNoon, nextDayStart, todayInVietnam, vietnamDay } from "../../core/time/month.ts";
@@ -26,7 +26,12 @@ when("changed", (userId, { resources }) => {
   if (resources.includes("recurring") || resources.includes(EVERYTHING)) checkedRules.forget(keyOf(userId));
 });
 
-export const processDueRules = (userId: string) => checkedRules.get(keyOf(userId), () => runDueRules(userId));
+export function processDueRules(userId: string): Promise<void> {
+  // A write that is going on looks for itself, as a part of it. It must not wait for a pass that is kept here: that pass waits
+  // for its turn behind this very write. And what is rolled back with the write must not count as done.
+  if (currentChange()) return runDueRules(userId);
+  return checkedRules.get(keyOf(userId), () => runDueRules(userId));
+}
 
 // The books of a user (ledger/books.ts) with everything that is due in them. A service that is handed the books of a bigger
 // answer reads those as they are, so all parts of that answer show the same moment.

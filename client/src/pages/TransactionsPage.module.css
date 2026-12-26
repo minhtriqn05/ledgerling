@@ -18,6 +18,11 @@
   gap: var(--space-4);
 }
 
+/* Without the light of the other cards: the rows and the names of the days cover it with their own color */
+.book {
+  background: var(--color-surface);
+}
+
 @media print {
   .panes {
     display: block;

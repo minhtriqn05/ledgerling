@@ -202,3 +202,29 @@ test('edit a debt, then delete it with its transactions after a question', async
   await page.goto('/wallets');
   await expect(page.getByTestId('wallet-balance')).toHaveText(vnd(0));
 });
+
+test('a debt that was saved while its page was left is not offered a second time', async ({ page }, testInfo) => {
+  await register(page, testInfo, 'left');
+
+  // The API saves it, and the answer never reaches the page
+  let saved;
+  const isSaved = new Promise((resolve) => (saved = resolve));
+  await page.route('**/api/debts', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await route.fetch();
+    saved();
+  });
+  await page.goto('/debts');
+  await page.getByRole('button', { name: 'Borrow', exact: true }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Borrow money' });
+  await dialog.getByLabel('Lender').fill('Anh Nam');
+  await dialog.getByLabel('Principal').fill('500000');
+  await dialog.getByRole('button', { name: 'Save debt' }).click();
+  await isSaved;
+
+  await page.goto('/debts');
+  await expect(cardOf(page, 'Anh Nam')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Borrow', exact: true }).first().click();
+  await expect(dialog.getByLabel('Lender')).toHaveValue('');
+  await expect(dialog.getByLabel('Principal')).toHaveValue('');
+});

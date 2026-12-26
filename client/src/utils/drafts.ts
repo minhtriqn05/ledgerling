@@ -29,14 +29,24 @@ export function keepDraft(name: string, value: unknown) {
   }
 }
 
-// The form is being saved, or that did not work after all. The owner stays: a session that ends has none any more.
-export function markSent(name: string, sent: boolean) {
+// The owner stays: a session that ends has none any more
+function writeSent(name: string, sent: boolean) {
   try {
     const draft = JSON.parse(sessionStorage.getItem(PREFIX + name) ?? 'null') as Draft | null;
     if (draft) sessionStorage.setItem(PREFIX + name, JSON.stringify({ ...draft, sent } satisfies Draft));
   } catch {
     // Nothing was kept
   }
+}
+
+// The form is being saved, or that did not work after all. A page that is left breaks its requests off, which looks like that too, but
+// then the draft must stay "sent": so it is only a draft again when the page is still there a moment later.
+const A_MOMENT_MS = 500;
+const failures = new Map<string, ReturnType<typeof setTimeout>>();
+export function markSent(name: string, sent: boolean) {
+  clearTimeout(failures.get(name));
+  if (sent) writeSent(name, true);
+  else failures.set(name, setTimeout(() => writeSent(name, false), A_MOMENT_MS));
 }
 
 // The forms on screen, by their name. One that is still being saved is out of sight but there, and what is in it is not a draft for

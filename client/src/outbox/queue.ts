@@ -51,12 +51,16 @@ export function nextOf(entries: Entry[]) {
   return undefined;
 }
 
-// The API has taken it. saved: how it has it now, null after a deletion. A new transaction has its id from here on, and later changes
-// of the same transaction start from this version.
+// A later change starts from the version the API answers with. A new transaction that was sent twice is the exception: the answer has it as
+// it is now, perhaps changed by another device since the first time, and the person has only seen their own. That one was version 0.
+const versionSeen = ({ kind, tried }: Entry, saved: Transaction) => (kind === 'create' && tried ? 0 : saved.version);
+
+// The API has taken it. saved: how it has it now, null after a deletion. A new transaction has its id from here on.
 export function confirmed(entries: Entry[], id: string, saved: Transaction | null, now: number) {
-  const { transactionId } = entries.find((entry) => entry.id === id) ?? {};
+  const taken = entries.find((entry) => entry.id === id);
   // Another person has logged in meanwhile, and these are theirs
-  if (!transactionId) return entries;
+  if (!taken) return entries;
+  const { transactionId } = taken;
   const real = saved?._id ?? transactionId;
   return entries.map((entry): Entry => {
     if (entry.transactionId !== transactionId) return entry;
@@ -68,7 +72,7 @@ export function confirmed(entries: Entry[], id: string, saved: Transaction | nul
     if (!saved || entry.state === 'sent') return entry;
     const later = { ...entry, transactionId: real, was, before: { ...entry.before, _id: real } } as Entry;
     if (later.kind !== 'update') return later;
-    return { ...later, after: { ...later.after, _id: real }, version: saved.version };
+    return { ...later, after: { ...later.after, _id: real }, version: versionSeen(taken, saved) };
   });
 }
 
@@ -95,9 +99,12 @@ export function withoutLater(entries: Entry[], id: string) {
   return entries.filter((entry, index) => index < place || entry.transactionId !== transactionId);
 }
 
-// The list as it is read from the device: what was on its way when the app was closed may have arrived
-export const reopened = (entries: Entry[]) =>
-  entries.map((entry): Entry => (entry.state === 'sending' ? { ...entry, state: 'waiting', tried: true, late: true } : { ...entry, late: true }));
+// What was on its way when its tab was closed waits again. It may have arrived.
+export const abandoned = (entries: Entry[]) =>
+  entries.map((entry): Entry => (entry.state === 'sending' ? { ...entry, state: 'waiting', tried: true, late: true } : entry));
+
+// The list as it is read from the device at the start
+export const reopened = (entries: Entry[]) => abandoned(entries).map((entry): Entry => ({ ...entry, late: true }));
 
 // Whether the API already has what this change wants: it was sent before, and only the answer was lost
 export function isDone(entry: Entry, theirs: Transaction | null | undefined) {

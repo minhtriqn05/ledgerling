@@ -80,7 +80,8 @@ export default function WalletFormDialog({ wallet, onSaved, onClose }: WalletFor
         />
       </FieldGroup>
       <AmountField label={t('wallets.initialBalance')} value={initial} onChange={setInitial}>
-        <Hint>{isEdit && wallet!.isDefault ? t('wallets.defaultHint') : t('wallets.initialHint')}</Hint>
+        <Hint>{t('wallets.initialHint')}</Hint>
+        {isEdit && wallet!.isDefault && <Hint>{t('wallets.defaultHint')}</Hint>}
       </AmountField>
       <ColorField value={color} onChange={setColor} disabled={saving} />
     </FormDialog>

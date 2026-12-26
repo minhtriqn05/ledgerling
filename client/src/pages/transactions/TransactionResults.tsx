@@ -10,6 +10,9 @@ import type { RowActions } from './rowActions.ts';
 import type { Selection } from './useSelection.ts';
 import type { TransactionsList } from './useTransactions.ts';
 
+// Nobody has written down anything before: "every month" is a range that starts here
+const FIRST_DAY = '2000-01-01';
+
 interface TransactionResultsProps {
   list: TransactionsList;
   selection: Selection;
@@ -31,7 +34,7 @@ export default function TransactionResults({ list, selection, openId, onOpen, on
   if (list.error) return <ErrorState message={list.error} onRetry={list.reload} />;
   if (list.rows.length === 0) {
     return (
-      <NoTransactions filters={filters} onClearSearch={() => change({ q: '' })} onClearFilters={list.clearFilters} onAdd={onAdd} />
+      <NoTransactions filters={filters} onClearSearch={() => change({ q: '' })} onSearchAll={() => change({ from: FIRST_DAY })} onClearFilters={list.clearFilters} onAdd={onAdd} />
     );
   }
 

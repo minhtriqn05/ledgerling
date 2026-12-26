@@ -56,6 +56,20 @@ describe.each(KINDS)("%s", (_name, path, fields, method, [phone, laptop], shown)
   });
 });
 
+it("the amount of a debt is in another document, and is not written over either", async () => {
+  const { _id, version } = await made("/debts", { kind: "borrow", person: "Minh", amount: 1000 });
+  await send("patch", `/debts/${_id}`, { amount: 2000, version }).expect(200);
+  const second = await send("patch", `/debts/${_id}`, { amount: 3000, version }).expect(409);
+  expect(second.body.data.principal).toBe(2000);
+
+  // Also when it was changed on the page of the transactions
+  const items = (await send("get", "/transactions?limit=50").expect(200)).body.data;
+  const opening = items.find(({ debt }) => debt?._id === _id);
+  await send("patch", `/transactions/${opening._id}`, { amount: 4000 }).expect(200);
+  const third = await send("patch", `/debts/${_id}`, { amount: 5000, version: second.body.data.version }).expect(409);
+  expect(third.body.data.principal).toBe(4000);
+});
+
 it("a version that is no whole number is refused (400)", async () => {
   const { _id } = await made("/transactions", { categoryId: food._id, amount: 45000 });
   for (const version of ["1", -1, 0.5, null]) {

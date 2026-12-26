@@ -69,6 +69,13 @@ describe("a key", () => {
     expect(await saved()).toBe(0);
   });
 
+  it("keeps no token: the answer of a log out everywhere is not remembered", async () => {
+    const user = await registerUser();
+    const res = await api().post("/api/auth/logout-all").set(auth(user.token)).set("Idempotency-Key", "log-out-everywhere").expect(200);
+    expect(res.body.data.token).toEqual(expect.any(String));
+    expect(await KeptAnswer.countDocuments({ key: "log-out-everywhere" })).toBe(0);
+  });
+
   it("is not needed: without one every request is a new one", async () => {
     for (let i = 0; i < 2; i += 1) await api().post("/api/transactions").set(auth(user.token)).send(lunch).expect(201);
     expect(await saved()).toBe(2);

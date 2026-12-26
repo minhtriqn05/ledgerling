@@ -86,6 +86,11 @@
     grid-column: 2;
   }
 
+  /* A name without anything below it stands in the middle */
+  .top + *:last-child {
+    grid-row: 1 / span 3;
+  }
+
   .kind,
   .system {
     margin-top: 2px;

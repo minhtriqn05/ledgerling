@@ -32,6 +32,9 @@ function reload(view) {
   Object.entries(kept).forEach(([key, value]) => sessionStorage.setItem(key, value));
 }
 
+// So long it takes until a request that failed counts as failed (utils/drafts.ts)
+const aMoment = () => new Promise((resolve) => setTimeout(resolve, 600));
+
 beforeEach(() => {
   keepAnswersOf('user-1');
   localStorage.setItem('token', 'a-token');
@@ -95,11 +98,23 @@ describe('a form that keeps what was typed', () => {
     expect(box()).toHaveValue('');
   });
 
+  it('does not have it again when leaving the page broke the request off', async () => {
+    const view = open();
+    await userEvent.type(box(), 'Lunch');
+    view.rerender(form({ saving: true }));
+    view.rerender(form({ saving: false }));
+    reload(view);
+
+    open();
+    expect(box()).toHaveValue('');
+  });
+
   it('has it again when saving did not work, and when the session ended while it was saved', async () => {
     const first = open();
     await userEvent.type(box(), 'Lunch');
     first.rerender(form({ saving: true }));
     first.rerender(form({ saving: false }));
+    await aMoment();
     reload(first);
 
     const second = open();
@@ -107,6 +122,7 @@ describe('a form that keeps what was typed', () => {
     second.rerender(form({ saving: true }));
     localStorage.removeItem('token');
     second.unmount();
+    await aMoment();
 
     localStorage.setItem('token', 'the-next-token');
     open();

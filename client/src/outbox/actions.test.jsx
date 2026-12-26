@@ -56,7 +56,7 @@ async function save({ show, send }) {
     throw error;
   });
 }
-const takeNew = async (body) => row('t9', '2026-12-20', { amount: body.amount, note: body.note });
+const takeNew = async (body) => row('t9', '2026-12-20', { amount: body.amount, note: body.note, version: 0 });
 function network(online) {
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(online);
   api.createTransaction.mockImplementation(online ? takeNew : () => Promise.reject(noAnswer));
@@ -170,6 +170,39 @@ describe('adding', () => {
   });
 });
 
+describe('the network goes while the answer is on its way', () => {
+  // The API has saved it, and the phone never hears of it
+  async function losesTheAnswer(list) {
+    network(true);
+    api.createTransaction.mockImplementation(async () => {
+      network(false);
+      throw noAnswer;
+    });
+    void save(addedQuickly(lunch));
+    await wait(10);
+    return list.rows()[1];
+  }
+
+  it('an edit made meanwhile is a change of its own, and is not lost', async () => {
+    const saved = await losesTheAnswer(open());
+    void save(edited(saved, { amount: 500000 }, { amount: 500000 }));
+    await wait(10);
+    network(true);
+    await wait(60 * 1000);
+    expect(api.createTransaction.mock.lastCall[0].amount).toBe(45000);
+    expect(api.updateTransaction).toHaveBeenCalledWith('t9', { amount: 500000, version: 0 }, HOW);
+  });
+
+  it('a deletion made meanwhile reaches the API too', async () => {
+    const saved = await losesTheAnswer(open());
+    act(() => void deleteLater(saved, onError));
+    await wait(UNDO_MS + 100);
+    network(true);
+    await wait(60 * 1000);
+    expect(api.deleteTransaction).toHaveBeenCalledWith('t9', HOW);
+  });
+});
+
 describe('after the app was closed', () => {
   // The memory is empty, the device is not
   async function startAgain() {
@@ -191,6 +224,15 @@ describe('after the app was closed', () => {
     await wait(60 * 1000);
     expect(api.createTransaction.mock.lastCall[0].clientId).toBe(clientId);
     expect(list.ids()).toEqual(['t3', 't9', 't2']);
+  });
+
+  it('a log out leaves nothing on the device that the API has', async () => {
+    void save(addedQuickly(lunch));
+    await wait(100);
+    expect(device.lists.get('me')).toMatchObject([{ state: 'sent' }]);
+    closeOutbox();
+    await wait(10);
+    expect(device.lists.get('me')).toEqual([]);
   });
 
   it('nothing of one person is shown to another one, nor sent for them', async () => {
@@ -415,6 +457,13 @@ describe('deleting with Undo', () => {
     await act(flush);
     expect(list.ids()).toEqual(['t2']);
     expect(needDecision(waitingEntries())).toEqual([]);
+  });
+
+  it('closing the page leaves the deletions of another tab alone: its Undo still works', async () => {
+    device.lists.set('me', [{ id: 'theirs', owner: 'me', kind: 'delete', transactionId: 't2', before: row('t2', '2026-12-20'), state: 'held', due: Date.now() + UNDO_MS }]);
+    await act(() => openOutbox(false));
+    act(sendHeld);
+    expect(api.deleteTransaction).not.toHaveBeenCalled();
   });
 
   it('without a session nothing is sent when the page closes', () => {

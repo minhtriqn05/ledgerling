@@ -3,6 +3,7 @@ import { useToast } from '../../context/ToastContext.tsx';
 import { useSave } from '../../hooks/useSave.ts';
 import { addedQuickly } from '../../outbox/actions.ts';
 import { fromDateInput } from '../../utils/vnDate.ts';
+import DemoHint from '../DemoHint/DemoHint.tsx';
 import FormDialog from '../Form/FormDialog.tsx';
 import TextField from '../TextField/TextField.tsx';
 import QuickFields from './QuickFields.tsx';
@@ -55,6 +56,7 @@ export default function QuickAddDialog({ line = '', onClose }: { line?: string; 
       onSubmit={handleSubmit}
       onClose={onClose}
     >
+      <DemoHint />
       <TemplateChips templates={data.templates} wallet={wallet} saving={saving} save={save} />
 
       <TextField

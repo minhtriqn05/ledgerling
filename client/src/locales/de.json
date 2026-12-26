@@ -397,7 +397,10 @@
       "amount": "Betrag ändern",
       "category": "Kategorie ändern",
       "select": "Auswählen"
-    }
+    },
+    "files": "Import und Export",
+    "noMatchInMonth": "Gesucht wurde nur im {{month}}. Versuch ein anderes Wort, oder such in allen Monaten.",
+    "searchAllMonths": "In allen Monaten suchen"
   },
   "import": {
     "action_one": "{{count}} Zeile importieren",
@@ -449,7 +452,8 @@
     "title": "Schnell hinzufügen",
     "tooltip": "Schnell hinzufügen (N)",
     "deleteQuestion": "Diese Vorlage löschen?",
-    "deleteText": "Die Buchungen, die damit angelegt wurden, bleiben erhalten."
+    "deleteText": "Die Buchungen, die damit angelegt wurden, bleiben erhalten.",
+    "demoShared": "Das ist die gemeinsame Demo: Alle können sehen und ändern, was hier steht. Für dein echtes Geld leg dir ein eigenes Konto an."
   },
   "categories": {
     "added": "Kategorie hinzugefügt",
@@ -629,10 +633,12 @@
     "depositHint": "Das Geld bleibt in der Geldbörse, ist dort aber nicht mehr verfügbar. Es erscheint auch als Sparbuchung in deinen Ausgaben.",
     "inWallets": "Zurückgelegt auf: {{list}}",
     "deleteEntryQuestion": "Diesen Eintrag löschen?",
-    "deleteEntryText": "Der gesparte Betrag und die Ausgaben werden ohne ihn neu berechnet. Das kann nicht rückgängig gemacht werden."
+    "deleteEntryText": "Der gesparte Betrag und die Ausgaben werden ohne ihn neu berechnet. Das kann nicht rückgängig gemacht werden.",
+    "depositNothing": "In dieser Geldbörse ist noch kein Geld, du kannst also nichts zurücklegen. <a>Trag zuerst unter Geldbörsen ein, was du hast</a>.",
+    "depositNothingShort": "In dieser Geldbörse ist noch nichts zum Zurücklegen."
   },
   "reports": {
-    "averagePerDay": "Durchschnitt pro Tag",
+    "averagePerDay": "Durchschnitt pro Tag, mit Erspartem",
     "calendarOf": "Kalender für {{month}}",
     "calendarTitle": "Ausgabenkalender",
     "change": "Änderung",
@@ -1011,7 +1017,7 @@
   },
   "welcome": {
     "documentTitle": "Wo ist das Geld hin?",
-    "demoHint": "Keine Registrierung nötig. Erkunde ein fertiges Konto mit Daten aus vier Monaten.",
+    "demoHint": "Ohne Anmeldung. Ein fertiges Konto, das sich alle teilen, mit Daten aus vier Monaten: Bitte nichts Echtes eintragen.",
     "demoStarting": "Server wird gestartet, das kann bis zu einer Minute dauern …",
     "footerNote": "Ein individuelles Abschlussprojekt von Nguyễn Minh Trí",
     "github": "Auf GitHub ansehen",
@@ -1128,7 +1134,7 @@
   },
   "onboarding": {
     "title": "Erste Schritte mit Ledgerling",
-    "subtitle": "Drei kurze Schritte und dein Dashboard füllt sich.",
+    "subtitle": "Ein paar kurze Schritte, und deine Übersicht füllt sich.",
     "progress": "{{done}} von {{total}} erledigt",
     "done": "Erledigt",
     "todo": "Offen",
@@ -1144,6 +1150,10 @@
       "goal": {
         "title": "Sparziel erstellen",
         "text": "Spare für etwas, das du dir wünschst."
+      },
+      "wallet": {
+        "title": "Wie viel Geld hast du gerade?",
+        "text": "Öffne Bearbeiten bei deiner Geldbörse und trag es als Anfangsbestand ein, dann weiß die App, was übrig ist."
       }
     }
   },
@@ -1309,7 +1319,7 @@
   "commandPalette": {
     "open": "Suchen…",
     "title": "Suche",
-    "placeholder": "Suchen, „Kaffee 35k“ eintragen oder 350000/3 rechnen",
+    "placeholder": "Suchen oder „Kaffee 35k“ tippen",
     "searchLanguage": "Sprache eingeben",
     "results": "Ergebnisse",
     "toggleTheme": "Design umschalten",
@@ -1456,7 +1466,8 @@
     "over": {
       "saved": "Das sind {{over}} mehr, als in {{wallet}} verfügbar ist ({{available}}), und greift zurückgelegtes Geld an. Du kannst trotzdem speichern.",
       "empty": "Das sind {{over}} mehr, als in {{wallet}} verfügbar ist ({{available}}): Der Kontostand fällt unter null. Du kannst trotzdem speichern.",
-      "after": "In {{wallet}} ist der verfügbare Betrag jetzt negativ: {{available}}."
+      "after": "In {{wallet}} ist der verfügbare Betrag jetzt negativ: {{available}}.",
+      "unset": "Für {{wallet}} ist noch kein Geld eingetragen, der Stand wird also {{after}}. Was du hast, kannst du jederzeit unter Geldbörsen eintragen."
     },
     "others": "Andere Geldbörsen",
     "goesToDefault": "Die Buchungen landen in der Standard-Geldbörse: {{wallet}}.",

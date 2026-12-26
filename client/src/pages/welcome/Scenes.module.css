@@ -1,7 +1,7 @@
 /* What the scenes of the landing page have in common. A scene is higher than the window: its content is pinned while the film
    behind it moves on. --scene: how high. Without the film (data-still on the page) it is as high as the window. */
 .scene {
-  --edge: clamp(var(--space-4), 5vw, 5.5rem);
+  --edge: var(--film-edge);
 
   position: relative;
   height: var(--scene, 100vh);

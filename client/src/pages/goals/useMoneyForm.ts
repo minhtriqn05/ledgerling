@@ -61,7 +61,8 @@ export function useMoneyForm({ goal, goals, wallets, isWithdraw, onSaved }: Mone
 
   // There is always a wallet: without one the button is locked
   const amount = Number(fields.amount);
-  const tooMuch = amount > limit ? t(isWithdraw ? 'goals.withdrawMax' : 'goals.depositMax', { amount: formatVnd(limit) }) : '';
+  const most = isWithdraw ? 'goals.withdrawMax' : limit > 0 ? 'goals.depositMax' : 'goals.depositNothingShort';
+  const tooMuch = amount > limit ? t(most, { amount: formatVnd(limit) }) : '';
   const problems = {
     goalId: current ? '' : t('goals.chooseGoal'),
     amount: amount ? tooMuch : t('form.enterAmount'),

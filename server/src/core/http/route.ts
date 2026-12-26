@@ -48,6 +48,8 @@ export interface RouteText {
   errors?: readonly ErrorCode[];
   // The shared demo account may not do this (it costs room, leaves the app, or would shut other visitors out)
   notForDemo?: boolean;
+  // The answer holds a secret, so it is not kept for a request that is sent again (idempotency.ts)
+  isSecret?: boolean;
   // Who may ask, when it is not what the group says
   access?: Access;
   // What a write of this route changes, when it is not what the group says

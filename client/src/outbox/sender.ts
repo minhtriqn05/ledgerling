@@ -5,7 +5,7 @@ import { answersOwner } from '../data/storage.ts';
 import { didAnswer, subscribeToRequests } from '../utils/requestTracker.ts';
 import { clientIdOf, type Entry } from './entry.ts';
 import { changeOutbox, waitingEntries } from './outbox.ts';
-import { changed, confirmed, isDone, nextOf, released, without } from './queue.ts';
+import { abandoned, changed, confirmed, isDone, nextOf, released, without } from './queue.ts';
 
 // Sends the waiting changes, one after the other and in the order in which they were made. A server that sleeps, a lost network and
 // an answer that never comes are the same thing: the change stays and goes again. The API knows a new transaction by its clientId and
@@ -71,6 +71,7 @@ async function refuse(entry: Entry, error: unknown, theirs: Transaction | null |
 
 // Returns whether the next one can go
 async function sendOne(entry: Entry) {
+  const wasOnline = navigator.onLine;
   await changeOutbox((entries) => changed(entries, entry.id, { state: 'sending' }));
   try {
     await accept(entry, await request(entry));
@@ -78,8 +79,9 @@ async function sendOne(entry: Entry) {
   } catch (error) {
     const status = statusOf(error);
     if (isForLater(status)) {
-      // Without a network it never left. After any other silence nobody knows.
-      const tried = entry.tried || (status !== 401 && navigator.onLine);
+      // Without a network from the beginning it never left. After any other silence nobody knows, also when the network went while
+      // the answer was on its way: the API may have it.
+      const tried = entry.tried || (status !== 401 && (wasOnline || navigator.onLine));
       await changeOutbox((entries) => changed(entries, entry.id, { state: 'waiting', tried }));
       return false;
     }
@@ -90,8 +92,11 @@ async function sendOne(entry: Entry) {
   }
 }
 
+// Whoever has the lock (below) knows that nobody else is sending: what still says so belonged to a tab that was closed meanwhile
+const readyToGo = (entries: Entry[]) => released(navigator.locks ? abandoned(entries) : entries, Date.now());
+
 async function sendAll() {
-  await changeOutbox((entries) => released(entries, Date.now()));
+  await changeOutbox(readyToGo);
   for (let entry = nextOf(waitingEntries()); entry; entry = nextOf(waitingEntries())) {
     // Logged out, or somebody else has logged in: it waits on the device for its owner
     if (!localStorage.getItem('token') || entry.owner !== answersOwner() || !(await sendOne(entry))) return false;
@@ -109,9 +114,10 @@ let failures = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 // The page goes, and a phone may never open it again: the deletions that could still be undone are sent now, on a request that outlives
-// the page. They stay in the list. The next start sends them once more and hears that they are gone.
+// the page. They stay in the list. The next start sends them once more and hears that they are gone. Another tab still shows "Undo" for
+// its own deletions, so only those of this one go.
 export function sendHeld() {
-  const held = waitingEntries().filter(({ kind, state }) => kind === 'delete' && state === 'held');
+  const held = waitingEntries().filter(({ id, kind, state }) => kind === 'delete' && state === 'held' && watchers.has(id));
   if (localStorage.getItem('token')) held.forEach((entry) => void request(entry).catch(() => {}));
 }
 
@@ -120,7 +126,7 @@ export async function flush(): Promise<void> {
     again = true;
     return;
   }
-  if (!nextOf(released(waitingEntries(), Date.now()))) return;
+  if (!nextOf(readyToGo(waitingEntries()))) return;
   running = true;
   again = false;
   clearTimeout(timer);

@@ -57,7 +57,7 @@ describe('MonthlyTab', () => {
     expect(screen.getByText('Loading report…')).toBeInTheDocument();
     const totals = screen.getByRole('region', { name: 'Totals for October 2026' });
     expect(totals).toHaveTextContent(/^IncomeExpenseIncome minus expense$/);
-    for (const title of ['Average per day', 'Largest expense', 'Daily expense', 'Top categories', 'Top tags']) {
+    for (const title of ['Average per day, savings included', 'Largest expense', 'Daily expense', 'Top categories', 'Top tags']) {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
     }
     expect(screen.queryByText(/₫|—|last month/)).not.toBeInTheDocument();

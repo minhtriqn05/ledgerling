@@ -63,6 +63,13 @@
   content: '';
 }
 
+/* On a phone it is the first thing of the sheet, also when something stands above the title (the breadcrumb of the details) */
+@media (max-width: 560px) {
+  .handle {
+    order: -1;
+  }
+}
+
 /* A long name in it ("Edit Gesundheitsvorsorgeleistungen") breaks instead of pushing the X out of the window */
 .title {
   min-width: 0;

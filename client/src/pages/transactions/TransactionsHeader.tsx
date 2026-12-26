@@ -6,7 +6,7 @@ import Button from '../../components/Button/Button.tsx';
 import Changing from '../../components/Changing/Changing.tsx';
 import MonthPicker from '../../components/MonthPicker/MonthPicker.tsx';
 import PageHeader from '../../components/PageHeader/PageHeader.tsx';
-import ExportButton from './ExportButton.tsx';
+import FileActions from './FileActions.tsx';
 import MonthTotals from './MonthTotals.tsx';
 import { isNarrowed, type Filters } from './transactionFilters.ts';
 import type { TransactionsList } from './useTransactions.ts';
@@ -55,11 +55,8 @@ export default function TransactionsHeader({ list, onImport, onAdd }: Transactio
     >
       {/* Picking a month leaves the date range */}
       <MonthPicker month={month} onChange={(value) => change({ month: value, from: '', to: '' })} />
-      <Button needsNetwork iconOnPhone variant="secondary" icon="upload" onClick={onImport}>
-        {t('import.title')}
-      </Button>
-      <ExportButton filters={filters} disabled={!ready || meta.total === 0} />
-      <Button icon="plus" onClick={onAdd}>
+      <FileActions filters={filters} empty={!ready || meta.total === 0} onImport={onImport} />
+      <Button iconOnPhone icon="plus" onClick={onAdd}>
         {t('transactions.add')}
       </Button>
     </PageHeader>

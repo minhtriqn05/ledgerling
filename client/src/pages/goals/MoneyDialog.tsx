@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import type { Goal, Wallet } from '../../api/types.ts';
 import { formatVnd } from '../../utils/format.ts';
 import { todayInput } from '../../utils/vnDate.ts';
@@ -44,6 +45,17 @@ function NoWallet({ isWithdraw, wallets, walletsFailed, onReloadWallets }: NoWal
   if (wallets) return <Hint>{t('goals.noWallet')}</Hint>;
   if (walletsFailed) return <RetryHint onRetry={onReloadWallets}>{t('wallets.loadFailed')}</RetryHint>;
   return <Hint>{t('wallets.loading')}</Hint>;
+}
+
+// How much can move. A new account has nothing in its wallets yet: then where to say what there is.
+function Limit({ isWithdraw, limit, onClose }: { isWithdraw: boolean; limit: number; onClose: () => void }) {
+  const { t } = useTranslation();
+  if (isWithdraw || limit > 0) return <Hint>{t(isWithdraw ? 'goals.withdrawUpTo' : 'goals.depositUpTo', { amount: formatVnd(limit) })}</Hint>;
+  return (
+    <Hint>
+      <Trans i18nKey="goals.depositNothing" components={{ a: <Link to="/wallets" onClick={onClose} /> }} />
+    </Hint>
+  );
 }
 
 interface MoneyDialogProps {
@@ -126,7 +138,7 @@ export default function MoneyDialog(props: MoneyDialogProps) {
         value={fields.amount}
         onChange={(amount) => change({ amount })}
       >
-        {hasWallet && <Hint>{t(isWithdraw ? 'goals.withdrawUpTo' : 'goals.depositUpTo', { amount: formatVnd(form.limit) })}</Hint>}
+        {hasWallet && <Limit isWithdraw={isWithdraw} limit={form.limit} onClose={onClose} />}
       </AmountField>
 
       <FieldRow>

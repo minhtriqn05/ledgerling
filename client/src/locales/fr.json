@@ -397,7 +397,10 @@
       "amount": "Modifier le montant",
       "category": "Changer la catégorie",
       "select": "Sélectionner"
-    }
+    },
+    "files": "Importer et exporter",
+    "noMatchInMonth": "La recherche porte seulement sur {{month}}. Essayez un autre mot, ou cherchez dans tous les mois.",
+    "searchAllMonths": "Chercher dans tous les mois"
   },
   "import": {
     "action_one": "Importer {{count}} ligne",
@@ -449,7 +452,8 @@
     "title": "Ajout rapide",
     "tooltip": "Ajout rapide (N)",
     "deleteQuestion": "Supprimer ce modèle ?",
-    "deleteText": "Les transactions ajoutées avec ce modèle sont conservées."
+    "deleteText": "Les transactions ajoutées avec ce modèle sont conservées.",
+    "demoShared": "C'est la démo partagée : tout le monde peut voir et modifier ce qui est saisi ici. Créez votre compte pour votre argent réel."
   },
   "categories": {
     "added": "Catégorie ajoutée",
@@ -629,10 +633,12 @@
     "depositHint": "L’argent reste dans le portefeuille mais n’y est plus disponible. Il est aussi ajouté à vos dépenses comme ligne d’épargne.",
     "inWallets": "Mis de côté sur : {{list}}",
     "deleteEntryQuestion": "Supprimer cette entrée ?",
-    "deleteEntryText": "Le montant épargné et les dépenses seront recalculés sans elle. Cette action est irréversible."
+    "deleteEntryText": "Le montant épargné et les dépenses seront recalculés sans elle. Cette action est irréversible.",
+    "depositNothing": "Ce portefeuille est vide, rien ne peut encore être mis de côté. <a>Saisissez d'abord ce que vous avez dans Portefeuilles</a>.",
+    "depositNothingShort": "Ce portefeuille n'a encore rien à mettre de côté."
   },
   "reports": {
-    "averagePerDay": "Moyenne par jour",
+    "averagePerDay": "Moyenne par jour, épargne comprise",
     "calendarOf": "Calendrier : {{month}}",
     "calendarTitle": "Calendrier des dépenses",
     "change": "Évolution",
@@ -1011,7 +1017,7 @@
   },
   "welcome": {
     "documentTitle": "Où est passé l’argent ?",
-    "demoHint": "Sans inscription. Explorez un compte prêt à l’emploi avec quatre mois de données.",
+    "demoHint": "Sans inscription. Un compte tout prêt et partagé par tous, avec quatre mois de données : n'y saisissez rien de réel.",
     "demoStarting": "Démarrage du serveur, cela peut prendre jusqu’à une minute…",
     "footerNote": "Un projet final individuel de Nguyễn Minh Trí",
     "github": "Voir sur GitHub",
@@ -1128,7 +1134,7 @@
   },
   "onboarding": {
     "title": "Prenez en main Ledgerling",
-    "subtitle": "Trois étapes rapides et votre tableau de bord prend vie.",
+    "subtitle": "Quelques étapes rapides et votre tableau de bord prend vie.",
     "progress": "{{done}} sur {{total}} terminées",
     "done": "Fait",
     "todo": "À faire",
@@ -1144,6 +1150,10 @@
       "goal": {
         "title": "Créez un objectif d’épargne",
         "text": "Épargnez pour quelque chose qui vous tient à cœur."
+      },
+      "wallet": {
+        "title": "Combien d'argent avez-vous en ce moment ?",
+        "text": "Ouvrez Modifier sur votre portefeuille et saisissez-le comme solde de départ : l'app saura ce qui reste."
       }
     }
   },
@@ -1309,7 +1319,7 @@
   "commandPalette": {
     "open": "Rechercher…",
     "title": "Rechercher",
-    "placeholder": "Chercher, ajouter « café 35k » ou calculer 350000/3",
+    "placeholder": "Chercher ou taper « café 35k »",
     "searchLanguage": "Saisissez une langue",
     "results": "Résultats",
     "toggleTheme": "Changer de thème",
@@ -1456,7 +1466,8 @@
     "over": {
       "saved": "C’est {{over}} de plus que le montant disponible dans {{wallet}} ({{available}}) : cela entame l’argent mis de côté. Vous pouvez quand même enregistrer.",
       "empty": "C’est {{over}} de plus que le montant disponible dans {{wallet}} ({{available}}) : son solde passe sous zéro. Vous pouvez quand même enregistrer.",
-      "after": "Le montant disponible dans {{wallet}} est maintenant négatif : {{available}}."
+      "after": "Le montant disponible dans {{wallet}} est maintenant négatif : {{available}}.",
+      "unset": "Aucun montant n'est encore saisi pour {{wallet}}, son solde sera donc de {{after}}. Vous pouvez saisir ce que vous avez dans Portefeuilles, maintenant ou plus tard."
     },
     "others": "Autres portefeuilles",
     "goesToDefault": "Les transactions vont dans le portefeuille par défaut : {{wallet}}.",
