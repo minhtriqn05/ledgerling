@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { PASSWORD, register } from './helpers/account.js';
+import { PASSWORD, openDemo, register } from './helpers/account.js';
 import { isPhone } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
 
@@ -177,9 +177,7 @@ test('the avatar keeps a visible ring on the dark theme', async ({ page }, testI
 });
 
 test('the demo account has its fixed avatar and cannot change it', async ({ page }) => {
-  await page.goto('/welcome');
-  await page.getByRole('button', { name: 'Try the demo' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+  await openDemo(page);
 
   const avatar = await menuAvatar(page);
   await expect(avatar).toHaveAttribute('data-avatar', 'preset');

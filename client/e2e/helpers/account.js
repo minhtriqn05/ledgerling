@@ -1,4 +1,5 @@
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { isPhone } from './device.js';
 import { API_URL } from './servers.js';
 
 export const PASSWORD = 'secret123';
@@ -21,6 +22,15 @@ export async function register(page, testInfo, label, name = 'Test Person') {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
   return email;
+}
+
+// The shared demo account with its months of data, opened like a visitor does it. A finger on a phone: a mouse click would leave
+// Playwright's mouse over the page, and Chrome then ignores the hover of later taps (a tap on the donut showed no tooltip).
+export async function openDemo(page) {
+  await page.goto('/welcome');
+  const button = page.getByRole('button', { name: 'Try the demo' });
+  await (isPhone(test.info()) ? button.tap() : button.click());
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 }
 
 // Calls the API as the signed-in user, for the setup that is not what the test is about. Gives the data of the answer.

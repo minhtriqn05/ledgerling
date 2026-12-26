@@ -1,21 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { apiCall, register } from './helpers/account.js';
+import { apiCall, openDemo, register } from './helpers/account.js';
 import { isPhone } from './helpers/device.js';
+import { forgetKept } from './helpers/kept.js';
 import { waitUntilStill } from './helpers/still.js';
 
 // The bugs found by the full audit (docs/review/ui-audit.md), one test each, so they cannot
 // come back: things drawn over each other, cut words, a page that scrolls sideways, chart tooltips, hover bounce,
 // the + button over the end of a page, the server waking up, a page that cannot be downloaded offline.
-
-async function signInAsDemo(page) {
-  await page.goto('/welcome');
-  // A finger on a phone: a mouse click would leave Playwright's mouse over the page, and Chrome then ignores the
-  // hover of later taps (a tap on the donut showed no tooltip)
-  const button = page.getByRole('button', { name: 'Try the demo' });
-  if (isPhone(test.info())) await button.tap();
-  else await button.click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
 
 // Another language for the demo account, set on this device only (the shared demo account keeps none)
 async function useLanguage(page, code) {
@@ -35,7 +26,7 @@ test.describe('phone top bar', () => {
   test('the connection status, the bell, the face and the menu never overlap, in Vietnamese and German at 360 px', { tag: '@smoke' }, async ({ page }, testInfo) => {
     test.skip(!isPhone(testInfo), 'The phone top bar only');
     await page.setViewportSize({ width: 360, height: 780 });
-    await signInAsDemo(page);
+    await openDemo(page);
     for (const language of ['vi', 'de', 'en']) {
       await useLanguage(page, language);
       const status = page.getByTestId('live-status');
@@ -49,13 +40,14 @@ test.describe('phone top bar', () => {
         expect(overlap(statusBox, await box(control)), `${language}: the status runs under a button`).toBe(false);
       }
       // the words are not cut by their box
-      expect(await status.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      await expect(status).toHaveAttribute('data-status', 'live');
+      expect(await status.locator('span').last().evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     }
   });
 
   test('while the page scrolls, the top bar stays against the top edge (nothing shows above it)', async ({ page }, testInfo) => {
     test.skip(!isPhone(testInfo), 'The phone top bar only');
-    await signInAsDemo(page);
+    await openDemo(page);
     await page.goto('/transactions');
     await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 600));
@@ -67,7 +59,7 @@ test('Recurring: the Active switch never covers the date of the next run, at 360
   // It measures every text of every rule in two languages, and the demo account has four rules: more time than usual
   test.slow();
   await page.setViewportSize({ width: 360, height: 780 });
-  await signInAsDemo(page);
+  await openDemo(page);
   await page.goto('/recurring');
   for (const language of ['vi', 'de']) {
     await useLanguage(page, language);
@@ -98,7 +90,7 @@ test.describe('chart tooltips', () => {
 
   test('the tooltip of the monthly bars stands over its bar, inside the card, never on a bar, and a tap elsewhere hides it', { tag: '@smoke' }, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await signInAsDemo(page);
+    await openDemo(page);
     const card = page.locator('[data-card="dashboard.expenseByMonth"]');
     const chart = card.locator('.recharts-wrapper');
     await chart.scrollIntoViewIfNeeded();
@@ -141,7 +133,7 @@ test.describe('chart tooltips', () => {
 
   test('the donut tooltip never covers the total in the middle', async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await signInAsDemo(page);
+    await openDemo(page);
     const donut = page.locator('[data-card="dashboard.spendingByCategory"] [role="img"]');
     await donut.scrollIntoViewIfNeeded();
     await page.evaluate((top) => window.scrollBy(0, top - 260), (await box(donut)).top);
@@ -164,7 +156,7 @@ test('no page scrolls sideways on a phone, in French, German and Vietnamese', as
   test.skip(!isPhone(testInfo), 'Phones only');
   test.setTimeout(120000);
   await page.setViewportSize({ width: 360, height: 780 });
-  await signInAsDemo(page);
+  await openDemo(page);
   const paths = ['/', '/transactions', '/reports?tab=monthly', '/reports?tab=yearly', '/reports?tab=calendar', '/budgets', '/recurring', '/savings', '/debts', '/wallets', '/categories', '/notifications', '/settings/profile'];
   for (const language of ['fr', 'de', 'vi']) {
     await useLanguage(page, language);
@@ -187,7 +179,7 @@ test('the hero of a page keeps its size when the count arrives (Spanish, 1440 px
       for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__shift += entry.value;
     }).observe({ type: 'layout-shift', buffered: true });
   });
-  await signInAsDemo(page);
+  await openDemo(page);
   await useLanguage(page, 'es');
   await page.route('**/api/**', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 800));
@@ -203,7 +195,7 @@ test('the hero of a page keeps its size when the count arrives (Spanish, 1440 px
 
 test('cards that rise on hover stay still when the mouse rests on their bottom edge', async ({ page }, testInfo) => {
   test.skip(isPhone(testInfo), 'Hover needs a mouse');
-  await signInAsDemo(page);
+  await openDemo(page);
   for (const { path, selector } of [
     { path: '/reports?tab=monthly', selector: 'main section article' },
     { path: '/budgets', selector: 'main li > [data-spot]' },
@@ -243,7 +235,7 @@ test('cards that rise on hover stay still when the mouse rests on their bottom e
 });
 
 test('at the end of a page the floating + covers nothing', async ({ page }, testInfo) => {
-  await signInAsDemo(page);
+  await openDemo(page);
   const sizes = isPhone(testInfo) ? [null] : [null, { width: 844, height: 390 }];
   for (const size of sizes) {
     if (size) await page.setViewportSize(size);
@@ -267,9 +259,11 @@ test('at the end of a page the floating + covers nothing', async ({ page }, test
   }
 });
 
+// The device keeps nothing of the account here. With the last numbers on the device the app opens at once (speed.spec.js).
 test.describe('the server waking up', () => {
   test('a stored session waits for the server, says so, and opens the page by itself when it answers', { tag: '@smoke' }, async ({ page }) => {
-    await signInAsDemo(page);
+    await openDemo(page);
+    await forgetKept(page);
     let down = true;
     await page.route('**/api/auth/me', (route) =>
       down ? route.fulfill({ status: 503, contentType: 'application/json', body: '{"success":false,"message":"Service unavailable"}' }) : route.fallback()
@@ -282,7 +276,8 @@ test.describe('the server waking up', () => {
   });
 
   test('a slow answer says that the server is starting', async ({ page }) => {
-    await signInAsDemo(page);
+    await openDemo(page);
+    await forgetKept(page);
     await page.route('**/api/auth/me', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 8000));
       await route.fallback();
@@ -294,7 +289,7 @@ test.describe('the server waking up', () => {
 });
 
 test('a page whose code cannot be downloaded offline opens by itself when the network is back', async ({ page, context }, testInfo) => {
-  await signInAsDemo(page);
+  await openDemo(page);
   await page.waitForLoadState('networkidle');
   await context.setOffline(true);
   const menu = page.getByRole('button', { name: 'Open menu' });
@@ -324,7 +319,8 @@ test('a page nobody touches stops its endless decorations after 8 s, and they go
   test.setTimeout(60000);
   // The real motion of the page (the tests run with reduced motion elsewhere, which stops the decorations anyway)
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await signInAsDemo(page);
+  // The landing page: inside the app nothing moves without end
+  await page.goto('/welcome');
   const light = page.locator('main [aria-hidden="true"] > span[class*="blob"]').first();
   await expect(light).toBeAttached();
   const state = () => light.evaluate((el) => getComputedStyle(el).animationPlayState);
@@ -362,7 +358,7 @@ test('a very large amount stays inside its pane of the Dashboard hero, on a phon
   await apiCall(page, 'POST', '/transactions', { categoryId: salary._id, amount: 9871116000, note: 'income' });
   await page.reload();
   const balance = page.getByTestId('stat-balance');
-  await expect(balance).toContainText('-990,128,883,999');
+  await expect(balance).toContainText('−990,128,883,999');
   await expect(page.getByTestId('stat-expense')).toContainText('999,999,999,999');
 
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(1);
@@ -466,7 +462,7 @@ test('on a tablet the whole breadcrumb is readable: above the page with the side
   }
 
   await page.setViewportSize({ width: 768, height: 1024 });
-  await signInAsDemo(page);
+  await openDemo(page);
   await useLanguage(page, 'de');
   for (const path of ['/reports?tab=monthly', '/notifications', '/settings/security']) {
     await page.goto(path);

@@ -1,15 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { openDemo } from './helpers/account.js';
 import { openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
 
 // The public landing page, the one-click demo account and the "Get started" card.
 // The API (playwright.config.js, in-memory database) seeds the demo account when it starts (server/src/e2e.js).
-
-async function tryTheDemo(page) {
-  await page.goto('/welcome');
-  await page.getByRole('button', { name: 'Try the demo' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
 
 test('a visitor who opens the site sees the landing page', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');
@@ -119,7 +114,7 @@ test('the footer says whose project this is', async ({ page }) => {
 });
 
 test('the demo account has 4 months of transactions up to today and four recurring rules', async ({ page }) => {
-  await tryTheDemo(page);
+  await openDemo(page);
   const token = await page.evaluate(() => localStorage.getItem('token'));
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -130,7 +125,7 @@ test('the demo account has 4 months of transactions up to today and four recurri
 });
 
 test('a signed-in user who opens /welcome stays there and sees Open app instead of Log in and Get started', async ({ page }) => {
-  await tryTheDemo(page);
+  await openDemo(page);
 
   await page.goto('/welcome');
   await expect(page).toHaveURL(/\/welcome$/);
@@ -144,7 +139,7 @@ test('a signed-in user who opens /welcome stays there and sees Open app instead 
 });
 
 test('Settings has no Security and Danger zone for the demo account, also when the address is typed', async ({ page }) => {
-  await tryTheDemo(page);
+  await openDemo(page);
   await page.goto('/settings/profile');
 
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
@@ -165,7 +160,7 @@ test('Settings has no Security and Danger zone for the demo account, also when t
 });
 
 test('the API refuses the demo account to change the password, log out everywhere or delete itself', async ({ page }) => {
-  await tryTheDemo(page);
+  await openDemo(page);
   const token = await page.evaluate(() => localStorage.getItem('token'));
   const headers = { Authorization: `Bearer ${token}` };
 

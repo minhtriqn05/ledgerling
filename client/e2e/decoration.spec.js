@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // The endless decoration (the lights of the aurora, the turning logo) must stay cheap for the GPU of a big screen:
-// - a light is blurred inside a box that only moves, so the blur is painted once instead of on every frame;
+// - a light is a gradient that gets softer towards its edge, inside a box that only moves: nothing on the page is blurred;
 // - the slow moves go in small steps, so the screen changes 30 times a second for them, not at every refresh;
 // - out of the window it waits, and it goes on from the same place when it comes back.
 // The landing page has all of it: the hero at the top, the closing section and the footer at the bottom.
@@ -20,19 +20,24 @@ const turnState = (turn) => turn.evaluate((span) => span.getAnimations()[0]?.pla
 const scrollTo = (page, where) =>
   page.evaluate((bottom) => window.scrollTo(0, bottom ? document.documentElement.scrollHeight : 0), where === 'bottom');
 
-test('a light of the aurora is blurred inside a box that only moves, in small steps, like the slow turn of the logo', async ({ page }) => {
+test('a light of the aurora is a gradient inside a box that only moves, in small steps, like the slow turn of the logo', async ({ page }) => {
   await page.goto('/welcome');
   const light = heroLights(page).first();
   await expect(light).toBeAttached();
 
   const style = await light.evaluate((span) => ({
-    filter: getComputedStyle(span).filter,
     timing: getComputedStyle(span).animationTimingFunction,
-    inner: getComputedStyle(span, '::before').filter,
+    glow: getComputedStyle(span.firstElementChild).backgroundImage,
   }));
-  expect(style.filter).toBe('none');
-  expect(style.inner).toContain('blur(');
+  expect(style.glow).toContain('radial-gradient(');
   expect(style.timing).toMatch(/^steps\(/);
+
+  const blurred = await page.evaluate(() =>
+    [...document.querySelectorAll('body *')]
+      .filter((element) => ['', '::before', '::after'].some((part) => getComputedStyle(element, part).filter.includes('blur(')))
+      .map((element) => element.className)
+  );
+  expect(blurred).toEqual([]);
 
   expect(await footerTurn(page).evaluate((span) => getComputedStyle(span).animationTimingFunction)).toMatch(/^steps\(/);
 });

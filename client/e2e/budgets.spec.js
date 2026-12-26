@@ -181,12 +181,14 @@ test('copy from last month → edit → delete with confirmation', async ({ page
 
   // 5. Delete asks first: Cancel keeps it, Delete removes it
   await page.getByRole('button', { name: 'Delete the Food budget' }).click();
-  await expect(page.getByText('Delete the "Food" budget?')).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel' }).click();
+  const question = page.getByRole('dialog', { name: 'Delete this budget?' });
+  await expect(question.getByText('Food', { exact: true })).toBeVisible();
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(question).toBeHidden();
   await expect(page.getByRole('progressbar', { name: 'Food' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Delete the Food budget' }).click();
-  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await question.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('Budget deleted')).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Food' })).toHaveCount(0);
   await expect(page.getByRole('progressbar', { name: 'Health' })).toBeVisible();

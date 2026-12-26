@@ -6,7 +6,7 @@ import { chooseOption } from './helpers/controls.js';
 // the worked example of the requirements: one account that starts with 10,000,000 ₫, together with savings and a budget.
 
 // "1,000,000 ₫" and nothing else (the space before ₫ is a non-breaking one)
-const vnd = (amount) => new RegExp(`^${amount.toLocaleString('en-US')}\\s₫$`);
+const vnd = (amount) => new RegExp(`^${amount.toLocaleString('en-US').replace('-', '−')}\\s₫$`);
 
 // Opens the Dashboard and checks its numbers: the money really in the account, what is set aside, what can be used,
 // and what is still to pay back and to collect
@@ -159,6 +159,9 @@ test('a payment is at most what is left; paying the rest settles the debt, and d
   const history = page.getByRole('dialog', { name: 'History · Anh Nam' });
   await expect(history.getByRole('listitem')).toHaveCount(2);
   await history.getByRole('button', { name: /^Delete the payment of 1,000,000\s₫$/ }).click();
+  const question = page.getByRole('dialog', { name: 'Delete this payment?' });
+  await question.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(question).toBeHidden();
   await expect(page.getByText('Payment deleted')).toBeVisible();
   await expect(history.getByRole('listitem')).toHaveCount(1);
   await history.getByRole('button', { name: 'Done', exact: true }).click();

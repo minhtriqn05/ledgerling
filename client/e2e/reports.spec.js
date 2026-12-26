@@ -25,7 +25,7 @@ async function seed(page, rows) {
 //   September 2025: income 10,000,000 · expense 800,000
 //   October 2025:   income 12,000,000 · expense 1,000,000 (10 Oct, "Big dinner") + 50,000 (23:30 on 31 Oct, "Taxi late")
 //                   = 1,050,000 · balance 10,950,000
-//   changes: income +20%, expense (1.05M - 0.8M) / 0.8M = +31.3%, balance (10.95M - 9.2M) / 9.2M = +19%
+//   changes: income +20%, expense (1.05M - 0.8M) / 0.8M = +31.3%, balance 10,950,000 - 9,200,000 = +1,750,000 ₫
 //   the year 2025: income 22,000,000 · expense 1,850,000 · balance 20,150,000 · highest-spending month: October
 const OCTOBER = [
   { category: 'Salary', amount: 10000000, date: '2025-09-01T08:00:00+07:00', note: 'September salary' },
@@ -54,9 +54,9 @@ test('open Reports, switch the three tabs, click a day in the calendar and land 
   await expect(totals.getByText(/^12,000,000\s₫$/)).toBeVisible();
   await expect(totals.getByText(/^1,050,000\s₫$/)).toBeVisible();
   await expect(totals.getByText(/^10,950,000\s₫$/)).toBeVisible();
-  await expect(totals.getByText('Up 20% from last month')).toBeAttached();
-  await expect(totals.getByText('Up 31.3% from last month')).toBeAttached();
-  await expect(totals.getByText('Up 19% from last month')).toBeAttached();
+  await expect(totals.getByText('Up 20% from the same period last month')).toBeAttached();
+  await expect(totals.getByText('Up 31.3% from the same period last month')).toBeAttached();
+  await expect(totals.getByText(/^Up 1,750,000\s₫ from the same period last month$/)).toBeAttached();
 
   const facts = page.getByRole('region', { name: 'Quick facts' });
   // 1,050,000 / 31 days = 33,870,97 -> 33,871; 3 days have an expense... 10 Oct and 31 Oct -> 29 days without one
@@ -93,7 +93,7 @@ test('open Reports, switch the three tabs, click a day in the calendar and land 
   await page.getByRole('tab', { name: 'Calendar' }).click();
   await expect(page).toHaveURL(/tab=calendar/);
   await expect(page).toHaveURL(/month=2025-10/);
-  await expect(page.getByText(/Spent this month:/)).toContainText('1,050,000');
+  await expect(page.getByText(/Total expense of the month:/)).toContainText('1,050,000');
   // 1 Oct 2025 is a Wednesday, so Mon and Tue come before it; the grid starts on Monday
   const weekdayNames = await page.locator('[aria-label="Calendar of October 2025"] > span[aria-hidden="true"]').allTextContents();
   expect(weekdayNames.slice(0, 7)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);

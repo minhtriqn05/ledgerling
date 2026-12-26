@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { openDemo } from './helpers/account.js';
+import { showFilters } from './helpers/controls.js';
 import { isPhone } from './helpers/device.js';
 import { waitUntilStill } from './helpers/still.js';
 
@@ -19,15 +21,11 @@ async function expectNoSeriousViolations(page) {
   // Animations (count-up, reveal) change colors and opacity while they run, which would give false contrast results
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await waitUntilStill(page);
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  // Every rule runs. Only the list of all elements that are fine is left out, which takes a long time to write on a full page.
+  const axe = new AxeBuilder({ page }).options({ resultTypes: ['violations'] }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+  const { violations } = await axe.analyze();
   const serious = violations.filter((v) => LEVELS.includes(v.impact));
   expect(serious, describeViolations(serious)).toEqual([]);
-}
-
-async function signInAsDemo(page) {
-  await page.goto('/welcome');
-  await page.getByRole('button', { name: 'Try the demo' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 }
 
 test.describe('public pages', () => {
@@ -88,16 +86,16 @@ test.describe('signed-in pages (demo account)', () => {
   ];
 
   for (const { name, path, heading } of pages) {
-    test(name, async ({ page }) => {
-      await signInAsDemo(page);
-      await page.goto(path);
-      await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
-      await expectNoSeriousViolations(page);
-
-      // The same page in Porcelain. Only this browser tab changes: the demo account is shared.
-      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-      await expectNoSeriousViolations(page);
-    });
+    for (const theme of ['dark', 'light']) {
+      test(`${name}, ${theme}`, async ({ page }) => {
+        await openDemo(page);
+        await page.goto(path);
+        await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+        // Only this browser tab changes: the demo account is shared
+        await page.evaluate((chosen) => document.documentElement.setAttribute('data-theme', chosen), theme);
+        await expectNoSeriousViolations(page);
+      });
+    }
   }
 });
 
@@ -127,7 +125,7 @@ test.describe('signed-in pages (admin account)', () => {
 
 test.describe('what opens over a page', () => {
   test('the sidebar folded, the user menu and the command palette', async ({ page }, testInfo) => {
-    await signInAsDemo(page);
+    await openDemo(page);
     if (!isPhone(testInfo)) {
       await page.getByTestId('sidebar-toggle').click();
       await expectNoSeriousViolations(page);
@@ -145,8 +143,20 @@ test.describe('what opens over a page', () => {
     await expectNoSeriousViolations(page);
   });
 
+  test('a list with more options than fit on the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 480 });
+    await openDemo(page);
+    await page.goto('/transactions');
+    await showFilters(page);
+    await page.getByRole('combobox', { name: 'Category' }).click();
+    const list = page.getByRole('listbox');
+    await expect(list).toBeVisible();
+    expect(await list.evaluate((box) => box.scrollHeight > box.clientHeight)).toBe(true);
+    await expectNoSeriousViolations(page);
+  });
+
   test('a dialog and the drawer of a transaction, dark and light', async ({ page }, testInfo) => {
-    await signInAsDemo(page);
+    await openDemo(page);
     await page.goto('/transactions');
     await page.getByRole('button', { name: 'Add transaction' }).first().click();
     await expect(page.getByRole('dialog', { name: 'Add transaction' })).toBeVisible();
@@ -168,7 +178,7 @@ test.describe('what opens over a page', () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 
     test('the tour', async ({ page }) => {
-      await signInAsDemo(page);
+      await openDemo(page);
       await expect(page.getByTestId('tour')).toBeVisible();
       await expectNoSeriousViolations(page);
     });

@@ -110,7 +110,7 @@ test('a switch that is off creates no notification of that kind', async ({ page 
   await expect(page.getByRole('heading', { name: "You're all caught up" })).toBeVisible();
   await page.getByRole('button', { name: 'Notification settings' }).click();
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
-  const budgetSwitch = page.getByRole('checkbox', { name: /^Budgets/ });
+  const budgetSwitch = page.getByRole('switch', { name: /^Budgets/ });
   await expect(budgetSwitch).toBeChecked();
 
   // 2. Turn Budgets off

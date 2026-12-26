@@ -174,6 +174,7 @@ test('a withdrawal cannot be bigger than the saved money, and a mistake can be d
   await withdrawDialog.getByRole('button', { name: 'Withdraw from savings' }).click();
   await expect(withdrawDialog.getByText(/You can withdraw at most 500,000\s₫/)).toBeVisible();
   await withdrawDialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(withdrawDialog).toBeHidden();
   await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
 
   // 2. Take 400,000 out; the history lists both entries, newest first
@@ -190,16 +191,25 @@ test('a withdrawal cannot be bigger than the saved money, and a mistake can be d
   await expect(rows.last()).toContainText('Gift');
 
   // 3. The deposit was spent by the withdrawal: deleting it is refused
+  const question = page.getByRole('dialog', { name: 'Delete this entry?' });
+  const confirmDelete = () => question.getByRole('button', { name: 'Delete', exact: true }).click();
   await history.getByRole('button', { name: /Delete deposit of 500,000/ }).click();
+  await confirmDelete();
   await expect(page.getByText('Deleting this deposit would make the saved amount negative')).toBeVisible();
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(question).toBeHidden();
   await expect(rows).toHaveCount(2);
 
   // 4. Deleting the withdrawal puts the money back; then the deposit can go too
   await history.getByRole('button', { name: /Delete withdrawal of 400,000/ }).click();
+  await confirmDelete();
+  await expect(question).toBeHidden();
   await expect(page.getByText('Entry deleted')).toBeVisible();
   await expect(history.getByText(/500,000\s₫ saved of 2,000,000\s₫/)).toBeVisible();
   await expect(rows).toHaveCount(1);
   await history.getByRole('button', { name: /Delete deposit of 500,000/ }).click();
+  await confirmDelete();
+  await expect(question).toBeHidden();
   await expect(history.getByText('No money added yet. Use Add money to start saving.')).toBeVisible();
 
   // 5. The card behind shows the new numbers
@@ -245,6 +255,7 @@ test('edit a goal, see completed goals move to the end, then delete a goal', asy
   const deleteDialog = page.getByRole('dialog', { name: 'Delete this savings goal?' });
   await expect(deleteDialog.getByText(/The savings goal and its history will be deleted/)).toBeVisible();
   await deleteDialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(deleteDialog).toBeHidden();
   await expect(cardOf(page, 'Electric bike')).toBeVisible();
 
   await cardOf(page, 'Electric bike').getByRole('button', { name: 'Delete Electric bike' }).click();

@@ -34,3 +34,10 @@ export async function pickDate(scope, label, day) {
 export function dateField(scope, label) {
   return scope.getByLabel(label, { exact: true });
 }
+
+// The filters above the list of transactions. On a phone they are behind a button, and closed again after a reload.
+export async function showFilters(page) {
+  await expect(page.getByLabel('Search notes')).toBeVisible();
+  const button = page.getByRole('button', { name: /^Filters/ });
+  if ((await button.isVisible()) && (await button.getAttribute('aria-expanded')) === 'false') await button.click();
+}

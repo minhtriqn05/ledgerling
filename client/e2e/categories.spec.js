@@ -5,9 +5,14 @@ import { API_URL } from './helpers/servers.js';
 
 // Categories: create one, rename it, see that a category with transactions cannot be deleted, then delete one.
 
-// A category card shows its name as a heading; asking to delete it turns the card into a group named by the question
+// A category card shows its name as a heading; its delete button asks in a dialog
 const card = (page, name) => page.getByRole('heading', { name, level: 2, exact: true });
-const confirmDelete = (page, name) => page.getByRole('group', { name: `Delete "${name}"?` }).getByRole('button', { name: 'Delete', exact: true });
+const question = (page) => page.getByRole('dialog', { name: 'Delete this category?' });
+async function deleteCategory(page, name) {
+  await page.getByRole('button', { name: `Delete ${name}`, exact: true }).click();
+  await expect(question(page).getByText(name, { exact: true })).toBeVisible();
+  await question(page).getByRole('button', { name: 'Delete', exact: true }).click();
+}
 
 test('create, rename and delete a category; one with transactions cannot be deleted', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await register(page, testInfo, 'categories');
@@ -40,14 +45,14 @@ test('create, rename and delete a category; one with transactions cannot be dele
   expect(created.status()).toBe(201);
 
   await page.reload();
-  await page.getByRole('button', { name: 'Delete Food' }).click();
-  await confirmDelete(page, 'Food').click();
-  await expect(page.getByText('Category still has transactions')).toBeVisible();
+  await deleteCategory(page, 'Food');
+  await expect(page.getByText(/^This category still has transactions, so it can't be deleted yet\./)).toBeVisible();
+  await question(page).getByRole('button', { name: 'Cancel' }).click();
+  await expect(question(page)).toBeHidden();
   await expect(card(page, 'Food')).toBeVisible();
 
   // 4. "Pet care" has none: it goes
-  await page.getByRole('button', { name: 'Delete Pet care' }).click();
-  await confirmDelete(page, 'Pet care').click();
+  await deleteCategory(page, 'Pet care');
   await expect(page.getByText('Category deleted')).toBeVisible();
   await expect(card(page, 'Pet care')).toHaveCount(0);
 });
@@ -78,8 +83,7 @@ test('the debt group: a default one can be renamed but not deleted, and a new on
   await expect(card(page, 'Repay the bank')).toBeVisible();
 
   // 3. The user's own one can be deleted
-  await page.getByRole('button', { name: 'Delete Repay the bank' }).click();
-  await confirmDelete(page, 'Repay the bank').click();
+  await deleteCategory(page, 'Repay the bank');
   await expect(page.getByText('Category deleted')).toBeVisible();
   await expect(card(page, 'Repay the bank')).toHaveCount(0);
 });
