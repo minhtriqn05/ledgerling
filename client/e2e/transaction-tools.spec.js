@@ -48,7 +48,7 @@ test('search, page through the results and keep the filters after F5', async ({ 
   // 30 coffees (2 pages of 20) and 15 other rows
   const rows = [
     ...Array.from({ length: 30 }, (_, i) => ({ category: 'Food', amount: 10000 + i, note: `Coffee ${i + 1}` })),
-    ...Array.from({ length: 15 }, (_, i) => ({ category: 'Bills', amount: 50000 + i, note: `Rent ${i + 1}` })),
+    ...Array.from({ length: 15 }, (_, i) => ({ category: 'Home', amount: 50000 + i, note: `Rent ${i + 1}` })),
   ];
   await seed(page, rows);
 

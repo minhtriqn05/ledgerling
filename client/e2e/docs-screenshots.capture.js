@@ -2,10 +2,12 @@ import { expect, test } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { setMorning } from './helpers/morning.js';
 
 // The pictures of the README (npm run screenshots:docs), saved in docs/screenshots/. Every page of the app at 1440 px
 // and 390 px wide in the light theme, from the demo account of the end-to-end API (in-memory database with the sample
-// data `npm run seed` makes) and its admin account; then the Dashboard in the dark theme, in German and in Japanese.
+// data `npm run seed` makes) and its admin account; the pages the README also shows to readers in dark mode, in the dark
+// theme; then the Dashboard in German and in Japanese.
 // Reduced motion: the numbers and the charts are drawn in their final state, without waiting for animations.
 const OUTPUT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs', 'screenshots');
 const API_URL = 'http://localhost:4100/api';
@@ -38,7 +40,8 @@ const PAGES = [
   { file: 'categories', path: '/categories', heading: 'Categories' },
   { file: 'budgets', path: '/budgets', heading: 'Budgets' },
   { file: 'recurring', path: '/recurring', heading: 'Recurring' },
-  { file: 'goals', path: '/goals', heading: 'Goals' },
+  { file: 'goals', path: '/savings', heading: 'Savings' },
+  { file: 'debts', path: '/debts', heading: 'Debts' },
   { file: 'wallets', path: '/wallets', heading: 'Wallets' },
   { file: 'reports-monthly', path: '/reports?tab=monthly', heading: 'Reports' },
   { file: 'reports-yearly', path: '/reports?tab=yearly', heading: 'Reports' },
@@ -47,6 +50,12 @@ const PAGES = [
   { file: 'settings', path: '/settings', heading: 'Settings' },
   { file: 'command-palette', path: '/', heading: 'Dashboard', then: openCommandPalette },
 ];
+
+// The pages that also have a picture in the dark theme, by size
+const DARK_PAGES = {
+  1440: ['dashboard', 'transactions', 'budgets', 'goals', 'debts', 'wallets', 'reports-monthly', 'reports-calendar'],
+  390: ['dashboard', 'transactions', 'budgets', 'reports-monthly'],
+};
 
 // Signs in through the API (the demo, or an account with a password), saves the token like the app does and sets the
 // preferences of the account, which the app applies when it opens
@@ -72,6 +81,22 @@ async function shoot(page, file) {
   await page.screenshot({ path: join(OUTPUT, `${file}.jpg`), type: 'jpeg', quality: 80 });
 }
 
+// Opens each page of the demo account in one theme and takes its picture
+async function shootDemoPages(browser, request, { size, theme, pages }) {
+  const demo = await browser.newContext({ ...size, reducedMotion: 'reduce', colorScheme: theme });
+  await setMorning(demo);
+  await demo.addInitScript(() => localStorage.setItem('ledgerling.tourSeen', '1'));
+  await signIn(demo, request, { preferences: { theme, language: 'en' } });
+  const page = await demo.newPage();
+  for (const shot of pages) {
+    await page.goto(shot.path);
+    await expect(page.getByRole('heading', { name: shot.heading, level: 1 })).toBeVisible();
+    if (shot.then) await shot.then(page, size);
+    await shoot(page, theme === 'dark' ? `${shot.file}-dark-${size.name}` : `${shot.file}-${size.name}`);
+  }
+  await demo.close();
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
@@ -85,6 +110,7 @@ for (const size of SIZES) {
 
     // The landing page, signed out
     const visitor = await browser.newContext(options);
+    await setMorning(visitor);
     await visitor.addInitScript(() => {
       localStorage.setItem('ledgerling.theme', 'light');
       localStorage.setItem('ledgerling.tourSeen', '1');
@@ -95,21 +121,11 @@ for (const size of SIZES) {
     await shoot(landing, `welcome-${size.name}`);
     await visitor.close();
 
-    // The pages of the demo account
-    const demo = await browser.newContext(options);
-    await demo.addInitScript(() => localStorage.setItem('ledgerling.tourSeen', '1'));
-    await signIn(demo, request, { preferences: { theme: 'light', language: 'en' } });
-    const page = await demo.newPage();
-    for (const shot of PAGES) {
-      await page.goto(shot.path);
-      await expect(page.getByRole('heading', { name: shot.heading, level: 1 })).toBeVisible();
-      if (shot.then) await shot.then(page, size);
-      await shoot(page, `${shot.file}-${size.name}`);
-    }
-    await demo.close();
+    await shootDemoPages(browser, request, { size, theme: 'light', pages: PAGES });
 
     // The Admin page, from the admin account
     const admin = await browser.newContext(options);
+    await setMorning(admin);
     await admin.addInitScript(() => localStorage.setItem('ledgerling.tourSeen', '1'));
     await signIn(admin, request, { account: ADMIN, preferences: { theme: 'light', language: 'en' } });
     const adminPage = await admin.newPage();
@@ -118,17 +134,23 @@ for (const size of SIZES) {
     await shoot(adminPage, `admin-${size.name}`);
     await admin.close();
   });
+
+  test(`the main pages at ${size.name} px, dark theme`, async ({ browser, request }) => {
+    test.setTimeout(120000);
+    const pages = PAGES.filter((shot) => DARK_PAGES[size.name].includes(shot.file));
+    await shootDemoPages(browser, request, { size, theme: 'dark', pages });
+  });
 }
 
-test('the Dashboard in the dark theme, in German and in Japanese', async ({ browser, request }) => {
+test('the Dashboard in German and in Japanese', async ({ browser, request }) => {
   test.setTimeout(120000);
   const variants = [
-    { file: 'dashboard-dark-1440', preferences: { theme: 'dark', language: 'en' }, lang: 'en' },
     { file: 'dashboard-de-1440', preferences: { theme: 'light', language: 'de' }, lang: 'de' },
     { file: 'dashboard-ja-1440', preferences: { theme: 'light', language: 'ja' }, lang: 'ja' },
   ];
   for (const variant of variants) {
     const context = await browser.newContext({ ...SIZES[0], reducedMotion: 'reduce' });
+    await setMorning(context);
     await context.addInitScript(() => localStorage.setItem('ledgerling.tourSeen', '1'));
     await signIn(context, request, { preferences: variant.preferences });
     const page = await context.newPage();

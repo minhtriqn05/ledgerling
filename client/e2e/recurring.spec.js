@@ -54,7 +54,7 @@ test('create a rule that started last month → its transactions appear with the
   await page.getByRole('button', { name: 'Add rule' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Add rule' });
   await dialog.getByLabel('Amount').fill('3500000');
-  await dialog.getByRole('button', { name: 'Bills' }).click();
+  await dialog.getByRole('button', { name: 'Home' }).click();
   await pickDate(dialog, 'Start date', `${lastMonth}-01`);
   await dialog.getByLabel('Note').fill('Rent');
   await dialog.getByRole('button', { name: 'Save rule' }).click();
@@ -63,7 +63,7 @@ test('create a rule that started last month → its transactions appear with the
 
   // 3. The list shows it; both due runs are done, so the next run is the 1st of next month
   const row = page.getByRole('listitem').filter({ hasText: 'Rent' });
-  await expect(row.getByText('Bills')).toBeVisible();
+  await expect(row.getByText('Home')).toBeVisible();
   await expect(row.getByText(/^−3,500,000\s₫$/)).toBeVisible();
   await expect(row.getByText('Monthly')).toBeVisible();
   await expect(row.getByText(nextRun)).toBeVisible();
@@ -161,13 +161,13 @@ test('a category with a rule cannot be deleted', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Add rule' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Add rule' });
   await dialog.getByLabel('Amount').fill('100000');
-  await dialog.getByRole('button', { name: 'Shopping' }).click();
+  await dialog.getByRole('button', { name: 'Clothing' }).click();
   await pickDate(dialog, 'Start date', `${Number(currentMonth().slice(0, 4)) + 1}-01-15`);
   await dialog.getByRole('button', { name: 'Save rule' }).click();
   await expect(dialog).toBeHidden();
 
   await page.goto('/categories');
-  await page.getByRole('button', { name: /Delete.*Shopping/ }).click();
+  await page.getByRole('button', { name: /Delete.*Clothing/ }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('Category still has recurring rules')).toBeVisible();
 });

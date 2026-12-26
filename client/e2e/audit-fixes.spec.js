@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { isPhone } from './helpers/device.js';
 
-// The bugs found by the full audit before the presentation (docs/review/ui-audit.md), one test each, so they cannot
+// The bugs found by the full audit (docs/review/ui-audit.md), one test each, so they cannot
 // come back: things drawn over each other, cut words, a page that scrolls sideways, chart tooltips, hover bounce,
 // the + button over the end of a page, the server waking up, a page that cannot be downloaded offline.
 
@@ -163,7 +163,7 @@ test('no page scrolls sideways on a phone, in French, German and Vietnamese', as
   test.setTimeout(120000);
   await page.setViewportSize({ width: 360, height: 780 });
   await signInAsDemo(page);
-  const paths = ['/', '/transactions', '/reports?tab=monthly', '/reports?tab=yearly', '/reports?tab=calendar', '/budgets', '/recurring', '/goals', '/wallets', '/categories', '/notifications', '/settings/profile'];
+  const paths = ['/', '/transactions', '/reports?tab=monthly', '/reports?tab=yearly', '/reports?tab=calendar', '/budgets', '/recurring', '/savings', '/debts', '/wallets', '/categories', '/notifications', '/settings/profile'];
   for (const language of ['fr', 'de', 'vi']) {
     await useLanguage(page, language);
     for (const path of paths) {
@@ -298,11 +298,11 @@ test('a page whose code cannot be downloaded offline opens by itself when the ne
   await context.setOffline(true);
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (isPhone(testInfo)) await menu.click();
-  // Goals was never opened: its code is not in the browser yet
-  await page.getByRole('link', { name: 'Goals' }).first().click();
+  // Savings was never opened: its code is not in the browser yet
+  await page.getByRole('link', { name: 'Savings' }).first().click();
   await expect(page.getByRole('heading', { name: 'Something went wrong', level: 1 })).toBeVisible();
   await context.setOffline(false);
-  await expect(page.getByRole('heading', { name: 'Goals', level: 1 })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Savings', level: 1 })).toBeVisible({ timeout: 15000 });
 });
 
 test('on a tablet the users table of the admin scrolls inside its card, not the whole page', async ({ page }, testInfo) => {
@@ -392,7 +392,7 @@ test('a very large amount stays inside its pane of the Dashboard hero, on a phon
     const r = range.getBoundingClientRect();
     return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
   });
-  for (const id of ['stat-balance', 'stat-income', 'stat-expense']) {
+  for (const id of ['stat-available', 'stat-balance', 'stat-income', 'stat-expense']) {
     const value = await digits(page.getByTestId(id));
     const pane = await box(page.getByTestId(id).locator('xpath=ancestor::article[1]'));
     expect(value.right, `${id} leaves its pane`).toBeLessThanOrEqual(pane.right + 1);
@@ -400,6 +400,7 @@ test('a very large amount stays inside its pane of the Dashboard hero, on a phon
   }
   const incomePane = await box(page.getByTestId('stat-income').locator('xpath=ancestor::article[1]'));
   expect(overlap(await digits(balance), incomePane), 'the balance runs over the income pane').toBe(false);
+  expect(overlap(await digits(page.getByTestId('stat-available')), incomePane), 'the money in the wallets runs over the income pane').toBe(false);
 });
 
 test('one long word in a category name breaks inside its budget card instead of running under the buttons', async ({ page }, testInfo) => {
@@ -511,4 +512,18 @@ test('the canonical link names the open public page, not the root of the site', 
     await expect(page.locator('main h1, h1').first()).toBeVisible();
     await expect.poll(() => page.locator('link[rel="canonical"]').evaluate((link) => new URL(link.href).pathname)).toBe(path);
   }
+});
+
+// Firefox reports the downloads that a navigation breaks off as failed. The app took that for a missing file and loaded
+// the page that was being left again, which cancelled the navigation.
+test('going to another address while the code of a page is still on its way opens that address', { tag: '@smoke' }, async ({ page }) => {
+  await page.goto('/login');
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await page.route('**/assets/WelcomePage-*.js', () => {}); // the code of the landing page never arrives
+  await page.locator('a[href="/welcome"]').first().click();
+  await expect(page).toHaveURL(/\/welcome$/);
+
+  await page.goto('/about');
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator('h1').first()).toBeVisible();
 });
