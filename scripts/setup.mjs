@@ -1,4 +1,4 @@
-// npm run setup: installs the packages of the API and of the app, exactly the versions of the lock files
+// npm run setup: installs the packages of the API, of the app and of the checks, exactly the versions of the lock files
 import { spawnSync } from 'node:child_process';
 import { inRepo } from './lib/repo.mjs';
 
@@ -9,8 +9,8 @@ if (major < wanted) {
   process.exit(1);
 }
 
-for (const folder of ['server', 'client']) {
-  console.log(`\nInstalling the packages of ${folder}/ ...`);
+for (const folder of ['.', 'server', 'client']) {
+  console.log(`\nInstalling the packages of ${folder === '.' ? 'the project' : `${folder}/`} ...`);
   const { status } = spawnSync('npm ci', { cwd: inRepo(folder), shell: true, stdio: 'inherit' });
   if (status !== 0) process.exit(status ?? 1);
 }

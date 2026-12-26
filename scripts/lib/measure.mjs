@@ -1,18 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 
 // Reads the numbers of a finished run out of its logs and coverage reports, for docs/measured.json
 
 const round = (value) => Math.round(value * 100) / 100;
-const COLORS = /\u001b\[[\d;]*m/g;
 
-export function numberIn(log, pattern) {
-  const found = log.replace(COLORS, '').match(pattern)?.[1];
+function numberIn(log, pattern) {
+  const found = stripVTControlCharacters(log).match(pattern)?.[1];
   if (!found) throw new Error(`the log has no ${pattern}`);
   return Number(found);
 }
 
-const optional = (log, pattern) => Number(log.replace(COLORS, '').match(pattern)?.[1] ?? 0);
+const optional = (log, pattern) => Number(stripVTControlCharacters(log).match(pattern)?.[1] ?? 0);
 export const vitestPassed = (log) => numberIn(log, /^\s*Tests\s+(\d+) passed/m);
 export const playwrightResult = (log) => ({ passed: numberIn(log, /^\s*(\d+) passed/m), skipped: optional(log, /^\s*(\d+) skipped/m) });
 

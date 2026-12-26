@@ -31,6 +31,18 @@ function withoutComment(line) {
   return (start + (kept || /^#/.test(rest) ? kept : rest)).trimEnd();
 }
 
+const indentOf = (line) => line.length - line.trimStart().length;
+
+// The lines of "key: |", without the indentation of the first one, which is the least a line of the block may have
+function readBlock(lines, start, parentIndent) {
+  const indent = indentOf(lines.slice(start).find((line) => line.trim()) ?? '');
+  let end = start;
+  for (; end < lines.length && (!lines[end].trim() || indentOf(lines[end]) > parentIndent); end += 1) {
+    if (lines[end].trim() && indentOf(lines[end]) < indent) throw new Error(`line ${end + 1}: less indented than the block it is in: ${lines[end].trim()}`);
+  }
+  return { end, text: `${lines.slice(start, end).map((line) => line.slice(indent)).join('\n').trimEnd()}\n` };
+}
+
 export function parseWorkflow(text) {
   const lines = text.replaceAll('\r\n', '\n').split('\n');
   let at = 0;
@@ -44,21 +56,9 @@ export function parseWorkflow(text) {
       return fail(error.message);
     }
   };
-  const indentOf = (line) => line.length - line.trimStart().length;
   const skipEmpty = () => {
     while (at < lines.length && !withoutComment(lines[at]).trim()) at += 1;
   };
-
-  // The lines of "key: |", without the indentation of the first one, which is the least a line of the block may have
-  function readBlock(parentIndent) {
-    const block = [];
-    const indent = indentOf(lines.slice(at).find((line) => line.trim()) ?? '');
-    for (; at < lines.length && (!lines[at].trim() || indentOf(lines[at]) > parentIndent); at += 1) {
-      if (lines[at].trim() && indentOf(lines[at]) < indent) fail(`less indented than the block it is in: ${lines[at].trim()}`);
-      block.push(lines[at]);
-    }
-    return `${block.map((line) => line.slice(indent)).join('\n').trimEnd()}\n`;
-  }
 
   function readMap(indent, map = {}) {
     for (skipEmpty(); at < lines.length && indentOf(lines[at]) === indent && !/^\s*- /.test(lines[at]); skipEmpty()) {
@@ -70,7 +70,7 @@ export function parseWorkflow(text) {
       const raw = (match[2] ?? '').trim();
       if (raw && raw !== '|') map[key] = read(raw);
       at += 1;
-      if (raw === '|') map[key] = readBlock(indent);
+      if (raw === '|') ({ text: map[key], end: at } = readBlock(lines, at, indent));
       else if (!raw) map[key] = readNested(indent);
     }
     return map;

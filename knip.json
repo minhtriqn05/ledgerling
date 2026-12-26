@@ -1,0 +1,17 @@
+{
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.mjs", "scripts/lib/steps.mjs", "scripts/tests/*.test.mjs"],
+      "project": ["scripts/**/*.mjs"],
+      "ignoreDependencies": ["jscpd"]
+    },
+    "client": {
+      "entry": ["src/config/links.js", "e2e/**/*.{spec,live,capture}.js", "scripts/*.{js,mjs}"],
+      "project": ["src/**/*.{js,jsx}", "e2e/**/*.js", "scripts/**/*.{js,mjs}", "*.js"]
+    },
+    "server": {
+      "entry": ["src/config/links.js", "src/scripts/*.js", "tests/**/*.test.js"],
+      "project": ["src/**/*.js", "tests/**/*.js"]
+    }
+  }
+}

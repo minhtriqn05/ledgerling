@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { wrongImports } from '../lib/imports.mjs';
 import { missingLinuxPackages } from '../lib/lockfile.mjs';
 import { linesOf, playwrightResult, vitestPassed } from '../lib/measure.mjs';
 import { privateParts } from '../lib/privacy.mjs';
-import { filesOf } from '../lib/repo.mjs';
+import { filesOf, readText, repoFiles } from '../lib/repo.mjs';
 import { addressesIn } from '../lib/web.mjs';
 
 describe('repo:check finds', () => {
@@ -58,14 +58,15 @@ describe('repo:check finds', () => {
 });
 
 describe('the clean copy of ci:local', () => {
-  // The clean copy itself is no repository, so git knows no rules there
-  it('leaves out what .gitignore hides, also from a folder that was put aside', { skip: Boolean(process.env.REPO_FILES) }, () => {
+  it('leaves out what .gitignore hides, also from a folder that was put aside', () => {
     const folder = mkdtempSync(join(tmpdir(), 'put-aside-'));
-    for (const path of ['README.md', 'client/src/App.jsx', 'client/dist/old.js', 'server/node_modules/x/index.js', 'server/.env']) {
+    const rules = repoFiles().filter((path) => basename(path) === '.gitignore');
+    const shown = [...rules, 'README.md', 'client/src/App.jsx'].sort();
+    for (const path of [...shown, 'client/dist/old.js', 'server/node_modules/x/index.js', 'server/.env']) {
       mkdirSync(dirname(join(folder, path)), { recursive: true });
-      writeFileSync(join(folder, path), '');
+      writeFileSync(join(folder, path), rules.includes(path) ? readText(path) : '');
     }
-    assert.deepEqual(filesOf(folder), ['README.md', 'client/src/App.jsx']);
+    assert.deepEqual(filesOf(folder), shown);
     rmSync(folder, { recursive: true });
   });
 });

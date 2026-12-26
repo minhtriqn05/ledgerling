@@ -1,0 +1,14 @@
+{
+  "path": ["client/src", "client/scripts", "server/src", "scripts"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/locales/**",
+    "**/*.test.*",
+    "**/*.json",
+    "**/*.svg",
+    "**/*.html",
+    "**/*.md"
+  ],
+  "minTokens": 50,
+  "minLines": 5
+}
