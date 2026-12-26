@@ -2,6 +2,7 @@
 // Compares every locale file with en.json (the source language) and exits with 1 when something is wrong:
 //  - keys that are missing from a language, or that only exist there
 //  - {{placeholders}} that differ from the English text
+//  - <tags> (a link inside a sentence, for <Trans>) that differ from the English text, or that HTML closes by itself
 //  - keys used in the code as t('some.key') that are not in en.json
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -23,6 +24,10 @@ function flatten(value, prefix = '', out = {}) {
 
 const placeholders = (text) => [...String(text).matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)].map((match) => match[1]).sort();
 
+const tags = (text) => [...String(text).matchAll(/<\/?(\w+)>/g)].map((match) => match[0]).sort();
+// An HTML element without content: <Trans> would put the words of <link>this</link> behind an empty link
+const EMPTY_ELEMENTS = /<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)>/;
+
 function read(file) {
   return flatten(JSON.parse(readFileSync(join(localesDir, file), 'utf8')));
 }
@@ -43,6 +48,10 @@ const english = read(SOURCE);
 const englishKeys = Object.keys(english);
 const problems = [];
 
+for (const key of englishKeys.filter((name) => EMPTY_ELEMENTS.test(english[name]))) {
+  problems.push(`${SOURCE}: "${key}" uses the name of an HTML element that cannot hold words`);
+}
+
 for (const file of readdirSync(localesDir).filter((name) => name.endsWith('.json') && name !== SOURCE)) {
   const language = read(file);
   for (const key of englishKeys) {
@@ -50,6 +59,8 @@ for (const file of readdirSync(localesDir).filter((name) => name.endsWith('.json
       problems.push(`${file}: missing "${key}"`);
     } else if (placeholders(english[key]).join() !== placeholders(language[key]).join()) {
       problems.push(`${file}: "${key}" has other placeholders than English: ${placeholders(language[key]).join(', ') || 'none'}`);
+    } else if (tags(english[key]).join() !== tags(language[key]).join()) {
+      problems.push(`${file}: "${key}" has other tags than English: ${tags(language[key]).join(' ') || 'none'}`);
     } else if (!String(language[key]).trim()) {
       problems.push(`${file}: "${key}" is empty`);
     }

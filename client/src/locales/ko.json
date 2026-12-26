@@ -37,7 +37,8 @@
     "type": "유형",
     "viewAll": "모두 보기",
     "back": "뒤로",
-    "skipToContent": "본문으로 건너뛰기"
+    "skipToContent": "본문으로 건너뛰기",
+    "debt": "빚"
   },
   "nav": {
     "admin": "관리",
@@ -45,7 +46,7 @@
     "categories": "카테고리",
     "closeMenu": "메뉴 닫기",
     "dashboard": "대시보드",
-    "goals": "목표",
+    "goals": "저축",
     "logout": "로그아웃",
     "main": "기본 메뉴",
     "notifications": "알림",
@@ -62,7 +63,8 @@
       "money": "자금",
       "planning": "계획",
       "account": "계정"
-    }
+    },
+    "debts": "빚"
   },
   "breadcrumb": {
     "label": "이동 경로",
@@ -100,8 +102,8 @@
     "enterAmount": "0보다 큰 금액을 입력하세요.",
     "enterName": "이름을 입력하세요.",
     "noCategories": {
-      "expense": "지출 카테고리가 아직 없습니다. 먼저 <link>만들어 주세요</link>.",
-      "income": "수입 카테고리가 아직 없습니다. 먼저 <link>만들어 주세요</link>."
+      "expense": "지출 카테고리가 아직 없습니다. 먼저 <a>만들어 주세요</a>.",
+      "income": "수입 카테고리가 아직 없습니다. 먼저 <a>만들어 주세요</a>."
     },
     "pickDate": "날짜를 선택하세요."
   },
@@ -187,35 +189,60 @@
     "barLabel": "최근 6개월 지출",
     "budgetAlerts": "예산 알림",
     "budgetsFailed": "예산을 불러오지 못했습니다.",
-    "budgetsOnTrack": "모든 예산이 순조롭습니다",
     "createBudget": "예산 만들기",
-    "createGoal": "목표 만들기",
+    "createGoal": "저축 목표 만들기",
     "donutLabel": "카테고리별 지출, 합계 {{total}}",
     "dueFirst": "기한 임박순",
     "emptyText": "첫 수입이나 지출을 추가하면 대시보드가 채워집니다.",
     "expenseByMonth": "월별 지출",
-    "goalsDone": "모든 목표를 달성했습니다",
-    "goalsFailed": "목표를 불러오지 못했습니다.",
-    "goalsInvite": "원하는 것을 위해 모아 보세요. 목표를 정하고 돈을 넣으면 여기서 진행 상황을 볼 수 있습니다.",
+    "goalsDone": "모든 저축 목표를 달성했습니다",
+    "goalsFailed": "저축을 불러오지 못했습니다.",
+    "goalsInvite": "원하는 것을 위해 모아 보세요. 저축 목표를 만들고 돈을 넣으면 여기서 진행 상황을 볼 수 있습니다.",
     "last6Months": "최근 6개월",
     "loading": "대시보드 불러오는 중…",
     "manageBudgets": "예산 관리",
-    "noBudgets": "{{month}} 예산이 아직 없습니다. 카테고리에 월 한도를 정하면 80%와 100%에서 알려 드립니다.",
+    "noBudgets": "{{month}} 예산이 아직 없습니다. 카테고리에 월 한도를 정하면 80%와 초과 시 알려 드립니다.",
     "noDeadline": "기한 없음",
     "noExpenses": "{{month}} 지출이 없습니다.",
-    "savingsGoals": "저축 목표",
+    "savingsGoals": "저축",
     "spent": "지출",
     "spendingByCategory": "카테고리별 지출",
     "subtitle": "{{month}} 현황입니다.",
     "recent": "최근 거래",
     "recentFailed": "최근 거래를 불러오지 못했습니다.",
-    "savedShare": "수입의 {{percent}} 저축",
     "greeting": {
       "night": "늦은 시간이네요, {{name}}님",
       "morning": "좋은 아침이에요, {{name}}님",
       "afternoon": "좋은 오후예요, {{name}}님",
       "evening": "좋은 저녁이에요, {{name}}님"
-    }
+    },
+    "notSpent": "수입의 {{percent}} 미지출",
+    "monthNet": "수입 − 지출",
+    "spentPart": "실제 지출",
+    "seeDebts": "하나씩 보기",
+    "nothingPayable": "지금은 갚을 빚이 없습니다.",
+    "nothingReceivable": "지금은 받을 돈이 없습니다.",
+    "openDebts": "빚 열기",
+    "chartView": "보기",
+    "byDay": "일별",
+    "byMonth": "월별",
+    "dailyLabel": "{{month}} 일별 지출",
+    "dayColumn": "{{day}}: {{total}} (실제 지출 {{actual}}, 저축 {{saving}})",
+    "dayNothing": "{{day}}: 지출 없음",
+    "dayHint": "날짜를 선택하면 그날의 합계와 거래가 보입니다.",
+    "dayEmpty": "이날은 지출이 없습니다.",
+    "dayLoading": "그날의 거래 불러오는 중…",
+    "dayFailed": "이날의 거래를 불러오지 못했습니다.",
+    "dailyLoading": "일별 차트 불러오는 중…",
+    "dailyFailed": "일별 차트를 불러오지 못했습니다.",
+    "closeDay": "{{day}} 닫기",
+    "budgetStatus": {
+      "ok": "여유 있음",
+      "over": "예산 초과",
+      "warning": "한도 임박"
+    },
+    "expenseByDay": "일별 지출",
+    "dayOthers": "그날의 다른 거래(합계에 포함되지 않음)"
   },
   "transactions": {
     "add": "거래 추가",
@@ -287,7 +314,43 @@
     "totalsNote": "{{month}} 전체 합계(VND)이며, 아래 검색이나 카테고리와 관계없습니다.",
     "undo": "되돌리기",
     "untilDate": "{{date}}까지",
-    "updated": "거래를 수정했습니다"
+    "updated": "거래를 수정했습니다",
+    "debt": {
+      "choose": "이 상환에 해당하는 빚을 선택하세요.",
+      "interest": {
+        "repay": "이자는 따로 기록합니다: 지출 › 은행에 추가하세요.",
+        "collect": "이자는 따로 기록합니다: 수입 › 이자에 추가하세요."
+      },
+      "label": {
+        "repay": "갚을 빚",
+        "collect": "받을 돈"
+      },
+      "left": "최대 {{amount}}: 이 빚의 남은 금액입니다.",
+      "loadFailed": "빚을 불러오지 못했습니다.",
+      "loading": "빚을 불러오는 중…",
+      "newDebt": "돈을 빌리거나 빌려주나요? <a>빚 메뉴에서 만드세요.</a>",
+      "none": {
+        "repay": "갚을 빚이 없습니다. 돈을 빌렸나요? 먼저 <a>빚 메뉴에 기록</a>하세요.",
+        "collect": "지금은 돈을 빌려 간 사람이 없습니다. 돈을 빌려줬나요? 먼저 <a>빚 메뉴에 기록</a>하세요."
+      },
+      "of": "빚",
+      "openingOf": "이 거래로 {{person}}님과의 빚이 시작되었습니다.",
+      "option": "{{person}} · {{amount}} 남음",
+      "paymentOf": "{{person}}님과의 빚에 대한 상환입니다.",
+      "placeholder": "빚 선택",
+      "tooEarly": "상환일은 빚이 생긴 날({{date}})보다 앞설 수 없습니다.",
+      "tooMuch": "금액이 남은 금액({{amount}})보다 많습니다."
+    },
+    "label": {
+      "debt": "빚",
+      "saving": "저축"
+    },
+    "savingOf": "저축 목표",
+    "savingLocked": {
+      "deposit": "저축 내역은 수정할 수 없습니다. 삭제한 뒤 다시 추가하세요. 이 내역을 삭제하면 그 돈을 지갑에서 다시 사용할 수 있습니다.",
+      "withdrawal": "저축 내역은 수정할 수 없습니다. 삭제한 뒤 다시 추가하세요. 이 출금을 삭제하면 돈이 저축 목표로 돌아갑니다."
+    },
+    "savingNote": "지출에는 저축으로 모아 둔 {{amount}}가 포함되어 있습니다."
   },
   "import": {
     "action_one": "{{count}}행 가져오기",
@@ -327,7 +390,7 @@
     "deleteTemplate": "템플릿 {{name}} 삭제",
     "filled": "아래에 채웠습니다. 저장하기 전에 수정할 수 있습니다.",
     "noAmount": "텍스트에서 금액을 찾지 못했습니다. 아래에 입력하세요.",
-    "noCategories": "카테고리가 아직 없습니다. 먼저 <link>만들어 주세요</link>.",
+    "noCategories": "카테고리가 아직 없습니다. 먼저 <a>만들어 주세요</a>.",
     "placeholder": "커피 35k #work · 월급 15tr",
     "templateDeleted": "템플릿 \"{{name}}\"을(를) 삭제했습니다",
     "templateUsed": "\"{{name}}\"을(를) 추가했습니다",
@@ -345,10 +408,12 @@
     "edit": "카테고리 수정",
     "editSubtitle": "이름, 색상, 아이콘 변경",
     "empty": {
+      "debt": "아직 빚 카테고리가 없습니다",
       "expense": "지출 카테고리가 아직 없습니다",
       "income": "수입 카테고리가 아직 없습니다"
     },
     "emptyText": {
+      "debt": "모든 계정에 네 가지 빚 카테고리가 기본으로 있습니다. 필요하면 직접 추가하세요.",
       "expense": "카테고리를 만들어 지출을 묶어 보세요.",
       "income": "카테고리를 만들어 돈이 어디서 오는지 확인하세요."
     },
@@ -359,14 +424,34 @@
     "newSubtitle": "이름, 유형, 색상, 아이콘",
     "subtitle": "생각하는 방식대로 돈을 분류하세요.",
     "typeLabel": "카테고리 유형",
-    "typeLocked": "카테고리를 만든 뒤에는 유형을 바꿀 수 없습니다.",
+    "typeLocked": "카테고리를 만든 뒤에는 유형을 바꿀 수 없으며, 빚 카테고리의 역할도 바꿀 수 없습니다.",
     "updated": "카테고리를 수정했습니다",
-    "yours": "내 카테고리"
+    "yours": "내 카테고리",
+    "kindLabel": "역할",
+    "chooseKindOption": "종류 선택",
+    "chooseKind": "이 빚 카테고리의 역할을 선택하세요.",
+    "kindIntro": "빚 카테고리는 네 가지 종류 중 하나처럼 작동하며, 돈도 같은 방식으로 움직입니다.",
+    "kind": {
+      "borrow": "빌린 돈",
+      "collect": "빚 회수",
+      "lend": "빌려준 돈",
+      "repay": "빚 상환"
+    },
+    "kindHint": {
+      "borrow": "돈이 지갑으로 들어오고 갚을 돈이 늘어납니다. 빚 메뉴에서 사용합니다.",
+      "collect": "돈이 지갑으로 돌아오고 받을 돈이 줄어듭니다. 수입에서 사용합니다.",
+      "lend": "돈이 지갑에서 나가고 받을 돈이 늘어납니다. 빚 메뉴에서 사용합니다.",
+      "repay": "돈이 지갑에서 나가고 갚을 돈이 줄어듭니다. 지출에서 사용합니다."
+    },
+    "worksAs": "역할: {{kind}}",
+    "system": "기본",
+    "systemHint": "빚 계산에 필요합니다. 이름은 바꿀 수 있지만 삭제할 수는 없습니다.",
+    "loadFailed": "카테고리를 불러오지 못했습니다."
   },
   "budgets": {
     "add": "예산 추가",
     "added": "예산을 추가했습니다",
-    "allHaveBudget": "{{month}}에는 모든 지출 카테고리에 예산이 있습니다. 더 추가하려면 <link>새 카테고리를 만드세요</link>.",
+    "allHaveBudget": "{{month}}에는 모든 지출 카테고리에 예산이 있습니다. 더 추가하려면 <a>새 카테고리를 만드세요</a>.",
     "copied_one": "예산 {{count}}개를 복사했습니다",
     "copied_other": "예산 {{count}}개를 복사했습니다",
     "copyFromLast": "지난달에서 복사",
@@ -381,7 +466,6 @@
     "editName": "{{name}} 예산 수정",
     "emptyText": "지출 카테고리에 월 한도를 정해 지출을 관리하세요.",
     "left": "{{amount}} 남음",
-    "limitReached": "한도 도달",
     "loading": "예산 불러오는 중…",
     "monthlyLimit": "월 한도",
     "noneInMonth": "{{month}} 예산이 없습니다",
@@ -426,13 +510,13 @@
   },
   "goals": {
     "addMoney": "입금",
-    "addTo": "목표에 입금",
-    "added": "목표를 추가했습니다",
+    "addTo": "저축에 입금",
+    "added": "저축 목표를 추가했습니다",
     "completed": "달성",
     "completedCount_one": "{{count}}개 달성",
     "completedCount_other": "{{count}}개 달성",
-    "count_one": "목표 {{count}}개",
-    "count_other": "목표 {{count}}개",
+    "count_one": "저축 목표 {{count}}개",
+    "count_other": "저축 목표 {{count}}개",
     "daysLeft_one": "{{count}}일 남음",
     "daysLeft_other": "{{count}}일 남음",
     "daysOverdue_one": "{{count}}일 지남",
@@ -440,14 +524,14 @@
     "deadline": "기한 (선택 사항)",
     "deadlineFuture": "기한은 오늘 이후여야 합니다.",
     "deleteDeposit": "{{amount}} 입금 내역 삭제",
-    "deleteQuestion": "이 목표를 삭제할까요?",
-    "deleteText": "목표와 입출금 내역이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "deleteQuestion": "이 저축 목표를 삭제할까요?",
+    "deleteText": "저축 목표와 그 내역이 삭제됩니다. 모아 둔 돈은 지갑에서 다시 사용할 수 있게 되고, 저축 기록은 지출에서 빠집니다. 이 작업은 되돌릴 수 없습니다.",
     "deleteWithdrawal": "{{amount}} 출금 내역 삭제",
-    "deleted": "목표를 삭제했습니다",
+    "deleted": "저축 목표를 삭제했습니다",
     "deposit": "입금",
     "due": "기한 {{date}}",
     "dueToday": "오늘까지",
-    "edit": "목표 수정",
+    "edit": "저축 목표 수정",
     "editHint": "저축액은 여기서 바꿀 수 없습니다. 입금 또는 출금을 사용하세요.",
     "emptyText": "모으고 싶은 것의 목표를 정하고 돈을 넣어 진행 상황을 지켜보세요.",
     "emptyTitle": "저축 목표가 아직 없습니다",
@@ -455,11 +539,11 @@
     "entryDeleted": "내역을 삭제했습니다",
     "historyOf": "{{name}} 내역",
     "historyTitle": "내역 · {{name}}",
-    "loading": "목표 불러오는 중…",
+    "loading": "저축 불러오는 중…",
     "loadingHistory": "내역 불러오는 중…",
     "moneyAdded": "입금했습니다",
     "namePlaceholder": "예: 새 노트북",
-    "new": "새 목표",
+    "new": "새 저축 목표",
     "noHistory": "아직 입금 내역이 없습니다. 입금으로 저축을 시작하세요.",
     "percentSaved": "{{percent}}% 저축",
     "perMonth": "매월 {{amount}}씩 모으면 달성할 수 있습니다",
@@ -468,15 +552,31 @@
     "savedOf": "{{saved}} / {{target}} 저축",
     "target": "목표 금액",
     "toGo": "{{amount}} 남음",
-    "updated": "목표를 수정했습니다",
+    "updated": "저축 목표를 수정했습니다",
     "withdraw": "출금",
-    "withdrawFrom": "목표에서 출금",
-    "withdrawMax": "최대 {{amount}}까지 출금할 수 있습니다. 이 목표의 저축액입니다.",
+    "withdrawFrom": "저축에서 출금",
+    "withdrawMax": "최대 {{amount}}까지 출금할 수 있습니다. 이 저축 목표가 이 지갑에 모아 둔 금액입니다.",
     "withdrawMoney": "출금",
     "withdrawal": "출금",
     "withdrawn": "출금했습니다",
     "totalSaved": "지금까지 모은 돈",
-    "totalTarget": "모든 목표 합계"
+    "totalTarget": "모든 목표 합계",
+    "addMoneyAny": "저축하기",
+    "chooseGoal": "돈을 받을 저축 목표를 선택하세요.",
+    "chooseGoalOption": "저축 목표 선택",
+    "chooseWallet": "지갑을 선택하세요.",
+    "receivingGoal": "돈을 받을 저축 목표",
+    "fromWallet": "출금할 지갑",
+    "backToWallet": "돌려놓을 지갑",
+    "walletAvailable": "{{name}} · 사용 가능 {{amount}}",
+    "walletHeld": "{{name}} · 모은 돈 {{amount}}",
+    "noWallet": "돈을 가져올 지갑이 없습니다. 먼저 지갑 페이지에서 추가하세요.",
+    "nothingToWithdraw": "아직 모아 둔 돈이 없습니다.",
+    "depositUpTo": "최대 {{amount}}까지 모을 수 있습니다.",
+    "withdrawUpTo": "최대 {{amount}}까지 돌려놓을 수 있습니다.",
+    "depositMax": "최대 {{amount}}까지 모을 수 있습니다. 이 지갑의 사용 가능 금액입니다.",
+    "depositHint": "돈은 지갑에 그대로 있지만 사용 가능 금액에서 빠집니다. 지출에도 저축 기록으로 추가됩니다.",
+    "inWallets": "보관 지갑: {{list}}"
   },
   "reports": {
     "averagePerDay": "일평균",
@@ -504,6 +604,8 @@
     "noChange": "지난달과 같음",
     "noDataLastMonth": "지난달 데이터 없음",
     "noExpensesThisMonth": "이번 달 지출 없음",
+    "noneInMonth": "{{month}} 수입이나 지출이 없습니다",
+    "noneInYear": "{{year}}년 수입이나 지출이 없습니다",
     "noSpendDays": "무지출 일수",
     "noTags": "{{month}} 지출에 사용한 태그가 없습니다.",
     "print": "인쇄",
@@ -539,9 +641,9 @@
       "NO_SPEND_DAYS_one": "{{month}}에 무지출일이 {{count}}일 있었습니다.",
       "NO_SPEND_DAYS_other": "{{month}}에 무지출일이 {{count}}일 있었습니다.",
       "NO_SPEND_NONE": "{{month}}에는 지금까지 매일 지출이 있었습니다. 무지출일에 도전해 보세요.",
-      "SAVINGS_GOOD": "훌륭해요! {{month}}에 수입의 {{rate}}%를 저축했습니다.",
-      "SAVINGS_LOW": "{{month}}에 수입의 {{rate}}%를 저축했습니다. {{target}}% 이상을 목표로 해 보세요.",
-      "SAVINGS_NEGATIVE": "{{month}}에 번 것보다 {{amount}} 더 썼습니다 (저축률 {{rate}}%).",
+      "SAVINGS_GOOD": "훌륭해요! {{month}}에 수입의 {{rate}}%를 쓰지 않고 남겼습니다.",
+      "SAVINGS_LOW": "{{month}}에 수입의 {{rate}}%를 쓰지 않고 남겼습니다. {{target}}% 이상을 목표로 해 보세요.",
+      "SAVINGS_NEGATIVE": "{{month}}에 번 것보다 {{amount}} 더 썼습니다.",
       "SAVINGS_NO_INCOME": "{{month}}에 {{amount}}을(를) 썼지만 기록된 수입이 없습니다."
     },
     "empty": "{{month}} 인사이트가 아직 없습니다. 거래를 추가하면 여기에 팁이 표시됩니다.",
@@ -559,7 +661,7 @@
     "count_other": "알림 {{count}}개",
     "delete": "알림 삭제: {{title}}",
     "deleted": "알림을 삭제했습니다",
-    "emptyText": "예산 경고, 달성한 목표, 정기 거래, 주간 요약이 여기에 표시됩니다.",
+    "emptyText": "예산 경고, 달성한 저축, 정기 거래, 주간 요약이 여기에 표시됩니다.",
     "emptyTitle": "모두 확인했습니다",
     "emptyUnreadText": "모두 읽었습니다.",
     "emptyUnreadTitle": "읽지 않은 알림이 없습니다",
@@ -570,9 +672,9 @@
     "markAllRead": "모두 읽음으로 표시",
     "settings": {
       "budget": "예산",
-      "budgetHint": "예산의 80%에서 경고, 100%에서 알림",
-      "goals": "저축 목표",
-      "goalsHint": "목표를 달성했을 때",
+      "budgetHint": "예산의 80%에서 경고, 초과하면 알림",
+      "goals": "저축",
+      "goalsHint": "저축 목표를 달성했을 때",
       "recurring": "정기 거래",
       "recurringHint": "정기 거래가 추가되었을 때",
       "weekly": "주간 요약",
@@ -600,7 +702,7 @@
       },
       "goal_completed": {
         "message": "'{{goal}}'을(를) 위해 {{target}}을(를) 모았습니다. 잘하셨어요!",
-        "title": "목표 달성: {{goal}}"
+        "title": "저축 목표 달성: {{goal}}"
       },
       "recurring_created": {
         "message_one": "정기 거래 {{count}}건이 추가되었습니다.",
@@ -672,7 +774,7 @@
     },
     "data": {
       "title": "내 데이터",
-      "text": "Ledgerling에 있는 모든 데이터를 JSON 파일 하나로 내려받습니다: 프로필, 카테고리, 거래, 예산, 반복 규칙, 목표, 템플릿. 비밀번호는 포함되지 않습니다.",
+      "text": "Ledgerling에 있는 모든 데이터를 JSON 파일 하나로 내려받습니다: 프로필, 카테고리, 거래, 예산, 반복 규칙, 빚, 저축 목표, 템플릿. 비밀번호는 포함되지 않습니다.",
       "download": "내 데이터 다운로드",
       "working": "준비 중…",
       "done": "데이터를 내려받았습니다."
@@ -856,7 +958,7 @@
     "lead": "Ledgerling은 수입과 지출을 기록하고, 월별 예산을 세우고, 원하는 것을 위해 저축하는 일을 차분하고 간단하게 도와줍니다.",
     "getStarted": "시작하기",
     "tryDemo": "데모 체험하기",
-    "demoHint": "가입이 필요 없습니다. 3개월 치 데이터가 담긴 계정을 둘러보세요.",
+    "demoHint": "가입이 필요 없습니다. 4개월 치 데이터가 담긴 계정을 둘러보세요.",
     "demoStarting": "서버를 시작하는 중입니다. 최대 1분까지 걸릴 수 있습니다…",
     "featuresTitle": "돈을 한눈에 관리하는 데 필요한 모든 것",
     "features": {
@@ -866,14 +968,14 @@
       },
       "budgets": {
         "title": "알려 주는 예산",
-        "text": "카테고리별로 월 한도를 정하면 80%와 100%에서 알림을 받습니다."
+        "text": "카테고리별로 월 한도를 정하면 80%와 초과 시 알림을 받습니다."
       },
       "recurring": {
         "title": "반복 거래",
         "text": "월세와 급여가 정해진 날짜에 매주 또는 매월 자동으로 추가됩니다."
       },
       "goals": {
-        "title": "저축 목표",
+        "title": "저축",
         "text": "여행이나 비상금을 위해 저축하고 진행 상황이 쌓이는 모습을 확인하세요."
       },
       "reports": {
@@ -888,7 +990,7 @@
     "shotsTitle": "실제 화면",
     "shots": {
       "dashboard": {
-        "alt": "월 합계, 예산 알림, 저축 목표, 지출 차트가 있는 Ledgerling 대시보드",
+        "alt": "월 합계, 예산 알림, 저축, 지출 차트가 있는 Ledgerling 대시보드",
         "caption": "대시보드"
       },
       "transactions": {
@@ -900,8 +1002,8 @@
         "caption": "예산"
       },
       "goals": {
-        "alt": "목표별 진행 상황이 있는 저축 목표 페이지",
-        "caption": "저축 목표"
+        "alt": "저축 목표별 진행 상황이 있는 저축 페이지",
+        "caption": "저축"
       }
     },
     "howTitle": "이용 방법",
@@ -912,14 +1014,14 @@
       },
       "addMoney": {
         "title": "내 돈 기록하기",
-        "text": "수입과 지출을 기록하고, 준비되면 예산과 목표를 설정하세요."
+        "text": "수입과 지출을 기록하고, 준비되면 예산과 저축 목표를 설정하세요."
       },
       "seePicture": {
         "title": "전체 그림 보기",
         "text": "대시보드와 리포트에서 매달 돈이 어디로 가는지 확인하세요."
       }
     },
-    "footerNote": "UIT · CSBU109.R11.KHBC",
+    "footerNote": "Nguyễn Minh Trí의 개인 기말 프로젝트",
     "github": "GitHub에서 보기",
     "opensInNewTab": "(새 탭에서 열림)",
     "openApp": "앱 열기",
@@ -984,7 +1086,7 @@
     "EMAIL_TAKEN": "이미 가입된 이메일입니다",
     "END_BEFORE_START": "종료일은 시작일 이후여야 합니다",
     "FORBIDDEN": "이 작업을 할 권한이 없습니다",
-    "GOAL_NOT_FOUND": "목표를 찾을 수 없습니다",
+    "GOAL_NOT_FOUND": "저축 목표를 찾을 수 없습니다",
     "ICON_INVALID": "목록에서 아이콘을 선택하세요",
     "IMPORT_CATEGORY_NOT_FOUND": "카테고리 \"{{name}}\" ({{type}})을(를) 찾을 수 없습니다",
     "IMPORT_TOO_MANY_ROWS": "한 번에 가져오기에는 행이 너무 많습니다",
@@ -1018,13 +1120,13 @@
     "TOKEN_MISSING": "계속하려면 로그인하세요.",
     "TOO_MANY_TAGS": "거래 하나에 태그는 최대 5개입니다",
     "TRANSACTION_NOT_FOUND": "거래를 찾을 수 없습니다",
-    "TYPE_INVALID": "유형은 수입 또는 지출이어야 합니다",
+    "TYPE_INVALID": "유형은 수입, 지출 또는 빚이어야 합니다",
     "TYPE_LOCKED": "유형은 바꿀 수 없습니다",
     "UNAUTHORIZED": "계속하려면 로그인하세요.",
     "UNKNOWN": "문제가 발생했습니다. 다시 시도하세요.",
     "USER_NOT_FOUND": "사용자를 찾을 수 없습니다",
     "VALIDATION_ERROR": "입력한 내용을 확인하세요.",
-    "WITHDRAW_TOO_MUCH": "저축액보다 많이 출금할 수 없습니다",
+    "WITHDRAW_TOO_MUCH": "이 저축 목표가 이 지갑에 모아 둔 금액보다 많이 뺄 수 없습니다",
     "WRONG_PASSWORD": "비밀번호가 올바르지 않습니다",
     "WALLET_NOT_FOUND": "지갑을 찾을 수 없습니다",
     "WALLET_EXISTS": "같은 이름의 지갑이 이미 있습니다",
@@ -1035,7 +1137,23 @@
     "WALLET_BALANCE_INVALID": "시작 잔액은 0 이상의 정수(VND)여야 합니다",
     "TRANSFER_NOT_FOUND": "이체를 찾을 수 없습니다",
     "TRANSFER_SAME_WALLET": "서로 다른 지갑 두 개를 고르세요",
-    "REQUEST_ERROR": "요청을 처리할 수 없습니다. 다시 시도하세요."
+    "REQUEST_ERROR": "요청을 처리할 수 없습니다. 다시 시도하세요.",
+    "CATEGORY_LOCKED": "이 카테고리는 빚 계산에 필요합니다. 이름은 바꿀 수 있지만 삭제할 수는 없습니다",
+    "CATEGORY_NOT_ALLOWED": "여기에서는 이 카테고리를 사용할 수 없습니다",
+    "DEBT_BELOW_PAID": "금액은 이미 갚은 금액보다 적을 수 없습니다",
+    "DEBT_HAS_PAYMENTS": "이 빚에는 아직 상환 내역이 있습니다. 먼저 삭제하거나 빚 메뉴에서 빚 전체를 삭제하세요",
+    "DEBT_KIND_INVALID": "이 빚의 종류를 선택하세요: 빌려준 돈, 빌린 돈, 빚 회수, 빚 상환",
+    "DEBT_KIND_MISMATCH": "이 카테고리로는 이 빚을 갚을 수 없습니다",
+    "DEBT_NOT_FOUND": "빚을 찾을 수 없습니다",
+    "DEBT_REQUIRED": "이 상환에 해당하는 빚을 선택하세요",
+    "DUE_BEFORE_DATE": "기한은 빚이 생긴 날보다 앞설 수 없습니다",
+    "PAYMENT_TOO_MUCH": "금액이 이 빚의 남은 금액보다 많습니다",
+    "SAVING_TOO_MUCH": "이 지갑의 사용 가능 금액보다 많이 저축할 수 없습니다",
+    "TRANSACTION_LOCKED": "저축 내역은 수정할 수 없습니다. 삭제한 뒤 다시 추가하세요",
+    "IMPORT_TYPE_INVALID": "유형은 수입 또는 지출이어야 합니다",
+    "SAVINGS_IN_SELECTION": "선택한 항목에 저축 내역이 있습니다. 선택을 해제하세요. 저축 내역은 하나씩 삭제해야 합니다",
+    "LOCKED_IN_SELECTION": "빚 거래와 저축 내역은 카테고리를 바꿀 수 없습니다. 먼저 선택을 해제하세요",
+    "PAYMENT_BEFORE_DEBT": "상환일은 빚이 생긴 날보다 앞설 수 없습니다"
   },
   "live": {
     "live": "실시간",
@@ -1079,7 +1197,7 @@
       },
       "budgets": {
         "title": "예산",
-        "text": "카테고리별로 한도를 정하세요. 80%와 100%에서 경고를 받습니다."
+        "text": "카테고리별로 한도를 정하세요. 80%와 초과 시 경고를 받습니다."
       },
       "reports": {
         "title": "보고서",
@@ -1127,11 +1245,11 @@
       "lead": "Ledgerling은 차분하고 간단한 개인 지출 관리 도구입니다.",
       "what": {
         "title": "하는 일",
-        "text": "수입과 지출을 기록하고, 카테고리별 예산을 정하고, 목표를 위해 저축하고, 월별 또는 연도별 보고서를 볼 수 있습니다. 8개 언어를 지원하며 휴대폰에서도 작동합니다."
+        "text": "수입과 지출을 기록하고, 카테고리별 예산을 정하고, 저축 목표를 위해 저축하고, 빚을 관리하고, 월별 또는 연도별 보고서를 볼 수 있습니다. 8개 언어를 지원하며 휴대폰에서도 작동합니다."
       },
       "who": {
         "title": "만든 사람",
-        "text": "UIT의 웹 애플리케이션 및 데이터베이스 개발 과목(CSBU109.R11.KHBC 반)에서 학생 한 명이 만든 기말 프로젝트입니다."
+        "text": "Ledgerling은 Nguyễn Minh Trí의 개인 기말 프로젝트입니다."
       },
       "built": {
         "title": "만든 방법",
@@ -1143,7 +1261,7 @@
       "lead": "Ledgerling이 저장하는 정보를 쉬운 말로 설명합니다.",
       "collect": {
         "title": "저장하는 내용",
-        "text": "이름, 이메일, 아바타, 암호화된 비밀번호(bcrypt, 비밀번호 자체는 저장하지 않음)와 입력한 모든 내용(거래, 카테고리, 예산, 규칙, 목표)입니다. 광고와 분석 도구는 없습니다."
+        "text": "이름, 이메일, 아바타, 암호화된 비밀번호(bcrypt, 비밀번호 자체는 저장하지 않음)와 입력한 모든 내용(거래, 카테고리, 예산, 규칙, 빚, 저축 목표)입니다. 광고와 분석 도구는 없습니다."
       },
       "where": {
         "title": "저장 위치",
@@ -1156,14 +1274,14 @@
     },
     "terms": {
       "title": "약관",
-      "lead": "Ledgerling은 수업 프로젝트이므로 약관이 짧습니다.",
+      "lead": "Ledgerling은 개인 프로젝트이므로 약관이 짧습니다.",
       "use": {
         "title": "이용",
         "text": "Ledgerling은 본인의 금전 기록에 사용하세요. 비밀번호는 혼자만 알고, 다른 사람의 데이터에 접근하거나 서비스에 과부하를 주지 마세요."
       },
       "data": {
         "title": "내 데이터",
-        "text": "입력한 내용은 계속 본인의 것입니다. 관리자는 이 약관을 어긴 계정을 비활성화할 수 있습니다. 중요한 내용은 사본을 보관하세요. 수업이 끝나면 서비스가 중단되거나 초기화될 수 있습니다."
+        "text": "입력한 내용은 계속 본인의 것입니다. 관리자는 이 약관을 어긴 계정을 비활성화할 수 있습니다. 중요한 내용은 사본을 보관하세요. 언젠가 서비스가 중단되거나 초기화될 수 있습니다."
       },
       "warranty": {
         "title": "보증 없음",
@@ -1230,6 +1348,110 @@
       "deleteQuestion": "이 이체를 삭제할까요?",
       "deleteText": "돈이 {{from}}(으)로 돌아갑니다.",
       "deleted": "이체를 삭제했습니다"
+    },
+    "available": "사용 가능",
+    "actual": "실제 잔액",
+    "saved": "모아 둔 돈",
+    "availableAll": "모든 지갑에서 사용 가능",
+    "over": {
+      "saved": "{{wallet}}의 사용 가능 금액({{available}})보다 {{over}} 많아 모아 둔 돈을 쓰게 됩니다. 그래도 저장할 수 있습니다.",
+      "empty": "{{wallet}}의 사용 가능 금액({{available}})보다 {{over}} 많아 잔액이 마이너스가 됩니다. 그래도 저장할 수 있습니다.",
+      "after": "{{wallet}}의 사용 가능 금액이 마이너스가 되었습니다: {{available}}."
     }
+  },
+  "debts": {
+    "added": "빚을 추가했습니다",
+    "borrowedOn": "빌린 날",
+    "collect": "받기",
+    "collected": "{{amount}} 회수",
+    "collectedDone": "회수를 기록했습니다",
+    "collectedShare": "{{percent}}% 회수",
+    "deleted": "빚을 삭제했습니다",
+    "deleteQuestion": "이 빚을 삭제할까요?",
+    "deleteText_one": "이 빚과 거래 {{count}}건이 삭제되고 지갑 잔액이 다시 계산됩니다. 되돌릴 수 없습니다.",
+    "deleteText_other": "이 빚과 거래 {{count}}건이 삭제되고 지갑 잔액이 다시 계산됩니다. 되돌릴 수 없습니다.",
+    "dueDate": "기한",
+    "emptyText": "빌리거나 빌려준 돈을 기록하고, 한 번 또는 여러 번에 나눠 갚으며 남은 금액을 확인하세요.",
+    "emptyTitle": "아직 빚이 없습니다",
+    "filter": {
+      "all": "전체",
+      "label": "보기",
+      "none": {
+        "all": "아직 빚이 없습니다.",
+        "open": "미정산 빚이 없습니다. 모두 갚았습니다.",
+        "settled": "아직 정산된 빚이 없습니다."
+      },
+      "open": "미정산",
+      "settled": "정산 완료"
+    },
+    "form": {
+      "amount": "원금",
+      "belowPaid": "금액은 이미 갚은 금액({{amount}})보다 적을 수 없습니다.",
+      "borrower": "빌린 사람",
+      "dueDate": "기한 (선택)",
+      "edit": "빚 수정",
+      "enterPerson": "상대방 이름을 입력하세요.",
+      "kind": "종류",
+      "kindHint": {
+        "borrow": "돈이 지갑으로 들어오고 갚을 돈이 늘어납니다.",
+        "lend": "돈이 지갑에서 나가고 받을 돈이 늘어납니다."
+      },
+      "kindLocked": "빚의 종류는 바꿀 수 없습니다.",
+      "lender": "빌려준 사람",
+      "newBorrow": "돈 빌리기",
+      "newLend": "돈 빌려주기",
+      "personPlaceholder": "예: Anh Nam",
+      "save": "빚 저장",
+      "walletIn": "받을 지갑",
+      "walletOut": "보낼 지갑"
+    },
+    "history": {
+      "deleted": "상환을 삭제했습니다",
+      "deletePayment": "{{amount}} 상환 삭제",
+      "loading": "기록을 불러오는 중…",
+      "summaryBorrow": "{{principal}} 중 {{paid}} 상환",
+      "summaryLend": "{{principal}} 중 {{paid}} 회수",
+      "title": "기록 · {{name}}"
+    },
+    "historyOf": "{{name}} 기록",
+    "kind": {
+      "borrow": "빌린 돈",
+      "lend": "빌려준 돈"
+    },
+    "leftToCollect": "받을 돈",
+    "leftToPay": "갚을 돈",
+    "lentOn": "빌려준 날",
+    "loading": "빚을 불러오는 중…",
+    "newBorrow": "빌리기",
+    "newLend": "빌려주기",
+    "paid": "{{amount}} 상환",
+    "paidShare": "{{percent}}% 상환",
+    "payable": "갚을 돈",
+    "payBack": "갚기",
+    "payment": {
+      "all": "남은 금액 전부 ({{amount}})",
+      "amountCollect": "받은 금액",
+      "amountRepay": "갚은 금액",
+      "chooseInterestCategory": "이자 카테고리를 선택하세요.",
+      "interestCategory": "이자 카테고리",
+      "interestFailed": "상환은 저장했지만 이자는 저장하지 못했습니다: {{reason}}",
+      "interestPaid": "낸 이자 (선택)",
+      "interestPaidHint": "빚과 별도의 지출로 저장합니다.",
+      "interestPaidNote": "{{person}}에게 낸 이자",
+      "interestReceived": "받은 이자 (선택)",
+      "interestReceivedHint": "빚과 별도의 수입으로 저장합니다.",
+      "interestReceivedNote": "{{person}}에게서 받은 이자",
+      "titleCollect": "{{person}}에게서 받기",
+      "titleRepay": "{{person}}에게 갚기"
+    },
+    "receivable": "받을 돈",
+    "repaid": "상환을 기록했습니다",
+    "status": {
+      "open": "미정산",
+      "settled": "정산 완료"
+    },
+    "subtitle": "빌린 돈과 빌려준 돈, 그리고 아직 갚거나 받아야 할 금액입니다.",
+    "updated": "빚을 수정했습니다",
+    "wallet": "지갑"
   }
 }
