@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { createDebt, updateDebt } from '../../api/debts.js';
+import { seenVersion } from '../../api/versions.js';
 import { debtsInOrder } from '../../data/order.js';
 import { savedIn } from '../../data/patch.js';
 import { allDebts } from '../../data/queries.js';
@@ -61,7 +62,7 @@ export function useDebtForm({ debt, kind: startKind, wallets, categories, onSave
     if (categoryId && categoryId !== debt?.category?._id) data.categoryId = categoryId;
     // An edit sends the date only if it changed, so an untouched date keeps its original time.
     if (!debt || date !== toDateInput(debt.date)) data.date = fromDateInput(date);
-    const request = () => (debt ? updateDebt(debt._id, data) : createDebt({ ...data, kind }));
+    const request = () => (debt ? updateDebt(debt._id, { ...data, version: seenVersion(debt) }) : createDebt({ ...data, kind }));
     save(savedIn(allDebts.key, debt ?? {}, request, debtsInOrder).send);
   }
 

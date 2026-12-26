@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isLanguage } from '../../../server/src/utils/languages.js';
+import { isLanguage } from '../../../server/src/core/languages.ts';
 import i18n from '../i18n/index.js';
 import { LANGUAGES } from '../i18n/languages.js';
 import { didAnswer, getActiveRequests } from '../utils/requestTracker.js';
 import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.js';
+import { forgetEtags } from './unchanged.js';
+import { seenVersion } from './versions.js';
 import api, { DATA_CHANGED_EVENT, getErrorMessage, RequestError, setSocketId, translateApiError } from './client.js';
 
 const ADDRESS = 'http://api.test/api';
@@ -32,6 +34,7 @@ afterEach(async () => {
   vi.useRealTimers();
   localStorage.clear();
   setSocketId(null);
+  forgetEtags();
   await i18n.changeLanguage('en');
 });
 
@@ -215,6 +218,103 @@ describe('a write', () => {
     expect(sent().headers).toHaveProperty('X-Socket-Id', 'socket-1');
     await api.get('/budgets');
     expect(sent().headers).not.toHaveProperty('X-Socket-Id');
+  });
+});
+
+describe('an answer that is still the newest', () => {
+  const numbers = () => answer(200, '{"data":[1]}', { ETag: '"a"' });
+  const unchanged = () => new Response(null, { status: 304, headers: { ETag: '"a"' } });
+
+  it('is not sent again: the one of the last time counts', async () => {
+    fetch.mockResolvedValueOnce(numbers()).mockResolvedValueOnce(unchanged());
+    const first = await api.get('/wallets');
+    expect(sent().headers).not.toHaveProperty('If-None-Match');
+    expect(await api.get('/wallets')).toEqual(first);
+    expect(sent().headers).toHaveProperty('If-None-Match', '"a"');
+  });
+
+  it('belongs to its address, to its token, and to nobody after a log out', async () => {
+    localStorage.setItem('token', 'mine');
+    fetch.mockImplementation(async () => numbers());
+    await api.get('/wallets');
+    await api.get('/budgets', { params: { month: '2026-10' } });
+    expect(sent().headers).not.toHaveProperty('If-None-Match');
+    localStorage.setItem('token', 'another');
+    await api.get('/wallets');
+    expect(sent().headers).not.toHaveProperty('If-None-Match');
+    forgetEtags();
+    await api.get('/wallets');
+    expect(sent().headers).not.toHaveProperty('If-None-Match');
+  });
+
+  it('is asked for as a new one when it was forgotten on the way', async () => {
+    fetch.mockResolvedValueOnce(numbers());
+    await api.get('/wallets');
+    fetch.mockImplementationOnce(async () => {
+      forgetEtags();
+      return unchanged();
+    });
+    fetch.mockResolvedValueOnce(answer(200, '{"data":[2]}'));
+    expect((await api.get('/wallets')).data).toEqual({ data: [2] });
+  });
+});
+
+describe('something new that is sent', () => {
+  const keyOfLast = () => sent().headers['Idempotency-Key'];
+  const lost = () => fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+  it('has a key of its own every time', async () => {
+    await api.post('/transactions', { amount: 35000 });
+    const first = keyOfLast();
+    expect(first).toMatch(/^[\w-]{36}$/);
+    await api.post('/transactions', { amount: 35000 });
+    expect(keyOfLast()).not.toBe(first);
+    await api.patch('/transactions/t1', { amount: 1 });
+    expect(keyOfLast()).toBeUndefined();
+  });
+
+  it('keeps its key while nobody knows whether it was saved, so it is saved once', async () => {
+    lost();
+    await expect(api.post('/transactions', { amount: 1 })).rejects.toBeInstanceOf(RequestError);
+    const key = keyOfLast();
+    fetch.mockResolvedValueOnce(answer(502));
+    await expect(api.post('/transactions', { amount: 1 })).rejects.toBeInstanceOf(RequestError);
+    expect(keyOfLast()).toBe(key);
+    await api.post('/transactions', { amount: 2 });
+    expect(keyOfLast()).not.toBe(key);
+    await api.post('/transactions', { amount: 1 });
+    expect(keyOfLast()).toBe(key);
+    // Saved now: the next one is another coffee
+    await api.post('/transactions', { amount: 1 });
+    expect(keyOfLast()).not.toBe(key);
+  });
+
+  it('gets a new key after the API said no, and after a while', async () => {
+    fetch.mockResolvedValueOnce(answer(400));
+    await expect(api.post('/budgets', { amount: 1 })).rejects.toBeInstanceOf(RequestError);
+    const refused = keyOfLast();
+    lost();
+    await expect(api.post('/budgets', { amount: 1 })).rejects.toBeInstanceOf(RequestError);
+    const unknown = keyOfLast();
+    expect(unknown).not.toBe(refused);
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 11 * 60 * 1000 });
+    await api.post('/budgets', { amount: 1 });
+    expect(keyOfLast()).not.toBe(unknown);
+  });
+});
+
+describe('an edit of something that was changed on another device', () => {
+  it('is refused: the app asks for the newest one, and may then save on top of it', async () => {
+    const { heard, stop } = listenTo(DATA_CHANGED_EVENT);
+    const seen = { _id: 'g1', version: 3 };
+    expect(seenVersion(seen)).toBe(3);
+    fetch.mockResolvedValueOnce(answer(409, '{"code":"VERSION_CONFLICT","data":{"_id":"g1","version":5}}'));
+    await expect(api.put('/goals/g1', { version: 3 })).rejects.toBeInstanceOf(RequestError);
+    expect(heard.mock.lastCall[0].detail).toEqual({ resources: ['goals'] });
+    expect(seenVersion(seen)).toBe(5);
+    expect(seenVersion({ _id: 'g1', version: 6 })).toBe(6);
+    expect(seenVersion({ _id: 'g2' })).toBeUndefined();
+    stop();
   });
 });
 

@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import AmountField from '../../components/Form/AmountField.jsx';
 import DateField from '../../components/Form/DateField.jsx';
-import DefaultWalletHint from '../../components/Form/DefaultWalletHint.jsx';
 import FieldGroup from '../../components/Form/FieldGroup.jsx';
 import FieldRow from '../../components/Form/FieldRow.jsx';
 import FormDialog from '../../components/Form/FormDialog.jsx';
 import Hint from '../../components/Form/Hint.jsx';
 import NoteField from '../../components/Form/NoteField.jsx';
+import WalletField from '../../components/Form/WalletField.jsx';
 import SegmentedControl from '../../components/SegmentedControl/SegmentedControl.jsx';
+import { activeWallets } from '../../utils/wallets.js';
 import CategoriesOfType from '../transactions/CategoriesOfType.jsx';
 import TypeSwitch from '../transactions/TypeSwitch.jsx';
 import { useRuleForm } from './useRuleForm.js';
@@ -35,11 +36,12 @@ function DayFields({ fields: { frequency, startDate, endDate }, change }) {
 
 // "Add rule" dialog, or "Edit rule" when `rule` is given.
 // The page mounts it only while it is open, so the fields start from the props each time.
-// categories: what useAnswer gives for all of them. onSaved(rule) receives the rule returned by the API.
-export default function RuleFormDialog({ rule, categories, onSaved, onClose }) {
+// categories: what useAnswer gives for all of them. wallets: all the user's wallets; while there are none the picker is left
+// out and the server uses the default wallet. onSaved(rule) receives the rule returned by the API.
+export default function RuleFormDialog({ rule, categories, wallets = [], onSaved, onClose }) {
   const { t } = useTranslation();
-  const { fields, change, problems, submit, saving, away } = useRuleForm({ rule, categories, onSaved });
-  const { type, amount, categoryId, frequency, note } = fields;
+  const { fields, change, problems, submit, saving, away } = useRuleForm({ rule, categories, wallets, onSaved });
+  const { type, amount, categoryId, walletId, frequency, note } = fields;
   const frequencies = [
     { value: 'monthly', label: t('recurring.monthly') },
     { value: 'weekly', label: t('recurring.weekly') },
@@ -76,6 +78,14 @@ export default function RuleFormDialog({ rule, categories, onSaved, onClose }) {
         />
       </FieldGroup>
 
+      <WalletField
+        label={t('wallets.wallet')}
+        wallets={activeWallets(wallets)}
+        value={walletId}
+        onChange={(id) => change({ walletId: id })}
+        disabled={saving}
+      />
+
       <FieldGroup label={t('recurring.frequency')}>
         <SegmentedControl
           block
@@ -90,7 +100,6 @@ export default function RuleFormDialog({ rule, categories, onSaved, onClose }) {
       <DayFields fields={fields} change={change} />
 
       <NoteField value={note} onChange={(text) => change({ note: text })} />
-      <DefaultWalletHint />
       {rule && <Hint>{t('recurring.editHint')}</Hint>}
     </FormDialog>
   );

@@ -53,7 +53,7 @@ import {
 
 // The icons a category can use, in groups (the picker in the category form).
 // `name` is what the API stores in Category.icon, so a name must never change; the server has the same list
-// in server/src/utils/categoryIcons.js, and categoryIcons.test.js checks that the two stay equal.
+// in server/src/modules/categories/categoryIcons.ts, and categoryIcons.test.js checks that the two stay equal.
 // A group's title is the translation key icons.groups.<id>.
 export const ICON_GROUPS = [
   {

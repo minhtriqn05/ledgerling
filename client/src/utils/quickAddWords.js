@@ -8,7 +8,7 @@ export const DAY_WORDS = new Map([['today', 0], ['yesterday', 1], ['hôm nay', 0
 // text. The category itself is found by NAME among the user's categories, so it works only when the user still has a
 // category called like that (a renamed or deleted default simply guesses nothing).
 // - names: the default name in each language, because a new account gets its categories in the language of the app
-//   (server/src/utils/defaultCategories.js; a test compares the two). Transport, Shopping and Bills are defaults of
+//   (server/src/modules/categories/defaultCategories.ts; a test compares the two). Transport, Shopping and Bills are defaults of
 //   older accounts only, which were all in English.
 // - The order counts when a text holds words of two groups: "ăn cưới" is a wedding and not a meal, "thuốc lá" is not a
 //   medicine, and the older groups come after the ones that replaced them.

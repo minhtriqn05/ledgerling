@@ -32,7 +32,7 @@ export const pages = {
   '/budgets': { load: () => import('../pages/BudgetsPage.jsx'), asks: () => [budgetsOf(currentMonth()), allCategories] },
   '/savings': { load: () => import('../pages/GoalsPage.jsx'), asks: () => [allGoals, allWallets] },
   '/debts': { load: () => import('../pages/DebtsPage.jsx'), asks: () => [allDebts, allWallets, allCategories] },
-  '/recurring': { load: () => import('../pages/RecurringPage.jsx'), asks: () => [allRules, allCategories] },
+  '/recurring': { load: () => import('../pages/RecurringPage.jsx'), asks: () => [allRules, allCategories, allWallets] },
   '/categories': { load: () => import('../pages/CategoriesPage.jsx'), asks: () => [allCategories] },
   '/notifications': { load: () => import('../pages/NotificationsPage.jsx'), asks: () => [notificationsOn(1)] },
   '/settings': { load: () => import('../pages/SettingsPage.jsx'), asks: () => [] },

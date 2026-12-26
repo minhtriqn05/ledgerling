@@ -4,7 +4,7 @@ import { openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
 
 // The public landing page, the one-click demo account and the "Get started" card.
-// The API (playwright.config.js, in-memory database) seeds the demo account when it starts (server/src/e2e.js).
+// The API (playwright.config.js, in-memory database) seeds the demo account when it starts (server/src/e2e.ts).
 
 test('a visitor who opens the site sees the landing page', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');

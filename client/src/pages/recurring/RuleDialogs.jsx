@@ -4,8 +4,8 @@ import DeleteRuleDialog from './DeleteRuleDialog.jsx';
 import RuleFormDialog from './RuleFormDialog.jsx';
 
 // The dialogs of the Recurring page: form { rule } (null for a new one) and delete { rule }.
-// categories: what useAnswer gives for them.
-export default function RuleDialogs({ dialogs, categories }) {
+// categories: what useAnswer gives for them. wallets: all of the user's.
+export default function RuleDialogs({ dialogs, categories, wallets }) {
   const { t } = useTranslation();
 
   return (
@@ -15,6 +15,7 @@ export default function RuleDialogs({ dialogs, categories }) {
         <RuleFormDialog
           rule={rule}
           categories={categories}
+          wallets={wallets}
           onSaved={() => done(t(rule ? 'recurring.updated' : 'recurring.added'))}
           onClose={close}
         />

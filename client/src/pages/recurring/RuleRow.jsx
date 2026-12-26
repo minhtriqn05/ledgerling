@@ -18,14 +18,15 @@ function NextRun({ rule }) {
   return rule.saving ? <Skeleton width="6em" height="1em" /> : formatDate(rule.nextRunDate);
 }
 
-// One rule in the list: its note (what people call it) with the category below, or the category alone, then the amount, the
-// frequency, the next run, the Active switch, edit and delete.
+// One rule in the list: its note (what people call it) with the category and its wallet below, then the amount, the frequency, the next run, the Active switch, edit and delete.
 // It is locked while it is being saved (data/patch.js).
 export default function RuleRow({ rule, onToggle, onEdit, onDelete }) {
   const { t } = useTranslation();
   const justAdded = useJustAdded(rule);
   const { category, saving } = rule;
   const name = rule.note || category.name;
+  // A rule without a wallet uses the default one, and says nothing about it
+  const below = [rule.note && category.name, rule.wallet?.name].filter(Boolean).join(' · ');
 
   return (
     <li className={styles.row} data-fresh={justAdded || undefined} {...lockedWhile(saving)}>
@@ -33,7 +34,7 @@ export default function RuleRow({ rule, onToggle, onEdit, onDelete }) {
         <CategoryMark category={category} size="md" />
         <div className={styles.words}>
           <strong className={styles.name}>{name}</strong>
-          {rule.note && <span className={styles.category}>{category.name}</span>}
+          {below && <span className={styles.category}>{below}</span>}
         </div>
       </div>
 

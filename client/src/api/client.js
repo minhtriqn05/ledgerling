@@ -2,6 +2,9 @@ import i18n from '../i18n/index.js';
 import { holdPage } from '../utils/leaving.js';
 import { noteAnswer, requestFinished, requestStarted } from '../utils/requestTracker.js';
 import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.js';
+import { keyFor, noteSent } from './sendKeys.js';
+import { answerAgain, etagOf, rememberAnswer } from './unchanged.js';
+import { noteNewest } from './versions.js';
 
 // Every request of the app goes through here: the address of the API, the token, the language, and what a write changed.
 //   const { data, headers } = await api.get('/budgets', { params: { month } });
@@ -76,17 +79,49 @@ async function fetchWithin(timeout, signal, address, options) {
 // A page instead of JSON (a proxy that answers for a server that is starting) counts as no text.
 const readBody = (response, type) => (type === 'blob' ? response.blob() : response.json().catch(() => undefined));
 
-async function send(method, url, body, token, { params, signal, timeout, responseType } = {}) {
+async function send(method, url, body, token, { params, signal, timeout, responseType, headers } = {}) {
   const text = JSON.stringify(body);
   const response = await fetchWithin(timeout, signal, addressOf(url, params), {
     method,
-    headers: headersOf(method, body, token),
+    headers: { ...headersOf(method, body, token), ...headers },
     body: text,
     keepalive: outlivesPage(method, text),
   });
+  if (response.status === 304) return { isUnchanged: true };
   const data = await readBody(response, responseType);
   if (!response.ok) throw new RequestError(`The API answered ${response.status}`, { response: { status: response.status, data } });
   return { data, headers: Object.fromEntries(response.headers) };
+}
+
+// A question names the answer it already has. A file is never kept.
+async function ask(url, token, options = {}) {
+  if (options.responseType) return send('GET', url, undefined, token, options);
+  const address = addressOf(url, options.params);
+  const etag = etagOf(address, token);
+  const answer = await send('GET', url, undefined, token, { ...options, headers: etag && { 'If-None-Match': etag } });
+  // Between the question and this answer it may have been forgotten (a log out): then it is asked for as if it were new
+  if (answer.isUnchanged) return answerAgain(address) ?? send('GET', url, undefined, token, options);
+  rememberAnswer(address, token, answer);
+  return answer;
+}
+
+// A POST that is sent a second time because no answer came is saved once
+async function add(url, body, token, options) {
+  const text = JSON.stringify(body);
+  const key = keyFor(url, text, token);
+  try {
+    const answer = await send('POST', url, body, token, { ...options, headers: { 'Idempotency-Key': key } });
+    noteSent(url, text, token, key, true);
+    return answer;
+  } catch (error) {
+    noteSent(url, text, token, key, error.response?.status < 500);
+    throw error;
+  }
+}
+
+function sendAs(method, url, body, token, options) {
+  if (method === 'GET') return ask(url, token, options);
+  return method === 'POST' ? add(url, body, token, options) : send(method, url, body, token, options);
 }
 
 // The token is missing, wrong or too old: it goes, and the app is told. AuthContext shows the "Session expired" dialog, so
@@ -100,9 +135,16 @@ function noticeExpired(url, error, token) {
 }
 
 // A route that names nothing changed itself: /admin/users/1 changed "admin"
-function noticeChange(url, headers) {
+function noticeChange(url, headers = {}) {
   const changed = headers['x-changed'] ?? url.split('/')[1];
   window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT, { detail: { resources: changed.split(',') } }));
+}
+
+// The API refused to write over a change this device has not seen: what the app shows of it is old
+function noticeOutdated(url, { response }) {
+  if (response?.data?.code !== 'VERSION_CONFLICT') return;
+  noteNewest(response.data.data);
+  noticeChange(url);
 }
 
 // Tells the rest of the app that a request runs, and returns what says that it is over
@@ -120,11 +162,12 @@ async function request(method, url, body, options) {
   const over = announce(method, url, options);
   const token = localStorage.getItem('token');
   try {
-    const answer = await send(method, url, body, token, options);
+    const answer = await sendAs(method, url, body, token, options);
     if (method !== 'GET') noticeChange(url, answer.headers);
     return answer;
   } catch (error) {
     noticeExpired(url, error, token);
+    noticeOutdated(url, error);
     throw error;
   } finally {
     over();

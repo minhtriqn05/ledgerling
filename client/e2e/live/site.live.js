@@ -61,8 +61,8 @@ test('the demo account is ready', async ({ request }) => {
 });
 
 test('the rate limit counts the requests of one visitor one by one, whatever X-Forwarded-For says', async ({ playwright }) => {
-  // The server finds the visitor behind Cloudflare and Render (CF-Connecting-IP in server/src/middlewares/rateLimit.js,
-  // "trust proxy" in server/src/app.js). Each request opens its own connection, which can reach Render through other
+  // The server finds the visitor behind Cloudflare and Render (CF-Connecting-IP in server/src/core/http/limits.ts,
+  // "trust proxy" in server/src/app.ts). Each request opens its own connection, which can reach Render through other
   // Cloudflare and Render addresses: with a wrong setting the counter would follow those addresses and jump (F-001,
   // F-040), or follow an address the visitor writes and start again. (A computer that switches between IPv4 and IPv6
   // is two visitors; the GitHub runners of the live-smoke workflow only have IPv4.)

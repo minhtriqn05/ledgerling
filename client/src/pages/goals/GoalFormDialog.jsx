@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGoal, updateGoal } from '../../api/goals.js';
+import { seenVersion } from '../../api/versions.js';
 import { goalsInOrder } from '../../data/order.js';
 import { savedIn } from '../../data/patch.js';
 import { allGoals } from '../../data/queries.js';
@@ -38,7 +39,7 @@ export default function GoalFormDialog({ goal, onSaved, onClose }) {
 
   function handleSubmit() {
     const data = { name: name.trim(), targetAmount: Number(target), deadline: deadline || null, color };
-    const request = () => (isEdit ? updateGoal(goal._id, data) : createGoal(data));
+    const request = () => (isEdit ? updateGoal(goal._id, { ...data, version: seenVersion(goal) }) : createGoal(data));
     const { send, show } = savedIn(allGoals.key, { ...(goal ?? NOTHING_SAVED), ...data }, request, goalsInOrder);
     save(send, show);
   }

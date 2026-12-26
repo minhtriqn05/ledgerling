@@ -1089,7 +1089,6 @@
     "CATEGORY_NOT_FOUND": "Categoría no encontrada",
     "CATEGORY_REQUIRED": "La categoría es obligatoria",
     "COLOR_INVALID": "Elige un color válido",
-    "CONFLICT": "Esto entra en conflicto con algo que ya tienes",
     "CONTRIBUTION_NOT_FOUND": "Entrada no encontrada",
     "CURRENCY_INVALID": "La moneda debe ser un código ISO de 3 letras",
     "CURRENT_PASSWORD_REQUIRED": "La contraseña actual es obligatoria",
@@ -1120,7 +1119,6 @@
     "NEW_PASSWORD_TOO_SHORT": "La contraseña nueva debe tener al menos 8 caracteres",
     "NOTE_TOO_LONG": "La nota debe tener como máximo 200 caracteres",
     "NOTIFICATION_NOT_FOUND": "Notificación no encontrada",
-    "NOT_FOUND": "No encontrado",
     "PASSWORD_REQUIRED": "La contraseña es obligatoria",
     "PASSWORD_TOO_LONG": "La contraseña debe tener como máximo 72 caracteres",
     "PASSWORD_TOO_SHORT": "La contraseña debe tener al menos 8 caracteres",
@@ -1139,7 +1137,6 @@
     "TRANSACTION_NOT_FOUND": "Movimiento no encontrado",
     "TYPE_INVALID": "El tipo debe ser ingreso, gasto o deuda",
     "TYPE_LOCKED": "El tipo no se puede cambiar",
-    "UNAUTHORIZED": "Inicia sesión para continuar.",
     "UNKNOWN": "Algo ha ido mal. Inténtalo de nuevo.",
     "USER_NOT_FOUND": "Usuario no encontrado",
     "VALIDATION_ERROR": "Revisa los valores introducidos.",
@@ -1170,7 +1167,11 @@
     "IMPORT_TYPE_INVALID": "El tipo debe ser ingreso o gasto",
     "SAVINGS_IN_SELECTION": "La selección contiene líneas de ahorro. Desmárcalas: se eliminan de una en una",
     "LOCKED_IN_SELECTION": "Los movimientos de deudas y las líneas de ahorro conservan su categoría. Desmárcalos primero",
-    "PAYMENT_BEFORE_DEBT": "Un pago no puede ser anterior al día de su deuda"
+    "PAYMENT_BEFORE_DEBT": "Un pago no puede ser anterior al día de su deuda",
+    "DATABASE_UNAVAILABLE": "El servidor no puede acceder a sus datos en este momento. Inténtalo de nuevo en un momento.",
+    "IDEMPOTENCY_KEY_INVALID": "La aplicación envió esto de forma incorrecta. Recarga la página e inténtalo de nuevo.",
+    "IDEMPOTENCY_KEY_REUSED": "Esto ya se guardó con otros datos. Recarga la página y compruébalo.",
+    "VERSION_CONFLICT": "Esto se cambió mientras tanto en otro dispositivo. Revisa la última versión y vuelve a guardar."
   },
   "live": {
     "live": "En directo",

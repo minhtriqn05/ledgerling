@@ -24,8 +24,9 @@ export async function copyBudgets(fromMonth, toMonth) {
 }
 
 // Only the amount can change.
-export async function updateBudget(id, amount) {
-  const response = await api.patch(`/budgets/${id}`, { amount });
+// changes: { amount, version }, version from seenVersion() in ./versions.js
+export async function updateBudget(id, changes) {
+  const response = await api.patch(`/budgets/${id}`, changes);
   return response.data.data;
 }
 

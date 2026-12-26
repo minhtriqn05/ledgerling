@@ -1089,7 +1089,6 @@
     "CATEGORY_NOT_FOUND": "Kategorie nicht gefunden",
     "CATEGORY_REQUIRED": "Die Kategorie fehlt",
     "COLOR_INVALID": "Bitte wähle eine gültige Farbe",
-    "CONFLICT": "Das steht im Konflikt mit vorhandenen Daten",
     "CONTRIBUTION_NOT_FOUND": "Eintrag nicht gefunden",
     "CURRENCY_INVALID": "Die Währung muss ein dreistelliger ISO-Code sein",
     "CURRENT_PASSWORD_REQUIRED": "Das aktuelle Passwort ist erforderlich",
@@ -1120,7 +1119,6 @@
     "NEW_PASSWORD_TOO_SHORT": "Das neue Passwort muss mindestens 8 Zeichen lang sein",
     "NOTE_TOO_LONG": "Die Notiz darf höchstens 200 Zeichen haben",
     "NOTIFICATION_NOT_FOUND": "Benachrichtigung nicht gefunden",
-    "NOT_FOUND": "Nicht gefunden",
     "PASSWORD_REQUIRED": "Das Passwort fehlt",
     "PASSWORD_TOO_LONG": "Das Passwort darf höchstens 72 Zeichen haben",
     "PASSWORD_TOO_SHORT": "Das Passwort muss mindestens 8 Zeichen haben",
@@ -1139,7 +1137,6 @@
     "TRANSACTION_NOT_FOUND": "Buchung nicht gefunden",
     "TYPE_INVALID": "Die Art muss Einnahme, Ausgabe oder Schuld sein",
     "TYPE_LOCKED": "Die Art kann nicht geändert werden",
-    "UNAUTHORIZED": "Bitte melde dich an, um fortzufahren.",
     "UNKNOWN": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
     "USER_NOT_FOUND": "Nutzer nicht gefunden",
     "VALIDATION_ERROR": "Bitte prüfe deine Eingaben.",
@@ -1170,7 +1167,11 @@
     "IMPORT_TYPE_INVALID": "Die Art muss Einnahme oder Ausgabe sein",
     "SAVINGS_IN_SELECTION": "Die Auswahl enthält Sparbuchungen. Wähle sie ab: Sie werden einzeln gelöscht",
     "LOCKED_IN_SELECTION": "Schulden- und Sparbuchungen behalten ihre Kategorie. Wähle sie zuerst ab",
-    "PAYMENT_BEFORE_DEBT": "Eine Zahlung darf nicht vor dem Tag ihrer Schuld liegen"
+    "PAYMENT_BEFORE_DEBT": "Eine Zahlung darf nicht vor dem Tag ihrer Schuld liegen",
+    "DATABASE_UNAVAILABLE": "Der Server kommt gerade nicht an seine Daten. Bitte versuche es gleich noch einmal.",
+    "IDEMPOTENCY_KEY_INVALID": "Die App hat das falsch gesendet. Bitte lade die Seite neu und versuche es erneut.",
+    "IDEMPOTENCY_KEY_REUSED": "Das wurde schon mit anderen Angaben gespeichert. Bitte lade die Seite neu und prüfe es.",
+    "VERSION_CONFLICT": "Das wurde inzwischen auf einem anderen Gerät geändert. Sieh dir die neueste Version an und speichere dann noch einmal."
   },
   "live": {
     "live": "Live",

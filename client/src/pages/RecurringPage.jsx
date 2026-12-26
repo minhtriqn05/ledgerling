@@ -30,7 +30,7 @@ export default function RecurringPage() {
       </PageHeader>
 
       <RuleList recurring={recurring} onOpen={dialogs.open} />
-      <RuleDialogs dialogs={dialogs} categories={recurring.categories} />
+      <RuleDialogs dialogs={dialogs} categories={recurring.categories} wallets={recurring.wallets} />
     </Page>
   );
 }

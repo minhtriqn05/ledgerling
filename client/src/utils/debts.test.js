@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as serverKinds from '../../../server/src/utils/debtKinds.js';
-import { DEFAULT_CATEGORIES } from '../../../server/src/utils/defaultCategories.js';
+import * as serverKinds from '../../../server/src/modules/debts/debtKinds.ts';
+import { DEFAULT_CATEGORIES } from '../../../server/src/modules/categories/defaultCategories.ts';
 import { LANGUAGES } from '../i18n/languages.js';
 import {
   DEBT_KIND_OF_PAYMENT,
@@ -108,22 +108,23 @@ describe('daysToDue', () => {
   });
 });
 
-// The server has the same rules (server/src/utils/debtKinds.js) and refuses a payment of the wrong kind
+// The server has the same rules (server/src/modules/debts/debtKinds.ts) and refuses a payment of the wrong kind
 describe('the kinds of a debt', () => {
   it('are the four of the server, and each payment pays back the same kind of debt there', () => {
     expect([...DEBT_KINDS].sort()).toEqual([...serverKinds.DEBT_KINDS].sort());
-    expect(DEBT_KIND_OF_PAYMENT).toEqual(serverKinds.DEBT_KIND_OF_PAYMENT);
     expect(PAYMENT_KIND_OF_DEBT).toEqual(serverKinds.PAYMENT_KIND_OF);
+    const backwards = Object.fromEntries(Object.entries(serverKinds.PAYMENT_KIND_OF).map(([debt, payment]) => [payment, debt]));
+    expect(DEBT_KIND_OF_PAYMENT).toEqual(backwards);
   });
 
   it('put Trả nợ in the expenses (money goes out) and Thu nợ in the income (money comes in)', () => {
-    expect(serverKinds.MONEY_OUT_KINDS).toContain(PAYMENT_KIND_OF_TYPE.expense);
+    expect(serverKinds.MONEY_IN_KINDS).not.toContain(PAYMENT_KIND_OF_TYPE.expense);
     expect(serverKinds.MONEY_IN_KINDS).toContain(PAYMENT_KIND_OF_TYPE.income);
     expect(PAYMENT_KIND_OF_TYPE).toEqual({ expense: 'repay', income: 'collect' });
   });
 });
 
-// The payment dialog finds the category of the interest by its default name (server/src/utils/defaultCategories.js)
+// The payment dialog finds the category of the interest by its default name (server/src/modules/categories/defaultCategories.ts)
 describe('INTEREST_CATEGORY_NAMES', () => {
   const defaultCategory = (key) => DEFAULT_CATEGORIES.find((category) => category.key === key);
   const bank = defaultCategory('bank');

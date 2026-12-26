@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { createCategory, updateCategory } from '../../api/categories.js';
+import { seenVersion } from '../../api/versions.js';
 import { categoriesInOrder } from '../../data/order.js';
 import { savedIn } from '../../data/patch.js';
 import { allCategories } from '../../data/queries.js';
@@ -35,7 +36,7 @@ export function useCategoryForm({ category, defaultType, onShow, onSaved }) {
     // The type and the debt kind cannot change, so an edit does not send them
     if (!category) data.type = type;
     if (!category && type === 'debt') data.debtKind = debtKind;
-    const request = () => (category ? updateCategory(category._id, data) : createCategory(data));
+    const request = () => (category ? updateCategory(category._id, { ...data, version: seenVersion(category) }) : createCategory(data));
     const { send, show } = savedIn(allCategories.key, { ...category, ...data }, request, categoriesInOrder);
     save(send, () => {
       onShow(type);

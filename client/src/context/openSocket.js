@@ -11,9 +11,12 @@ const RETRY_AFTER_ERROR_MS = 5000;
 // - onStatus('live' or 'reconnecting'). onRefused(): the server does not accept the token any more.
 // - late: this is not the first try.
 export function openSocket({ address, token, publish, onStatus, onRefused, late = false }) {
-  const socket = io(address, { auth: { token } });
+  // The number of the last write this device has heard of. The server says everything that came after it, so a connection that
+  // was gone for a while makes nobody ask for all numbers again.
+  let since;
+  const socket = io(address, { auth: (answer) => answer({ token, since }) });
   // A first connection that comes a moment after the first numbers misses nothing: the server says again what has just changed.
-  // Any other one may have missed more than that.
+  // Any other one may have missed more than that, unless it knows its place.
   let missedSome = late;
   let retry = null;
 
@@ -30,7 +33,7 @@ export function openSocket({ address, token, publish, onStatus, onRefused, late 
   socket.on('connect', () => {
     setSocketId(socket.id);
     onStatus('live');
-    if (missedSome) publish('reconnected');
+    if (missedSome && since === undefined) publish('reconnected');
     missedSome = true;
   });
 
@@ -51,7 +54,13 @@ export function openSocket({ address, token, publish, onStatus, onRefused, late 
     else if (!socket.active) tryAgainAfter(RETRY_AFTER_ERROR_MS);
   });
 
-  for (const event of ['data:changed', 'notification:new']) socket.on(event, (payload) => publish(event, payload));
+  // After a gap the server cannot name what changed (core/events/events.ts)
+  socket.on('data:changed', (payload) => (payload.resource === 'everything' ? publish('reconnected') : publish('data:changed', payload)));
+  socket.on('notification:new', (payload) => publish('notification:new', payload));
+  // It has said everything up to here
+  socket.on('data:position', ({ seq }) => {
+    since = seq;
+  });
 
   return () => {
     clearTimeout(retry);
