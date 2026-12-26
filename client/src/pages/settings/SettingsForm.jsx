@@ -1,20 +1,14 @@
 import Alert from '../../components/Alert/Alert.jsx';
 import Button from '../../components/Button/Button.jsx';
+import Form from '../../components/Form/Form.jsx';
 import styles from './Settings.module.css';
 
-// The form of a settings card: its fields, the message when something is wrong, and the button that sends it.
-// busy and error come from useRequest (hooks/useRequest.js). onSubmit() checks the fields and sends them.
-// canSubmit: false while there is nothing to send. tone and icon: the look of the button. Any other prop goes to the <form>.
-export default function SettingsForm({
-  busy, error, submitLabel, busyLabel, tone, icon, canSubmit = true, onSubmit, children, ...rest
-}) {
-  function handleSubmit(event) {
-    event.preventDefault();
-    onSubmit();
-  }
-
+// The form of a settings card: its fields, why the server refused it, and the button that sends it.
+// busy and error come from useRequest (hooks/useRequest.js). canSubmit: false while there is nothing to send. tone and icon:
+// the look of the button. Any other prop (problems, onSubmit...) goes to the Form.
+export default function SettingsForm({ busy, error, submitLabel, busyLabel, tone, icon, canSubmit = true, children, ...form }) {
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate {...rest}>
+    <Form {...form}>
       {children}
       {error && <Alert>{error}</Alert>}
       <div className={styles.actions}>
@@ -22,6 +16,6 @@ export default function SettingsForm({
           {busy ? busyLabel : submitLabel}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }

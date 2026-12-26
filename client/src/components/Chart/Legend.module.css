@@ -29,6 +29,32 @@
   border-radius: var(--radius-xs);
 }
 
+/* As high as it can get before the names are known, so nothing moves when they come */
+.compact {
+  flex-wrap: nowrap;
+  min-height: 1lh;
+}
+
+.compact li {
+  min-width: 0;
+}
+
+.compact span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The room is that of the box around the legend (container-type), not of the window: the sidebar takes its part of it */
+@container (max-width: 560px) {
+  .compact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    min-height: calc(2lh + var(--space-1));
+  }
+}
+
 .legend b {
   color: var(--legend-value, var(--color-text));
   font-weight: var(--font-weight-semibold);

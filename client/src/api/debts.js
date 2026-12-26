@@ -1,17 +1,14 @@
-import api from './axios.js';
+import api from './client.js';
+import { askTogether } from './together.js';
 
 // Calls to the /debts endpoints (docs/api-plan.md, "Debts", endpoints 72–76).
 // Each function returns the `data` part of the API answer ({ success: true, data }).
-// When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
+// A request that fails throws: show the error with getErrorMessage() from ./client.js.
 // A debt is paid back with createTransaction() (a Trả nợ / Thu nợ category and the debtId), not here.
 
-// filters (optional): status ('open' | 'settled'), kind ('borrow' | 'lend').
 // Returns my debts, open ones first. Each one has `kind`, `person`, `dueDate` (or null), `principal`, `paid`,
 // `remaining`, `status`, and the `date`, `wallet`, `category` and `note` of the transaction that opened it.
-export async function getDebts(filters = {}) {
-  const response = await api.get('/debts', { params: filters });
-  return response.data.data;
-}
+export const getDebts = () => askTogether('debts', '/debts');
 
 // The debt with its `history`: every transaction of it, newest first
 export async function getDebt(id) {

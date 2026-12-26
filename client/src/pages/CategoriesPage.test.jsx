@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, within } from '@testing-library/react';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { chooseOption } from '../test/chooseOption.js';
 import CategoriesPage from './CategoriesPage.jsx';
+import { markChanged } from '../data/changes.js';
 import { createCategory, deleteCategory, getCategories, updateCategory } from '../api/categories.js';
 
 vi.mock('../api/categories.js', () => ({
@@ -44,6 +45,16 @@ const cardNames = () => within(list()).getAllByRole('heading', { level: 2 }).map
 // The type that is chosen in the form next to the cards
 const chosenType = () => within(screen.getByRole('group', { name: 'Type' })).getByRole('button', { pressed: true });
 
+// "Are you sure?" of the button on a card
+const question = () => screen.queryByRole('dialog', { name: 'Delete this category?' });
+async function askToDelete(name) {
+  await userEvent.click(screen.getByRole('button', { name: `Delete ${name}` }));
+  return within(await screen.findByRole('dialog', { name: 'Delete this category?' }));
+}
+
+// The code of the question comes when it is asked
+beforeAll(() => import('./categories/CategoryDialogs.jsx'), 60000);
+
 beforeEach(() => {
   vi.resetAllMocks();
 });
@@ -54,7 +65,10 @@ describe('CategoriesPage', () => {
     let answerFirstList;
     getCategories.mockReturnValueOnce(new Promise((resolve) => (answerFirstList = resolve)));
     getCategories.mockResolvedValue([FOOD, GYM]);
-    createCategory.mockResolvedValue(GYM);
+    createCategory.mockImplementation(async () => {
+      markChanged(['categories']);
+      return GYM;
+    });
 
     render(
       <MemoryRouter>
@@ -68,8 +82,45 @@ describe('CategoriesPage', () => {
     await act(async () => answerFirstList([FOOD]));
 
     expect(await screen.findByRole('heading', { name: 'Food', level: 2 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Gym', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Gym', level: 2 })).toBeInTheDocument();
     expect(getCategories).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('CategoriesPage: while a category is being saved', () => {
+  // The answer to the write is one the test gives by itself
+  function slowCreate() {
+    let answer;
+    createCategory.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    return (category) => act(async () => answer(category));
+  }
+
+  it('turns to the group of the new category at once', async () => {
+    getCategories.mockResolvedValue([FOOD, SALARY]);
+    slowCreate();
+    renderPage();
+    await findGroup('Expense', 1);
+    await userEvent.type(screen.getByLabelText('Name'), 'Bonus');
+    await userEvent.click(within(screen.getByRole('group', { name: 'Type' })).getByRole('button', { name: 'Income' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create category' }));
+
+    expect(await findGroup('Income', 2)).toHaveAttribute('aria-pressed', 'true');
+    expect(cardNames()).toEqual(['Bonus', 'Salary']);
+  });
+
+  it('leaves the next form alone, which was opened and filled in meanwhile', async () => {
+    getCategories.mockResolvedValue([FOOD]);
+    const answer = slowCreate();
+    renderPage();
+    await findGroup('Expense', 1);
+    await userEvent.type(screen.getByLabelText('Name'), 'Gym');
+    await userEvent.click(screen.getByRole('button', { name: 'Create category' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'New category' }));
+    await userEvent.type(screen.getByLabelText('Name'), 'Books');
+    await answer(GYM);
+    expect(toast.success).toHaveBeenCalledWith('Category added');
+    expect(screen.getByLabelText('Name')).toHaveValue('Books');
   });
 });
 
@@ -172,15 +223,48 @@ describe('CategoriesPage debt categories', () => {
     renderPage();
     await openGroup('Debt', 2);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Bank loan' }));
-    const question = screen.getByRole('group', { name: 'Delete "Bank loan"?' });
+    const asked = await askToDelete('Bank loan');
+    expect(asked.getByText('Bank loan')).toBeInTheDocument();
+    expect(asked.getByText(/This can't be undone\.$/)).toBeInTheDocument();
+    // A person on the keyboard lands on the safe choice
+    expect(asked.getByRole('button', { name: 'Cancel' })).toHaveFocus();
     expect(deleteCategory).not.toHaveBeenCalled();
-    await userEvent.click(within(question).getByRole('button', { name: 'Delete' }));
+    await userEvent.click(asked.getByRole('button', { name: 'Delete' }));
 
     expect(deleteCategory).toHaveBeenCalledWith(BANK_LOAN._id);
     expect(toast.success).toHaveBeenCalledWith('Category deleted');
     expect(await findGroup('Debt', 1)).toBeInTheDocument();
     expect(cardNames()).toEqual(['Lend']);
+  });
+
+  it('keeps one after Cancel', async () => {
+    getCategories.mockResolvedValue([BANK_LOAN, LEND]);
+    renderPage();
+    await openGroup('Debt', 2);
+
+    const asked = await askToDelete('Bank loan');
+    await userEvent.click(asked.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(question()).not.toBeInTheDocument());
+    expect(deleteCategory).not.toHaveBeenCalled();
+    expect(cardNames()).toEqual(['Bank loan', 'Lend']);
+  });
+
+  it('takes the card away at once, so it cannot be deleted twice, and empties the form that was open for it', async () => {
+    getCategories.mockResolvedValue([BANK_LOAN, LEND]);
+    let answer;
+    deleteCategory.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    renderPage();
+    await openGroup('Debt', 2);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Bank loan' }));
+    expect(screen.getByLabelText('Name')).toHaveValue('Bank loan');
+
+    await userEvent.click((await askToDelete('Bank loan')).getByRole('button', { name: 'Delete' }));
+    expect(cardNames()).toEqual(['Lend']);
+    expect(question()).not.toBeInTheDocument();
+
+    await act(async () => answer({ _id: BANK_LOAN._id }));
+    expect(deleteCategory).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('Name')).toHaveValue('');
   });
 
   it('keeps one that the API refuses to delete, and says why', async () => {
@@ -189,12 +273,13 @@ describe('CategoriesPage debt categories', () => {
     renderPage();
     await openGroup('Debt', 2);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Bank loan' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    await userEvent.click((await askToDelete('Bank loan')).getByRole('button', { name: 'Delete' }));
 
-    expect(toast.error).toHaveBeenCalledWith('Category still has transactions');
-    // The question is gone and the card is as before
-    expect(await screen.findByRole('button', { name: 'Delete Bank loan' })).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith(
+      "This category still has transactions, so it can't be deleted yet. Move them to another category first."
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+    // The card is as before
     expect(cardNames()).toEqual(['Bank loan', 'Lend']);
   });
 });

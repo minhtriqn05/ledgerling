@@ -4,16 +4,17 @@
 /* ---------- Top: the title or a label, and the icon buttons ---------- */
 .top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
-/* Pulled into the corner so the icons line up with the top of the title. */
+/* The space around the icons belongs to the buttons: they reach into the padding of the card, and the row is only as high as
+   its title. */
 .actions {
   display: flex;
   flex-shrink: 0;
-  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0;
 }
 
 /* Long names wrap instead of overflowing the card. */
@@ -31,7 +32,6 @@
 /* ---------- Amount and progress bar ---------- */
 .amounts {
   margin: 0;
-  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
@@ -39,6 +39,14 @@
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-display);
+}
+
+/* "/ 3.000.000đ" goes to the next line as a whole */
+.amounts span {
+  display: inline-block;
+  margin-left: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .amounts span,
@@ -52,10 +60,12 @@
   font-size: var(--font-size-sm);
 }
 
+/* With large amounts the second text goes to a line of its own */
 .belowBar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }
@@ -72,12 +82,4 @@
 .buttons > button {
   flex: 1 1 auto;
   padding: 0 var(--space-3);
-}
-
-/* ---------- Question before a delete ---------- */
-/* --question-margin is for a card without a gap between its parts (Categories) */
-.questionText {
-  margin: var(--question-margin, 0);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
 }

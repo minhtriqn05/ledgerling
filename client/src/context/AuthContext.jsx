@@ -1,107 +1,77 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { login as loginRequest, loginDemo, register as registerRequest } from '../api/auth.js';
-import { clearApiCache } from '../utils/apiCache.js';
-import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.js';
+import { createContext, useContext } from 'react';
+import { markAllChanged } from '../data/changes.js';
+import { deleteWaiting } from '../data/deletions.js';
+import { keepUnread } from '../data/notifications.js';
+import { answersOwner, keepAnswersOf } from '../data/storage.js';
+import { reloadPage } from '../utils/leaving.js';
 import { useSessionCheck } from './useSessionCheck.js';
+import { useSignIn } from './useSignIn.js';
+import { useStoredSession } from './useStoredSession.js';
+import { useTokenChanges } from './useTokenChanges.js';
 
 // Holds the signed-in user and the JWT for the whole app.
-// The token is also kept in localStorage (a choice of the project brief) so the session survives a page refresh;
-// api/axios.js reads it from there to send the Authorization header.
-
 const AuthContext = createContext(null);
 
-// Who the saved offline data belongs to: when another account signs in, that data is deleted first
-const CACHE_OWNER_KEY = 'ledgerling.cacheOwner';
-
-function storeSession({ token, user }) {
-  if (localStorage.getItem(CACHE_OWNER_KEY) !== user._id) clearApiCache();
-  localStorage.setItem(CACHE_OWNER_KEY, user._id);
-  localStorage.setItem('token', token);
-}
-
-function forgetStoredSession() {
-  localStorage.removeItem('token');
-  localStorage.removeItem(CACHE_OWNER_KEY);
-  clearApiCache();
-}
-
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem('token'));
-  const [user, setUser] = useState(null);
-  // The API refused the token while the app was open. The user stays, so the page stays behind the "Session expired"
-  // dialog; the flag also tells ProtectedRoute to go to /login (and come back here) instead of the landing page.
-  const [sessionExpired, setSessionExpired] = useState(false);
+  const { token, user, sessionExpired, updateUser, save, takeToken, expire, clear, end } = useStoredSession();
+  const { login, loginAsDemo, register } = useSignIn(save);
 
-  // A request (api/axios.js) was answered with 401: the token is already gone. The closed token also ends the socket.
-  useEffect(() => {
-    function handleExpired() {
-      setToken(null);
-      setSessionExpired(true);
-    }
-    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
-    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
-  }, []);
-
-  const { loading, unreachable, retryCheck } = useSessionCheck({ onUser: setUser, onRefused: clearSession });
-
-  // Stores a new token with its user: after a login, and after a changed password or "log out of all devices", where the
-  // API sends a new one because the old token (the one in localStorage) stopped working at that moment.
-  function saveSession(session) {
-    storeSession(session);
-    setToken(session.token);
-    setUser(session.user);
-    setSessionExpired(false);
-  }
-
-  function clearSession() {
-    forgetStoredSession();
-    setToken(null);
-    setUser(null);
-  }
-
-  // A normal "Log out": no trace of a session that expired before it
-  function logout() {
-    clearSession();
-    setSessionExpired(false);
-  }
-
-  // The socket heard that the token stopped working (see SocketContext): the same dialog as a 401
+  // The socket (SocketContext.jsx) or the first question about the token heard that it stopped working
   function expireSession() {
-    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     localStorage.removeItem('token');
-    clearApiCache();
+    expire();
   }
 
-  // login and register throw when the API answers with an error, so the page can show the message.
-  async function login(email, password) {
-    saveSession(await loginRequest({ email, password }));
+  // Another tab gave this browser a new token. What this tab shows can belong to the person before.
+  function handleToken(newToken, userId) {
+    if (newToken === token) return;
+    if (user && user._id !== userId) {
+      reloadPage();
+      return;
+    }
+    takeToken(newToken);
+    markAllChanged();
+  }
+  useTokenChanges({ onToken: handleToken, onRefused: () => user && expire(), onLogout: end });
+
+  const { loading, checked, unreachable, retryCheck } = useSessionCheck({
+    known: user !== null,
+    onAnswer(session) {
+      keepAnswersOf(session.user._id);
+      updateUser(session.user);
+      keepUnread(session.unread);
+    },
+    // For somebody this device knows the app is open already, perhaps with half an expense typed in
+    onRefused: () => (user ? expireSession() : clear()),
+  });
+
+  // A changed password and "log out of all devices" end every session, and the API sends this device a new token. Somebody
+  // who has logged out before that answer came stays logged out.
+  function renewSession(session) {
+    if (answersOwner() === session.user._id) save(session);
   }
 
-  // "Try the demo": the API signs in to the shared demo account (503 when it has not been seeded on that server).
-  // The first call can take a minute while the free Render server wakes up, so no timeout is set.
-  async function loginAsDemo() {
-    saveSession(await loginDemo());
-  }
-
-  async function register(name, email, password) {
-    saveSession(await registerRequest({ name, email, password }));
+  function logout() {
+    deleteWaiting();
+    end();
   }
 
   const value = {
     user,
     token,
     loading,
+    // The API has said who the stored token belongs to. Before that, user is the person this device remembers.
+    checked,
     login,
     loginAsDemo,
     register,
     logout,
-    // Puts a fresh copy of the user in place (e.g. after the settings changed), without touching the token
-    updateUser: setUser,
-    saveSession,
+    updateUser,
+    renewSession,
     sessionExpired,
     expireSession,
     // "Log in again" in the dialog: the user goes, sessionExpired stays, so ProtectedRoute remembers this page in state.from
-    endExpiredSession: clearSession,
+    endExpiredSession: clear,
     unreachable,
     retryCheck,
   };

@@ -1,15 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import Icon from '../../components/Icon.jsx';
 import InputBox from '../../components/TextField/InputBox.jsx';
+import { useSearchText } from '../../hooks/useSearchText.js';
 import styles from './SearchBox.module.css';
 
-// The search box of the filter bar, with a button that empties it while there is text.
+// The search box of the filter bar, with a button that empties it while there is text. The text is its own until the typing
+// stops, so a key draws nothing but this box. q and change: see useSearchText.
 // data-hotkey-search: the "/" key finds the box by it.
-export default function SearchBox({ value, onChange, onClear }) {
+export default function SearchBox({ q, change }) {
   const { t } = useTranslation();
+  const [text, setText] = useSearchText(q, change);
   const inputRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -22,7 +24,8 @@ export default function SearchBox({ value, onChange, onClear }) {
   }, [location, navigate]);
 
   function handleClear() {
-    onClear();
+    setText('');
+    change({ q: '' });
     inputRef.current.focus();
   }
 
@@ -34,28 +37,17 @@ export default function SearchBox({ value, onChange, onClear }) {
       round
       className={styles.search}
       type="search"
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
+      value={text}
+      onChange={(event) => setText(event.target.value)}
       placeholder={t('transactions.searchNotes')}
       aria-label={t('transactions.searchNotes')}
       maxLength={100}
     >
-      <AnimatePresence>
-        {value && (
-          <motion.button
-            type="button"
-            className={styles.clear}
-            aria-label={t('transactions.clearSearch')}
-            onClick={handleClear}
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.6 }}
-            transition={{ duration: 0.15 }}
-          >
-            <Icon name="x" size={14} />
-          </motion.button>
-        )}
-      </AnimatePresence>
+      {text && (
+        <button type="button" className={styles.clear} aria-label={t('transactions.clearSearch')} onClick={handleClear}>
+          <Icon name="x" size={14} />
+        </button>
+      )}
     </InputBox>
   );
 }

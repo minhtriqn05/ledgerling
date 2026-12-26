@@ -14,7 +14,9 @@ import styles from './DatePicker.module.css';
 // clearable adds a "Clear" button for optional dates.
 // Keyboard in the calendar: arrows move by a day or a week, Home / End go to the start / end of the week,
 // Page Up / Page Down change the month, Enter picks, Escape closes.
-export default function DatePicker({ id, value, onChange, min, max, clearable = false, placeholder, disabled = false, className = '' }) {
+export default function DatePicker({
+  id, value, onChange, min, max, clearable = false, disabled = false, className = '', 'aria-describedby': describedBy,
+}) {
   const { t } = useTranslation();
   const ownId = useId();
   const triggerRef = useRef(null);
@@ -51,6 +53,7 @@ export default function DatePicker({ id, value, onChange, min, max, clearable = 
         ref={triggerRef}
         id={id ?? ownId}
         className={styles.trigger}
+        aria-describedby={describedBy}
         aria-haspopup="dialog"
         open={open}
         value={value}
@@ -58,9 +61,7 @@ export default function DatePicker({ id, value, onChange, min, max, clearable = 
         onClick={open ? close : openCalendar}
       >
         <CalendarDays size={18} className={styles.icon} aria-hidden="true" />
-        <span className={value ? styles.value : styles.placeholder}>
-          {value ? formatDate(value) : (placeholder ?? t('datePicker.placeholder'))}
-        </span>
+        <span className={value ? undefined : styles.placeholder}>{value ? formatDate(value) : t('datePicker.placeholder')}</span>
       </PickerButton>
 
       {/* onMouseDown: a click on the calendar keeps the keyboard focus where it is */}

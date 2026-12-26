@@ -1,0 +1,4 @@
+/* From the axis (its labels take 30px) up to the top of the chart */
+.place {
+  background: repeating-linear-gradient(to top, var(--chart-grid) 0 1px, transparent 1px 25%) no-repeat 0 8px / 100% calc(100% - 38px);
+}

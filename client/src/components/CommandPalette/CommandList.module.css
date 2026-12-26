@@ -1,10 +1,9 @@
+/* The height stays while the list gets shorter. It is no whole number of rows: half a row at the end says that there is more. */
 .list {
-  height: min(360px, 50vh);
+  height: min(340px, 50vh);
   margin: var(--space-3) 0 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
-  overscroll-behavior: contain;
 }
 
 .option {

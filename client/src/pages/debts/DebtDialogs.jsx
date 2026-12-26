@@ -1,53 +1,42 @@
-import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { useToast } from '../../context/ToastContext.jsx';
+import OpenDialogs from '../../components/Dialog/OpenDialogs.jsx';
 import DebtFormDialog from './DebtFormDialog.jsx';
 import DebtHistoryDialog from './DebtHistoryDialog.jsx';
 import DeleteDebtDialog from './DeleteDebtDialog.jsx';
 import PaymentDialog from './PaymentDialog.jsx';
 
-// The dialogs of the Debts page. dialog says which one is open: null, { type: 'form', debt, kind } (debt = null for a new
-// one), { type: 'pay', debt }, { type: 'history', debt } or { type: 'delete', debt }. data: what useDebts gives.
-export default function DebtDialogs({ dialog, data, onClose }) {
+// The dialogs of the Debts page: form { debt, kind } (debt = null for a new one), pay { debt }, history { debt } and
+// delete { debt }. data: what useDebts gives.
+export default function DebtDialogs({ dialogs, data }) {
   const { t } = useTranslation();
-  const toast = useToast();
-  const { wallets, categories, refresh } = data;
-
-  function closeAndRefresh(message) {
-    toast.success(message);
-    onClose();
-    refresh();
-  }
+  const { wallets, categories } = data;
 
   return (
-    <AnimatePresence>
-      {dialog?.type === 'form' && (
+    <OpenDialogs
+      dialogs={dialogs}
+      form={({ debt, kind }, close, done) => (
         <DebtFormDialog
-          key="form"
-          debt={dialog.debt}
-          kind={dialog.kind}
+          debt={debt}
+          kind={kind}
           wallets={wallets.data ?? []}
           categories={categories.data ?? []}
-          onSaved={() => closeAndRefresh(dialog.debt ? t('debts.updated') : t('debts.added'))}
-          onClose={onClose}
+          onSaved={() => done(t(debt ? 'debts.updated' : 'debts.added'))}
+          onClose={close}
         />
       )}
-      {dialog?.type === 'pay' && (
+      pay={({ debt }, close, done) => (
         <PaymentDialog
-          key="pay"
-          debt={dialog.debt}
+          debt={debt}
           wallets={wallets.data ?? []}
           categories={categories.data}
           categoriesFailed={Boolean(categories.error)}
           onReloadCategories={categories.reload}
-          onSaved={() => closeAndRefresh(t(dialog.debt.kind === 'borrow' ? 'debts.repaid' : 'debts.collectedDone'))}
-          onClose={onClose}
+          onSaved={() => done(t(debt.kind === 'borrow' ? 'debts.repaid' : 'debts.collectedDone'))}
+          onClose={close}
         />
       )}
-      {dialog?.type === 'history' && <DebtHistoryDialog key="history" debt={dialog.debt} onChanged={refresh} onClose={onClose} />}
-      {dialog?.type === 'delete' && (
-        <DeleteDebtDialog key="delete" debt={dialog.debt} onDeleted={() => closeAndRefresh(t('debts.deleted'))} onClose={onClose} />
-      )}
-    </AnimatePresence>
+      history={({ debt }, close) => <DebtHistoryDialog debt={debt} onClose={close} />}
+      delete={({ debt }, close, done) => <DeleteDebtDialog debt={debt} onDeleted={() => done(t('debts.deleted'))} onClose={close} />}
+    />
   );
 }

@@ -63,8 +63,7 @@ describe('WalletsCard', () => {
     expect(screen.queryByText('Old card')).not.toBeInTheDocument();
   });
 
-  it('takes the whole balance as available for an answer saved before the wallets had savings', async () => {
-    // What a device has kept for offline use since then
+  it('takes the whole balance as available when the API is still older than the app', async () => {
     getWallets.mockResolvedValue([{ ...cash, saved: undefined, available: undefined }]);
     renderCard();
 

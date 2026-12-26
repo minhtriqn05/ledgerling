@@ -23,9 +23,9 @@
   border-radius: 0;
 }
 
-/* --blob-blur: the blur of each light (components/Aurora/Aurora.module.css) */
+/* --blob-soft: how far each light fades out (components/Aurora/Aurora.module.css) */
 .aurora > span {
-  --blob-blur: 100px;
+  --blob-soft: 100px;
 
   height: 620px;
 }
@@ -64,6 +64,7 @@
   font-weight: var(--font-weight-regular);
   line-height: 1.04;
   letter-spacing: -0.028em;
+  text-wrap: balance;
 }
 
 .lead {
@@ -172,8 +173,11 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
+  /* The story is as high as its text and the form has the rest, so the form stays where it is while its code arrives */
   .page {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
   .visual {
@@ -182,7 +186,7 @@
   }
 
   .aurora > span {
-    --blob-blur: 64px;
+    --blob-soft: 64px;
 
     top: -150px;
     height: 300px;
@@ -209,16 +213,16 @@
   }
 
   .formSide {
+    position: static;
     align-items: start;
     padding: var(--space-6) var(--space-4) var(--space-7);
     border-top: 1px solid var(--color-border);
     border-left: none;
   }
 
-  /* On top of the story, in the corner of the page */
+  /* In the corner of the page, beside the logo */
   .language {
-    top: calc(var(--space-4) * -1);
+    z-index: 1;
     right: var(--space-4);
-    transform: translateY(-100%);
   }
 }

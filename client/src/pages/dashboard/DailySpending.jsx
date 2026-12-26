@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getDaily } from '../../api/stats.js';
-import { useLoad } from '../../hooks/useLoad.js';
-import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
+import { dailyOf } from '../../data/queries.js';
+import { useAnswer } from '../../data/useAnswer.js';
 import { formatVnd } from '../../utils/format.js';
 import Legend from '../../components/Chart/Legend.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
@@ -13,14 +12,13 @@ import DayDetails from './DayDetails.jsx';
 import styles from './DailySpending.module.css';
 
 // The daily chart with its own month (it starts at the month of the Dashboard), the totals of that month as the legend, and
-// the day chosen in the chart. It loads its own data, so a failed request only affects this part.
+// the day chosen in the chart.
 export default function DailySpending({ startMonth }) {
   const { t } = useTranslation();
   const [month, setMonth] = useState(startMonth);
   const [selected, setSelected] = useState(null);
   const chartRef = useRef(null);
-  const { data, loading, error, reload, refresh } = useLoad(() => getDaily(month), [month]);
-  useLiveRefresh(['transactions', 'categories', 'goals', 'recurring'], refresh);
+  const { data, loading, error, reload } = useAnswer(dailyOf(month));
 
   const ready = !loading && !error;
   const days = ready ? data.days : [];

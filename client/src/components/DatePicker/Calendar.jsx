@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { isOutside } from '../../utils/datePicker.js';
-import { formatMonth, todayInput } from '../../utils/vnDate.js';
+import { formatMonthTitle, todayInput } from '../../utils/vnDate.js';
 import IconButton from '../IconButton/IconButton.jsx';
 import MonthGrid from './MonthGrid.jsx';
 import styles from './Calendar.module.css';
@@ -22,7 +22,7 @@ export default function Calendar({ calendar, value, min, max, clearable, onChoos
           onClick={() => shiftMonth(-1)}
         />
         <span className={styles.month} aria-live="polite">
-          {formatMonth(view)}
+          {formatMonthTitle(view)}
         </span>
         <IconButton
           icon="chevronRight"

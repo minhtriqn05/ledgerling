@@ -35,6 +35,13 @@ describe('filterCommands', () => {
     expect(filterCommands(list, 'add budget')).toEqual([]);
   });
 
+  it('finds a command by the other words it is known by', () => {
+    const quickAdd = { id: 'add', label: 'Quick add', also: 'Add transaction' };
+    expect(labels(filterCommands([quickAdd, ...list], 'transaction'))).toEqual(['Transactions', 'Quick add', 'Add transaction']);
+    expect(labels(filterCommands([quickAdd], 'quick trans'))).toEqual(['Quick add']);
+    expect(filterCommands([quickAdd], 'budget')).toEqual([]);
+  });
+
   it('finds Vietnamese without its accents', () => {
     expect(labels(filterCommands(commands('Giao dịch', 'Ngân sách'), 'ngan sach'))).toEqual(['Ngân sách']);
   });

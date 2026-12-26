@@ -2,7 +2,6 @@
   "common": {
     "actions": "操作",
     "amount": "金额",
-    "balance": "结余",
     "cancel": "取消",
     "cannotUndo": "此操作无法撤销。",
     "category": "分类",
@@ -38,7 +37,12 @@
     "viewAll": "查看全部",
     "back": "返回",
     "skipToContent": "跳到主要内容",
-    "debt": "借贷"
+    "debt": "借贷",
+    "notSaved": "你的更改未保存。{{reason}}",
+    "showMore": "再显示 {{count}} 条",
+    "chartFailed": "无法加载图表。",
+    "net": "收入减支出",
+    "total": "合计"
   },
   "nav": {
     "admin": "管理",
@@ -77,7 +81,8 @@
   "apiStatus": {
     "checking": "正在检查服务器…",
     "connected": "服务器已连接",
-    "unreachable": "无法连接服务器"
+    "unreachable": "无法连接服务器",
+    "updating": "正在更新…"
   },
   "picker": {
     "nextMonth": "下个月",
@@ -130,7 +135,8 @@
       "shopping": "购物",
       "transport": "交通",
       "travel": "旅行"
-    }
+    },
+    "nameInGroup": "{{group}}，图标 {{number}}"
   },
   "tags": {
     "invalid": "标签由 1-20 个字母、数字或连字符组成。",
@@ -147,7 +153,7 @@
     "search": "搜索交易",
     "title": "键盘快捷键",
     "sidebar": "收起或展开侧边栏",
-    "palette": "打开命令面板"
+    "palette": "打开搜索"
   },
   "errorPage": {
     "reload": "重新加载",
@@ -156,32 +162,33 @@
   },
   "notFound": {
     "goToDashboard": "前往总览",
-    "text": "您要找的页面不存在或已被移动。",
+    "text": "你要找的页面不存在或已被移动。",
     "title": "找不到页面"
   },
   "auth": {
     "createAccount": "创建账户",
     "createAnAccount": "创建账户",
-    "createYourAccount": "创建您的账户",
+    "createYourAccount": "创建你的账户",
     "creatingAccount": "正在创建账户…",
     "email": "邮箱",
-    "enterName": "请输入您的姓名。",
+    "enterName": "请输入你的姓名。",
     "enterPassword": "请输入密码。",
     "enterValidEmail": "请输入有效的邮箱地址。",
     "haveAccount": "已有账户？",
     "logIn": "登录",
     "loggingIn": "正在登录…",
-    "loginSubtitle": "登录后继续记录您的支出。",
+    "loginSubtitle": "登录后继续记录你的支出。",
     "newHere": "初次使用 Ledgerling？",
     "password": "密码",
-    "passwordShort": "密码至少需要 6 个字符。",
+    "passwordShort": "密码至少需要 8 个字符。",
     "pitchHeadline": "清楚每一笔钱的去向。",
     "pitchLead": "轻松、简单地记录收入和支出。",
-    "registerSubtitle": "开始记录您的收入和支出。",
+    "registerSubtitle": "开始记录你的收入和支出。",
     "savedThisMonth": "本月结余",
     "showPassword": "显示密码",
     "thisWeek": "本周",
-    "welcomeBack": "欢迎回来"
+    "welcomeBack": "欢迎回来",
+    "passwordHint": "至少 8 个字符"
   },
   "dashboard": {
     "barLabel": "最近 6 个月的支出",
@@ -190,7 +197,7 @@
     "createBudget": "创建预算",
     "createGoal": "创建储蓄目标",
     "donutLabel": "按分类的支出，合计 {{total}}",
-    "dueFirst": "即将到期",
+    "dueFirst": "最早到期的在前",
     "emptyText": "添加第一笔收入或支出后，这里就会显示数据。",
     "expenseByMonth": "每月支出",
     "goalsDone": "所有储蓄目标均已完成",
@@ -203,7 +210,6 @@
     "noDeadline": "无截止日期",
     "noExpenses": "{{month}} 没有支出。",
     "savingsGoals": "储蓄",
-    "spent": "已支出",
     "spendingByCategory": "按分类的支出",
     "subtitle": "看看 {{month}} 的情况。",
     "recent": "最近交易",
@@ -214,8 +220,7 @@
       "afternoon": "下午好，{{name}}",
       "evening": "晚上好，{{name}}"
     },
-    "notSpent": "收入的 {{percent}} 未花费",
-    "monthNet": "收入减支出",
+    "notSpent": "留住了 {{percent}} 的收入（含存下的钱）",
     "spentPart": "实际支出",
     "seeDebts": "查看每笔",
     "nothingPayable": "目前没有需要偿还的借款。",
@@ -240,7 +245,13 @@
       "warning": "接近限额"
     },
     "expenseByDay": "每日支出",
-    "dayOthers": "当天的其他交易（不计入合计）"
+    "dayOthers": "当天的其他交易（不计入合计）",
+    "now": {
+      "available": "当前可用",
+      "payable": "当前待偿还",
+      "receivable": "当前待收回"
+    },
+    "manage": "管理"
   },
   "transactions": {
     "add": "添加交易",
@@ -277,7 +288,6 @@
     "moveHint": "移到收入分类后，支出会变为收入，反之亦然。",
     "moveTo_one": "将所选的 {{count}} 笔交易移至：",
     "moveTo_other": "将所选的 {{count}} 笔交易移至：",
-    "net": "净额",
     "noMatch": "没有与“{{q}}”匹配的交易",
     "noMatchFilters": "没有符合这些筛选条件的交易",
     "noMatchFiltersText": "请尝试其他日期范围、分类或标签，或者添加一笔交易。",
@@ -347,7 +357,12 @@
       "deposit": "储蓄记录无法编辑：请删除后重新添加。删除这一条后，这笔钱会重新成为钱包的可用金额。",
       "withdrawal": "储蓄记录无法编辑：请删除后重新添加。删除这次取出后，钱会回到储蓄目标中。"
     },
-    "savingNote": "支出中包含存入储蓄的 {{amount}}。"
+    "savingNote": "支出中包含存入储蓄的 {{amount}}。",
+    "results_one": "{{count}} 个结果",
+    "results_other": "{{count}} 个结果",
+    "filters": "筛选",
+    "activeFilters_one": "已启用 {{count}} 个筛选",
+    "activeFilters_other": "已启用 {{count}} 个筛选"
   },
   "import": {
     "action_one": "导入 {{count}} 行",
@@ -381,7 +396,9 @@
     "title": "导入 CSV",
     "tooBig": "文件过大。请选择从 Ledgerling 导出的 CSV 文件。",
     "tooManyRows": "文件有 {{count}} 行，每次最多导入 {{max}} 行。",
-    "unreadable": "无法读取文件。"
+    "unreadable": "无法读取文件。",
+    "actionWithoutFile": "导入",
+    "chooseFile": "选择 CSV 文件"
   },
   "quickAdd": {
     "deleteTemplate": "删除模板 {{name}}",
@@ -395,12 +412,14 @@
     "templatesHint": "模板 · 点击一次即保存",
     "text": "快捷文本",
     "title": "快速添加",
-    "tooltip": "快速添加 (N)"
+    "tooltip": "快速添加 (N)",
+    "deleteQuestion": "删除这个模板？",
+    "deleteText": "用它添加的交易会保留。"
   },
   "categories": {
     "added": "分类已添加",
     "create": "创建分类",
-    "deleteQuestion": "删除“{{name}}”？",
+    "deleteQuestion": "删除这个分类？",
     "deleted": "分类已删除",
     "edit": "编辑分类",
     "editSubtitle": "更改名称、颜色或图标",
@@ -411,19 +430,19 @@
     },
     "emptyText": {
       "debt": "每个账户都自带四个借贷分类。需要时可以添加你自己的分类。",
-      "expense": "创建一个分类，开始整理您的支出。",
-      "income": "创建一个分类，了解您的钱从哪里来。"
+      "expense": "创建一个分类，开始整理你的支出。",
+      "income": "创建一个分类，了解你的钱从哪里来。"
     },
     "loading": "正在加载分类…",
     "namePlaceholder": "例如：咖啡",
     "namePreview": "分类名称",
     "new": "新建分类",
     "newSubtitle": "名称、类型、颜色和图标",
-    "subtitle": "按您习惯的方式整理资金。",
+    "subtitle": "按你习惯的方式整理资金。",
     "typeLabel": "分类类型",
     "typeLocked": "分类创建后不能更改类型，借贷分类的类型也不能更改。",
     "updated": "分类已更新",
-    "yours": "您的分类",
+    "yours": "你的分类",
     "kindLabel": "作用相当于",
     "chooseKindOption": "选择类型",
     "chooseKind": "请选择这个借贷分类的类型。",
@@ -443,7 +462,8 @@
     "worksAs": "作用相当于：{{kind}}",
     "system": "默认",
     "systemHint": "借贷计算需要它：可以重命名，但不能删除。",
-    "loadFailed": "无法加载分类。"
+    "loadFailed": "无法加载分类。",
+    "deleteText": "只有没有交易的分类才能删除，它的预算和模板也会一并删除。此操作无法撤销。"
   },
   "budgets": {
     "add": "添加预算",
@@ -456,12 +476,12 @@
     "count_one": "{{count}} 个预算",
     "count_other": "{{count}} 个预算",
     "deleteName": "删除 {{name}} 预算",
-    "deleteQuestion": "删除“{{name}}”预算？",
-    "deleteText": "您的交易不受影响。此操作无法撤销。",
+    "deleteQuestion": "删除这个预算？",
+    "deleteText": "你的交易不受影响。此操作无法撤销。",
     "deleted": "预算已删除",
     "edit": "编辑预算",
     "editName": "编辑 {{name}} 预算",
-    "emptyText": "为支出分类设置月度限额，控制您的开销。",
+    "emptyText": "为支出分类设置月度限额，控制你的开销。",
     "left": "剩余 {{amount}}",
     "loading": "正在加载预算…",
     "monthlyLimit": "月度限额",
@@ -473,7 +493,8 @@
     "updated": "预算已更新",
     "totalLimit": "总预算",
     "totalSpent": "已花费",
-    "totalLeft": "还可花费"
+    "totalLeft": "还可花费",
+    "forMonth": "{{month}} 的预算"
   },
   "recurring": {
     "active": "启用：{{name}}",
@@ -545,7 +566,7 @@
     "perMonth": "每月存 {{amount}} 即可达成",
     "reached": "目标已达成",
     "save": "保存目标",
-    "savedOf": "已存 {{saved}} / {{target}}",
+    "savedOf": "已存 {{saved}} / {{target}}",
     "target": "目标金额",
     "toGo": "还差 {{amount}}",
     "updated": "储蓄目标已更新",
@@ -571,20 +592,20 @@
     "withdrawUpTo": "最多可取回 {{amount}}。",
     "depositMax": "最多可存入 {{amount}}，即该钱包的可用金额。",
     "depositHint": "钱仍留在钱包中，但不再是可用金额，并会作为一条储蓄记录计入支出。",
-    "inWallets": "存放于：{{list}}"
+    "inWallets": "存放于：{{list}}",
+    "deleteEntryQuestion": "删除这条记录？",
+    "deleteEntryText": "已存金额和支出会按没有这条记录重新计算。此操作无法撤销。"
   },
   "reports": {
     "averagePerDay": "日均",
-    "calendarHint": "点击某一天查看其交易。",
     "calendarOf": "{{month}} 日历",
     "calendarTitle": "支出日历",
+    "change": "变化",
     "dailyChartLabel": "{{month}} 每日支出",
     "dailyExpense": "每日支出",
     "dayNoSpending": "{{day}}：没有支出",
     "daySpent": "{{day}}：支出 {{amount}}",
-    "daysWithoutExpense_one": "天没有支出",
-    "daysWithoutExpense_other": "天没有支出",
-    "downFromLastMonth": "比上月减少 {{size}}",
+    "downFromLastMonth": "比上月同期减少 {{size}}",
     "emptyText": "添加第一笔收入或支出后，这份报表就会显示数据。",
     "expenseByTag": "按标签的支出",
     "highestMonth": "支出最高的月份：",
@@ -596,9 +617,10 @@
     "month": "月份",
     "monthByMonth": "逐月明细",
     "more": "多",
-    "noChange": "与上月相同",
-    "noDataLastMonth": "上月没有数据",
-    "noExpensesThisMonth": "本月没有支出",
+    "newThisMonth": "新增",
+    "noChange": "与上月同期相同",
+    "noDataLastMonth": "上月同期没有记录",
+    "noExpensesThisMonth": "没有支出",
     "noneInMonth": "{{month}} 没有收入或支出",
     "noneInYear": "{{year}} 年没有收入或支出",
     "noSpendDays": "无支出天数",
@@ -607,10 +629,10 @@
     "quickFacts": "数据速览",
     "share": "占比",
     "spent": "支出",
-    "spentThisMonth": "本月支出：",
+    "spentThisMonth": "当月总支出：",
     "subtitle": {
       "calendar": "查看哪几天花得最多。点击某一天可打开其交易。",
-      "monthly": "{{month}} 与上月的对比。",
+      "monthly": "{{month}} 与上月同期的对比。",
       "yearly": "{{year}} 年每个月的收入和支出。"
     },
     "tabs": {
@@ -621,25 +643,25 @@
     "topCategories": "主要分类",
     "topTags": "主要标签",
     "type": "报表类型",
-    "upFromLastMonth": "比上月增加 {{size}}",
-    "vsLastMonth": "与上月相比",
+    "upFromLastMonth": "比上月同期增加 {{size}}",
+    "vsLastMonth": "与上月同期相比",
     "whereMoneyWent": "钱花在了哪里",
     "yearlyChartLabel": "{{year}} 年每个月的收入和支出"
   },
   "insights": {
     "codes": {
-      "BUDGET_FORECAST": "按当前速度，到月底您在 {{category}} 上将支出约 {{projected}}，超过 {{budget}} 的预算。",
-      "BUDGET_OVER": "您已超出 {{category}} 预算（{{spent}} / {{budget}}）。",
-      "CATEGORY_DOWN": "不错！您在 {{category}} 上比上月少花了 {{amount}}（{{percent}}%）。",
-      "CATEGORY_UP": "您在 {{category}} 上比上月多花了 {{amount}}（{{percent}}%）。",
-      "LARGEST_EXPENSE": "您最大的一笔支出是 {{category}} 的 {{amount}}（{{day}}）。",
-      "NO_SPEND_DAYS_one": "{{month}} 您有 {{count}} 天没有支出。",
-      "NO_SPEND_DAYS_other": "{{month}} 您有 {{count}} 天没有支出。",
-      "NO_SPEND_NONE": "{{month}} 到目前为止您每天都有支出。试试安排一个无支出日吧。",
-      "SAVINGS_GOOD": "太棒了！{{month}} 您有 {{rate}}% 的收入未花费。",
-      "SAVINGS_LOW": "{{month}} 您有 {{rate}}% 的收入未花费。争取达到 {{target}}% 或更高。",
-      "SAVINGS_NEGATIVE": "{{month}} 您的支出比收入多 {{amount}}。",
-      "SAVINGS_NO_INCOME": "{{month}} 您支出了 {{amount}}，但没有记录收入。"
+      "BUDGET_FORECAST": "按当前速度，到月底你在 {{category}} 上将支出约 {{projected}}，超过 {{budget}} 的预算。",
+      "BUDGET_OVER": "你已超出 {{category}} 预算（{{spent}} / {{budget}}）。",
+      "CATEGORY_DOWN": "不错！你在 {{category}} 上比上月同期少花了 {{amount}}（{{percent}}%）。",
+      "CATEGORY_UP": "你在 {{category}} 上比上月同期多花了 {{amount}}（{{percent}}%）。",
+      "LARGEST_EXPENSE": "你最大的一笔支出是 {{category}} 的 {{amount}}（{{day}}）。",
+      "NO_SPEND_DAYS_one": "{{month}} 你有 {{count}} 天没有支出。",
+      "NO_SPEND_DAYS_other": "{{month}} 你有 {{count}} 天没有支出。",
+      "NO_SPEND_NONE": "{{month}} 到目前为止你每天都有支出。试试安排一个无支出日吧。",
+      "SAVINGS_GOOD": "太棒了！{{month}} 你留住了 {{rate}}% 的收入（含存下的钱）。",
+      "SAVINGS_LOW": "{{month}} 你留住了 {{rate}}% 的收入（含存下的钱）。争取达到 {{target}}% 或更高。",
+      "SAVINGS_NEGATIVE": "{{month}} 你的支出比收入多 {{amount}}。",
+      "SAVINGS_NO_INCOME": "{{month}} 你支出了 {{amount}}，但没有记录收入。"
     },
     "empty": "{{month}} 暂无洞察。添加一些交易后，这里会显示建议。",
     "failed": "无法加载洞察。",
@@ -769,7 +791,7 @@
     },
     "data": {
       "title": "你的数据",
-      "text": "将你在 Ledgerling 中的全部数据下载为一个 JSON 文件：个人资料、分类、交易、预算、定期规则、借贷、储蓄目标和模板。文件中绝不包含密码。",
+      "text": "将你在 Ledgerling 中的全部数据下载为一个 JSON 文件：个人资料、钱包、转账、分类、交易、预算、定期规则、借贷、储蓄目标和模板。文件中绝不包含密码。",
       "download": "下载我的数据",
       "working": "正在准备…",
       "done": "你的数据已下载。"
@@ -787,7 +809,7 @@
       "title": "安装应用",
       "text": "把 Ledgerling 放到主屏幕或桌面。它会在独立窗口中打开，并提供添加交易的快捷方式。",
       "button": "安装应用",
-      "manual": "您的浏览器没有安装按钮。在 iPhone 或 iPad 上：点按“分享”，然后选择“添加到主屏幕”。在 Android 上：打开浏览器菜单，然后选择“添加到主屏幕”。",
+      "manual": "你的浏览器没有安装按钮。在 iPhone 或 iPad 上：点按“分享”，然后选择“添加到主屏幕”。在 Android 上：打开浏览器菜单，然后选择“添加到主屏幕”。",
       "installed": "Ledgerling 已安装在此设备上。"
     },
     "menuLabel": "设置分区",
@@ -798,7 +820,7 @@
       },
       "security": {
         "label": "安全",
-        "description": "密码和已登录的设备"
+        "description": "密码和登录会话"
       },
       "appearance": {
         "label": "外观",
@@ -1062,12 +1084,12 @@
     "CANNOT_DISABLE_ADMIN": "你不能停用其他管理员",
     "CANNOT_DISABLE_SELF": "你不能停用自己的账户",
     "CATEGORY_EXISTS": "分类已存在",
-    "CATEGORY_HAS_RULES": "该分类仍有定期规则",
-    "CATEGORY_IN_USE": "该分类仍有交易",
+    "CATEGORY_HAS_RULES": "该分类仍有定期规则，暂时不能删除。请先修改或删除这些规则。",
+    "CATEGORY_IN_USE": "该分类仍有交易，暂时不能删除。请先把它们移到其他分类。",
     "CATEGORY_NOT_FOUND": "找不到分类",
     "CATEGORY_REQUIRED": "请填写分类",
     "COLOR_INVALID": "请选择有效的颜色",
-    "CONFLICT": "这与您现有的数据冲突",
+    "CONFLICT": "这与你现有的数据冲突",
     "CONTRIBUTION_NOT_FOUND": "找不到该记录",
     "CURRENCY_INVALID": "货币必须是 3 个字母的 ISO 代码",
     "CURRENT_PASSWORD_REQUIRED": "请输入当前密码",
@@ -1101,9 +1123,9 @@
     "NOT_FOUND": "未找到",
     "PASSWORD_REQUIRED": "请填写密码",
     "PASSWORD_TOO_LONG": "密码最多 72 个字符",
-    "PASSWORD_TOO_SHORT": "密码至少需要 6 个字符",
+    "PASSWORD_TOO_SHORT": "密码至少需要 8 个字符",
     "PASSWORD_UNCHANGED": "新密码不能与当前密码相同",
-    "PAYLOAD_TOO_LARGE": "您发送的数据太大。",
+    "PAYLOAD_TOO_LARGE": "你发送的数据太大。",
     "RATE_LIMITED": "请求过多。请等待几分钟后重试。",
     "ROUTE_NOT_FOUND": "未找到",
     "RULE_NOT_FOUND": "找不到定期规则",
@@ -1120,7 +1142,7 @@
     "UNAUTHORIZED": "请登录后继续。",
     "UNKNOWN": "出错了。请重试。",
     "USER_NOT_FOUND": "未找到用户",
-    "VALIDATION_ERROR": "请检查您输入的内容。",
+    "VALIDATION_ERROR": "请检查你输入的内容。",
     "WITHDRAW_TOO_MUCH": "取出金额不能超过此储蓄目标在该钱包中存下的金额",
     "WRONG_PASSWORD": "密码不正确",
     "WALLET_NOT_FOUND": "找不到钱包",
@@ -1153,11 +1175,11 @@
   "live": {
     "live": "实时",
     "reconnecting": "正在重新连接…",
-    "liveHint": "您其他设备上的更改会自动显示在这里。",
+    "liveHint": "你其他设备上的更改会自动显示在这里。",
     "reconnectingHint": "正在尝试连接服务器。连接恢复后会显示其他设备上的更改。"
   },
   "offline": {
-    "banner": "您已离线 – 正在显示已保存的数据",
+    "banner": "你已离线 – 正在显示已保存的数据",
     "note": "恢复联网前，无法添加、编辑和删除。",
     "locked": "离线时不可用"
   },
@@ -1184,7 +1206,7 @@
     "steps": {
       "quickAdd": {
         "title": "快速添加",
-        "text": "在任何页面用这个按钮或 N 键添加一笔交易。试试“咖啡 35k #工作”。"
+        "text": "在任何页面用这个按钮添加一笔交易。试试“咖啡 35k #工作”。"
       },
       "dashboard": {
         "title": "概览",
@@ -1204,13 +1226,13 @@
       },
       "account": {
         "title": "你的账户",
-        "text": "打开此菜单可更改主题、查看快捷键、退出登录或再次查看导览。"
+        "text": "打开此菜单可更改主题、退出登录或再次查看导览。"
       }
     }
   },
   "commandPalette": {
     "open": "搜索…",
-    "title": "跳转到",
+    "title": "搜索",
     "placeholder": "输入页面、命令或交易备注",
     "searchLanguage": "输入语言",
     "results": "结果",
@@ -1231,7 +1253,7 @@
     "text": "为了你的安全，你已被退出登录。请重新登录，从刚才的地方继续。",
     "logInAgain": "重新登录",
     "unreachableTitle": "正在等待服务器",
-    "unreachableText": "服务器正在启动或暂时无法连接。您仍处于登录状态：服务器一响应，应用就会自动打开。"
+    "unreachableText": "服务器正在启动或暂时无法连接。你仍处于登录状态：服务器一响应，应用就会自动打开。"
   },
   "legal": {
     "linksLabel": "关于本站",
@@ -1248,7 +1270,7 @@
       },
       "built": {
         "title": "如何构建",
-        "text": "客户端使用 React，API 使用 Node.js 和 Express，数据存放在 MongoDB。源代码在 GitHub 上。"
+        "text": "客户端使用 React，API 使用 Node.js 和 Express，数据存放在 MongoDB。源代码在 <a>GitHub</a> 上。"
       }
     },
     "privacy": {
@@ -1256,11 +1278,11 @@
       "lead": "用简单的话说明 Ledgerling 保存了你的哪些信息。",
       "collect": {
         "title": "保存的内容",
-        "text": "你的姓名、邮箱、头像、经过加密的密码（bcrypt，绝不保存密码本身），以及你输入的一切：交易、分类、预算、规则、借贷和储蓄目标。没有广告，也没有分析工具。"
+        "text": "你的姓名、邮箱、头像、经过加密的密码（bcrypt，绝不保存密码本身），以及你输入的一切：钱包、转账、交易、分类、预算、规则、模板、借贷和储蓄目标。没有广告，也没有分析工具。"
       },
       "where": {
         "title": "保存在哪里",
-        "text": "数据保存在 MongoDB Atlas 数据库中；网站运行在 Vercel 和 Render 上。字体来自 Google Fonts。你的浏览器会保存登录令牌以及主题、语言等选择。"
+        "text": "数据保存在 MongoDB Atlas 数据库中；网站运行在 Vercel 和 Render 上。你的浏览器会保存登录令牌、主题和语言等选择，以及你最近看到的内容的副本，让应用一打开就能显示。副本中超过 7 天的内容不会再显示，并会在下次打开应用时删除；退出登录会立即删除整个副本。"
       },
       "control": {
         "title": "你可以做什么",
@@ -1288,7 +1310,7 @@
     "wallet": "钱包",
     "all": "全部钱包",
     "yours": "你的钱包",
-    "subtitle": "你的钱现在在哪里。",
+    "subtitle": "你的钱现在在哪里",
     "totalAll": "所有钱包合计",
     "count_one": "{{count}} 个钱包",
     "count_other": "{{count}} 个钱包",
@@ -1321,7 +1343,6 @@
     "moneyOut": "转出",
     "startedWith": "初始 {{amount}}",
     "deleteQuestion": "删除这个钱包？",
-    "deleteText": "此操作无法撤销。有交易或转账的钱包不能删除，请改为归档。",
     "transfer": {
       "open": "转账",
       "title": "转账",
@@ -1352,7 +1373,15 @@
       "saved": "比 {{wallet}} 的可用金额（{{available}}）多出 {{over}}，会动用已存下的钱。仍然可以保存。",
       "empty": "比 {{wallet}} 的可用金额（{{available}}）多出 {{over}}，余额会变成负数。仍然可以保存。",
       "after": "{{wallet}} 的可用金额现在为负：{{available}}。"
-    }
+    },
+    "others": "其他钱包",
+    "goesToDefault": "交易会记入默认钱包：{{wallet}}。",
+    "actualByWallet": "各钱包的实际余额",
+    "archive": "归档钱包",
+    "archiving": "正在归档…",
+    "inUseTitle": "无法删除这个钱包",
+    "inUseText": "它已有交易或转账。你可以把它归档：余额保留，不再接受新的记录。",
+    "inUseArchived": "它有交易或转账，因此保留在归档中。"
   },
   "debts": {
     "added": "已添加借贷",
@@ -1366,7 +1395,7 @@
     "deleteText_one": "这笔借贷及其 {{count}} 条记录将被删除，钱包余额会重新计算。此操作无法撤销。",
     "deleteText_other": "这笔借贷及其 {{count}} 条记录将被删除，钱包余额会重新计算。此操作无法撤销。",
     "dueDate": "到期日",
-    "emptyText": "记下你借入或借出的钱，再分一次或多次偿还，随时查看剩余金额。",
+    "emptyText": "记下你借出或借入的钱和每次还款，随时查看还剩多少。",
     "emptyTitle": "还没有借贷",
     "filter": {
       "all": "全部",
@@ -1385,7 +1414,10 @@
       "borrower": "借款人",
       "dueDate": "到期日（可选）",
       "edit": "编辑借贷",
-      "enterPerson": "请输入对方的名字。",
+      "enterPerson": {
+        "borrow": "请输入出借人。",
+        "lend": "请输入借款人。"
+      },
       "kind": "类型",
       "kindHint": {
         "borrow": "钱存入钱包，待偿还的金额增加。",
@@ -1403,6 +1435,8 @@
     "history": {
       "deleted": "已删除还款",
       "deletePayment": "删除 {{amount}} 的还款",
+      "deleteQuestion": "删除这笔还款？",
+      "deleteText": "剩余债务和钱包余额会按没有这笔还款重新计算。此操作无法撤销。",
       "loading": "正在加载记录…",
       "summaryBorrow": "已还 {{paid}} / {{principal}}",
       "summaryLend": "已收回 {{paid}} / {{principal}}",

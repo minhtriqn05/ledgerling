@@ -1,6 +1,7 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Field from '../Form/Field.jsx';
+import { useField } from '../Form/useField.js';
 import Icon from '../Icon.jsx';
 import InputBox from './InputBox.jsx';
 import styles from './TextField.module.css';
@@ -9,16 +10,15 @@ import styles from './TextField.module.css';
 // type="password" also gets a button on the right that shows or hides the password.
 // children go below the box (a hint, what the app understood). Any other prop (value, onChange, autoComplete, maxLength...)
 // goes straight to the <input>.
-export default function TextField({ id, label, hideLabel, type = 'text', children, ...rest }) {
+export default function TextField({ id, name, label, hideLabel, type = 'text', children, ...rest }) {
   const { t } = useTranslation();
-  const generatedId = useId();
+  const { field, control } = useField(name, id);
   const [visible, setVisible] = useState(false);
-  const inputId = id ?? generatedId;
   const isPassword = type === 'password';
 
   return (
-    <Field id={inputId} label={label} hideLabel={hideLabel}>
-      <InputBox id={inputId} type={isPassword && visible ? 'text' : type} {...rest}>
+    <Field {...field} label={label} hideLabel={hideLabel} below={children}>
+      <InputBox name={name} type={isPassword && visible ? 'text' : type} {...control} {...rest}>
         {isPassword && (
           <button
             type="button"
@@ -31,7 +31,6 @@ export default function TextField({ id, label, hideLabel, type = 'text', childre
           </button>
         )}
       </InputBox>
-      {children}
     </Field>
   );
 }

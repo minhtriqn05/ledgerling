@@ -4,10 +4,11 @@ import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button/Button.jsx';
 import MessageDialog from '../components/MessageDialog/MessageDialog.jsx';
+import { holdPage } from '../utils/leaving.js';
 
 // "You have unsaved changes": a form tells this guard it is dirty with useUnsavedChanges(dirty). While one is:
 //  - leaving for another page inside the app asks first, in a dialog (useBlocker of React Router, it needs a data router: see main.jsx)
-//  - closing or reloading the tab asks too, with the browser's own question (beforeunload)
+//  - closing or reloading the tab asks too, with the browser's own question (utils/leaving.js)
 // Without a guard (a unit test of one form) the hook does nothing.
 
 const UnsavedChangesContext = createContext(null);
@@ -19,15 +20,7 @@ export function UnsavedChangesGuard({ children }) {
 
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname);
 
-  useEffect(() => {
-    if (!dirty) return undefined;
-    function handleBeforeUnload(event) {
-      event.preventDefault();
-      event.returnValue = ''; // older browsers only show the question with this
-    }
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [dirty]);
+  useEffect(() => (dirty ? holdPage() : undefined), [dirty]);
 
   const addDirty = useCallback(() => {
     setDirtyCount((count) => count + 1);

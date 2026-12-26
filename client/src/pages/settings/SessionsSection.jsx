@@ -11,12 +11,12 @@ import styles from './Settings.module.css';
 // token for this device, so the person stays signed in here.
 export default function SessionsSection() {
   const { t } = useTranslation();
-  const { saveSession } = useAuth();
+  const { renewSession } = useAuth();
   const toast = useToast();
   const { busy, run } = useRequest();
 
   async function logoutOthers() {
-    saveSession(await logoutAllDevices());
+    renewSession(await logoutAllDevices());
     toast.success(t('settings.sessions.done'));
   }
 

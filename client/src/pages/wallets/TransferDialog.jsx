@@ -23,17 +23,17 @@ export default function TransferDialog({ wallets, onSaved, onClose }) {
   const [amount, setAmount] = useState(''); // digits only
   const [date, setDate] = useState(todayInput());
   const [note, setNote] = useState('');
-  const { saving, error, setError, save } = useSave(onSaved);
+  const { saving, save } = useSave(onSaved);
 
   // The balance stands next to each name, so the choice shows how much is there
   const options = wallets.map((wallet) => ({ value: wallet._id, label: wallet.name, hint: formatVnd(wallet.balance) }));
   const from = wallets.find((wallet) => wallet._id === fromId);
+  const problems = {
+    toId: !toId || fromId === toId ? t('wallets.transfer.chooseTwo') : '',
+    amount: Number(amount) ? '' : t('form.enterAmount'),
+  };
 
   function handleSubmit() {
-    // Basic checks first; the server validates again.
-    if (!toId || fromId === toId) return setError(t('wallets.transfer.chooseTwo'));
-    if (!Number(amount)) return setError(t('form.enterAmount'));
-
     const data = { fromWalletId: fromId, toWalletId: toId, amount: Number(amount), date: fromDateInput(date), note: note.trim() };
     save(() => createTransfer(data));
   }
@@ -42,7 +42,7 @@ export default function TransferDialog({ wallets, onSaved, onClose }) {
     <FormDialog
       title={t('wallets.transfer.title')}
       saving={saving}
-      error={error}
+      problems={problems}
       submitLabel={t('wallets.transfer.save')}
       submitIcon="transfer"
       onSubmit={handleSubmit}
@@ -50,7 +50,6 @@ export default function TransferDialog({ wallets, onSaved, onClose }) {
     >
       <FieldRow>
         <SelectField
-          id="transfer-from"
           label={t('wallets.transfer.from')}
           value={fromId}
           options={options}
@@ -58,7 +57,7 @@ export default function TransferDialog({ wallets, onSaved, onClose }) {
           disabled={saving}
         />
         <SelectField
-          id="transfer-to"
+          name="toId"
           label={t('wallets.transfer.to')}
           value={toId}
           options={options}
@@ -66,12 +65,12 @@ export default function TransferDialog({ wallets, onSaved, onClose }) {
           disabled={saving}
         />
       </FieldRow>
-      <AmountField id="transfer-amount" label={t('common.amount')} data-autofocus value={amount} onChange={setAmount}>
+      <AmountField name="amount" label={t('common.amount')} data-autofocus value={amount} onChange={setAmount}>
         <OverAvailableNote wallet={from} amount={fromId === toId ? 0 : Number(amount)} />
       </AmountField>
       <FieldRow>
-        <DateField id="transfer-date" label={t('common.date')} value={date} onChange={setDate} disabled={saving} />
-        <NoteField id="transfer-note" value={note} onChange={setNote} />
+        <DateField label={t('common.date')} value={date} onChange={setDate} disabled={saving} />
+        <NoteField value={note} onChange={setNote} />
       </FieldRow>
       <Hint>{t('wallets.transfer.notCounted')}</Hint>
     </FormDialog>

@@ -51,6 +51,15 @@ describe('Logo', () => {
     expect(new Set(ids).size).toBe(12);
   });
 
+  it('turns by itself only where the page asks for it', () => {
+    const { rerender } = render(<Logo />);
+    const logo = screen.getByRole('img', { name: 'Ledgerling' });
+    expect(logo).not.toHaveAttribute('data-turning');
+
+    rerender(<Logo turning />);
+    expect(logo).toHaveAttribute('data-turning');
+  });
+
   it('a press tosses the coin once, and the toss ends with its animation', () => {
     const { container } = render(<Logo />);
     const coin = screen.getByTestId('logo-coin');

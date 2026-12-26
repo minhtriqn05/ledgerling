@@ -97,6 +97,12 @@ describe('formatTransactionAmount', () => {
     expect(formatTransactionAmount(KINDS[kind])).toBe(text);
   });
 
+  it('does not write an imported amount in another currency as VND', () => {
+    expect(formatTransactionAmount({ ...KINDS.expense, amount: 10, currency: 'USD' })).toBe(`−10${NBSP}USD`);
+    expect(formatTransactionAmount({ ...KINDS.income, amount: 1250, currency: 'EUR' })).toBe(`+1,250${NBSP}EUR`);
+    expect(formatTransactionAmount({ ...KINDS.expense, currency: 'VND' })).toBe(`−45,000${NBSP}₫`);
+  });
+
   it('writes the amount the way of the language', async () => {
     await i18n.changeLanguage('vi');
     expect(formatTransactionAmount(KINDS.collect)).toBe('+2.000.000đ');

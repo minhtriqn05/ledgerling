@@ -1,9 +1,3 @@
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
 /* What a control means, below it. Smaller and quieter than the Hint of the dialogs. */
 .hint {
   margin: var(--space-2) 0 0;

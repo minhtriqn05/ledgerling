@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { getWallets } from '../../api/wallets.js';
-import { useLoad } from '../../hooks/useLoad.js';
-import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
+import { allWallets } from '../../data/queries.js';
+import { useAnswer } from '../../data/useAnswer.js';
 import { formatVnd } from '../../utils/format.js';
 import { activeWallets, availableIn, walletIcon, walletTotals } from '../../utils/wallets.js';
 import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.jsx';
@@ -13,14 +12,12 @@ import styles from './WalletsCard.module.css';
 
 // "Your wallets" card: the money that can be used in all the wallets together (the balance minus what is set aside for
 // savings), the balance and what is set aside, and how much can be used in each wallet.
-// It loads its own data, so a failed request only affects this card.
 export default function WalletsCard() {
   const { t } = useTranslation();
-  const { data: wallets, loading, error, reload, refresh } = useLoad(getWallets, []);
-  useLiveRefresh(['wallets', 'transactions', 'goals', 'debts'], refresh);
+  const { data: wallets, loading, error, reload } = useAnswer(allWallets);
 
   function renderBody() {
-    if (loading) return <LoadingState skeleton="rows" count={2}>{t('wallets.loading')}</LoadingState>;
+    if (loading) return <LoadingState skeleton="rows" count={4}>{t('wallets.loading')}</LoadingState>;
     if (error) return <CardNote text={t('wallets.loadFailed')} onRetry={reload} />;
 
     const totals = walletTotals(wallets);

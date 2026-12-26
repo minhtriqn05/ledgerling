@@ -25,14 +25,14 @@ export default function IconPicker({ value, onChange, color, disabled = false })
           <div key={group.id} className={styles.group} role="group" aria-label={t(`icons.groups.${group.id}`)}>
             <span className={styles.groupTitle}>{t(`icons.groups.${group.id}`)}</span>
             <div className={styles.grid}>
-              {group.icons.map(({ name, Icon }) => {
+              {group.icons.map(({ name, Icon }, index) => {
                 const isSelected = name === selected;
                 return (
                   <button
                     key={name}
                     type="button"
                     className={`${styles.icon} ${isSelected ? styles.selected : ''}`}
-                    aria-label={name}
+                    aria-label={t('icons.nameInGroup', { group: t(`icons.groups.${group.id}`), number: index + 1 })}
                     aria-pressed={isSelected}
                     disabled={disabled}
                     data-testid={`icon-${name}`}

@@ -1,4 +1,4 @@
-import { currentLocale } from './format.js';
+import { currentLocale, isVietnamese } from './format.js';
 
 // Month and date helpers in Vietnam time (UTC+7), the time zone the API uses for its "month" filter.
 // A month is a "YYYY-MM" string, a day for <input type="date"> is "YYYY-MM-DD".
@@ -37,19 +37,25 @@ export function shiftMonth(month, delta) {
   return shifted.toISOString().slice(0, 7);
 }
 
-// "2026-10" -> "October 2026"
+// Vietnamese, French and Spanish write a month with a small letter, which is right only inside a sentence
+const withCapital = (text) => text.charAt(0).toLocaleUpperCase(currentLocale()) + text.slice(1);
+
+// "2026-10" -> "October 2026", for a sentence ("tháng 10 năm 2026")
 export function formatMonth(month) {
   return monthLabel({ month: 'long', year: 'numeric' }).format(firstOfMonth(month));
 }
 
-// "2026-10" -> "October" (a month inside a year that is already on screen)
+// The same where the month stands alone or starts a line ("Tháng 10 năm 2026")
+export const formatMonthTitle = (month) => withCapital(formatMonth(month));
+
+// "2026-10" -> "October" (a month alone, inside a year that is already on screen)
 export function formatMonthName(month) {
-  return monthLabel({ month: 'long' }).format(firstOfMonth(month));
+  return withCapital(monthLabel({ month: 'long' }).format(firstOfMonth(month)));
 }
 
-// "2026-10" -> "Oct" (chart axis labels)
+// "2026-10" -> "Oct" (chart axis labels). In Vietnamese "T10": the short name of Intl is "Tháng 10", too long for twelve of them.
 export function formatMonthShort(month) {
-  return monthLabel({ month: 'short' }).format(firstOfMonth(month));
+  return isVietnamese() ? `T${Number(month.slice(5))}` : monthLabel({ month: 'short' }).format(firstOfMonth(month));
 }
 
 // An ISO date from the API -> the Vietnam day for an <input type="date">: "2026-10-27T20:00:00.000Z" -> "2026-10-28"
@@ -81,4 +87,13 @@ export function fromDateInput(day) {
 // The hour of the day in Vietnam (0-23), whatever the clock of the device says. `now` is only given by tests.
 export function vietnamHour(now = new Date()) {
   return new Date(now.getTime() + 7 * 60 * 60 * 1000).getUTCHours();
+}
+
+// The part of the day in Vietnam (the greeting of the Dashboard has these names in dashboard.greeting)
+export function partOfDay(now) {
+  const hour = vietnamHour(now);
+  if (hour < 5) return 'night';
+  if (hour < 12) return 'morning';
+  if (hour < 18) return 'afternoon';
+  return 'evening';
 }

@@ -80,7 +80,7 @@ describe('SettingsPage on a wide screen', () => {
     );
     const security = within(menu()).getByRole('link', { name: /Security/ });
     expect(security).toHaveAttribute('aria-current', 'page');
-    expect(security).toHaveTextContent('Password and signed-in devices');
+    expect(security).toHaveTextContent('Password and sessions');
     expect(security.querySelector('svg')).toBeInTheDocument();
   });
 

@@ -12,3 +12,23 @@
   box-shadow: var(--shadow-lg);
   overscroll-behavior: contain;
 }
+
+/* The mark at the end of the content (components/ScrollArea/useMoreBelow.js). It takes no room. */
+.end {
+  display: block;
+  height: 1px;
+  margin-top: -1px;
+}
+
+/* While the end is out of sight, the last line fades into the card: a list can stop exactly between two lines, and then it
+   looks complete. (A mask, as in ScrollArea, would take the shadow of the card away.) */
+.panel[data-more]::after {
+  content: '';
+  position: sticky;
+  bottom: calc(-1 * var(--space-1));
+  display: block;
+  height: var(--space-5);
+  margin-top: calc(-1 * var(--space-5));
+  background: linear-gradient(to top, var(--color-surface-raised), transparent);
+  pointer-events: none;
+}

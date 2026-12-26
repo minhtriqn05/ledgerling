@@ -5,22 +5,15 @@ import { MemoryRouter } from 'react-router-dom';
 import SpendingChart from './SpendingChart.jsx';
 import { getDaily } from '../../api/stats.js';
 import { getTransactions } from '../../api/transactions.js';
+import { markChanged } from '../../data/changes.js';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
 vi.mock('../../api/stats.js', () => ({ getDaily: vi.fn() }));
 vi.mock('../../api/transactions.js', () => ({ getTransactions: vi.fn() }));
-// The chart and the details of a day ask again when another device changed something; here the test decides when
-const live = vi.hoisted(() => new Map());
-vi.mock('../../hooks/useLiveRefresh.js', () => ({
-  useLiveRefresh: (resources, refetch) => {
-    live.set([].concat(resources).join(','), refetch);
-  },
-}));
 // Recharts needs a real layout to draw and jsdom has none, so a list stands for the monthly chart. The daily chart is
 // made of buttons: that one is real.
-vi.mock('./DashboardCharts.jsx', async (importOriginal) => ({
-  ...(await importOriginal()),
-  MonthlyExpenseChart: ({ data, selected }) => (
+vi.mock('./MonthlyExpenseChart.jsx', () => ({
+  default: ({ data, selected }) => (
     <ul aria-label="Monthly chart">
       {data.map(({ month, label, expense }) => (
         <li key={month}>{`${label} ${expense}${month === selected ? ' (selected)' : ''}`}</li>
@@ -92,7 +85,6 @@ const dayButton = (day) => screen.getByRole('button', { name: new RegExp(`^${day
 beforeEach(() => {
   // The choice between the two charts is kept there
   localStorage.clear();
-  live.clear();
   getDaily.mockReset();
   getDaily.mockImplementation(async (month) => answers[month] ?? makeMonth(month));
   getTransactions.mockReset();
@@ -258,7 +250,7 @@ describe('the daily chart in SpendingChart', () => {
 
     let answer;
     getDaily.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    await act(async () => live.forEach((refetch) => refetch()));
+    await act(async () => void markChanged(['transactions']));
     // Nothing moves while the new numbers are on their way
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByTestId('day-total')).toHaveTextContent(/^350,000 ₫$/);

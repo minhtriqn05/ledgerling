@@ -1,12 +1,10 @@
 import { Navigate, useParams } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
 import { UnsavedChangesGuard } from '../context/UnsavedChangesContext.jsx';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { settingsLabelKey, settingsPath, visibleSections } from '../config/settingsSections.js';
 import BackButton from '../components/BackButton/BackButton.jsx';
-import { EASE_OUT } from '../components/Motion/ease.js';
 import Page from '../components/Page/Page.jsx';
 import PageHeader from '../components/PageHeader/PageHeader.jsx';
 import Icon from '../components/Icon.jsx';
@@ -49,20 +47,18 @@ export default function SettingsPage() {
   const { t } = useTranslation();
   const { section: sectionId } = useParams();
   const { user } = useAuth();
-  const reduced = useReducedMotion();
   const oneColumn = useMediaQuery(ONE_COLUMN);
 
   const sections = visibleSections(user);
-  const section = sections.find((item) => item.id === sectionId);
-
-  if (sectionId && !section) return <Navigate to="/settings" replace />;
-  if (!sectionId && !oneColumn) return <Navigate to={settingsPath(sections[0].id)} replace />;
+  // The page is there from the start, also while the address is put right: it would be drawn from nothing again otherwise
+  const section = sections.find((item) => item.id === sectionId) ?? (oneColumn ? undefined : sections[0]);
 
   // Up one level: the list of sections. In two columns the first section already is /settings, so it leaves Settings.
   const backTo = oneColumn || section?.id !== sections[0].id ? '/settings' : '/';
 
   return (
     <Page>
+      {sectionId !== section?.id && <Navigate to={section ? settingsPath(section.id) : '/settings'} replace />}
       <PageHeader
         icon="settings"
         title={t('nav.settings')}
@@ -84,16 +80,10 @@ export default function SettingsPage() {
           <UnsavedChangesGuard>
             <div className={styles.content}>
               <BackButton to={backTo} />
-              {/* A short fade when another section opens; the menu next to it stays where it is */}
-              <motion.div
-                key={section.id}
-                className={styles.section}
-                initial={reduced ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, ease: EASE_OUT }}
-              >
+              {/* Another section slides into place like a page does; the menu next to it stays where it is */}
+              <div key={section.id} className={styles.section}>
                 {CONTENT[section.id]}
-              </motion.div>
+              </div>
             </div>
           </UnsavedChangesGuard>
         )}

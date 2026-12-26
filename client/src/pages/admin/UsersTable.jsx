@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { useToast } from '../../context/ToastContext.jsx';
-import Card, { CardHeader } from '../../components/Card/Card.jsx';
+import { useDialogs } from '../../hooks/useDialogs.js';
+import Card from '../../components/Card/Card.jsx';
+import OpenDialogs from '../../components/Dialog/OpenDialogs.jsx';
 import TextField from '../../components/TextField/TextField.jsx';
 import UserList from './UserList.jsx';
 import UserStatusDialog from './UserStatusDialog.jsx';
@@ -13,19 +12,13 @@ import styles from './UsersTable.module.css';
 // A normal user is never shown this component (AdminRoute), and the API refuses them anyway.
 export default function UsersTable() {
   const { t } = useTranslation();
-  const toast = useToast();
   const users = useUsers();
-  const [target, setTarget] = useState(null); // the user whose Disable / Enable dialog is open
-
-  function handleChanged(user, status) {
-    toast.success(t(status === 'disabled' ? 'admin.dialog.disabled' : 'admin.dialog.enabled', { name: user.name }));
-    setTarget(null);
-    users.reload();
-  }
+  const dialogs = useDialogs();
+  const { open } = dialogs;
+  const doneMessage = ({ name }, status) => t(status === 'disabled' ? 'admin.dialog.disabled' : 'admin.dialog.enabled', { name });
 
   return (
     <Card>
-      <CardHeader icon="user" tone="periwinkle" title={t('admin.users.title')} />
       <div className={styles.search}>
         <TextField
           label={t('admin.users.search')}
@@ -37,11 +30,14 @@ export default function UsersTable() {
           onChange={(event) => users.setSearchInput(event.target.value)}
         />
       </div>
-      <UserList users={users} onChangeStatus={setTarget} />
+      <UserList users={users} onChangeStatus={(user) => open('status', { user })} />
 
-      <AnimatePresence>
-        {target && <UserStatusDialog key="status" user={target} onChanged={handleChanged} onClose={() => setTarget(null)} />}
-      </AnimatePresence>
+      <OpenDialogs
+        dialogs={dialogs}
+        status={({ user }, close, done) => (
+          <UserStatusDialog user={user} onChanged={(changed, status) => done(doneMessage(changed, status))} onClose={close} />
+        )}
+      />
     </Card>
   );
 }

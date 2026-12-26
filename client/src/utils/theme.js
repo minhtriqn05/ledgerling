@@ -1,3 +1,5 @@
+import { forgetDrawn } from './compilerMemory.js';
+
 // The color theme. The person chooses 'light', 'dark' or 'system' (follow the device).
 // What the CSS needs is the result: <html data-theme="light"> or <html data-theme="dark"> (see styles/tokens.css).
 // The choice is kept in localStorage, so it can be applied before React loads (the script in index.html does the
@@ -45,8 +47,11 @@ export function resolveTheme(theme, systemDark) {
   return systemDark ? 'dark' : 'light';
 }
 
-// Puts the result on <html>. Returns it.
+// Puts the result on <html>. Returns it. The colors a chart has read before are other ones now (utils/cssVar.js).
 export function applyResolvedTheme(resolved) {
-  document.documentElement.setAttribute('data-theme', resolved);
+  if (document.documentElement.getAttribute('data-theme') !== resolved) {
+    document.documentElement.setAttribute('data-theme', resolved);
+    forgetDrawn();
+  }
   return resolved;
 }

@@ -19,7 +19,7 @@ export default function CategoryChips({ categories, selectedId, onSelect, disabl
             onClick={() => onSelect(category._id)}
           >
             {selected ? <Icon name="check" size={14} /> : <CategoryMark category={category} />}
-            {category.name}
+            <span className={styles.chipName}>{category.name}</span>
           </button>
         );
       })}

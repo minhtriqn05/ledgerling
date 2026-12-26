@@ -19,8 +19,8 @@ import { useDebtForm } from './useDebtForm.js';
 function KindField({ value, onChange, locked, saving }) {
   const { t } = useTranslation();
   const options = [
-    { value: 'borrow', label: t('debts.kind.borrow'), tone: 'income' },
-    { value: 'lend', label: t('debts.kind.lend'), tone: 'expense' },
+    { value: 'lend', label: t('debts.kind.lend') },
+    { value: 'borrow', label: t('debts.kind.borrow') },
   ];
   return (
     <>
@@ -43,14 +43,13 @@ function DayFields({ borrowed, fields, change }) {
   return (
     <FieldRow>
       <DateField
-        id="debt-date"
         label={t(borrowed ? 'debts.borrowedOn' : 'debts.lentOn')}
         max={todayInput()}
         value={fields.date}
         onChange={(date) => change({ date })}
       />
       <DateField
-        id="debt-due"
+        name="dueDate"
         label={t('debts.form.dueDate')}
         clearable
         min={fields.date}
@@ -76,14 +75,14 @@ export default function DebtFormDialog({ debt, kind = 'borrow', wallets = [], ca
     <FormDialog
       title={debt ? t('debts.form.edit') : t(borrowed ? 'debts.form.newBorrow' : 'debts.form.newLend')}
       saving={saving}
-      error={form.error}
+      problems={form.problems}
       submitLabel={debt ? t('common.saveChanges') : t('debts.form.save')}
       onSubmit={form.submit}
       onClose={onClose}
     >
       <KindField value={fields.kind} onChange={form.changeKind} locked={Boolean(debt)} saving={saving} />
       <TextField
-        id="debt-person"
+        name="person"
         label={t(borrowed ? 'debts.form.lender' : 'debts.form.borrower')}
         autoComplete="off"
         placeholder={t('debts.form.personPlaceholder')}
@@ -93,7 +92,7 @@ export default function DebtFormDialog({ debt, kind = 'borrow', wallets = [], ca
         onChange={(event) => change({ person: event.target.value })}
       />
       <AmountField
-        id="debt-amount"
+        name="amount"
         label={t('debts.form.amount')}
         tone={borrowed ? 'income' : 'expense'}
         value={fields.amount}
@@ -103,7 +102,6 @@ export default function DebtFormDialog({ debt, kind = 'borrow', wallets = [], ca
         {debt?.paid > 0 && <Hint>{t(borrowed ? 'debts.paid' : 'debts.collected', { amount: formatVnd(debt.paid) })}</Hint>}
       </AmountField>
       <WalletField
-        id="debt-wallet"
         label={t(borrowed ? 'debts.form.walletIn' : 'debts.form.walletOut')}
         wallets={selectableWallets(wallets, debt?.wallet?._id)}
         value={fields.walletId}
@@ -111,14 +109,13 @@ export default function DebtFormDialog({ debt, kind = 'borrow', wallets = [], ca
         disabled={saving}
       />
       <DebtCategoryField
-        id="debt-category"
         categories={form.kindCategories}
         value={fields.categoryId}
         onChange={(categoryId) => change({ categoryId })}
         disabled={saving}
       />
       <DayFields borrowed={borrowed} fields={fields} change={change} />
-      <NoteField id="debt-note" value={fields.note} onChange={(note) => change({ note })} />
+      <NoteField value={fields.note} onChange={(note) => change({ note })} />
     </FormDialog>
   );
 }

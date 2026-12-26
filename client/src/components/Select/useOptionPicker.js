@@ -96,7 +96,12 @@ export function useOptionPicker({ count, selectedIndex, find, onChoose }) {
   }
 
   const buttonEvents = {
-    onClick: () => (open ? close() : openAt(selectedIndex)),
+    onClick: (event) => {
+      // Safari gives a button that is clicked no focus, and the keys of the open list are read there
+      event.currentTarget.focus();
+      if (open) close();
+      else openAt(selectedIndex);
+    },
     onKeyDown: handleKeyDown,
     onKeyUp: ignoreSpace,
     onBlur: close,

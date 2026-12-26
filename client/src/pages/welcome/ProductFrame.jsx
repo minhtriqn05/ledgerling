@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useReducedMotion, useScroll, useTransform } from 'motion/react';
+import * as m from 'motion/react-m';
 import { SHOT_SIZE, shotOf } from './shots.js';
 import styles from './ProductFrame.module.css';
 
@@ -13,7 +14,7 @@ export default function ProductFrame() {
 
   return (
     <div className={styles.frameStage} ref={frameRef}>
-      <motion.div className={styles.frame} style={reduced ? undefined : { rotateX, scale }}>
+      <m.div className={styles.frame} style={reduced ? undefined : { rotateX, scale }}>
         <span className={styles.frameBar} aria-hidden="true">
           <i />
           <i />
@@ -21,7 +22,7 @@ export default function ProductFrame() {
         </span>
         {/* The same picture has its description in "See it in action" below */}
         <img src={shotOf('dashboard')} alt="" width={SHOT_SIZE.width} height={SHOT_SIZE.height} decoding="async" fetchPriority="high" />
-      </motion.div>
+      </m.div>
     </div>
   );
 }

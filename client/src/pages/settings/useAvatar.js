@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { removeAvatar, setAvatar } from '../../api/users.js';
-import { getErrorMessage } from '../../api/axios.js';
+import { getErrorMessage } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useRequest } from '../../hooks/useRequest.js';
@@ -26,6 +26,7 @@ export function useAvatar() {
   }
 
   function choose(id) {
+    if (user.avatar?.type === 'preset' && user.avatar.value === id) return;
     const avatar = { type: 'preset', value: id };
     change(avatar, () => setAvatar(avatar), t('avatar.saved'));
   }

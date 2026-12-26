@@ -1,8 +1,8 @@
-import api from './axios.js';
+import api from './client.js';
 
 // Calls to the /admin endpoints (docs/api-plan.md, endpoints 57-59). Only an admin account gets an answer; anyone else gets a 403.
 // Returns the `data` part of the API answer ({ success: true, data }).
-// When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
+// A request that fails throws: show the error with getErrorMessage() from ./client.js.
 
 // Returns { totalUsers, activeUsers7d, totalTransactions,
 //           newUsersPerDay: [{ date: 'YYYY-MM-DD', count }],      // the last 30 days, oldest first

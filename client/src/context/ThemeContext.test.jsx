@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider, useTheme } from './ThemeContext.jsx';
+import { cssVar } from '../utils/cssVar.js';
 import { THEME_STORAGE_KEY } from '../utils/theme.js';
 
 // A matchMedia whose "dark" answer the test can change, with the listeners of the real one
@@ -92,6 +93,26 @@ describe('ThemeProvider', () => {
 
     expect(screen.getByTestId('state')).toHaveTextContent('system/dark');
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+  });
+
+  it('gives a chart the colors of the new theme: nothing it was given tells it that they are others now', async () => {
+    const colors = document.createElement('style');
+    colors.textContent = ':root { --chart-bar-track: black; } :root[data-theme="light"] { --chart-bar-track: white; }';
+    document.head.append(colors);
+    function Chart() {
+      useTheme();
+      return <p>The bars stand on {cssVar('--chart-bar-track')}</p>;
+    }
+    render(
+      <ThemeProvider>
+        <Probe />
+        <Chart />
+      </ThemeProvider>
+    );
+    expect(screen.getByText('The bars stand on black')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Light' }));
+    expect(screen.getByText('The bars stand on white')).toBeInTheDocument();
+    colors.remove();
   });
 
   it('ignores the device once light or dark is chosen', async () => {

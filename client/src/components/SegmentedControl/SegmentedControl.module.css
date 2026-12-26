@@ -53,6 +53,11 @@
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 10%, transparent), 0 6px 14px -8px color-mix(in srgb, var(--glass-shade) 50%, transparent);
 }
 
+/* The place of a count that is on its way (CountedLabel.jsx) */
+.waiting {
+  visibility: hidden;
+}
+
 /* Income / expense switch: the selected side takes the money color. */
 .income {
   color: var(--color-income-text);

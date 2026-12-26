@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_AMOUNT, isValidEmail, isWholeAmount, passwordChangeProblem } from './validators.js';
+import { MAX_AMOUNT, isValidEmail, isWholeAmount, passwordChangeProblems } from './validators.js';
 
 describe('isValidEmail', () => {
   it('accepts an address and ignores spaces around it', () => {
@@ -9,29 +9,38 @@ describe('isValidEmail', () => {
   });
 });
 
-describe('passwordChangeProblem', () => {
+describe('passwordChangeProblems', () => {
   const ok = { current: 'secret123', next: 'a-better-one', confirm: 'a-better-one' };
+  const nothing = { current: '', next: '', confirm: '' };
 
-  it('is null for a good form', () => {
-    expect(passwordChangeProblem(ok)).toBeNull();
-    expect(passwordChangeProblem({ ...ok, next: '12345678', confirm: '12345678' })).toBeNull();
+  it('finds nothing in a good form', () => {
+    expect(passwordChangeProblems(ok)).toEqual(nothing);
+    expect(passwordChangeProblems({ ...ok, next: '12345678', confirm: '12345678' })).toEqual(nothing);
   });
 
-  it('asks for the current password first', () => {
-    expect(passwordChangeProblem({ ...ok, current: '' })).toBe('settings.password.enterCurrent');
+  it('asks for the current password', () => {
+    expect(passwordChangeProblems({ ...ok, current: '' })).toEqual({ ...nothing, current: 'settings.password.enterCurrent' });
   });
 
   it('wants at least 8 characters, and at most 72', () => {
-    expect(passwordChangeProblem({ ...ok, next: '1234567', confirm: '1234567' })).toBe('settings.password.tooShort');
-    expect(passwordChangeProblem({ ...ok, next: 'x'.repeat(73), confirm: 'x'.repeat(73) })).toBe('errors.PASSWORD_TOO_LONG');
+    const next = (password) => passwordChangeProblems({ ...ok, next: password, confirm: password });
+    expect(next('1234567')).toEqual({ ...nothing, next: 'settings.password.tooShort' });
+    expect(next('x'.repeat(73))).toEqual({ ...nothing, next: 'errors.PASSWORD_TOO_LONG' });
   });
 
   it('refuses the same password as before', () => {
-    expect(passwordChangeProblem({ current: 'secret123', next: 'secret123', confirm: 'secret123' })).toBe('errors.PASSWORD_UNCHANGED');
+    const same = { current: 'secret123', next: 'secret123', confirm: 'secret123' };
+    expect(passwordChangeProblems(same)).toEqual({ ...nothing, next: 'errors.PASSWORD_UNCHANGED' });
   });
 
   it('wants the two new passwords to be the same', () => {
-    expect(passwordChangeProblem({ ...ok, confirm: 'a-better-on' })).toBe('settings.password.mismatch');
+    expect(passwordChangeProblems({ ...ok, confirm: 'a-better-on' })).toEqual({ ...nothing, confirm: 'settings.password.mismatch' });
+  });
+
+  it('says everything that is wrong with an empty form', () => {
+    expect(passwordChangeProblems({ current: '', next: '', confirm: '' })).toEqual({
+      current: 'settings.password.enterCurrent', next: 'settings.password.tooShort', confirm: '',
+    });
   });
 });
 

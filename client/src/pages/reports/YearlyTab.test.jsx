@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import YearlyTab from './YearlyTab.jsx';
 import { getYearlyReport } from '../../api/reports.js';
 
@@ -26,12 +26,16 @@ function makeReport(filled = {}) {
   };
 }
 
+// The dialog of Quick add belongs to the layout around the page
+const openQuickAdd = vi.fn();
+
 function renderTab() {
   return render(
     <MemoryRouter initialEntries={['/reports']}>
       <Routes>
-        <Route path="/reports" element={<YearlyTab year="2026" />} />
-        <Route path="/transactions" element={<p>transactions page</p>} />
+        <Route element={<Outlet context={{ openQuickAdd }} />}>
+          <Route path="/reports" element={<YearlyTab year="2026" />} />
+        </Route>
       </Routes>
     </MemoryRouter>
   );
@@ -42,6 +46,18 @@ beforeEach(() => {
 });
 
 describe('YearlyTab', () => {
+  it('has the names of all its months while the report loads, and no number', () => {
+    getYearlyReport.mockReturnValue(new Promise(() => {}));
+    renderTab();
+
+    expect(screen.getByRole('region', { name: 'Totals for 2026' })).toHaveTextContent(/^Total incomeTotal expenseIncome minus expense$/);
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(rows).toHaveLength(13);
+    expect(rows[1]).toHaveTextContent(/^Jan$/);
+    expect(rows[12]).toHaveTextContent(/^Dec$/);
+    expect(screen.getByText('Highest-spending month:').parentElement).toHaveTextContent(/^Highest-spending month:$/);
+  });
+
   it('shows the totals of the year, the month with the most spending and the 12 months', async () => {
     getYearlyReport.mockResolvedValue(makeReport({ 9: { income: 18000000, expense: 1100000 }, 10: { income: 20000000, expense: 1250000 } }));
     renderTab();
@@ -63,7 +79,7 @@ describe('YearlyTab', () => {
 
     expect(await screen.findByRole('heading', { name: 'No income or expenses in 2026' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
-    expect(screen.getByText('transactions page')).toBeInTheDocument();
+    expect(openQuickAdd).toHaveBeenCalled();
   });
 
   it('shows the months when they add up to 0: savings set aside in one month and taken back in another', async () => {
@@ -71,7 +87,7 @@ describe('YearlyTab', () => {
     renderTab();
 
     const december = within(await screen.findByRole('table')).getAllByRole('row')[12];
-    expect(december).toHaveTextContent('Dec0 ₫-2,000,000 ₫2,000,000 ₫');
+    expect(december).toHaveTextContent('Dec0 ₫−2,000,000 ₫2,000,000 ₫');
     expect(screen.queryByText(/No income or expenses/)).not.toBeInTheDocument();
   });
 

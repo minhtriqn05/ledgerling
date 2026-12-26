@@ -18,10 +18,12 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* The "All of it" shortcut under the amount */
+/* The "All of it" shortcut under the amount, with room for a finger */
 .fill {
   align-self: flex-start;
-  padding: 0;
+  min-height: 44px;
+  margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
   border: none;
   border-radius: var(--radius-sm);
   background: none;

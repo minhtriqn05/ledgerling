@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { getErrorMessage } from '../../api/axios.js';
+import { getErrorMessage } from '../../api/client.js';
 import Alert from '../../components/Alert/Alert.jsx';
 import Aurora from '../../components/Aurora/Aurora.jsx';
 import Icon from '../../components/Icon.jsx';
@@ -24,8 +24,7 @@ export default function Hero() {
     setError('');
     setStarting(true);
     try {
-      await loginAsDemo();
-      navigate('/', { replace: true });
+      if (await loginAsDemo()) navigate('/', { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
       setStarting(false);
@@ -34,7 +33,7 @@ export default function Hero() {
 
   return (
     <section className={styles.hero} aria-labelledby="welcome-title">
-      <Aurora className={styles.heroAurora} />
+      <Aurora drifting className={styles.heroAurora} />
       <Reveal className={styles.heroInner}>
         <p className={`eyebrow ${styles.eyebrow}`}>{t('welcome.eyebrow')}</p>
         <h1 id="welcome-title" className={styles.title}>

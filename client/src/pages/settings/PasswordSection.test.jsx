@@ -5,11 +5,11 @@ import PasswordSection from './PasswordSection.jsx';
 import { changePassword } from '../../api/users.js';
 
 vi.mock('../../api/users.js', () => ({ changePassword: vi.fn() }));
-vi.mock('../../api/axios.js', () => ({
+vi.mock('../../api/client.js', () => ({
   getErrorMessage: (error) => error.response?.data?.message ?? 'Cannot reach the server.',
 }));
-const saveSession = vi.fn();
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ saveSession }) }));
+const renewSession = vi.fn();
+vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ renewSession }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
 
@@ -20,7 +20,7 @@ const submit = () => screen.getByRole('button', { name: 'Change password' });
 
 beforeEach(() => {
   changePassword.mockReset();
-  saveSession.mockReset();
+  renewSession.mockReset();
   toast.success.mockReset();
 });
 
@@ -71,7 +71,7 @@ describe('PasswordSection', () => {
     await user.click(submit());
 
     expect(changePassword).toHaveBeenCalledWith('secret123', 'a-better-one');
-    expect(saveSession).toHaveBeenCalledWith(session);
+    expect(renewSession).toHaveBeenCalledWith(session);
     expect(toast.success).toHaveBeenCalledWith('Password changed. Other devices were logged out.');
     expect(current()).toHaveValue('');
     expect(next()).toHaveValue('');
@@ -89,7 +89,7 @@ describe('PasswordSection', () => {
     await user.click(submit());
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The password is incorrect');
-    expect(saveSession).not.toHaveBeenCalled();
+    expect(renewSession).not.toHaveBeenCalled();
     expect(next()).toHaveValue('a-better-one');
   });
 });

@@ -3,7 +3,7 @@
 //   its wallet but is neither income nor expense, and it carries the label "Vay nợ".
 // - a savings line: an expense with a `goal`, made when money is set aside for a savings goal. It counts in the expenses
 //   but stays in its wallet, and it carries the label "Tiết kiệm". A negative one took money back from the goal.
-import { formatSignedVnd } from './format.js';
+import { formatForeign, formatSignedVnd } from './format.js';
 
 // The debt kinds that bring money into the wallet; the two others (lend, repay) take it out
 const MONEY_IN_KINDS = ['borrow', 'collect'];
@@ -26,9 +26,14 @@ export function moneyDirection(transaction) {
 // The color of an amount: 'income' (money in) or 'expense' (money out)
 export const amountTone = (transaction) => (moneyDirection(transaction) === 'in' ? 'income' : 'expense');
 
-// The amount with its sign: "+5.000.000đ" for money in, "−200.000đ" for money out
+// The amount with its sign: "+5.000.000đ" for money in, "−200.000đ" for money out. One in another currency ("−10 USD") is in
+// no total of the app, so it must not look like VND.
 export function formatTransactionAmount(transaction) {
-  return formatSignedVnd(Math.abs(transaction.amount), amountTone(transaction));
+  const { currency = 'VND' } = transaction;
+  const amount = Math.abs(transaction.amount);
+  const tone = amountTone(transaction);
+  if (currency === 'VND') return formatSignedVnd(amount, tone);
+  return `${tone === 'income' ? '+' : '−'}${formatForeign(amount, currency)}`;
 }
 
 // The name a transaction shows for its category. A savings line is in the hidden savings category: it shows the

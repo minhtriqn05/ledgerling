@@ -25,7 +25,11 @@
   overflow-wrap: anywhere;
 }
 
+/* As high as its line with the space around it, for a finger */
 .facts dd a {
+  display: inline-block;
+  margin: calc(var(--space-3) * -1) 0;
+  padding: var(--space-3) 0;
   color: var(--color-primary-text);
 }
 

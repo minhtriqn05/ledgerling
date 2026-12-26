@@ -62,6 +62,19 @@ describe('SavingsGoals', () => {
     expect(screen.queryByText('Done')).not.toBeInTheDocument();
   });
 
+  it('shows a goal that is being saved without its share, which only the API works out', async () => {
+    const { progress, remaining, ...typed } = makeGoal('Trip', { savedAmount: 0, saving: true });
+    expect([progress, remaining]).not.toContain(undefined);
+    getGoals.mockResolvedValue([typed]);
+    renderCard();
+
+    const item = (await screen.findByText('Trip')).closest('li');
+    expect(item).toHaveAttribute('aria-busy', 'true');
+    expect(item).toHaveTextContent(/0 ₫ \/ 1,000,000 ₫/);
+    expect(item).not.toHaveTextContent('%');
+    expect(screen.getByRole('progressbar', { name: 'Trip' })).toHaveAttribute('aria-valuenow', '0');
+  });
+
   it('says when a goal has no deadline', async () => {
     getGoals.mockResolvedValue([makeGoal('Trip', { deadline: null })]);
     renderCard();

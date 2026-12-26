@@ -21,11 +21,12 @@
 /* A hole in the dark: a transparent box with a huge shadow around it, that moves from element to element */
 .spot {
   position: fixed;
+  top: 0;
+  left: 0;
   border-radius: var(--radius-md);
   box-shadow: 0 0 0 2px var(--color-primary-text), 0 0 0 200vmax var(--color-overlay);
   pointer-events: none;
-  transition: top var(--duration-slow) var(--ease-out), left var(--duration-slow) var(--ease-out),
-    width var(--duration-slow) var(--ease-out), height var(--duration-slow) var(--ease-out);
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
 .dim {
@@ -45,7 +46,6 @@
   border-radius: var(--radius-lg);
   background: var(--sheen-card), var(--color-surface-raised);
   box-shadow: var(--shadow-lg);
-  transition: top var(--duration-slow) var(--ease-out), left var(--duration-slow) var(--ease-out);
 }
 
 .counter {

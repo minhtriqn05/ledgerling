@@ -16,6 +16,12 @@ export const SETTINGS_SECTIONS = [
 export const settingsPath = (id) => `/settings/${id}`;
 export const settingsLabelKey = (id) => `settings.sections.${id}.label`;
 
+// The icon and the color of a section, for the header of its card: the same as in the menu beside it
+export function sectionLook(id) {
+  const { icon, tone } = SETTINGS_SECTIONS.find((section) => section.id === id);
+  return { icon, tone };
+}
+
 // The sections this person can open
 export function visibleSections(user) {
   return SETTINGS_SECTIONS.filter((section) => !section.hideForDemo || !user?.isDemo);

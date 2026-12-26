@@ -9,6 +9,7 @@
 .barAvatar {
   display: block;
   border-radius: var(--radius-full);
+  text-decoration: none;
 }
 
 .menuButton {

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { sectionLook } from '../../config/settingsSections.js';
 import { promptInstall, useInstallState } from '../../utils/installPrompt.js';
 import Button from '../../components/Button/Button.jsx';
 import Card, { CardHeader } from '../../components/Card/Card.jsx';
@@ -11,7 +12,7 @@ export default function InstallSection() {
 
   return (
     <Card>
-      <CardHeader icon="download" tone="sky" title={t('settings.install.title')} subtitle={t('settings.install.text')} />
+      <CardHeader {...sectionLook('app')} title={t('settings.install.title')} subtitle={t('settings.install.text')} />
       {state === 'ready' && (
         <div className={styles.actions}>
           <Button icon="download" onClick={promptInstall}>

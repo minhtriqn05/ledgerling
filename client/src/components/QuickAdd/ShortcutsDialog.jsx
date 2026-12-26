@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import Modal from '../Modal/Modal.jsx';
 import Button from '../Button/Button.jsx';
+import DialogActions from '../Dialog/DialogActions.jsx';
+import Modal from '../Modal/Modal.jsx';
+import ModalBody from '../Modal/ModalBody.jsx';
 import styles from './ShortcutsDialog.module.css';
 
 // The list of keyboard shortcuts (opened with the ? key or the link in the footer).
@@ -19,22 +21,24 @@ export default function ShortcutsDialog({ onClose }) {
 
   return (
     <Modal title={t('shortcuts.title')} onClose={onClose}>
-      <dl className={styles.list}>
-        {SHORTCUTS.map(({ keys, actionKey }) => (
-          <div key={keys} className={styles.row}>
-            <dt>
-              <kbd className={styles.key}>{keys}</kbd>
-            </dt>
-            <dd>{t(actionKey)}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className={styles.note}>{t('shortcuts.note')}</p>
-      <div className={styles.actions}>
-        <Button onClick={onClose} data-autofocus>
+      <ModalBody>
+        <dl className={styles.list}>
+          {SHORTCUTS.map(({ keys, actionKey }) => (
+            <div key={keys} className={styles.row}>
+              <dt>
+                <kbd className={styles.key}>{keys}</kbd>
+              </dt>
+              <dd>{t(actionKey)}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className={styles.note}>{t('shortcuts.note')}</p>
+      </ModalBody>
+      <DialogActions>
+        <Button variant="secondary" onClick={onClose} data-autofocus>
           {t('common.close')}
         </Button>
-      </div>
+      </DialogActions>
     </Modal>
   );
 }

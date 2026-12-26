@@ -23,6 +23,7 @@ export const actionIcons = {
     </>
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  filter: <path d="M4 7h16M7 12h10M10 17h4" />,
   eye: (
     <>
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />

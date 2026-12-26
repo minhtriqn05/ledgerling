@@ -29,6 +29,12 @@
   transform: rotateY(180deg) translateZ(var(--logo-depth));
 }
 
+/* The plate in the middle moves nowhere, but it says so: Firefox draws a plate without a transform of its own at the corner of
+   the window instead of here. */
+.edge {
+  transform: translateZ(0);
+}
+
 /* Each L slides out along its own diagonal, so the coin opens without losing its balance. */
 .piece {
   opacity: 0.94;
@@ -36,12 +42,16 @@
   transition: transform 560ms var(--ease-pop);
 }
 
-/* A band of light crosses the coin every few seconds. It would show in the gaps of an open coin, so it waits then.
+/* A band of light crosses the turning coin every few seconds. It would show in the gaps of an open coin, so it waits then.
    It is part of the drawing (SVG), so the browser moves it on the main thread: each change of its place is a new
    layout and paint. It moves in steps of 1/61 s (steps(11) in each part of 0.18 s), the pace of a 60 Hz screen, so a
    faster screen does not repaint it more often. */
 .sheen {
   opacity: calc(1 - var(--logo-lit));
+  transform: translateX(-22px);
+}
+
+[data-turning] .sheen {
   animation: sheen 6s steps(11) infinite;
 }
 
@@ -95,7 +105,7 @@
 }
 
 /* The light waits together with the coin: out of the window, or when nobody has touched the page for a while */
-[data-offscreen] .sheen,
-:global(html[data-idle]) .sheen {
+[data-turning][data-offscreen] .sheen,
+:global(html[data-idle]) [data-turning] .sheen {
   animation-play-state: paused;
 }

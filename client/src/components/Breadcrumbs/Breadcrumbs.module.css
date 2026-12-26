@@ -44,10 +44,11 @@ main > .nav {
   color: var(--color-text);
 }
 
-/* The Home icon at the start of the trail */
+/* The Home icon at the start of the trail. 24px: the smallest target for a finger, also on a tablet */
 .home {
   display: inline-flex;
   align-items: center;
+  min-height: 24px;
 }
 
 .current {
@@ -80,7 +81,7 @@ main > .nav {
   }
 
   .list {
-    min-height: 36px;
+    min-height: 40px;
     padding-block: 0;
   }
 

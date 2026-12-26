@@ -1,4 +1,4 @@
-import api from './axios.js';
+import api from './client.js';
 
 // The signed-in user's own account (see docs/api-plan.md, "Users" and "Auth").
 

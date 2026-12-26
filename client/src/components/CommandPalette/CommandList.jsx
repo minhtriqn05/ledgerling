@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '../Icon.jsx';
 import { groupOptions } from '../Listbox/groupOptions.js';
 import OptionGroup from '../Listbox/OptionGroup.jsx';
+import ScrollArea from '../ScrollArea/ScrollArea.jsx';
 import styles from './CommandList.module.css';
 
 // The rows of the command palette under the names of their groups. active: the index of the highlighted one.
@@ -9,7 +10,7 @@ import styles from './CommandList.module.css';
 export default function CommandList({ id, items, active, onHighlight, onRun }) {
   const { t } = useTranslation();
   return (
-    <ul id={id} role="listbox" aria-label={t('commandPalette.results')} className={styles.list}>
+    <ScrollArea as="ul" id={id} role="listbox" aria-label={t('commandPalette.results')} className={styles.list}>
       {groupOptions(items).map(({ name, rows }) => (
         <OptionGroup key={name} headingId={`${id}-${name}`} name={t(`commandPalette.groups.${name}`)}>
           {rows.map(({ option: command, index }) => (
@@ -36,6 +37,6 @@ export default function CommandList({ id, items, active, onHighlight, onRun }) {
           ))}
         </OptionGroup>
       ))}
-    </ul>
+    </ScrollArea>
   );
 }

@@ -1,17 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { deleteContribution, getGoal } from '../../api/goals.js';
+import { deleteContribution } from '../../api/goals.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { useLoad } from '../../hooks/useLoad.js';
+import { goalsInOrder } from '../../data/order.js';
+import { keep, savedIn } from '../../data/patch.js';
+import { allGoals, historyOfGoal } from '../../data/queries.js';
+import { useAnswer } from '../../data/useAnswer.js';
 import { formatSignedVnd, formatVnd } from '../../utils/format.js';
 import MoneyHistoryDialog from '../../components/MoneyHistoryDialog/MoneyHistoryDialog.jsx';
 
 // The money set aside for one goal and taken back, each with its wallet (a delete also takes its savings line out of the
 // expenses). It loads the goal itself: the list on the page has no history, so only the id and the name of `goal` are used.
-// onChanged(goal) receives the goal returned after a delete, so the page can show the new saved amount.
-export default function HistoryDialog({ goal, onChanged, onClose }) {
+export default function HistoryDialog({ goal, onClose }) {
   const { t } = useTranslation();
   const toast = useToast();
-  const state = useLoad(() => getGoal(goal._id), [goal._id]);
+  const history = historyOfGoal(goal._id);
+  const state = useAnswer(history);
   const full = state.data;
 
   function describe(entry) {
@@ -27,10 +30,10 @@ export default function HistoryDialog({ goal, onChanged, onClose }) {
   }
 
   async function handleDelete(entry) {
-    const updated = await deleteContribution(goal._id, entry._id);
+    // The API answers with the goal as it is now: the card behind the dialog gets its new amount too
+    const updated = await savedIn(allGoals.key, goal, () => deleteContribution(goal._id, entry._id), goalsInOrder).send();
+    keep(history.key, () => updated);
     toast.success(t('goals.entryDeleted'));
-    state.change(() => updated);
-    onChanged(updated);
   }
 
   return (
@@ -42,6 +45,7 @@ export default function HistoryDialog({ goal, onChanged, onClose }) {
       entries={full?.contributions}
       emptyText={t('goals.noHistory')}
       describe={describe}
+      question={{ title: t('goals.deleteEntryQuestion'), text: t('goals.deleteEntryText') }}
       onDelete={handleDelete}
       onClose={onClose}
     />

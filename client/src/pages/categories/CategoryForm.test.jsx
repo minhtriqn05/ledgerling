@@ -13,7 +13,7 @@ vi.mock('../../utils/cssVar.js', () => ({ cssVar: (name) => `#00000${name.slice(
 
 // The page gives the type of the group that is shown (defaultType); category is only there for an edit
 function renderForm(props = {}) {
-  const handlers = { onSaved: vi.fn(), onCancel: vi.fn() };
+  const handlers = { onShow: vi.fn(), onSaved: vi.fn(), onCancel: vi.fn() };
   render(<CategoryForm category={null} defaultType="expense" autoFocus={false} {...handlers} {...props} />);
   return handlers;
 }
@@ -34,11 +34,23 @@ describe('CategoryForm: a new category', () => {
 
     await userEvent.type(screen.getByLabelText('Name'), '  Coffee ');
     await userEvent.click(screen.getByRole('button', { name: 'Teal' }));
-    await userEvent.click(screen.getByRole('button', { name: 'coffee' }));
+    await userEvent.click(screen.getByTestId('icon-coffee'));
     await create();
 
     expect(createCategory).toHaveBeenCalledWith({ name: 'Coffee', type: 'expense', color: '#000003', icon: 'coffee' });
     expect(onSaved).toHaveBeenCalledWith(saved);
+  });
+
+  it('says which list it is in as soon as it is there, before the API has answered', async () => {
+    createCategory.mockReturnValue(new Promise(() => {}));
+    const { onShow, onSaved } = renderForm();
+    await userEvent.type(screen.getByLabelText('Name'), 'Bonus');
+    await userEvent.click(typeButton('Income'));
+    expect(onShow).not.toHaveBeenCalled();
+    await create();
+
+    expect(onShow).toHaveBeenCalledWith('income');
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it('starts with the type of the group that is shown, and the type can be changed', async () => {

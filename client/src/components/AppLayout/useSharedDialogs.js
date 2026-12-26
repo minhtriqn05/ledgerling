@@ -1,31 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useDialogs } from '../../hooks/useDialogs.js';
 import { useCommandKey, useHotkeys } from '../../hooks/useHotkeys.js';
 
-// Which of the dialogs every signed-in page shares are open: quickAdd, shortcuts and palette (the command palette), with
-// the keys that open them. Two can be open for a moment: the palette leaves while the dialog chosen in it comes.
+// The "Add transaction" shortcut of the installed app opens /?quickAdd=1 (see the manifest in vite.config.js)
+const asksForQuickAdd = (search) => new URLSearchParams(search).has('quickAdd');
+
+// The dialogs every signed-in page shares: quickAdd, shortcuts and palette (the command palette), with the keys that open them
 export function useSharedDialogs() {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const [open, setOpen] = useState({ quickAdd: false, shortcuts: false, palette: false });
-  const show = (name) => setOpen((current) => ({ ...current, [name]: true }));
-  const hide = (name) => setOpen((current) => ({ ...current, [name]: false }));
+  const dialogs = useDialogs(asksForQuickAdd(search) ? 'quickAdd' : null);
 
-  useHotkeys({ n: () => show('quickAdd'), '?': () => show('shortcuts') });
+  useHotkeys({ n: () => dialogs.open('quickAdd'), '?': () => dialogs.open('shortcuts') });
 
   // Ctrl+K: also while typing in a field, but never on top of another dialog
   useCommandKey(() => {
-    if (open.palette) hide('palette');
-    else if (!document.querySelector('dialog[open]')) show('palette');
+    const palette = dialogs.list.find(({ name }) => name === 'palette');
+    if (palette) dialogs.close(palette.id);
+    else if (!document.querySelector('dialog[open]')) dialogs.open('palette');
   });
 
-  // The "Add transaction" shortcut of the installed app opens /?quickAdd=1 (see the manifest in vite.config.js).
-  // The address is cleaned up at once, so a page reload does not open the dialog again.
+  // The address is cleaned up at once, so a page reload does not open Quick add again
   useEffect(() => {
-    if (!new URLSearchParams(search).has('quickAdd')) return;
-    setOpen((current) => ({ ...current, quickAdd: true }));
-    navigate(pathname, { replace: true });
+    if (asksForQuickAdd(search)) navigate(pathname, { replace: true });
   }, [search, pathname, navigate]);
 
-  return { open, show, hide };
+  return dialogs;
 }

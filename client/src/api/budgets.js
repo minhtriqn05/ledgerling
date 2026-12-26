@@ -1,16 +1,14 @@
-import api from './axios.js';
+import api from './client.js';
+import { askTogether } from './together.js';
 
 // Calls to the /budgets endpoints (docs/api-plan.md, endpoints 16–19).
 // Each function returns the `data` part of the API answer ({ success: true, data }).
-// When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
+// A request that fails throws: show the error with getErrorMessage() from ./client.js.
 
 // month: 'YYYY-MM' (optional; the server uses the current month by default)
 // Returns the budgets of that month, sorted by category name. Each one has `category` ({ _id, name, color }),
 // `amount`, `spent`, `remaining`, `percent` and `status` ('ok' | 'warning' | 'over').
-export async function getBudgets(month) {
-  const response = await api.get('/budgets', { params: month ? { month } : {} });
-  return response.data.data;
-}
+export const getBudgets = (month) => askTogether('budgets', '/budgets', month ? { month } : {});
 
 // budget: { categoryId, month, amount }
 export async function createBudget(budget) {

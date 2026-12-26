@@ -18,14 +18,12 @@ export default function ProfileSection() {
   const { user, updateUser } = useAuth();
   const toast = useToast();
   const [name, setName] = useState(user.name);
-  const { busy, error, setError, run } = useRequest();
+  const { busy, error, run } = useRequest();
   const trimmed = name.trim();
   const changed = trimmed !== user.name;
   useUnsavedChanges(changed);
 
   function handleSubmit() {
-    if (!trimmed) return setError(t('auth.enterName'));
-
     run(async () => {
       updateUser(await updateProfile(trimmed));
       setName(trimmed);
@@ -40,12 +38,14 @@ export default function ProfileSection() {
       <SettingsForm
         busy={busy}
         error={error}
+        problems={{ name: trimmed ? '' : t('auth.enterName') }}
         submitLabel={t('common.saveChanges')}
         busyLabel={t('common.saving')}
         canSubmit={changed}
         onSubmit={handleSubmit}
       >
         <TextField
+          name="name"
           label={t('common.name')}
           icon="user"
           autoComplete="name"
@@ -53,8 +53,9 @@ export default function ProfileSection() {
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <TextField label={t('auth.email')} icon="mail" type="email" value={user.email} readOnly />
-        <p className={styles.hint}>{t('settings.profile.emailHint')}</p>
+        <TextField label={t('auth.email')} icon="mail" type="email" value={user.email} readOnly>
+          <p className={styles.hint}>{t('settings.profile.emailHint')}</p>
+        </TextField>
       </SettingsForm>
     </Card>
   );

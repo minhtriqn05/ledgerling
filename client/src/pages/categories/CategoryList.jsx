@@ -6,15 +6,17 @@ import ErrorState from '../../components/ErrorState/ErrorState.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
 import CategoryCard from './CategoryCard.jsx';
 
+const CARD_WIDTH = '200px';
+
 // The categories of one type, in one of four states: loading, error, empty or the cards.
-// categories: what useCategories gives.
+// categories: what useAnswer gives.
 export default function CategoryList({ categories, type, onNew, onEdit, onDelete }) {
   const { t } = useTranslation();
 
-  if (categories.loading) return <LoadingState skeleton="cards">{t('categories.loading')}</LoadingState>;
+  if (categories.loading) return <LoadingState skeleton="cards" count={9} minWidth={CARD_WIDTH} height="122px">{t('categories.loading')}</LoadingState>;
   if (categories.error) return <ErrorState message={categories.error} onRetry={categories.reload} />;
 
-  const visible = categories.list.filter((category) => category.type === type);
+  const visible = categories.data.filter((category) => category.type === type);
   if (visible.length === 0) {
     return (
       <EmptyState icon="categories" title={t(`categories.empty.${type}`)} text={t(`categories.emptyText.${type}`)}>
@@ -26,7 +28,7 @@ export default function CategoryList({ categories, type, onNew, onEdit, onDelete
   }
 
   return (
-    <CardGrid items={visible} minWidth="200px">
+    <CardGrid items={visible} minWidth={CARD_WIDTH}>
       {(category) => <CategoryCard category={category} onEdit={onEdit} onDelete={onDelete} />}
     </CardGrid>
   );

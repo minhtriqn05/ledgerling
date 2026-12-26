@@ -1,26 +1,26 @@
-import { useEffect, useState } from 'react';
-import { getAdminUsers } from '../../api/admin.js';
-import { useLoad } from '../../hooks/useLoad.js';
+import { useCallback, useState } from 'react';
+import { adminUsers } from '../../data/queries.js';
+import { useAnswer, useShown } from '../../data/useAnswer.js';
+import { useSearchText } from '../../hooks/useSearchText.js';
 
-// Wait this long after the last key before searching, so one request is sent per word and not per letter.
-const SEARCH_DELAY_MS = 300;
-
-// One page of the accounts of the site (GET /api/admin/users) whose name or email matches the search.
-// searchInput is what stands in the search box, q the search that was sent.
+// One page of the accounts of the site (GET /api/admin/users) whose name or email matches the search. The next page or search
+// leaves the rows on screen until it is there (changing).
+// searchInput is what stands in the search box, q the search of the rows on screen.
 export function useUsers() {
-  const [searchInput, setSearchInput] = useState('');
-  const [q, setQ] = useState('');
-  const [page, setPage] = useState(1);
-  const { data, loading, error, reload } = useLoad(() => getAdminUsers({ q, page }), [q, page]);
+  const [{ q, page }, setQuestion] = useState({ q: '', page: 1 });
+  // A new search starts on page 1
+  const search = useCallback((changes) => setQuestion({ page: 1, ...changes }), []);
+  const [searchInput, setSearchInput] = useSearchText(q, search);
+  const { data, error, reload, changing } = useAnswer(adminUsers({ q, page }), { keepPrevious: true });
 
-  // Copy the typed text into the search once the typing stopped; a new search starts on page 1.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setQ(searchInput.trim());
-      setPage(1);
-    }, SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  return { searchInput, setSearchInput, q, setPage, data, loading, error, reload };
+  return {
+    searchInput,
+    setSearchInput,
+    q: useShown(q, changing),
+    setPage: (next) => setQuestion({ q, page: next }),
+    data,
+    changing,
+    error,
+    reload,
+  };
 }

@@ -9,27 +9,44 @@ import { isTheme } from '../../utils/theme.js';
 // - When a person signs in (or the page opens with a saved session), the theme and the language saved on the
 //   account are applied here, so the app looks the same on every device. A language that was never chosen is not
 //   saved on the account, and this device keeps the one it has.
+// - The app opens with what this device knows about the person. What was changed on another device since then is applied
+//   when the API has answered.
 // - When the language is changed while signed in (the language picker), it is saved on the account.
 // The theme is saved by the Appearance card itself.
+// The demo account belongs to all its visitors at once: each keeps the theme and the language of their own device.
 export default function PreferencesSync() {
   const { i18n } = useTranslation();
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, checked } = useAuth();
+  const account = user?.isDemo ? null : user;
   const { setTheme } = useTheme();
   // The language the account is known to have, so applying it here does not send it back
   const savedLanguage = useRef(null);
-  const userId = user?._id;
+  // The preferences that were applied here last
+  const applied = useRef({});
+  const userId = account?._id;
 
+  // Only what the account says anew: a choice somebody has made here in the meantime stays
   const applySaved = useEffectEvent(() => {
-    const { theme, language } = user?.preferences ?? {};
-    savedLanguage.current = language ?? null;
-    if (isTheme(theme)) setTheme(theme);
-    if (language && language !== i18n.resolvedLanguage) i18n.changeLanguage(language);
+    const { theme, language } = account?.preferences ?? {};
+    const before = applied.current;
+    applied.current = { theme, language };
+    if (isTheme(theme) && theme !== before.theme) setTheme(theme);
+    if (!language || language === before.language) return;
+    savedLanguage.current = language;
+    if (language !== i18n.resolvedLanguage) i18n.changeLanguage(language);
   });
 
-  // Only when another person (or nobody) becomes the user: a new copy of the same user changes nothing here
+  // When another person (or nobody) becomes the user
   useEffect(() => {
+    savedLanguage.current = null;
+    applied.current = {};
     applySaved();
   }, [userId]);
+
+  // When the API has said who is signed in. Any later copy of the same user changes nothing here.
+  useEffect(() => {
+    if (checked) applySaved();
+  }, [checked]);
 
   useEffect(() => {
     if (!userId) return;

@@ -13,6 +13,10 @@
   border-color: color-mix(in srgb, var(--color-primary-text) 55%, var(--color-border-strong));
 }
 
+.placeholder {
+  color: var(--color-text-muted);
+}
+
 .chevron {
   transition: transform var(--duration-base) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }

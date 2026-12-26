@@ -1,31 +1,39 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { readFilters, toApiFilters, withChanges } from './transactionFilters.js';
+import { readFilters, withChanges } from './transactionFilters.js';
 
 // The filters in the address, and the way to change them.
-// - filters: see readFilters. apiFilters: the same as the API wants them, shared by the list and the CSV export; useMemo keeps
-//   the same object until a filter changes.
+// - filters: see readFilters. They are the same object until the address changes.
 // - change(changes, options): writes changes into the address, see withChanges. options are those of navigate().
-//   Gives false when the address says the same already, so nothing will load. It is a new function after every change of
-//   the address.
+// - follow(changes): the same for a transaction that is shown before it is saved. Returns what brings the filters back when it
+//   is refused. Neither does anything once the person is somewhere else.
 export function useTransactionFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const filters = readFilters(searchParams);
-  const { month, categoryId, walletId, tag, q, sort, from, to } = filters;
-
-  const apiFilters = useMemo(
-    () => toApiFilters({ month, categoryId, walletId, tag, q, sort, from, to }),
-    [month, categoryId, walletId, tag, q, sort, from, to]
-  );
+  const filters = useMemo(() => readFilters(searchParams), [searchParams]);
   const change = useCallback(
     (changes, options) => {
       const next = withChanges(searchParams, changes);
-      if (next.toString() === searchParams.toString()) return false;
-      setSearchParams(next, options);
-      return true;
+      if (next.toString() !== searchParams.toString()) setSearchParams(next, options);
     },
     [searchParams, setSearchParams]
   );
 
-  return { filters, apiFilters, change };
+  const onScreen = useRef(null); // the filters in the address now, null once the page was left
+  useEffect(() => {
+    onScreen.current = searchParams.toString();
+    return () => {
+      onScreen.current = null;
+    };
+  }, [searchParams]);
+
+  function follow(changes) {
+    const followed = withChanges(searchParams, changes).toString();
+    if (onScreen.current === null || onScreen.current === followed) return () => {};
+    change(changes);
+    return () => {
+      if (onScreen.current === followed) setSearchParams(searchParams, { replace: true });
+    };
+  }
+
+  return { filters, change, follow };
 }

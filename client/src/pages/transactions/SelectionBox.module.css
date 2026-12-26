@@ -1,0 +1,10 @@
+/* The box is small, and a finger that misses it would open the row: the 44px around it belong to it too */
+.box {
+  position: relative;
+}
+
+.box::after {
+  content: '';
+  position: absolute;
+  inset: -14.5px;
+}

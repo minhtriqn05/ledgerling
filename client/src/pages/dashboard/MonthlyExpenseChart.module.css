@@ -1,0 +1,11 @@
+/* The card is a flex column, so the chart takes the height that is left (at least 280px). */
+.barChart {
+  flex: 1;
+  min-height: 280px;
+}
+
+@media (max-width: 560px) {
+  .barChart {
+    min-height: 240px;
+  }
+}

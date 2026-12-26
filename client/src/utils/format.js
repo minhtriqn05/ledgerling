@@ -43,13 +43,18 @@ const dayMonthYear = () =>
     (locale) => new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TIME_ZONE })
   );
 
+// Intl writes a hyphen in front of a number below 0. A minus sign is as wide as a "+" and stands at its height, so amounts
+// below each other line up, whether their sign comes from Intl or from formatSignedVnd.
+const MINUS = '−';
+const withMinus = (text) => text.replace('-', MINUS);
+
 // 12450000 -> "12,450,000" (English), "12.450.000" (Tiếng Việt, Deutsch)
 export function formatNumber(amount) {
-  return vndNumber().format(amount);
+  return withMinus(vndNumber().format(amount));
 }
 
 const NO_BREAK_SPACE = String.fromCharCode(0xa0);
-const isVietnamese = () => i18n.resolvedLanguage === 'vi';
+export const isVietnamese = () => i18n.resolvedLanguage === 'vi';
 
 // The unit after an amount: "đ" in Vietnamese, the way prices are written in Vietnam ("2.000.000đ"), "₫" elsewhere
 export function vndSymbol() {
@@ -64,37 +69,69 @@ export function vndGap() {
 
 // 12450000 -> "12,450,000 ₫" (English), "12.450.000đ" (Tiếng Việt)
 export function formatVnd(amount) {
-  return `${vndNumber().format(amount)}${vndGap()}${vndSymbol()}`;
+  return `${formatNumber(amount)}${vndGap()}${vndSymbol()}`;
 }
 
 // Adds "+" for income and "−" for expense: "+18,500,000 ₫". An expense total can be below 0, in a month that took more
 // money back from its savings than it spent: that money came back, so it gets a "+".
 export function formatSignedVnd(amount, type) {
   const comesIn = (type === 'income') === amount >= 0;
-  return `${comesIn ? '+' : '−'}${formatVnd(Math.abs(amount))}`;
+  return `${comesIn ? '+' : MINUS}${formatVnd(Math.abs(amount))}`;
 }
 
-// 13600000 -> "13.6M", 650000 -> "650K" (chart axes and small labels)
+// 10, "USD" -> "10 USD": a CSV file can bring in amounts that are not in VND
+export function formatForeign(amount, currency) {
+  return `${formatNumber(amount)}${NO_BREAK_SPACE}${currency}`;
+}
+
+// How people in Vietnam shorten an amount. Intl has "18,3 Tr" and "450 N", which nobody writes.
+const VIETNAMESE_UNITS = [
+  { size: 1, name: '' },
+  { size: 1e3, name: 'k' },
+  { size: 1e6, name: 'tr' },
+  { size: 1e9, name: `${NO_BREAK_SPACE}tỷ` },
+];
+
+function compactVietnamese(amount) {
+  const inUnits = (size) => Math.round((Math.abs(amount) / size) * 10) / 10;
+  // Rounded first: 999,960 is "1tr" and not "1.000k"
+  const { size, name } = VIETNAMESE_UNITS.find((unit) => inUnits(unit.size) < 1000) ?? VIETNAMESE_UNITS.at(-1);
+  return `${formatNumber(Math.sign(amount) * inUnits(size))}${name}`;
+}
+
+// 13600000 -> "13.6M", 650000 -> "650K" (chart axes and small labels), in Vietnamese "13,6tr" and "650k"
 export function formatCompact(amount) {
-  return compactNumber().format(amount);
+  return isVietnamese() ? compactVietnamese(amount) : withMinus(compactNumber().format(amount));
+}
+
+// The same with its unit, where nothing around it says that it is money: "13.6M ₫". "13,6tr" says so itself.
+export function formatCompactVnd(amount) {
+  if (isVietnamese() && Math.abs(amount) >= 1000) return formatCompact(amount);
+  return `${formatCompact(amount)}${vndGap()}${vndSymbol()}`;
 }
 
 // 86.3 -> "86.3%" (English), "86,3 %" (Deutsch)
 export function formatPercent(value) {
-  return percentNumber().format(value / 100);
+  return withMinus(percentNumber().format(value / 100));
 }
 
-// "2026-10-25" -> "25 Oct"
-export function formatDayMonth(date) {
-  return dayMonth().format(new Date(date));
-}
-
-// "2026-10-25" -> "25 Oct 2026"
-export function formatDate(date) {
-  return fullDate().format(new Date(date));
+// 0.4 of 100 -> "<1%": something is there, so it is never "0%"
+export function formatShare(part, whole) {
+  const share = Math.round((part / whole) * 100);
+  return share === 0 && part > 0 ? `<${formatPercent(1)}` : formatPercent(share);
 }
 
 // "2026-10-25" -> "25/10/2026"
 export function formatDateDMY(date) {
   return dayMonthYear().format(new Date(date));
+}
+
+// "2026-10-25" -> "25 Oct". Vietnamese writes dates in figures: "25/10" ("25 thg 10" is what machines write).
+export function formatDayMonth(date) {
+  return isVietnamese() ? formatDateDMY(date).slice(0, 5) : dayMonth().format(new Date(date));
+}
+
+// "2026-10-25" -> "25 Oct 2026", in Vietnamese "25/10/2026"
+export function formatDate(date) {
+  return isVietnamese() ? formatDateDMY(date) : fullDate().format(new Date(date));
 }

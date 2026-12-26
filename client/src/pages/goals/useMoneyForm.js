@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { addContribution } from '../../api/goals.js';
+import { goalsInOrder } from '../../data/order.js';
+import { savedIn } from '../../data/patch.js';
+import { allGoals } from '../../data/queries.js';
 import { useFields } from '../../hooks/useFields.js';
 import { useSave } from '../../hooks/useSave.js';
 import { formatVnd } from '../../utils/format.js';
@@ -27,7 +30,7 @@ function walletChoices({ isWithdraw, goal, wallets }) {
 export function useMoneyForm({ goal, goals, wallets, isWithdraw, onSaved }) {
   const { t } = useTranslation();
   const [chosen, change] = useFields(() => startFields(goal));
-  const { saving, error, setError, save } = useSave(onSaved);
+  const { saving, save } = useSave(onSaved);
 
   // The goal in the list follows a change on another device; the one the dialog was opened with does not
   const current = goals.find((one) => one._id === chosen.goalId) ?? goal;
@@ -38,18 +41,20 @@ export function useMoneyForm({ goal, goals, wallets, isWithdraw, onSaved }) {
   // A wallet below zero has nothing to give
   const limit = Math.max(wallet?.limit ?? 0, 0);
 
+  // There is always a wallet: without one the button is locked
+  const amount = Number(fields.amount);
+  const tooMuch = amount > limit ? t(isWithdraw ? 'goals.withdrawMax' : 'goals.depositMax', { amount: formatVnd(limit) }) : '';
+  const problems = {
+    goalId: current ? '' : t('goals.chooseGoal'),
+    amount: amount ? tooMuch : t('form.enterAmount'),
+  };
+
   function submit() {
     const { walletId, date, note } = fields;
-    const amount = Number(fields.amount);
-    // Basic checks first; the server validates again. There is always a wallet: without one the button is locked.
-    if (!current) return setError(t('goals.chooseGoal'));
-    if (!amount) return setError(t('form.enterAmount'));
-    if (amount > limit) return setError(t(isWithdraw ? 'goals.withdrawMax' : 'goals.depositMax', { amount: formatVnd(limit) }));
-
     // The server gets a positive amount for money that is set aside and a negative one for money that goes back
     const data = { amount: isWithdraw ? -amount : amount, walletId, note: note.trim(), date };
-    save(() => addContribution(current._id, data));
+    save(savedIn(allGoals.key, current, () => addContribution(current._id, data), goalsInOrder).send);
   }
 
-  return { fields, change, current, choices, limit, submit, saving, error };
+  return { fields, change, current, choices, limit, problems, submit, saving };
 }

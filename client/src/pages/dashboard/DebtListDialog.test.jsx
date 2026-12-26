@@ -1,9 +1,10 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import DebtListDialog from './DebtListDialog.jsx';
 import { getDebts } from '../../api/debts.js';
+import { queryClient } from '../../data/queryClient.js';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
 vi.mock('../../api/debts.js', () => ({ getDebts: vi.fn() }));
@@ -32,11 +33,6 @@ const allDebts = [
   makeDebt('Dũng', { principal: 700000, paid: 700000, remaining: 0, status: 'settled' }),
 ];
 
-// Answers like the server: the debts with this status and of this kind
-function answerFrom(debts) {
-  getDebts.mockImplementation(async ({ status, kind }) => debts.filter((debt) => debt.status === status && debt.kind === kind));
-}
-
 function renderDialog(kind = 'borrow') {
   const onClose = vi.fn();
   render(
@@ -53,13 +49,6 @@ function renderDialog(kind = 'borrow') {
 // The row of one person
 const findRow = async (person) => (await screen.findByText(person)).closest('li');
 
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
-
 beforeEach(() => {
   getDebts.mockReset();
   // Noon of 24 December 2026 in Vietnam: the days left are counted from there
@@ -71,25 +60,35 @@ afterEach(() => {
 });
 
 describe('DebtListDialog', () => {
+  // The Dashboard and the Debts page ask for all of them (allDebts in data/queries.js), and that answer is kept
+  it('shows the debts that were loaded before, without a wait', () => {
+    queryClient.setQueryData(['debts'], allDebts);
+    renderDialog('borrow');
+
+    expect(screen.getByTestId('debt-list-total')).toHaveTextContent(/^3,250,000 ₫$/);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(getDebts).not.toHaveBeenCalled();
+  });
+
   it('lists the open debts still to pay back, with their total', async () => {
-    answerFrom(allDebts);
+    getDebts.mockResolvedValue(allDebts);
     renderDialog('borrow');
 
     expect(await screen.findByTestId('debt-list-total')).toHaveTextContent(/^3,250,000 ₫$/);
     const dialog = screen.getByRole('dialog', { name: 'Still to pay' });
+    expect(screen.getByTestId('debt-list-total').parentElement).toHaveTextContent(/^Total/);
     const rows = within(dialog).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText('Anh Nam')).toBeInTheDocument();
     expect(within(rows[0]).getByText('2,000,000 ₫ paid back of 5,000,000 ₫')).toBeInTheDocument();
     expect(within(rows[0]).getByText('3,000,000 ₫')).toBeInTheDocument();
-    expect(within(rows[0]).getByText('still to pay back')).toBeInTheDocument();
     expect(within(rows[1]).getByText('Chị Hoa')).toBeInTheDocument();
     expect(within(rows[1]).getByText('0 ₫ paid back of 250,000 ₫')).toBeInTheDocument();
-    expect(getDebts).toHaveBeenCalledWith({ status: 'open', kind: 'borrow' });
+    expect(getDebts).toHaveBeenCalledTimes(1);
   });
 
   it('lists the open debts still to collect, with their total', async () => {
-    answerFrom(allDebts);
+    getDebts.mockResolvedValue(allDebts);
     renderDialog('lend');
 
     expect(await screen.findByTestId('debt-list-total')).toHaveTextContent(/^680,000 ₫$/);
@@ -99,9 +98,7 @@ describe('DebtListDialog', () => {
     expect(within(rows[0]).getByText('Bình')).toBeInTheDocument();
     expect(within(rows[0]).getByText('400,000 ₫ collected of 1,000,000 ₫')).toBeInTheDocument();
     expect(within(rows[0]).getByText('600,000 ₫')).toBeInTheDocument();
-    expect(within(rows[0]).getByText('still to collect')).toBeInTheDocument();
     expect(within(rows[1]).getByText('Cô Lan')).toBeInTheDocument();
-    expect(getDebts).toHaveBeenCalledWith({ status: 'open', kind: 'lend' });
   });
 
   it.each([
@@ -109,14 +106,14 @@ describe('DebtListDialog', () => {
     ['that it is due today', '2026-12-24', 'Due: 24 Dec 2026 · Due today'],
     ['how late it is', '2026-12-21', 'Due: 21 Dec 2026 · 3 days overdue'],
   ])('says for a debt with a due date %s', async (_name, day, text) => {
-    answerFrom([makeDebt('Anh Nam', { dueDate: `${day}T05:00:00.000Z` })]);
+    getDebts.mockResolvedValue([makeDebt('Anh Nam', { dueDate: `${day}T05:00:00.000Z` })]);
     renderDialog();
 
     expect(within(await findRow('Anh Nam')).getByText(text)).toBeInTheDocument();
   });
 
   it('says nothing about a due date for a debt that has none', async () => {
-    answerFrom([makeDebt('Anh Nam')]);
+    getDebts.mockResolvedValue([makeDebt('Anh Nam')]);
     renderDialog();
 
     expect(await findRow('Anh Nam')).not.toHaveTextContent('Due');
@@ -126,7 +123,7 @@ describe('DebtListDialog', () => {
     ['borrow', 'You owe nothing right now.'],
     ['lend', 'Nobody owes you money right now.'],
   ])('has a sentence instead of a list when there is no open "%s" debt', async (kind, text) => {
-    answerFrom(allDebts.filter((debt) => debt.kind !== kind));
+    getDebts.mockResolvedValue(allDebts.filter((debt) => debt.kind !== kind));
     renderDialog(kind);
 
     expect(await screen.findByText(text)).toBeInTheDocument();
@@ -137,7 +134,7 @@ describe('DebtListDialog', () => {
   });
 
   it('goes to the Debts page, where a debt is paid back, with "Open Debts"', async () => {
-    answerFrom(allDebts);
+    getDebts.mockResolvedValue(allDebts);
     renderDialog();
     await findRow('Anh Nam');
 
@@ -146,7 +143,7 @@ describe('DebtListDialog', () => {
   });
 
   it('closes with the X and with the Close button', async () => {
-    answerFrom(allDebts);
+    getDebts.mockResolvedValue(allDebts);
     const { onClose } = renderDialog();
     await findRow('Anh Nam');
 

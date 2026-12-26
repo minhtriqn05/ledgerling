@@ -3,11 +3,13 @@ import i18n from '../i18n/index.js';
 import { LANGUAGES } from '../i18n/languages.js';
 import {
   formatCompact,
+  formatCompactVnd,
   formatDate,
   formatDateDMY,
   formatDayMonth,
   formatNumber,
   formatPercent,
+  formatShare,
   formatSignedVnd,
   formatVnd,
   vndGap,
@@ -45,6 +47,17 @@ describe('money', () => {
     expect(formatCompact(650000)).toBe('650K');
     expect(formatCompact(0)).toBe('0');
   });
+
+  it('has the unit too where nothing around the number says that it is money', () => {
+    expect(formatCompactVnd(13600000)).toBe(`13.6M${NBSP}₫`);
+    expect(formatCompactVnd(0)).toBe(`0${NBSP}₫`);
+  });
+
+  it('writes the share of a whole in full percent, and never 0% for something that is there', () => {
+    expect(formatShare(1, 3)).toBe('33%');
+    expect(formatShare(59000, 18304400)).toBe('<1%');
+    expect(formatShare(0, 18304400)).toBe('0%');
+  });
 });
 
 describe('dates (shown in Vietnam time)', () => {
@@ -80,8 +93,10 @@ describe('the format follows the language, the unit stays VND', () => {
     expect(formatDateDMY('2026-10-25T05:00:00Z')).toBe('25.10.2026');
     await i18n.changeLanguage('ja');
     expect(formatDate('2026-10-25T05:00:00Z')).toBe('2026年10月25日');
+    // Intl would write 25 thg 10
     await i18n.changeLanguage('vi');
-    expect(formatDayMonth('2026-10-25T05:00:00Z')).toContain('25');
+    expect(formatDayMonth('2026-10-05T05:00:00Z')).toBe('05/10');
+    expect(formatDate('2026-10-05T05:00:00Z')).toBe('05/10/2026');
   });
 
   it('percentages use the decimal sign and spacing of the language', async () => {
@@ -105,7 +120,7 @@ describe('amounts in Vietnamese, the way prices are written in Vietnam', () => {
     [45000, '45.000đ'],
     [2000000, '2.000.000đ'],
     // What a wallet has available goes below 0 when money that was set aside is spent
-    [-500000, '-500.000đ'],
+    [-500000, '−500.000đ'],
   ])('writes %i with dots and the letter đ right after the number', (amount, text) => {
     expect(formatVnd(amount)).toBe(text);
   });
@@ -115,9 +130,25 @@ describe('amounts in Vietnamese, the way prices are written in Vietnam', () => {
     expect(formatSignedVnd(185000, 'expense')).toBe('−185.000đ');
   });
 
-  it('shortens an amount with the Vietnamese words for a million and a thousand, without a unit', () => {
-    expect(formatCompact(13600000)).toBe(`13,6${NBSP}Tr`);
-    expect(formatCompact(650000)).toBe(`650${NBSP}N`);
+  it.each([
+    [0, '0'],
+    [950, '950'],
+    [650000, '650k'],
+    [13600000, '13,6tr'],
+    [-706700, '−706,7k'],
+    [1234000000, `1,2${NBSP}tỷ`],
+    [45000000000000, `45.000${NBSP}tỷ`],
+    // Rounded before the unit is chosen: never 1.000k
+    [999960, '1tr'],
+    [999960000, `1${NBSP}tỷ`],
+  ])('shortens %i the way people write it', (amount, text) => {
+    expect(formatCompact(amount)).toBe(text);
+  });
+
+  it('has the letter đ only after a number that is written out: 13,6tr says itself that it is money', () => {
+    expect(formatCompactVnd(13600000)).toBe('13,6tr');
+    expect(formatCompactVnd(950)).toBe('950đ');
+    expect(formatCompactVnd(0)).toBe('0đ');
   });
 });
 

@@ -8,12 +8,6 @@
 .tableWrap {
   position: relative;
   overflow-x: auto;
-  transition: opacity var(--duration-fast) var(--ease-out);
-}
-
-/* The rows of the page before are still shown while the next ones load */
-.busy {
-  opacity: 0.55;
 }
 
 .table {
@@ -63,6 +57,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  vertical-align: middle;
 }
 
 .personName {
@@ -76,7 +71,6 @@
 
 /* "You" next to my own name */
 .you {
-  margin-left: var(--space-2);
   padding: 2px var(--space-2);
   border-radius: var(--radius-full);
   background: var(--color-surface-muted);
@@ -175,5 +169,10 @@
   .table tbody tr td.action {
     justify-content: flex-end;
     padding-top: var(--space-2);
+  }
+
+  /* My own account: a dash under the last value says nothing here */
+  .table tbody tr td.noAction {
+    display: none;
   }
 }

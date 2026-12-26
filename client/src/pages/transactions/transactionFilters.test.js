@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changesToShow, isFiltered, readFilters, toApiFilters, withChanges } from './transactionFilters.js';
+import {
+  changesToShow,
+  countFilters,
+  isFiltered,
+  isNarrowed,
+  questionOf,
+  readFilters,
+  toApiFilters,
+  withChanges,
+} from './transactionFilters.js';
 
 const ID = '652f1c2e8b1a4c0012345678';
 const read = (query) => readFilters(new URLSearchParams(query));
@@ -48,9 +57,35 @@ describe('the filters of the Transactions page', () => {
     expect(read('from=2026-10-10&to=2026-10-01')).toMatchObject({ from: '', to: '', hasRange: false });
   });
 
+  it.each([
+    // [the address, how many fields of the bar are set, something to clear, fewer transactions than the month has]
+    ['', 0, false, false],
+    ['month=2026-02&page=2', 0, false, false],
+    [`category=${ID}`, 1, true, true],
+    [`category=${ID}&wallet=${ID}`, 2, true, true],
+    ['sort=amount', 1, true, false],
+    ['from=2026-10-01&to=2026-10-05', 1, true, true],
+    // The search box has a button of its own that empties it
+    ['q=coffee', 0, false, true],
+    ['tag=work', 0, true, true],
+  ])('know what is set: %s', (query, count, filtered, narrowed) => {
+    expect(countFilters(read(query))).toBe(count);
+    expect(isFiltered(read(query))).toBe(filtered);
+    expect(isNarrowed(read(query))).toBe(narrowed);
+  });
+
   it('are sent to the API with a range of days in the place of the month', () => {
     expect(toApiFilters(read(''))).toEqual({ month: '2026-10', sort: '-date' });
     expect(toApiFilters(read(`from=2026-10-01&wallet=${ID}&tag=work`))).toEqual({ from: '2026-10-01', walletId: ID, tag: 'work', sort: '-date' });
+  });
+
+  it('ask for one page of the list with the totals of the month, which a range of days does not have', () => {
+    expect(questionOf(read('')).key).toEqual(['transactions', { month: '2026-10', sort: '-date', page: 1, totals: true }]);
+    expect(questionOf(read('page=3')).key[1]).toMatchObject({ page: 3, totals: true });
+    expect(questionOf(read('from=2026-10-01')).key).toEqual(['transactions', { from: '2026-10-01', sort: '-date', page: 1 }]);
+    // Nobody comes back to a search, so its answer is not kept
+    expect(questionOf(read('')).passing).toBe(false);
+    expect(questionOf(read('q=tea')).passing).toBe(true);
   });
 
   it('go back to page 1 with every change but the one of the page, and leave no default in the address', () => {

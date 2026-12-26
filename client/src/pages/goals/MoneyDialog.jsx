@@ -1,9 +1,11 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatVnd } from '../../utils/format.js';
 import { todayInput } from '../../utils/vnDate.js';
 import AmountField from '../../components/Form/AmountField.jsx';
 import DateField from '../../components/Form/DateField.jsx';
 import Field from '../../components/Form/Field.jsx';
+import FieldRow from '../../components/Form/FieldRow.jsx';
 import FormDialog from '../../components/Form/FormDialog.jsx';
 import Hint from '../../components/Form/Hint.jsx';
 import NoteField from '../../components/Form/NoteField.jsx';
@@ -17,7 +19,7 @@ function GoalField({ goals, value, ...select }) {
   const { t } = useTranslation();
   const options = goals.map((goal) => ({ value: goal._id, label: goal.name }));
   if (!value) options.unshift({ value: '', label: t('goals.chooseGoalOption') });
-  return <SelectField id="money-goal" label={t('goals.receivingGoal')} value={value} options={options} {...select} />;
+  return <SelectField name="goalId" label={t('goals.receivingGoal')} value={value} options={options} {...select} />;
 }
 
 // In the place of the list of wallets, when there is none to choose from
@@ -38,6 +40,7 @@ function NoWallet({ isWithdraw, wallets, walletsFailed, onReloadWallets }) {
 // onSaved(goal) receives the goal returned by the API, with its new saved amount.
 export default function MoneyDialog({ goal, goals = [], wallets, walletsFailed = false, onReloadWallets, mode, onSaved, onClose }) {
   const { t } = useTranslation();
+  const walletFieldId = useId();
   const isWithdraw = mode === 'withdraw';
   const form = useMoneyForm({ goal, goals, wallets, isWithdraw, onSaved });
   const { fields, change, current, choices, saving } = form;
@@ -52,7 +55,7 @@ export default function MoneyDialog({ goal, goals = [], wallets, walletsFailed =
     <FormDialog
       title={isWithdraw ? t('goals.withdrawMoney') : t('goals.addMoney')}
       saving={saving}
-      error={form.error}
+      problems={form.problems}
       submitLabel={isWithdraw ? t('goals.withdrawFrom') : t('goals.addTo')}
       canSubmit={hasWallet}
       onSubmit={form.submit}
@@ -67,10 +70,10 @@ export default function MoneyDialog({ goal, goals = [], wallets, walletsFailed =
         <GoalField goals={goals} value={fields.goalId} onChange={(goalId) => change({ goalId })} disabled={saving} />
       )}
 
-      <Field id="money-wallet" label={isWithdraw ? t('goals.backToWallet') : t('goals.fromWallet')}>
+      <Field id={walletFieldId} label={isWithdraw ? t('goals.backToWallet') : t('goals.fromWallet')}>
         {hasWallet ? (
           <Select
-            id="money-wallet"
+            id={walletFieldId}
             value={fields.walletId}
             options={walletOptions}
             onChange={(walletId) => change({ walletId })}
@@ -82,7 +85,7 @@ export default function MoneyDialog({ goal, goals = [], wallets, walletsFailed =
       </Field>
 
       <AmountField
-        id="money-amount"
+        name="amount"
         label={t('common.amount')}
         tone={isWithdraw ? 'income' : 'expense'}
         data-autofocus
@@ -92,8 +95,10 @@ export default function MoneyDialog({ goal, goals = [], wallets, walletsFailed =
         {hasWallet && <Hint>{t(isWithdraw ? 'goals.withdrawUpTo' : 'goals.depositUpTo', { amount: formatVnd(form.limit) })}</Hint>}
       </AmountField>
 
-      <DateField id="money-date" label={t('common.date')} max={todayInput()} value={fields.date} onChange={(date) => change({ date })} />
-      <NoteField id="money-note" value={fields.note} onChange={(note) => change({ note })} />
+      <FieldRow>
+        <DateField label={t('common.date')} max={todayInput()} value={fields.date} onChange={(date) => change({ date })} />
+        <NoteField value={fields.note} onChange={(note) => change({ note })} />
+      </FieldRow>
       {!isWithdraw && <Hint>{t('goals.depositHint')}</Hint>}
     </FormDialog>
   );

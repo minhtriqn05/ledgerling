@@ -1,14 +1,16 @@
 import { useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { getErrorMessage } from '../../api/axios.js';
 import { deleteTemplate } from '../../api/templates.js';
-import { createTransaction } from '../../api/transactions.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import { takeFrom } from '../../data/patch.js';
+import { newTransaction } from '../../data/transactions.js';
 import { useOfflineLock } from '../../hooks/useOnline.js';
 import { formatVnd } from '../../utils/format.js';
 import { fromDateInput, todayInput } from '../../utils/vnDate.js';
 import { overAvailable } from '../../utils/wallets.js';
 import CategoryMark from '../CategoryMark/CategoryMark.jsx';
+import ConfirmDialog from '../ConfirmDialog/ConfirmDialog.jsx';
 import Icon from '../Icon.jsx';
 import styles from './TemplateChips.module.css';
 
@@ -40,57 +42,67 @@ function TemplateChip({ template, saving, onUse, onDelete }) {
   );
 }
 
-// The templates on top of Quick add: one click on a chip saves a transaction dated today, in the wallet of the form.
-// save comes from useSave and closes the dialog afterwards. saving locks the chips while the dialog saves anything.
-// onDeleted(id) runs after the API deleted a template.
-export default function TemplateChips({ templates, wallet, saving, save, onDeleted }) {
+// "Delete this template?": the x is next to a button that saves with one press
+function DeleteTemplateDialog({ template, onClose }) {
   const { t } = useTranslation();
   const toast = useToast();
-  const [deletingId, setDeletingId] = useState('');
-  if (templates.length === 0) return null;
+  const { _id, name, amount } = template;
 
-  async function addTransaction({ name, amount, note, category }) {
-    await createTransaction({
-      categoryId: category._id,
-      amount,
-      note,
-      date: fromDateInput(todayInput()),
-      ...(wallet ? { walletId: wallet._id } : {}),
-    });
-    toast.success(t('quickAdd.templateUsed', { name }));
+  return (
+    <ConfirmDialog
+      title={t('quickAdd.deleteQuestion')}
+      name={name}
+      details={formatVnd(amount)}
+      text={t('quickAdd.deleteText')}
+      action={() => deleteTemplate(_id)}
+      show={() => takeFrom(['templates'], _id)}
+      onDone={() => {
+        toast.success(t('quickAdd.templateDeleted', { name }));
+        onClose();
+      }}
+      onClose={onClose}
+    />
+  );
+}
+
+// The templates on top of Quick add: one click on a chip saves a transaction dated today, in the wallet of the form.
+// save comes from useSave and closes the dialog. saving locks the chips while the dialog saves anything.
+export default function TemplateChips({ templates, wallet, saving, save }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const [asked, setAsked] = useState(null); // the template of the question
+
+  function addTransaction({ name, amount, note, category }) {
     // One click leaves no time to warn before, so it is said after
     const result = category.type === 'expense' ? overAvailable(wallet, amount) : null;
-    if (result) {
+    const { send, show } = newTransaction({ category, wallet, amount, note, date: fromDateInput(todayInput()) });
+    save(async () => {
+      await send();
+      toast.success(t('quickAdd.templateUsed', { name }));
+      if (!result) return;
       toast.warning(t('wallets.over.after', { wallet: wallet.name, available: formatVnd(-result.over) }), { duration: 6000 });
-    }
-  }
-
-  async function removeTemplate({ _id, name }) {
-    setDeletingId(_id);
-    try {
-      await deleteTemplate(_id);
-      onDeleted(_id);
-      toast.success(t('quickAdd.templateDeleted', { name }));
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-      setDeletingId('');
-    }
+    }, show);
   }
 
   return (
-    <section className={styles.templates} aria-label={t('quickAdd.templates')}>
-      <span className={styles.title}>{t('quickAdd.templatesHint')}</span>
-      <ul className={styles.list}>
-        {templates.map((template) => (
-          <TemplateChip
-            key={template._id}
-            template={template}
-            saving={saving || template._id === deletingId}
-            onUse={() => save(() => addTransaction(template))}
-            onDelete={() => removeTemplate(template)}
-          />
-        ))}
-      </ul>
-    </section>
+    <>
+      {templates.length > 0 && (
+        <section className={styles.templates} aria-label={t('quickAdd.templates')}>
+          <span className={styles.title}>{t('quickAdd.templatesHint')}</span>
+          <ul className={styles.list}>
+            {templates.map((template) => (
+              <TemplateChip
+                key={template._id}
+                template={template}
+                saving={saving}
+                onUse={() => addTransaction(template)}
+                onDelete={() => setAsked(template)}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+      <AnimatePresence>{asked && <DeleteTemplateDialog template={asked} onClose={() => setAsked(null)} />}</AnimatePresence>
+    </>
   );
 }

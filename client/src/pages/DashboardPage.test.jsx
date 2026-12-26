@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import DashboardPage from './DashboardPage.jsx';
 import { getSummary } from '../api/stats.js';
 import { getBudgets } from '../api/budgets.js';
+import { keepStarted } from '../data/started.js';
 import { currentMonth } from '../utils/vnDate.js';
 
 // What the page decides by itself: which of its four states it shows. Its cards have their own tests, so here each one
@@ -12,14 +13,14 @@ import { currentMonth } from '../utils/vnDate.js';
 vi.mock('../api/stats.js', () => ({ getSummary: vi.fn() }));
 vi.mock('../api/budgets.js', () => ({ getBudgets: vi.fn() }));
 vi.mock('../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: { name: 'Trí' } }) }));
-vi.mock('../hooks/useLiveRefresh.js', () => ({ useLiveRefresh: () => {} }));
+vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 vi.mock('./dashboard/DashboardHero.jsx', () => ({ default: () => <p>The hero</p> }));
 vi.mock('./dashboard/GetStarted.jsx', () => ({ default: () => <p>The first steps</p> }));
 vi.mock('./dashboard/RecentTransactions.jsx', () => ({ default: () => <p>The recent transactions</p> }));
 vi.mock('./dashboard/SavingsGoals.jsx', () => ({ default: () => <p>The savings</p> }));
 vi.mock('./dashboard/SpendingChart.jsx', () => ({ default: () => <p>The chart</p> }));
 vi.mock('./dashboard/WalletsCard.jsx', () => ({ default: () => <p>The wallets</p> }));
-vi.mock('./dashboard/DashboardCharts.jsx', () => ({ CategoryDonut: () => <p>The ring</p> }));
+vi.mock('./dashboard/CategoryDonut.jsx', () => ({ default: () => <p>The ring</p> }));
 vi.mock('./reports/InsightsCard.jsx', () => ({ default: () => <p>The insights</p> }));
 
 const NO_MONEY = { balance: 0, saved: 0, available: 0, payable: 0, receivable: 0 };
@@ -134,6 +135,32 @@ describe('DashboardPage: an account with transactions', () => {
     renderPage();
 
     expect(await screen.findByText('The chart')).toBeInTheDocument();
+  });
+});
+
+describe('DashboardPage: while the numbers are on their way', () => {
+  beforeEach(() => {
+    getSummary.mockReturnValue(new Promise(() => {}));
+  });
+
+  it('shows the hero and every card already, so nothing jumps when the numbers come', () => {
+    renderPage();
+
+    expect(screen.getByText('Loading dashboard…')).toBeInTheDocument();
+    for (const card of ['The hero', 'The chart', 'The wallets', 'The savings', 'The insights', 'The recent transactions']) {
+      expect(screen.getByText(card)).toBeInTheDocument();
+    }
+    expect(screen.queryByText('The first steps')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^No expenses in /)).not.toBeInTheDocument();
+  });
+
+  it('shows the first steps at once to somebody who has just signed up', () => {
+    keepStarted(false);
+    renderPage();
+
+    expect(screen.getByText('The first steps')).toBeInTheDocument();
+    expect(screen.queryByText('The hero')).not.toBeInTheDocument();
+    expect(screen.queryByText('The chart')).not.toBeInTheDocument();
   });
 });
 

@@ -4,6 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-height: 0; /* in a dialog its fields scroll (ModalBody) */
 }
 
 .field {
@@ -32,6 +33,29 @@
   margin-bottom: var(--space-1);
 }
 
+/* Every box of a wrong field draws its edge with this color */
+.wrong {
+  --color-border-strong: var(--color-danger-text);
+}
+
+.problem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-danger-text);
+}
+
+/* As high as one line of the text, so it stands in the middle of the first one */
+.problem > svg {
+  flex-shrink: 0;
+  height: calc(1em * var(--line-height-normal));
+}
+
+.fieldset > .problem {
+  margin-top: var(--space-2);
+}
+
 .row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -41,6 +65,11 @@
 .hint {
   margin: 0;
   color: var(--color-text-secondary);
+}
+
+/* Below the choices of a group it stands apart from them */
+.fieldset > :not(legend) + .hint {
+  margin-top: var(--space-3);
 }
 
 .hint a {
@@ -64,7 +93,6 @@
   background: var(--color-input);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .amountBox:focus-within {
@@ -116,13 +144,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  max-width: 100%;
   padding: 3px var(--space-3) 3px 3px;
   border: 1px solid transparent;
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--tone) 14%, var(--color-surface));
   color: var(--color-text);
   font-weight: var(--font-weight-medium);
-  white-space: nowrap;
   cursor: pointer;
   transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
@@ -130,6 +158,13 @@
 
 .chip:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+/* A name that is wider than the form ends with "…" */
+.chipName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The check of the selected chip takes the place of the icon tile, so the chip keeps its width. */
@@ -205,8 +240,10 @@
   margin-right: auto;
 }
 
+/* Below each other, as far apart as all the other fields */
 @media (max-width: 480px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
   }
 }

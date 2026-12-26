@@ -22,7 +22,6 @@ export default function TemplateField({ fields, change, disabled }) {
       </label>
       {fields.saveTemplate && (
         <TextField
-          id="template-name"
           label={t('transactions.templateName')}
           hideLabel
           autoComplete="off"

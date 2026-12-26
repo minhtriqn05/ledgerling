@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGoal, updateGoal } from '../../api/goals.js';
+import { goalsInOrder } from '../../data/order.js';
+import { savedIn } from '../../data/patch.js';
+import { allGoals } from '../../data/queries.js';
 import { useSave } from '../../hooks/useSave.js';
 import { presetColors } from '../../utils/presetColors.js';
 import { toDateInput, todayInput } from '../../utils/vnDate.js';
@@ -10,6 +13,8 @@ import DateField from '../../components/Form/DateField.jsx';
 import FormDialog from '../../components/Form/FormDialog.jsx';
 import Hint from '../../components/Form/Hint.jsx';
 import TextField from '../../components/TextField/TextField.jsx';
+
+const NOTHING_SAVED = { savedAmount: 0, completed: false };
 
 // "New savings goal" dialog, or "Edit savings goal" when `goal` is given.
 // The page mounts it only while it is open, so the fields start from the props each time.
@@ -21,31 +26,35 @@ export default function GoalFormDialog({ goal, onSaved, onClose }) {
   const [target, setTarget] = useState(goal ? String(goal.targetAmount) : ''); // digits only
   const [deadline, setDeadline] = useState(goal?.deadline ? toDateInput(goal.deadline) : '');
   const [color, setColor] = useState(() => goal?.color.toUpperCase() ?? presetColors()[0].hex);
-  const { saving, error, setError, save } = useSave(onSaved);
+  const { saving, away, save } = useSave(onSaved);
+  // A new goal needs a deadline after today. An old goal may keep a deadline that has passed.
+  // Same format, so comparing the strings compares the days.
+  const isLate = !isEdit && deadline && deadline <= todayInput();
+  const problems = {
+    name: name.trim() ? '' : t('form.enterName'),
+    target: Number(target) ? '' : t('goals.enterTarget'),
+    deadline: isLate ? t('goals.deadlineFuture') : '',
+  };
 
   function handleSubmit() {
-    // Basic checks first; the server validates again.
-    if (!name.trim()) return setError(t('form.enterName'));
-    if (!Number(target)) return setError(t('goals.enterTarget'));
-    // A new goal needs a deadline after today. An old goal may keep a deadline that has passed.
-    // Same format, so comparing the strings compares the days.
-    if (!isEdit && deadline && deadline <= todayInput()) return setError(t('goals.deadlineFuture'));
-
     const data = { name: name.trim(), targetAmount: Number(target), deadline: deadline || null, color };
-    save(() => (isEdit ? updateGoal(goal._id, data) : createGoal(data)));
+    const request = () => (isEdit ? updateGoal(goal._id, data) : createGoal(data));
+    const { send, show } = savedIn(allGoals.key, { ...(goal ?? NOTHING_SAVED), ...data }, request, goalsInOrder);
+    save(send, show);
   }
 
   return (
     <FormDialog
       title={isEdit ? t('goals.edit') : t('goals.new')}
       saving={saving}
-      error={error}
+      away={away}
+      problems={problems}
       submitLabel={isEdit ? t('common.saveChanges') : t('goals.save')}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
       <TextField
-        id="goal-name"
+        name="name"
         label={t('common.name')}
         autoComplete="off"
         placeholder={t('goals.namePlaceholder')}
@@ -54,8 +63,8 @@ export default function GoalFormDialog({ goal, onSaved, onClose }) {
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <AmountField id="goal-target" label={t('goals.target')} value={target} onChange={setTarget} />
-      <DateField id="goal-deadline" label={t('goals.deadline')} clearable value={deadline} onChange={setDeadline} />
+      <AmountField name="target" label={t('goals.target')} value={target} onChange={setTarget} />
+      <DateField name="deadline" label={t('goals.deadline')} clearable value={deadline} onChange={setDeadline} />
       <ColorField value={color} onChange={setColor} disabled={saving} />
       {isEdit && <Hint>{t('goals.editHint')}</Hint>}
     </FormDialog>

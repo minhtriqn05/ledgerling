@@ -4,7 +4,7 @@ import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import WalletsTotal from './WalletsTotal.jsx';
 
 // The top of the Wallets page: how many wallets there are, the money in all of them together, and the buttons.
-// data: what useWallets gives. onOpen(dialog) opens one of the dialogs of the page (WalletDialogs.jsx).
+// data: what useWallets gives. onOpen(name, what) opens one of the dialogs of the page (WalletDialogs.jsx).
 export default function WalletsHeader({ data, onOpen }) {
   const { t } = useTranslation();
   const { wallets, canTransfer } = data;
@@ -16,20 +16,16 @@ export default function WalletsHeader({ data, onOpen }) {
       icon="wallet"
       title={t('nav.wallets')}
       subtitle={ready ? t('wallets.subtitle') + count(wallets.data.length) : t('wallets.subtitle')}
-      subtitleReserve={ready ? undefined : count(10)}
-      stats={ready ? <WalletsTotal wallets={wallets.data} /> : null}
+      subtitleReserve={ready ? undefined : count(3)}
+      stats={wallets.error ? null : <WalletsTotal wallets={wallets.data} />}
     >
-      <Button
-        needsNetwork
-        variant="secondary"
-        icon="transfer"
-        disabled={!canTransfer}
-        title={ready && !canTransfer ? t('wallets.transfer.needTwo') : undefined}
-        onClick={() => onOpen({ type: 'transfer' })}
-      >
-        {t('wallets.transfer.open')}
-      </Button>
-      <Button needsNetwork icon="plus" disabled={!ready} onClick={() => onOpen({ type: 'form', wallet: null })}>
+      {/* With one wallet there is nothing to transfer between; the card of the transfers says so (TransferHistory.jsx) */}
+      {(!ready || canTransfer) && (
+        <Button needsNetwork variant="secondary" icon="transfer" disabled={!canTransfer} onClick={() => onOpen('transfer')}>
+          {t('wallets.transfer.open')}
+        </Button>
+      )}
+      <Button needsNetwork icon="plus" disabled={!ready} onClick={() => onOpen('form', { wallet: null })}>
         {t('wallets.new')}
       </Button>
     </PageHeader>

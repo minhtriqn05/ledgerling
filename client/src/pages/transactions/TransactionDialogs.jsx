@@ -1,49 +1,67 @@
-import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { useToast } from '../../context/ToastContext.jsx';
+import OpenDialogs from '../../components/Dialog/OpenDialogs.jsx';
+import BulkCategoryDialog from './BulkCategoryDialog.jsx';
+import BulkDeleteDialog from './BulkDeleteDialog.jsx';
 import ImportDialog from './ImportDialog.jsx';
 import TransactionDrawer from './TransactionDrawer.jsx';
 import TransactionFormDialog from './TransactionFormDialog.jsx';
 
-// The drawer and the form of one transaction, and the import. dialog: the open one (see TransactionsPage); onChange opens
-// another one, or none with null. list: what useTransactions() gives.
-export default function TransactionDialogs({ dialog, onChange, list, onDelete }) {
+// The dialogs of the Transactions page: detail { transaction } (the drawer), form { transaction } (null for a new one),
+// import, and bulkDelete { ids } and bulkCategory { ids } for the ticked rows. list: what useTransactions() gives.
+// onDelete(transaction) deletes one, onMoved() runs when the ticked rows are in their new category.
+export default function TransactionDialogs({ dialogs, list, onDelete, onMoved }) {
   const { t } = useTranslation();
-  const toast = useToast();
-  const { categories, wallets } = list;
-  const close = () => onChange(null);
+  const { categories, wallets, follow } = list;
 
-  // The form calls this with the transaction the API returned (new or updated).
-  function handleSaved(saved) {
-    toast.success(dialog.transaction ? t('transactions.updated') : t('transactions.added'));
+  const deleteAndClose = (close) => (transaction) => {
     close();
-    list.showSaved(saved);
+    onDelete(transaction);
+  };
+
+  function movedMessage({ updated, category: { name } }) {
+    return updated === 0 ? t('transactions.alreadyIn', { name }) : t('transactions.bulkMoved', { count: updated, name });
   }
 
   return (
-    <AnimatePresence>
-      {dialog?.kind === 'detail' && (
+    <OpenDialogs
+      dialogs={dialogs}
+      detail={({ transaction }, close) => (
         <TransactionDrawer
-          key="detail"
-          transaction={dialog.transaction}
-          onEdit={(transaction) => onChange({ kind: 'form', transaction })}
-          onDelete={onDelete}
+          transaction={transaction}
+          onEdit={() => {
+            close();
+            dialogs.open('form', { transaction });
+          }}
+          onDelete={deleteAndClose(close)}
           onClose={close}
         />
       )}
-      {dialog?.kind === 'form' && (
+      form={({ transaction }, close, done) => (
         <TransactionFormDialog
-          key="form"
-          transaction={dialog.transaction}
+          transaction={transaction}
           categories={categories}
-          wallets={wallets}
-          onSaved={handleSaved}
+          wallets={wallets.data ?? []}
+          onShow={follow}
+          onSaved={() => done(t(transaction ? 'transactions.updated' : 'transactions.added'))}
           onClose={close}
-          onDelete={onDelete}
+          onDelete={deleteAndClose(close)}
         />
       )}
-      {/* The list loads again behind the import, which stays open with its result until the user closes it */}
-      {dialog?.kind === 'import' && <ImportDialog key="import" categories={categories} onImported={list.reload} onClose={close} />}
-    </AnimatePresence>
+      import={(_what, close) => <ImportDialog categories={categories} onClose={close} />}
+      bulkDelete={({ ids }, close, done) => (
+        <BulkDeleteDialog ids={ids} onDeleted={(count) => done(t('transactions.bulkDeleted', { count }))} onClose={close} />
+      )}
+      bulkCategory={({ ids }, close, done) => (
+        <BulkCategoryDialog
+          ids={ids}
+          categories={categories}
+          onChanged={(answer) => {
+            done(movedMessage(answer));
+            onMoved();
+          }}
+          onClose={close}
+        />
+      )}
+    />
   );
 }

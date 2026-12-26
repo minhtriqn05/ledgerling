@@ -30,7 +30,8 @@ export function findByText(flat, text, from) {
 // The label comes from a <label htmlFor={id}> next to it, or from the `label` prop (aria-label).
 // variant: 'field' (like a text input) or 'pill' (rounded, e.g. the language switcher).
 // An option can have a `short` text for the closed button and a `hint` on its right in the list (the language codes).
-// showChevron: false leaves the arrow out of the button.
+// The option with the value '' asks to choose one, so its text is as quiet as a placeholder.
+// showChevron: false leaves the arrow out of the button. Any other prop goes to the button.
 export default function Select({
   id,
   value,
@@ -42,7 +43,7 @@ export default function Select({
   showChevron = true,
   disabled = false,
   className = '',
-  'data-testid': testId,
+  ...rest
 }) {
   const ownId = useId();
   const triggerId = id ?? ownId;
@@ -79,12 +80,14 @@ export default function Select({
         aria-activedescendant={activeId}
         open={picker.open}
         value={value}
-        data-testid={testId}
         disabled={disabled}
         {...picker.buttonEvents}
+        {...rest}
       >
         {icon}
-        <span lang={selected?.short ? undefined : selected?.lang}>{selected?.short ?? selected?.label}</span>
+        <span className={value === '' ? styles.placeholder : undefined} lang={selected?.short ? undefined : selected?.lang}>
+          {selected?.short ?? selected?.label}
+        </span>
         {showChevron && <ChevronDown size={16} className={styles.chevron} aria-hidden="true" />}
       </PickerButton>
       <OptionList anchorRef={triggerRef} id={listId} labelledBy={triggerId} options={flat} selectedIndex={selectedIndex} picker={picker} />

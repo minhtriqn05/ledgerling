@@ -1,27 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import { getErrorMessage } from '../../api/axios.js';
-import { deleteTransaction } from '../../api/transactions.js';
+import { getErrorMessage } from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { UNDO_MS, useUndoDelete } from '../../hooks/useUndoDelete.js';
+import { UNDO_MS, deleteLater, undoDeletion } from '../../data/deletions.js';
 
-// Delete with Undo: the row disappears at once, the API is called 5 seconds later unless Undo was clicked
-// (and at once when the page is left). See hooks/useUndoDelete.js.
-// hiddenIds: the transactions that wait for their time. onDeleted(id) runs after the API said OK.
-export function useDeleteWithUndo(onDeleted) {
+// Deletes a transaction without a question: a message with "Undo" stays for a few seconds, on every page.
+export function useDeleteWithUndo() {
   const { t } = useTranslation();
   const toast = useToast();
-  const { hiddenIds, remove, undo } = useUndoDelete(deleteTransaction, {
-    onDone: onDeleted,
-    onError: (err) => toast.error(getErrorMessage(err)),
-  });
 
-  function removeWithToast(id) {
-    remove(id);
+  return function remove({ _id }) {
+    deleteLater(_id, (error) => toast.error(getErrorMessage(error)));
     toast.success(t('transactions.deleted'), {
       duration: UNDO_MS,
-      action: { label: t('transactions.undo'), onClick: () => undo(id) },
+      action: { label: t('transactions.undo'), onClick: () => undoDeletion(_id) },
     });
-  }
-
-  return { hiddenIds, remove: removeWithToast };
+  };
 }

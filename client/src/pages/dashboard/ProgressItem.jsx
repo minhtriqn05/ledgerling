@@ -15,7 +15,7 @@ export default function ProgressItem({ mark, name, aside, percent, percentText, 
         {aside}
       </div>
       <ProgressBar slim percent={percent} percentText={percentText} aria-label={name} />
-      <div className={`${styles.line} ${styles.below}`}>{children}</div>
+      <div className={styles.below}>{children}</div>
     </li>
   );
 }

@@ -1,17 +1,15 @@
-import api from './axios.js';
+import api from './client.js';
+import { askTogether } from './together.js';
 
 // Calls to the /goals endpoints (docs/api-plan.md, endpoints 29–35).
 // Each function returns the `data` part of the API answer ({ success: true, data }).
-// When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
+// A request that fails throws: show the error with getErrorMessage() from ./client.js.
 
 // Returns my savings goals ("Tiết kiệm"): the ones still to reach first (nearest deadline first), completed goals last.
 // Each one has `name`, `targetAmount`, `savedAmount`, `deadline` (or null), `color`, `progress` (0–100), `remaining`,
 // `completed` and `wallets` ([{ wallet, saved }]: where its money is set aside). The list has no `contributions`: use
 // getGoal() for the history.
-export async function getGoals() {
-  const response = await api.get('/goals');
-  return response.data.data;
-}
+export const getGoals = () => askTogether('goals', '/goals');
 
 // The goal with its `contributions`, newest first. Each one has `_id`, `amount` (negative = withdrawal), `note`, `date`
 // and `wallet`.

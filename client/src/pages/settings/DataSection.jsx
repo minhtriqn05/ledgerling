@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { exportMyData } from '../../api/users.js';
+import { sectionLook } from '../../config/settingsSections.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useRequest } from '../../hooks/useRequest.js';
 import { downloadFile } from '../../utils/downloadFile.js';
@@ -22,7 +23,7 @@ export default function DataSection() {
 
   return (
     <Card>
-      <CardHeader icon="download" tone="sky" title={t('settings.data.title')} subtitle={t('settings.data.text')} />
+      <CardHeader {...sectionLook('data')} title={t('settings.data.title')} subtitle={t('settings.data.text')} />
       <div className={styles.actions}>
         <Button needsNetwork variant="secondary" icon="download" onClick={() => run(download, toast.error)} disabled={busy}>
           {busy ? t('settings.data.working') : t('settings.data.download')}

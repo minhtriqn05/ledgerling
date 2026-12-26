@@ -6,7 +6,13 @@ import ToastViewport from '../components/Toast/ToastViewport.jsx';
 const ToastContext = createContext(null);
 
 const MAX_TOASTS = 3; // the oldest one is dropped when more arrive
-let nextId = 0;
+let lastId = 0;
+const newToast = (type, message, options) => ({ id: ++lastId, type, message, ...options });
+
+// The same words again take the place of the first ones: "Something went wrong" three times would cover a third of a phone.
+// A toast with a button stays: each Undo belongs to its own deletion.
+const isRepeated = (old, added) => old.type === added.type && old.message === added.message && !old.action && !added.action;
+const withToast = (list, added) => [...list.filter((old) => !isRepeated(old, added)), added].slice(-MAX_TOASTS);
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
@@ -16,8 +22,9 @@ export function ToastProvider({ children }) {
   }, []);
 
   // options (optional): { duration: ms, action: { label, onClick } }, see components/Toast/Toast.jsx
-  const show = useCallback((type, message, options = {}) => {
-    setToasts((list) => [...list, { id: ++nextId, type, message, ...options }].slice(-MAX_TOASTS));
+  const show = useCallback((type, message, options) => {
+    const added = newToast(type, message, options);
+    setToasts((list) => withToast(list, added));
   }, []);
 
   // Same object on every render, so components can put it in an effect's dependency list.

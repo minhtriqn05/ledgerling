@@ -1,24 +1,35 @@
 import { useRef } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useTranslation } from 'react-i18next';
 import { FileSpreadsheet, UploadCloud } from 'lucide-react';
+import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { formatNumber } from '../../utils/format.js';
 import { EASE_OUT } from '../../components/Motion/ease.js';
+import { useStill } from '../../components/Motion/useStill.js';
 import SrOnly from '../../components/SrOnly/SrOnly.jsx';
 import styles from './CsvDropZone.module.css';
 
 // The invitation and the chosen file take each other's place
-const SWAP = {
-  initial: { opacity: 0, y: 6 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -6 },
-  transition: { duration: 0.18, ease: EASE_OUT },
-};
+function Content({ children }) {
+  const still = useStill();
+  return (
+    <m.div
+      className={styles.content}
+      initial={still ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -6 }}
+      transition={{ duration: 0.18, ease: EASE_OUT }}
+    >
+      {children}
+    </m.div>
+  );
+}
 
 function ChosenFile({ file }) {
   const { t } = useTranslation();
   return (
-    <motion.div className={styles.content} {...SWAP}>
+    <Content>
       <span className={`${styles.icon} ${styles.fileIcon}`}>
         <FileSpreadsheet size={22} aria-hidden="true" />
       </span>
@@ -30,28 +41,30 @@ function ChosenFile({ file }) {
           <span className={styles.browse}>{t('import.change')}</span>
         </span>
       </span>
-    </motion.div>
+    </Content>
   );
 }
 
 function Invitation({ dragging }) {
   const { t } = useTranslation();
+  const touch = useMediaQuery('(hover: none)');
+  // A finger cannot drag a file onto the card
+  const title = touch ? t('import.chooseFile') : t('import.dropTitle');
+
   return (
-    <motion.div className={styles.content} {...SWAP}>
-      <motion.span
-        className={styles.icon}
-        animate={dragging ? { y: -4, scale: 1.08 } : { y: 0, scale: 1 }}
-        transition={{ duration: 0.22, ease: EASE_OUT }}
-      >
+    <Content>
+      <span className={styles.icon}>
         <UploadCloud size={22} aria-hidden="true" />
-      </motion.span>
-      <span className={styles.text}>
-        <strong>{dragging ? t('import.dropNow') : t('import.dropTitle')}</strong>
-        <span className={styles.hint}>
-          {t('import.dropOr')} <span className={styles.browse}>{t('import.browse')}</span>
-        </span>
       </span>
-    </motion.div>
+      <span className={styles.text}>
+        <strong>{dragging ? t('import.dropNow') : title}</strong>
+        {!touch && (
+          <span className={styles.hint}>
+            {t('import.dropOr')} <span className={styles.browse}>{t('import.browse')}</span>
+          </span>
+        )}
+      </span>
+    </Content>
   );
 }
 

@@ -109,6 +109,13 @@ describe('TagInput', () => {
     expect(chips()).toEqual(['Remove tag a']);
   });
 
+  it('takes a press anywhere in its box, also beside the text', async () => {
+    render(<Harness />);
+    // The box itself, without the text in it
+    await userEvent.click(box().parentElement);
+    expect(box()).toHaveFocus();
+  });
+
   it('does not take a 6th tag: the box is disabled', () => {
     render(<Harness initial={['a', 'b', 'c', 'd', 'e']} suggestions={[{ tag: 'f', count: 1 }]} />);
 

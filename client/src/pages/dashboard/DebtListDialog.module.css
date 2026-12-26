@@ -34,8 +34,7 @@
   background: var(--color-surface-muted);
 }
 
-.main,
-.left {
+.main {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -60,20 +59,16 @@
 
 .left {
   flex-shrink: 0;
-  text-align: right;
-}
-
-.left strong {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
-.borrow strong {
+.borrow {
   color: var(--color-expense-text);
 }
 
-.lend strong {
+.lend {
   color: var(--color-income-text);
 }
 
@@ -82,11 +77,4 @@
   padding: var(--space-4) 0;
   color: var(--color-text-secondary);
   text-align: center;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-3);
 }

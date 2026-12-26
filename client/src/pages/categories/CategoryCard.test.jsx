@@ -10,7 +10,7 @@ const lend = { _id: 'c2', name: 'Lend', type: 'debt', debtKind: 'lend', system: 
 const bankLoan = { _id: 'c3', name: 'Bank loan', type: 'debt', debtKind: 'borrow', system: false, color: '#4A9FE3', icon: null };
 
 function renderCard(category, props = {}) {
-  const handlers = { onEdit: vi.fn(), onDelete: vi.fn().mockResolvedValue(), ...props };
+  const handlers = { onEdit: vi.fn(), onDelete: vi.fn(), ...props };
   render(<CategoryCard category={category} {...handlers} />);
   return handlers;
 }
@@ -34,6 +34,14 @@ describe('CategoryCard', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit Food' }));
     expect(onEdit).toHaveBeenCalledWith(food);
+  });
+
+  // The page asks "Are you sure?" (CategoriesPage.test.jsx)
+  it('tells the page which category to delete', async () => {
+    const { onDelete } = renderCard(bankLoan);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Bank loan' }));
+    expect(onDelete).toHaveBeenCalledWith(bankLoan);
   });
 
   it('a default debt category can be renamed but not deleted, and says why', () => {
@@ -63,44 +71,11 @@ describe('CategoryCard', () => {
     expect(screen.getByRole('heading', { name: 'Family' })).toBeInTheDocument();
     expect(screen.getByText(text)).toBeInTheDocument();
   });
-});
 
-describe('CategoryCard delete', () => {
-  it('asks before deleting, and Cancel keeps the category', async () => {
-    const { onDelete } = renderCard(bankLoan);
+  it('does not say it a second time when the name is that word already', () => {
+    renderCard(lend);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Bank loan' }));
-    expect(screen.getByRole('group', { name: 'Delete "Bank loan"?' })).toHaveTextContent("This can't be undone.");
-    // A person on the keyboard lands on the safe choice
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByRole('heading', { name: 'Bank loan' })).toBeInTheDocument();
-    expect(onDelete).not.toHaveBeenCalled();
-  });
-
-  it('deletes only after the confirmation', async () => {
-    const { onDelete } = renderCard(bankLoan);
-
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Bank loan' }));
-    expect(onDelete).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(onDelete).toHaveBeenCalledWith(bankLoan);
-  });
-
-  it('cannot be confirmed twice while the delete is on its way, and goes back to normal when it was refused', async () => {
-    // The page keeps the card when the API refuses (it shows the error itself)
-    let finish;
-    const onDelete = vi.fn(() => new Promise((resolve) => (finish = resolve)));
-    renderCard(bankLoan, { onDelete });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Bank loan' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(screen.getByRole('button', { name: 'Deleting…' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
-
-    finish();
-    expect(await screen.findByRole('button', { name: 'Delete Bank loan' })).toBeEnabled();
-    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('heading', { name: 'Lend' })).toBeInTheDocument();
+    expect(screen.queryByText(/Works as/)).not.toBeInTheDocument();
   });
 });

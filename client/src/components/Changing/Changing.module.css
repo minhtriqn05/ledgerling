@@ -1,0 +1,5 @@
+/* The delay: a quick answer is there before anything is dimmed */
+.old {
+  opacity: 0.5;
+  transition: opacity var(--duration-fast) var(--ease-out) 120ms;
+}

@@ -8,3 +8,14 @@
   padding: 0;
   list-style: none;
 }
+
+/* While the rules load: rows as high as a rule, which has two lines on a phone (RuleRow.module.css) */
+.waiting {
+  --row-height: 80px;
+}
+
+@media (max-width: 767px) {
+  .waiting {
+    --row-height: 128px;
+  }
+}

@@ -1,11 +1,12 @@
-import api from './axios.js';
+import api from './client.js';
 
 // Calls to the /notifications endpoints (docs/api-plan.md, endpoints 46–50) and the notification settings (51).
 // Each function returns the `data` part of the API answer ({ success: true, data }).
-// When a request fails, the axios error is thrown: show it with getErrorMessage() from ./axios.js.
+// A request that fails throws: show the error with getErrorMessage() from ./client.js.
 
 // One page of my notifications, newest first: { items, meta }. Each item has `_id`, `type`, `title`, `message`,
 // `link`, `params`, `read` and `createdAt`. Listing also makes the weekly summary when it is due.
+// meta.unreadNotifications: the number for the bell.
 // options (all optional): { page, limit, unread } – unread: true = only the unread ones.
 export async function getNotifications({ page = 1, limit = 20, unread = false } = {}) {
   const params = { page, limit };
@@ -14,7 +15,8 @@ export async function getNotifications({ page = 1, limit = 20, unread = false } 
   return { items: response.data.data, meta: response.data.meta };
 }
 
-// How many notifications are unread: a number. The app asks for it every minute.
+// How many notifications are unread: a number. The app asks for it every minute while there is no live connection
+// (data/useUnread.js).
 export async function getUnreadCount() {
   const response = await api.get('/notifications/unread-count');
   return response.data.data.count;

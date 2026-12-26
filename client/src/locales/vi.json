@@ -2,7 +2,6 @@
   "common": {
     "actions": "Thao tác",
     "amount": "Số tiền",
-    "balance": "Số dư",
     "cancel": "Huỷ",
     "cannotUndo": "Không thể hoàn tác thao tác này.",
     "category": "Danh mục",
@@ -29,7 +28,7 @@
     "saveChanges": "Lưu thay đổi",
     "saving": "Đang lưu…",
     "selectName": "Chọn {{name}}",
-    "tags": "Thẻ",
+    "tags": "Nhãn",
     "totalExpense": "Tổng chi tiêu",
     "totalIncome": "Tổng thu nhập",
     "totalsFor": "Tổng cộng {{period}}",
@@ -38,7 +37,12 @@
     "viewAll": "Xem tất cả",
     "back": "Quay lại",
     "skipToContent": "Bỏ qua, đến nội dung chính",
-    "debt": "Vay nợ"
+    "debt": "Vay nợ",
+    "notSaved": "Thay đổi của bạn chưa được lưu. {{reason}}",
+    "showMore": "Xem thêm {{count}}",
+    "chartFailed": "Không tải được biểu đồ.",
+    "net": "Thu trừ chi",
+    "total": "Tổng cộng"
   },
   "nav": {
     "admin": "Quản trị",
@@ -55,7 +59,7 @@
     "reports": "Báo cáo",
     "settings": "Cài đặt",
     "transactions": "Giao dịch",
-    "toWelcome": "Về trang giới thiệu",
+    "toWelcome": "Về trang chủ",
     "collapseSidebar": "Thu gọn thanh bên",
     "expandSidebar": "Mở rộng thanh bên",
     "wallets": "Ví",
@@ -69,7 +73,7 @@
   "breadcrumb": {
     "label": "Đường dẫn trang",
     "transactionDetails": "Chi tiết giao dịch",
-    "home": "Trang giới thiệu"
+    "home": "Trang chủ"
   },
   "language": {
     "label": "Ngôn ngữ"
@@ -77,7 +81,8 @@
   "apiStatus": {
     "checking": "Đang kiểm tra máy chủ…",
     "connected": "Đã kết nối máy chủ",
-    "unreachable": "Không kết nối được máy chủ"
+    "unreachable": "Không kết nối được máy chủ",
+    "updating": "Đang cập nhật…"
   },
   "picker": {
     "nextMonth": "Tháng sau",
@@ -130,14 +135,15 @@
       "shopping": "Mua sắm",
       "transport": "Di chuyển",
       "travel": "Du lịch"
-    }
+    },
+    "nameInGroup": "{{group}}, biểu tượng {{number}}"
   },
   "tags": {
-    "invalid": "Thẻ gồm 1-20 chữ cái, chữ số hoặc dấu gạch ngang.",
-    "placeholder": "Thêm thẻ, nhấn Enter",
-    "remove": "Bỏ thẻ {{tag}}",
-    "suggestions": "Gợi ý thẻ",
-    "upTo": "Tối đa {{max}} thẻ"
+    "invalid": "Nhãn gồm 1-20 chữ cái, chữ số hoặc dấu gạch ngang.",
+    "placeholder": "Thêm nhãn",
+    "remove": "Bỏ nhãn {{tag}}",
+    "suggestions": "Gợi ý nhãn",
+    "upTo": "Tối đa {{max}} nhãn"
   },
   "shortcuts": {
     "close": "Đóng hộp thoại",
@@ -147,7 +153,7 @@
     "search": "Tìm giao dịch",
     "title": "Phím tắt",
     "sidebar": "Thu gọn hoặc mở rộng thanh bên",
-    "palette": "Mở bảng lệnh"
+    "palette": "Mở tìm kiếm"
   },
   "errorPage": {
     "reload": "Tải lại",
@@ -174,14 +180,15 @@
     "loginSubtitle": "Đăng nhập để tiếp tục theo dõi chi tiêu.",
     "newHere": "Lần đầu dùng Ledgerling?",
     "password": "Mật khẩu",
-    "passwordShort": "Mật khẩu phải có ít nhất 6 ký tự.",
+    "passwordShort": "Mật khẩu phải có ít nhất 8 ký tự.",
     "pitchHeadline": "Biết rõ tiền của bạn đi đâu.",
     "pitchLead": "Theo dõi thu chi một cách nhẹ nhàng, đơn giản.",
     "registerSubtitle": "Bắt đầu theo dõi thu nhập và chi tiêu của bạn.",
     "savedThisMonth": "Tiết kiệm tháng này",
     "showPassword": "Hiện mật khẩu",
     "thisWeek": "Tuần này",
-    "welcomeBack": "Chào mừng trở lại"
+    "welcomeBack": "Chào mừng trở lại",
+    "passwordHint": "Ít nhất 8 ký tự"
   },
   "dashboard": {
     "barLabel": "Chi tiêu 6 tháng gần nhất",
@@ -190,7 +197,7 @@
     "createBudget": "Tạo ngân sách",
     "createGoal": "Tạo khoản tiết kiệm",
     "donutLabel": "Chi tiêu theo danh mục, tổng {{total}}",
-    "dueFirst": "Sắp đến hạn",
+    "dueFirst": "Hạn gần nhất trước",
     "emptyText": "Thêm khoản thu hoặc chi đầu tiên để trang Tổng quan có dữ liệu.",
     "expenseByMonth": "Chi tiêu theo tháng",
     "goalsDone": "Đã hoàn thành mọi khoản tiết kiệm",
@@ -203,7 +210,6 @@
     "noDeadline": "Không có hạn",
     "noExpenses": "Không có chi tiêu trong {{month}}.",
     "savingsGoals": "Tiết kiệm",
-    "spent": "đã chi",
     "spendingByCategory": "Chi tiêu theo danh mục",
     "subtitle": "Tình hình tài chính của bạn trong {{month}}.",
     "recent": "Giao dịch gần đây",
@@ -214,8 +220,7 @@
       "afternoon": "Chào buổi chiều, {{name}}",
       "evening": "Chào buổi tối, {{name}}"
     },
-    "notSpent": "{{percent}} thu nhập chưa chi tiêu",
-    "monthNet": "Thu trừ chi trong tháng",
+    "notSpent": "Giữ được {{percent}} thu nhập, tính cả tiền để dành",
     "spentPart": "Chi thực tế",
     "seeDebts": "Xem từng khoản",
     "nothingPayable": "Hiện bạn không còn khoản nợ nào phải trả.",
@@ -237,10 +242,16 @@
     "budgetStatus": {
       "ok": "Trong tầm kiểm soát",
       "over": "Vượt ngân sách",
-      "warning": "Sắp chạm giới hạn"
+      "warning": "Sắp chạm hạn mức"
     },
     "expenseByDay": "Chi tiêu theo ngày",
-    "dayOthers": "Giao dịch khác trong ngày (không tính vào tổng chi tiêu)"
+    "dayOthers": "Giao dịch khác trong ngày (không tính vào tổng chi tiêu)",
+    "now": {
+      "available": "Hiện có thể sử dụng",
+      "payable": "Hiện còn phải trả",
+      "receivable": "Hiện còn phải thu"
+    },
+    "manage": "Quản lý"
   },
   "transactions": {
     "add": "Thêm giao dịch",
@@ -269,7 +280,7 @@
     "emptyText": "Thêm khoản thu hoặc chi đầu tiên của tháng này.",
     "export": "Xuất CSV",
     "exporting": "Đang xuất…",
-    "filterByTag": "Lọc theo thẻ {{tag}}",
+    "filterByTag": "Lọc theo nhãn {{tag}}",
     "from": "Từ ngày",
     "fromDate": "Từ {{date}}",
     "fromRule": "Tạo từ quy tắc",
@@ -277,16 +288,15 @@
     "moveHint": "Chuyển sang danh mục thu nhập sẽ biến khoản chi thành khoản thu, và ngược lại.",
     "moveTo_one": "Chuyển {{count}} giao dịch đã chọn sang:",
     "moveTo_other": "Chuyển {{count}} giao dịch đã chọn sang:",
-    "net": "Chênh lệch",
     "noMatch": "Không có giao dịch nào khớp với \"{{q}}\"",
     "noMatchFilters": "Không có giao dịch nào khớp với bộ lọc",
-    "noMatchFiltersText": "Hãy thử khoảng ngày, danh mục hoặc thẻ khác, hoặc thêm giao dịch mới.",
+    "noMatchFiltersText": "Hãy thử khoảng ngày, danh mục hoặc nhãn khác, hoặc thêm giao dịch mới.",
     "noMatchText": "Kiểm tra lại chính tả hoặc thử từ khác.",
     "noneInMonth": "Không có giao dịch trong {{month}}",
     "openDetails": "Mở chi tiết {{name}}",
     "recurringLabel": "Định kỳ",
-    "rangeNote": "Khoảng ngày sẽ thay cho bộ chọn tháng khi đang được đặt.",
-    "removeTagFilter": "Bỏ lọc theo thẻ {{tag}}",
+    "rangeNote": "Đang lọc theo khoảng ngày, tháng chọn ở trên tạm không dùng.",
+    "removeTagFilter": "Bỏ lọc theo nhãn {{tag}}",
     "save": "Lưu giao dịch",
     "saveAsTemplate": "Lưu làm mẫu",
     "searchNotes": "Tìm trong ghi chú",
@@ -301,14 +311,14 @@
       "oldest": "Cũ nhất"
     },
     "sortLabel": "Sắp xếp",
-    "tagFilter": "Thẻ: #{{tag}}",
+    "tagFilter": "Nhãn: #{{tag}}",
     "templateFailed": "Giao dịch đã được lưu, nhưng mẫu thì chưa: {{reason}}",
     "templateHint": "Lưu lại danh mục, số tiền và ghi chú. Mẫu sẽ hiện trong Thêm nhanh.",
     "templateName": "Tên mẫu",
     "templatePlaceholder": "Tên mẫu (mặc định: ghi chú hoặc danh mục)",
     "templateSaved": "Đã lưu mẫu",
     "to": "Đến ngày",
-    "totalsNote": "Tổng của toàn bộ {{month}} tính bằng VND, không phụ thuộc vào tìm kiếm hay danh mục bên dưới.",
+    "totalsNote": "Tổng của cả {{month}}, không đổi theo bộ lọc bên dưới.",
     "undo": "Hoàn tác",
     "untilDate": "Đến {{date}}",
     "updated": "Đã cập nhật giao dịch",
@@ -333,7 +343,7 @@
       "of": "Khoản nợ",
       "openingOf": "Giao dịch này mở khoản vay nợ với {{person}}.",
       "option": "{{person}} · còn {{amount}}",
-      "paymentOf": "Khoản thanh toán của khoản vay nợ với {{person}}.",
+      "paymentOf": "Đây là một lần trả của khoản vay nợ với {{person}}.",
       "placeholder": "Chọn khoản nợ",
       "tooEarly": "Ngày trả nợ không được trước ngày vay ({{date}}).",
       "tooMuch": "Số tiền vượt quá số còn lại ({{amount}})."
@@ -344,10 +354,15 @@
     },
     "savingOf": "Khoản tiết kiệm",
     "savingLocked": {
-      "deposit": "Dòng tiết kiệm không sửa được: hãy xoá rồi thêm lại. Xoá dòng này thì số tiền lại có thể sử dụng trong ví.",
+      "deposit": "Dòng tiết kiệm không sửa được: hãy xoá rồi thêm lại. Xoá dòng này thì tiền vẫn ở trong ví và dùng lại được.",
       "withdrawal": "Dòng tiết kiệm không sửa được: hãy xoá rồi thêm lại. Xoá lần rút này thì số tiền quay về khoản tiết kiệm."
     },
-    "savingNote": "Chi tiêu gồm {{amount}} để dành tiết kiệm."
+    "savingNote": "Trong chi tiêu có {{amount}} tiền để dành.",
+    "results_one": "{{count}} kết quả",
+    "results_other": "{{count}} kết quả",
+    "filters": "Bộ lọc",
+    "activeFilters_one": "Đang dùng {{count}} bộ lọc",
+    "activeFilters_other": "Đang dùng {{count}} bộ lọc"
   },
   "import": {
     "action_one": "Nhập {{count}} dòng",
@@ -381,26 +396,30 @@
     "title": "Nhập CSV",
     "tooBig": "Tệp quá lớn. Hãy chọn tệp CSV xuất từ Ledgerling.",
     "tooManyRows": "Tệp có {{count}} dòng. Mỗi lần chỉ nhập được tối đa {{max}} dòng.",
-    "unreadable": "Không đọc được tệp."
+    "unreadable": "Không đọc được tệp.",
+    "actionWithoutFile": "Nhập",
+    "chooseFile": "Chọn tệp CSV"
   },
   "quickAdd": {
     "deleteTemplate": "Xoá mẫu {{name}}",
     "filled": "Đã điền bên dưới. Bạn có thể sửa trước khi lưu.",
     "noAmount": "Không thấy số tiền trong nội dung. Hãy nhập bên dưới.",
     "noCategories": "Chưa có danh mục. Hãy <a>tạo một danh mục</a> trước.",
-    "placeholder": "cà phê 35k #work · lương 15tr hôm qua",
+    "placeholder": "VD: cơm trưa 45k hoặc lương 15tr hôm qua",
     "templateDeleted": "Đã xoá mẫu \"{{name}}\"",
     "templateUsed": "Đã thêm \"{{name}}\"",
     "templates": "Mẫu",
     "templatesHint": "Mẫu · một lần bấm là lưu",
     "text": "Nhập nhanh",
     "title": "Thêm nhanh",
-    "tooltip": "Thêm nhanh (N)"
+    "tooltip": "Thêm nhanh (N)",
+    "deleteQuestion": "Xoá mẫu này?",
+    "deleteText": "Các giao dịch đã thêm bằng mẫu này vẫn được giữ lại."
   },
   "categories": {
     "added": "Đã thêm danh mục",
-    "create": "Tạo danh mục",
-    "deleteQuestion": "Xoá \"{{name}}\"?",
+    "create": "Lưu danh mục",
+    "deleteQuestion": "Xoá danh mục này?",
     "deleted": "Đã xoá danh mục",
     "edit": "Sửa danh mục",
     "editSubtitle": "Đổi tên, màu sắc hoặc biểu tượng",
@@ -417,17 +436,17 @@
     "loading": "Đang tải danh mục…",
     "namePlaceholder": "VD: Cà phê",
     "namePreview": "Tên danh mục",
-    "new": "Danh mục mới",
+    "new": "Thêm danh mục",
     "newSubtitle": "Tên, loại, màu sắc và biểu tượng",
-    "subtitle": "Phân nhóm tiền theo cách bạn vẫn nghĩ về nó.",
+    "subtitle": "Chia khoản thu chi thành nhóm theo ý bạn.",
     "typeLabel": "Loại danh mục",
     "typeLocked": "Không thể đổi loại sau khi đã tạo danh mục, kể cả loại của danh mục vay nợ.",
     "updated": "Đã cập nhật danh mục",
     "yours": "Danh mục của bạn",
-    "kindLabel": "Hoạt động như",
-    "chooseKindOption": "Chọn loại",
-    "chooseKind": "Hãy chọn danh mục vay nợ này hoạt động như loại nào.",
-    "kindIntro": "Danh mục vay nợ hoạt động như một trong bốn loại, nên tiền của nó được tính giống hệt loại đó.",
+    "kindLabel": "Dùng cho",
+    "chooseKindOption": "Chọn một việc",
+    "chooseKind": "Hãy chọn danh mục này dùng cho việc gì.",
+    "kindIntro": "Chọn một trong bốn việc bên dưới, tiền của danh mục sẽ được tính theo việc đó.",
     "kind": {
       "borrow": "Đi vay",
       "collect": "Thu nợ",
@@ -435,15 +454,16 @@
       "repay": "Trả nợ"
     },
     "kindHint": {
-      "borrow": "Tiền vào ví, số Còn phải trả tăng. Dùng trong mục Vay nợ.",
-      "collect": "Tiền về lại ví, số Còn phải thu giảm. Dùng trong Thu nhập.",
-      "lend": "Tiền ra khỏi ví, số Còn phải thu tăng. Dùng trong mục Vay nợ.",
-      "repay": "Tiền ra khỏi ví, số Còn phải trả giảm. Dùng trong Chi tiêu."
+      "borrow": "Tiền vào ví, bạn nợ người kia thêm. Dùng trong mục Vay nợ.",
+      "collect": "Tiền về lại ví, người kia nợ bạn ít đi. Dùng trong Thu nhập.",
+      "lend": "Tiền ra khỏi ví, người kia nợ bạn thêm. Dùng trong mục Vay nợ.",
+      "repay": "Tiền ra khỏi ví, bạn nợ người kia ít đi. Dùng trong Chi tiêu."
     },
-    "worksAs": "Hoạt động như: {{kind}}",
+    "worksAs": "Dùng cho: {{kind}}",
     "system": "Mặc định",
     "systemHint": "Cần cho cách tính nợ: đổi tên được, không xoá được.",
-    "loadFailed": "Không tải được danh mục."
+    "loadFailed": "Không tải được danh mục.",
+    "deleteText": "Chỉ xoá được danh mục không còn giao dịch. Ngân sách và mẫu của danh mục cũng bị xoá theo. Không thể hoàn tác thao tác này."
   },
   "budgets": {
     "add": "Thêm ngân sách",
@@ -456,7 +476,7 @@
     "count_one": "{{count}} ngân sách",
     "count_other": "{{count}} ngân sách",
     "deleteName": "Xoá ngân sách {{name}}",
-    "deleteQuestion": "Xoá ngân sách \"{{name}}\"?",
+    "deleteQuestion": "Xoá ngân sách này?",
     "deleteText": "Các giao dịch của bạn không bị ảnh hưởng. Không thể hoàn tác thao tác này.",
     "deleted": "Đã xoá ngân sách",
     "edit": "Sửa ngân sách",
@@ -466,17 +486,18 @@
     "loading": "Đang tải ngân sách…",
     "monthlyLimit": "Hạn mức tháng",
     "noneInMonth": "Chưa có ngân sách trong {{month}}",
-    "nothingToCopy": "{{month}} không có ngân sách để sao chép",
+    "nothingToCopy": "Không có ngân sách nào trong {{month}} để sao chép",
     "overBy": "Vượt {{amount}}",
     "percentUsed": "Đã dùng {{percent}}%",
     "save": "Lưu ngân sách",
     "updated": "Đã cập nhật ngân sách",
     "totalLimit": "Tổng ngân sách",
     "totalSpent": "Đã chi",
-    "totalLeft": "Còn lại"
+    "totalLeft": "Còn lại",
+    "forMonth": "Ngân sách cho {{month}}"
   },
   "recurring": {
-    "active": "Đang bật: {{name}}",
+    "active": "Bật quy tắc {{name}}",
     "add": "Thêm quy tắc",
     "added": "Đã thêm quy tắc",
     "count_one": "{{count}} quy tắc",
@@ -486,16 +507,16 @@
     "deleted": "Đã xoá quy tắc",
     "edit": "Sửa quy tắc",
     "editHint": "Các giao dịch đã tạo vẫn giữ nguyên.",
-    "emptyText": "Thêm tiền nhà, lương hoặc các gói đăng ký một lần, giao dịch sẽ tự được tạo khi đến hạn.",
+    "emptyText": "Chỉ cần nhập một lần tiền nhà, lương hay các gói đăng ký; đến hạn, giao dịch sẽ tự được thêm.",
     "emptyTitle": "Chưa có quy tắc định kỳ",
     "endAfterStart": "Ngày kết thúc phải sau ngày bắt đầu.",
     "endDate": "Ngày kết thúc (không bắt buộc)",
     "ended": "Đã kết thúc",
-    "frequency": "Tần suất",
-    "lastDayHint": "Vào những tháng ngắn hơn, quy tắc này chạy vào ngày cuối tháng.",
+    "frequency": "Lặp lại",
+    "lastDayHint": "Tháng nào ngắn hơn thì giao dịch được thêm vào ngày cuối tháng.",
     "loading": "Đang tải quy tắc…",
     "monthly": "Hằng tháng",
-    "nextRun": "Lần chạy tới",
+    "nextRun": "Kỳ tới",
     "paused": "Đang tạm dừng",
     "save": "Lưu quy tắc",
     "startDate": "Ngày bắt đầu",
@@ -519,12 +540,12 @@
     "daysOverdue_other": "Quá hạn {{count}} ngày",
     "deadline": "Hạn chót (không bắt buộc)",
     "deadlineFuture": "Hạn chót phải sau hôm nay.",
-    "deleteDeposit": "Xoá khoản gửi {{amount}}",
+    "deleteDeposit": "Xoá lần thêm {{amount}}",
     "deleteQuestion": "Xoá khoản tiết kiệm này?",
-    "deleteText": "Khoản tiết kiệm và lịch sử của nó sẽ bị xoá. Số tiền đã để dành lại có thể sử dụng trong ví, và các dòng Tiết kiệm của nó không còn trong Chi tiêu. Không thể hoàn tác thao tác này.",
-    "deleteWithdrawal": "Xoá khoản rút {{amount}}",
+    "deleteText": "Khoản tiết kiệm và lịch sử của nó sẽ bị xoá. Tiền vẫn ở trong ví và dùng lại được, các dòng Tiết kiệm của nó không còn trong Chi tiêu. Không thể hoàn tác thao tác này.",
+    "deleteWithdrawal": "Xoá lần rút {{amount}}",
     "deleted": "Đã xoá khoản tiết kiệm",
-    "deposit": "Gửi vào",
+    "deposit": "Thêm tiền",
     "due": "Hạn {{date}}",
     "dueToday": "Đến hạn hôm nay",
     "edit": "Sửa khoản tiết kiệm",
@@ -539,13 +560,13 @@
     "loadingHistory": "Đang tải lịch sử…",
     "moneyAdded": "Đã thêm tiền",
     "namePlaceholder": "VD: Laptop mới",
-    "new": "Khoản tiết kiệm mới",
+    "new": "Thêm khoản tiết kiệm",
     "noHistory": "Chưa có khoản nào. Dùng Thêm tiền để bắt đầu để dành.",
     "percentSaved": "Đã để dành {{percent}}%",
     "perMonth": "Để dành {{amount}} mỗi tháng để đủ số tiền cần đạt",
     "reached": "Đã đủ số tiền cần đạt",
     "save": "Lưu khoản tiết kiệm",
-    "savedOf": "Đã để dành {{saved}} / {{target}}",
+    "savedOf": "Đã để dành {{saved}} / {{target}}",
     "target": "Số tiền cần đạt",
     "toGo": "Còn thiếu {{amount}}",
     "updated": "Đã cập nhật khoản tiết kiệm",
@@ -553,15 +574,15 @@
     "withdrawFrom": "Rút khỏi tiết kiệm",
     "withdrawMax": "Bạn chỉ có thể rút tối đa {{amount}}, là số tiền khoản này đang để dành trong ví.",
     "withdrawMoney": "Rút tiền",
-    "withdrawal": "Rút ra",
+    "withdrawal": "Rút tiền",
     "withdrawn": "Đã rút tiền",
     "totalSaved": "Đã để dành",
     "totalTarget": "Tổng số tiền cần đạt",
     "addMoneyAny": "Thêm tiền tiết kiệm",
     "chooseGoal": "Vui lòng chọn khoản tiết kiệm nhận tiền.",
     "chooseGoalOption": "Chọn khoản tiết kiệm",
-    "receivingGoal": "Khoản tiết kiệm nhận tiền",
-    "fromWallet": "Ví trích tiền",
+    "receivingGoal": "Để dành cho",
+    "fromWallet": "Lấy từ ví",
     "backToWallet": "Trả về ví",
     "walletAvailable": "{{name}} · có thể sử dụng {{amount}}",
     "walletHeld": "{{name}} · đã để dành {{amount}}",
@@ -571,22 +592,22 @@
     "withdrawUpTo": "Có thể rút tối đa {{amount}}.",
     "depositMax": "Bạn chỉ có thể để dành tối đa {{amount}}, là số tiền Có thể sử dụng trong ví này.",
     "depositHint": "Tiền vẫn nằm trong ví nhưng không còn tính vào Có thể sử dụng. Khoản này cũng được ghi thành một dòng Tiết kiệm trong Chi tiêu.",
-    "inWallets": "Đang để dành trong: {{list}}"
+    "inWallets": "Đang để dành trong: {{list}}",
+    "deleteEntryQuestion": "Xoá khoản này?",
+    "deleteEntryText": "Số tiền đã để dành và tổng chi tiêu sẽ được tính lại như chưa có khoản này. Không thể hoàn tác thao tác này."
   },
   "reports": {
     "averagePerDay": "Trung bình mỗi ngày",
-    "calendarHint": "Bấm vào một ngày để xem giao dịch.",
     "calendarOf": "Lịch {{month}}",
     "calendarTitle": "Lịch chi tiêu",
+    "change": "Thay đổi",
     "dailyChartLabel": "Chi tiêu từng ngày trong {{month}}",
     "dailyExpense": "Chi tiêu theo ngày",
     "dayNoSpending": "{{day}}: không chi tiêu",
     "daySpent": "{{day}}: đã chi {{amount}}",
-    "daysWithoutExpense_one": "ngày không có khoản chi",
-    "daysWithoutExpense_other": "ngày không có khoản chi",
-    "downFromLastMonth": "Giảm {{size}} so với tháng trước",
+    "downFromLastMonth": "Giảm {{size}} so với cùng kỳ tháng trước",
     "emptyText": "Thêm khoản thu hoặc chi đầu tiên để báo cáo này có dữ liệu.",
-    "expenseByTag": "Chi tiêu theo thẻ",
+    "expenseByTag": "Chi tiêu theo nhãn",
     "highestMonth": "Tháng chi nhiều nhất:",
     "incomeExpenseByMonth": "Thu nhập và chi tiêu theo tháng",
     "largestExpense": "Khoản chi lớn nhất",
@@ -596,21 +617,22 @@
     "month": "Tháng",
     "monthByMonth": "Từng tháng",
     "more": "Nhiều",
-    "noChange": "Không đổi so với tháng trước",
-    "noDataLastMonth": "Tháng trước không có dữ liệu",
-    "noExpensesThisMonth": "Tháng này không có khoản chi",
+    "newThisMonth": "Mới",
+    "noChange": "Không đổi so với cùng kỳ tháng trước",
+    "noDataLastMonth": "Cùng kỳ tháng trước không có gì",
+    "noExpensesThisMonth": "Không có khoản chi nào",
     "noneInMonth": "Không có thu nhập hay chi tiêu trong {{month}}",
     "noneInYear": "Không có thu nhập hay chi tiêu trong năm {{year}}",
     "noSpendDays": "Ngày không chi tiêu",
-    "noTags": "Không có thẻ nào gắn với khoản chi trong {{month}}.",
+    "noTags": "Không có nhãn nào gắn với khoản chi trong {{month}}.",
     "print": "In",
     "quickFacts": "Số liệu nhanh",
-    "share": "Tỷ trọng",
+    "share": "Tỷ lệ",
     "spent": "Đã chi",
-    "spentThisMonth": "Đã chi tháng này:",
+    "spentThisMonth": "Tổng chi tiêu trong tháng:",
     "subtitle": {
       "calendar": "Xem những ngày bạn chi nhiều nhất. Bấm vào một ngày để mở giao dịch.",
-      "monthly": "So sánh {{month}} với tháng trước.",
+      "monthly": "So sánh {{month}} với cùng kỳ tháng trước.",
       "yearly": "Thu nhập và chi tiêu từng tháng của năm {{year}}."
     },
     "tabs": {
@@ -618,35 +640,35 @@
       "monthly": "Theo tháng",
       "yearly": "Theo năm"
     },
-    "topCategories": "Danh mục hàng đầu",
-    "topTags": "Thẻ hàng đầu",
+    "topCategories": "Danh mục chi nhiều nhất",
+    "topTags": "Nhãn chi nhiều nhất",
     "type": "Loại báo cáo",
-    "upFromLastMonth": "Tăng {{size}} so với tháng trước",
-    "vsLastMonth": "so với tháng trước",
+    "upFromLastMonth": "Tăng {{size}} so với cùng kỳ tháng trước",
+    "vsLastMonth": "so với cùng kỳ tháng trước",
     "whereMoneyWent": "Tiền đã đi đâu",
     "yearlyChartLabel": "Thu nhập và chi tiêu từng tháng của năm {{year}}"
   },
   "insights": {
     "codes": {
-      "BUDGET_FORECAST": "Với tốc độ này, bạn sẽ chi khoảng {{projected}} cho {{category}} vào cuối tháng, vượt ngân sách {{budget}}.",
+      "BUDGET_FORECAST": "Cứ đà này, đến cuối tháng bạn sẽ chi khoảng {{projected}} cho {{category}}, vượt ngân sách {{budget}}.",
       "BUDGET_OVER": "Bạn đã vượt ngân sách {{category}} ({{spent}} / {{budget}}).",
-      "CATEGORY_DOWN": "Tốt lắm! Bạn đã chi cho {{category}} ít hơn {{amount}} ({{percent}}%) so với tháng trước.",
-      "CATEGORY_UP": "Bạn đã chi cho {{category}} nhiều hơn {{amount}} ({{percent}}%) so với tháng trước.",
+      "CATEGORY_DOWN": "Tốt lắm! Mục {{category}}: chi ít hơn cùng kỳ tháng trước {{amount}} ({{percent}}%).",
+      "CATEGORY_UP": "Mục {{category}}: chi nhiều hơn cùng kỳ tháng trước {{amount}} ({{percent}}%).",
       "LARGEST_EXPENSE": "Khoản chi lớn nhất của bạn là {{amount}} cho {{category}} ({{day}}).",
       "NO_SPEND_DAYS_one": "Bạn có {{count}} ngày không chi tiêu trong {{month}}.",
       "NO_SPEND_DAYS_other": "Bạn có {{count}} ngày không chi tiêu trong {{month}}.",
       "NO_SPEND_NONE": "Từ đầu {{month}} đến nay ngày nào bạn cũng chi tiền. Hãy thử một ngày không chi tiêu.",
-      "SAVINGS_GOOD": "Tuyệt vời! Trong {{month}}, {{rate}}% thu nhập của bạn chưa chi tiêu.",
-      "SAVINGS_LOW": "Trong {{month}}, {{rate}}% thu nhập của bạn chưa chi tiêu. Hãy nhắm tới {{target}}% trở lên.",
+      "SAVINGS_GOOD": "Tuyệt vời! Trong {{month}}, bạn giữ được {{rate}}% thu nhập, tính cả tiền để dành.",
+      "SAVINGS_LOW": "Trong {{month}}, bạn giữ được {{rate}}% thu nhập, tính cả tiền để dành. Thử giữ lại từ {{target}}% trở lên nhé.",
       "SAVINGS_NEGATIVE": "Trong {{month}} bạn đã chi nhiều hơn thu {{amount}}.",
       "SAVINGS_NO_INCOME": "Bạn đã chi {{amount}} nhưng chưa ghi nhận thu nhập nào trong {{month}}."
     },
-    "empty": "Chưa có nhận định cho {{month}}. Thêm vài giao dịch để xem gợi ý tại đây.",
-    "failed": "Không tải được nhận định.",
+    "empty": "Chưa có nhận xét cho {{month}}. Thêm vài giao dịch để có nhận xét ở đây.",
+    "failed": "Không tải được nhận xét.",
     "goodNews": "Tin vui",
     "info": "Thông tin",
-    "loading": "Đang tải nhận định…",
-    "title": "Nhận định",
+    "loading": "Đang tải nhận xét…",
+    "title": "Nhận xét",
     "warning": "Cảnh báo"
   },
   "notifications": {
@@ -654,11 +676,11 @@
     "bellUnread": "Thông báo, {{count}} chưa đọc",
     "count_one": "{{count}} thông báo",
     "count_other": "{{count}} thông báo",
-    "delete": "Xóa thông báo: {{title}}",
-    "deleted": "Đã xóa thông báo",
+    "delete": "Xoá thông báo: {{title}}",
+    "deleted": "Đã xoá thông báo",
     "emptyText": "Cảnh báo ngân sách, khoản tiết kiệm đã đủ, giao dịch định kỳ và tóm tắt tuần sẽ hiện ở đây.",
-    "emptyTitle": "Bạn đã xem hết rồi",
-    "emptyUnreadText": "Tất cả đã được đọc.",
+    "emptyTitle": "Chưa có thông báo nào",
+    "emptyUnreadText": "Bạn đã đọc hết.",
     "emptyUnreadTitle": "Không có thông báo chưa đọc",
     "filterAll": "Tất cả",
     "filterLabel": "Hiển thị",
@@ -671,13 +693,13 @@
       "goals": "Tiết kiệm",
       "goalsHint": "Khi một khoản tiết kiệm đạt đủ số tiền",
       "recurring": "Giao dịch định kỳ",
-      "recurringHint": "Khi giao dịch định kỳ được thêm vào",
+      "recurringHint": "Khi một giao dịch định kỳ vừa được thêm",
       "weekly": "Tóm tắt tuần",
       "weeklyHint": "Số tiền đã chi trong 7 ngày qua, mỗi tuần một lần"
     },
     "settingsLink": "Cài đặt thông báo",
     "settingsSaved": "Đã lưu cài đặt",
-    "settingsText": "Chọn loại thông báo bạn muốn nhận. Loại đã tắt sẽ hoàn toàn không được tạo.",
+    "settingsText": "Chọn loại thông báo bạn muốn nhận. Tắt loại nào thì bạn sẽ không nhận loại đó nữa.",
     "settingsTitle": "Cài đặt thông báo",
     "time": {
       "days": "{{count}} ngày trước",
@@ -696,7 +718,7 @@
         "title": "Cảnh báo ngân sách: {{category}}"
       },
       "goal_completed": {
-        "message": "Bạn đã tiết kiệm đủ {{target}} cho \"{{goal}}\". Làm tốt lắm!",
+        "message": "Bạn đã tiết kiệm đủ {{target}} cho \"{{goal}}\". Chúc mừng bạn!",
         "title": "Khoản tiết kiệm đã đủ: {{goal}}"
       },
       "recurring_created": {
@@ -705,10 +727,10 @@
         "title": "Đã thêm giao dịch định kỳ"
       },
       "weekly_summary": {
-        "message_one": "Bạn đã chi {{total}} cho {{count}} giao dịch trong 7 ngày qua. Danh mục chi nhiều nhất: {{category}}.",
-        "message_other": "Bạn đã chi {{total}} cho {{count}} giao dịch trong 7 ngày qua. Danh mục chi nhiều nhất: {{category}}.",
+        "message_one": "7 ngày qua bạn đã chi {{total}} qua {{count}} giao dịch. Danh mục chi nhiều nhất: {{category}}.",
+        "message_other": "7 ngày qua bạn đã chi {{total}} qua {{count}} giao dịch. Danh mục chi nhiều nhất: {{category}}.",
         "messageEmpty": "Bạn chưa chi khoản nào trong 7 ngày qua.",
-        "title": "Tuần của bạn qua các con số"
+        "title": "Tóm tắt tuần của bạn"
       }
     },
     "unread": "Chưa đọc",
@@ -718,7 +740,7 @@
   },
   "settings": {
     "subtitle": "Hồ sơ, bảo mật tài khoản và cách Ledgerling hiển thị, hoạt động.",
-    "demoNote": "Bạn đang dùng tài khoản demo dùng chung. Mật khẩu, phiên đăng nhập và xoá tài khoản không khả dụng ở đây.",
+    "demoNote": "Đây là tài khoản demo dùng chung nên không đổi được mật khẩu, không đăng xuất được thiết bị khác và không xoá được tài khoản.",
     "profile": {
       "title": "Hồ sơ",
       "text": "Tên của bạn hiển thị trong menu.",
@@ -745,49 +767,49 @@
     },
     "sessions": {
       "title": "Phiên đăng nhập",
-      "text": "Thấy đăng nhập ở nơi lạ? Hãy đăng xuất mọi thiết bị khác. Thiết bị này vẫn giữ đăng nhập.",
+      "text": "Nghi có người khác vào tài khoản? Hãy đăng xuất mọi thiết bị khác, máy này vẫn giữ đăng nhập.",
       "logoutOthers": "Đăng xuất mọi thiết bị khác",
       "working": "Đang đăng xuất…",
       "done": "Đã đăng xuất mọi thiết bị khác."
     },
     "appearance": {
       "title": "Giao diện",
-      "text": "Chọn giao diện. Hệ thống sẽ theo thiết bị của bạn.",
+      "text": "Chọn “Theo máy” để giống cài đặt của máy.",
       "theme": "Giao diện",
       "light": "Sáng",
       "dark": "Tối",
-      "system": "Hệ thống"
+      "system": "Theo máy"
     },
     "preferences": {
-      "title": "Tùy chọn",
-      "text": "Cách sắp xếp lịch.",
+      "title": "Tuỳ chọn",
+      "text": "Chọn ngày đầu tuần của lịch.",
       "weekStartsOn": "Tuần bắt đầu từ",
       "monday": "Thứ Hai",
       "sunday": "Chủ nhật",
       "weekHint": "Lịch trong mục Báo cáo bắt đầu mỗi tuần vào ngày này.",
-      "saved": "Đã lưu tùy chọn"
+      "saved": "Đã lưu tuỳ chọn"
     },
     "data": {
       "title": "Dữ liệu của bạn",
-      "text": "Tải xuống toàn bộ dữ liệu của bạn trong Ledgerling thành một tệp JSON: hồ sơ, danh mục, giao dịch, ngân sách, giao dịch định kỳ, khoản vay nợ, khoản tiết kiệm và mẫu. Mật khẩu không bao giờ nằm trong tệp.",
+      "text": "Tải xuống toàn bộ dữ liệu của bạn trong Ledgerling thành một tệp JSON: hồ sơ, ví, chuyển tiền, danh mục, giao dịch, ngân sách, giao dịch định kỳ, khoản vay nợ, khoản tiết kiệm và mẫu. Mật khẩu không bao giờ nằm trong tệp.",
       "download": "Tải dữ liệu của tôi",
       "working": "Đang chuẩn bị…",
       "done": "Đã tải dữ liệu của bạn xuống."
     },
     "danger": {
-      "title": "Vùng nguy hiểm",
-      "text": "Xóa tài khoản sẽ xóa vĩnh viễn hồ sơ và toàn bộ dữ liệu của bạn. Không thể hoàn tác.",
+      "title": "Xoá tài khoản",
+      "text": "Xoá tài khoản sẽ xoá vĩnh viễn hồ sơ và toàn bộ dữ liệu của bạn. Không thể hoàn tác.",
       "typeToConfirm": "Gõ {{word}} để xác nhận",
       "password": "Mật khẩu của bạn",
-      "submit": "Xóa tài khoản của tôi",
-      "deleting": "Đang xóa…",
-      "deleted": "Tài khoản của bạn đã được xóa."
+      "submit": "Xoá tài khoản của tôi",
+      "deleting": "Đang xoá…",
+      "deleted": "Tài khoản của bạn đã được xoá."
     },
     "install": {
-      "title": "Cài đặt ứng dụng",
+      "title": "Cài Ledgerling vào máy",
       "text": "Giữ Ledgerling trên màn hình chính hoặc máy tính. Ứng dụng mở trong cửa sổ riêng và có lối tắt để thêm giao dịch.",
-      "button": "Cài đặt ứng dụng",
-      "manual": "Trình duyệt của bạn không có nút cài đặt. Trên iPhone hoặc iPad: chạm Chia sẻ, rồi Thêm vào MH chính. Trên Android: mở menu trình duyệt, rồi chọn Thêm vào màn hình chính.",
+      "button": "Cài Ledgerling vào máy",
+      "manual": "Trình duyệt của bạn không có nút cài ứng dụng. Trên iPhone hoặc iPad: chạm Chia sẻ, rồi Thêm vào MH chính. Trên Android: mở menu trình duyệt, rồi chọn Thêm vào màn hình chính.",
       "installed": "Ledgerling đã được cài trên thiết bị này."
     },
     "menuLabel": "Các mục cài đặt",
@@ -798,14 +820,14 @@
       },
       "security": {
         "label": "Bảo mật",
-        "description": "Mật khẩu và các thiết bị đang đăng nhập"
+        "description": "Mật khẩu và phiên đăng nhập"
       },
       "appearance": {
         "label": "Giao diện",
-        "description": "Sáng, tối hoặc theo thiết bị"
+        "description": "Sáng, tối hoặc theo máy"
       },
       "preferences": {
-        "label": "Tùy chọn",
+        "label": "Tuỳ chọn",
         "description": "Ngày đầu tuần"
       },
       "notifications": {
@@ -821,20 +843,20 @@
         "description": "Tải về toàn bộ dữ liệu của bạn"
       },
       "danger": {
-        "label": "Vùng nguy hiểm",
-        "description": "Xóa vĩnh viễn tài khoản của bạn"
+        "label": "Xoá tài khoản",
+        "description": "Xoá vĩnh viễn tài khoản của bạn"
       }
     }
   },
   "avatar": {
     "title": "Ảnh đại diện",
-    "text": "Chọn một avatar có sẵn hoặc tải ảnh của bạn lên.",
-    "demoText": "Tài khoản demo dùng một avatar cố định.",
+    "text": "Chọn một ảnh có sẵn hoặc tải ảnh của bạn lên.",
+    "demoText": "Tài khoản demo dùng một ảnh cố định.",
     "upload": "Tải ảnh lên",
-    "remove": "Xóa",
+    "remove": "Xoá",
     "saved": "Đã cập nhật ảnh đại diện",
-    "removed": "Đã xóa ảnh đại diện",
-    "groupsLabel": "Nhóm avatar",
+    "removed": "Đã xoá ảnh đại diện",
+    "groupsLabel": "Nhóm ảnh",
     "cropTitle": "Chỉnh ảnh của bạn",
     "cropHelp": "Kéo ảnh và dùng thanh trượt để phóng to. Vùng tròn là ảnh đại diện của bạn.",
     "cropArea": "Khung cắt ảnh. Dùng phím mũi tên để di chuyển ảnh.",
@@ -933,7 +955,7 @@
       "disableFor": "Khoá {{name}}",
       "enableFor": "Mở khoá {{name}}",
       "noAction": "Không thể thay đổi tài khoản này",
-      "pageText": "Tìm tài khoản, khóa hoặc mở khóa tài khoản đó.",
+      "pageText": "Tìm tài khoản, khoá hoặc mở khoá tài khoản đó.",
       "manage": "Quản lý người dùng"
     },
     "dialog": {
@@ -959,7 +981,7 @@
     "features": {
       "transactions": {
         "title": "Ghi lại mọi giao dịch",
-        "text": "Thêm thu nhập và chi tiêu trong vài giây, kèm danh mục, thẻ và dòng nhập nhanh như “cà phê 35k #work”."
+        "text": "Thêm thu nhập và chi tiêu trong vài giây, kèm danh mục, nhãn và dòng nhập nhanh như “cà phê 35k #work”."
       },
       "budgets": {
         "title": "Ngân sách biết cảnh báo",
@@ -1034,7 +1056,7 @@
   },
   "onboarding": {
     "title": "Bắt đầu với Ledgerling",
-    "subtitle": "Ba bước nhanh là trang tổng quan sẽ có dữ liệu.",
+    "subtitle": "Chỉ ba bước là trang Tổng quan có số liệu của bạn.",
     "progress": "Đã xong {{done}}/{{total}}",
     "done": "Xong",
     "todo": "Chưa làm",
@@ -1062,8 +1084,8 @@
     "CANNOT_DISABLE_ADMIN": "Bạn không thể khoá quản trị viên khác",
     "CANNOT_DISABLE_SELF": "Bạn không thể khoá tài khoản của chính mình",
     "CATEGORY_EXISTS": "Danh mục đã tồn tại",
-    "CATEGORY_HAS_RULES": "Danh mục vẫn còn quy tắc định kỳ",
-    "CATEGORY_IN_USE": "Danh mục vẫn còn giao dịch",
+    "CATEGORY_HAS_RULES": "Danh mục này còn quy tắc định kỳ nên chưa xoá được. Hãy đổi danh mục của quy tắc hoặc xoá quy tắc trước.",
+    "CATEGORY_IN_USE": "Danh mục này còn giao dịch nên chưa xoá được. Hãy chuyển chúng sang danh mục khác trước.",
     "CATEGORY_NOT_FOUND": "Không tìm thấy danh mục",
     "CATEGORY_REQUIRED": "Thiếu danh mục",
     "COLOR_INVALID": "Vui lòng chọn màu hợp lệ",
@@ -1071,11 +1093,11 @@
     "CONTRIBUTION_NOT_FOUND": "Không tìm thấy mục này",
     "CURRENCY_INVALID": "Mã tiền tệ phải gồm 3 chữ cái theo chuẩn ISO",
     "CURRENT_PASSWORD_REQUIRED": "Vui lòng nhập mật khẩu hiện tại",
-    "DATE_INVALID": "Ngày không hợp lệ, hãy dùng YYYY-MM-DD HH:mm hoặc ISO 8601",
+    "DATE_INVALID": "Ngày không hợp lệ. Hãy viết như 2026-12-25 hoặc 2026-12-25 08:30.",
     "DEADLINE_IN_PAST": "Hạn chót phải sau hôm nay",
     "DEMO_READ_ONLY": "Tài khoản demo không thực hiện được thao tác này",
     "DEMO_UNAVAILABLE": "Bản demo hiện chưa sẵn sàng. Vui lòng thử lại sau.",
-    "DEPOSIT_IN_USE": "Xoá khoản gửi này sẽ làm số tiền đã để dành bị âm",
+    "DEPOSIT_IN_USE": "Xoá lần thêm này sẽ làm số tiền đã để dành bị âm",
     "DUPLICATE_VALUE": "Giá trị này đã tồn tại",
     "EMAIL_INVALID": "Email không hợp lệ",
     "EMAIL_TAKEN": "Email này đã được đăng ký",
@@ -1086,7 +1108,7 @@
     "IMPORT_CATEGORY_NOT_FOUND": "Không tìm thấy danh mục \"{{name}}\" ({{type}})",
     "IMPORT_TOO_MANY_ROWS": "Quá nhiều dòng để nhập trong một lần",
     "INTERNAL_ERROR": "Máy chủ gặp sự cố. Vui lòng thử lại.",
-    "INVALID_AVATAR": "Avatar này không tồn tại.",
+    "INVALID_AVATAR": "Ảnh đại diện này không tồn tại.",
     "INVALID_AVATAR_IMAGE": "Ảnh phải là JPG, PNG hoặc WebP.",
     "INVALID_CREDENTIALS": "Email hoặc mật khẩu không đúng",
     "INVALID_INPUT": "Một số dữ liệu gửi đi không được chấp nhận.",
@@ -1101,19 +1123,19 @@
     "NOT_FOUND": "Không tìm thấy",
     "PASSWORD_REQUIRED": "Thiếu mật khẩu",
     "PASSWORD_TOO_LONG": "Mật khẩu tối đa 72 ký tự",
-    "PASSWORD_TOO_SHORT": "Mật khẩu phải có ít nhất 6 ký tự",
+    "PASSWORD_TOO_SHORT": "Mật khẩu phải có ít nhất 8 ký tự",
     "PASSWORD_UNCHANGED": "Mật khẩu mới phải khác mật khẩu hiện tại",
     "PAYLOAD_TOO_LARGE": "Dữ liệu bạn gửi quá lớn.",
     "RATE_LIMITED": "Quá nhiều yêu cầu. Vui lòng đợi vài phút rồi thử lại.",
     "ROUTE_NOT_FOUND": "Không tìm thấy",
     "RULE_NOT_FOUND": "Không tìm thấy quy tắc định kỳ",
     "STATUS_INVALID": "Trạng thái phải là hoạt động hoặc đã khoá",
-    "TAG_INVALID": "Mỗi thẻ gồm 1-20 chữ cái, chữ số hoặc dấu gạch ngang",
+    "TAG_INVALID": "Mỗi nhãn gồm 1-20 chữ cái, chữ số hoặc dấu gạch ngang",
     "TARGET_INVALID": "Số tiền cần đạt phải là số nguyên lớn hơn 0",
     "TEMPLATE_NOT_FOUND": "Không tìm thấy mẫu",
     "TOKEN_INVALID": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
     "TOKEN_MISSING": "Vui lòng đăng nhập để tiếp tục.",
-    "TOO_MANY_TAGS": "Mỗi giao dịch có tối đa 5 thẻ",
+    "TOO_MANY_TAGS": "Mỗi giao dịch có tối đa 5 nhãn",
     "TRANSACTION_NOT_FOUND": "Không tìm thấy giao dịch",
     "TYPE_INVALID": "Loại phải là thu nhập, chi tiêu hoặc vay nợ",
     "TYPE_LOCKED": "Không thể đổi loại",
@@ -1127,7 +1149,7 @@
     "WALLET_EXISTS": "Bạn đã có ví mang tên này",
     "WALLET_ARCHIVED": "Ví này đã được lưu trữ",
     "WALLET_IN_USE": "Ví này vẫn còn giao dịch hoặc chuyển tiền. Hãy lưu trữ ví.",
-    "WALLET_DEFAULT_LOCKED": "Không thể lưu trữ hoặc xóa ví mặc định",
+    "WALLET_DEFAULT_LOCKED": "Không thể lưu trữ hoặc xoá ví mặc định",
     "WALLET_TYPE_INVALID": "Hãy chọn loại ví",
     "WALLET_BALANCE_INVALID": "Số dư ban đầu phải là số nguyên (VND), từ 0 trở lên",
     "TRANSFER_NOT_FOUND": "Không tìm thấy lần chuyển tiền",
@@ -1184,7 +1206,7 @@
     "steps": {
       "quickAdd": {
         "title": "Thêm nhanh",
-        "text": "Thêm giao dịch từ mọi trang bằng nút này hoặc phím N. Thử gõ “cà phê 35k #work”."
+        "text": "Thêm giao dịch từ mọi trang bằng nút này. Thử gõ “cơm trưa 45k”."
       },
       "dashboard": {
         "title": "Tổng quan",
@@ -1204,13 +1226,13 @@
       },
       "account": {
         "title": "Tài khoản của bạn",
-        "text": "Mở menu này để đổi giao diện, xem phím tắt, đăng xuất hoặc xem lại hướng dẫn."
+        "text": "Mở menu này để đổi giao diện, đăng xuất hoặc xem lại hướng dẫn."
       }
     }
   },
   "commandPalette": {
     "open": "Tìm kiếm…",
-    "title": "Đi đến",
+    "title": "Tìm kiếm",
     "placeholder": "Gõ tên trang, lệnh hoặc ghi chú giao dịch",
     "searchLanguage": "Gõ tên ngôn ngữ",
     "results": "Kết quả",
@@ -1236,7 +1258,7 @@
   "legal": {
     "linksLabel": "Về trang web này",
     "about": {
-      "title": "Giới thiệu",
+      "title": "Về Ledgerling",
       "lead": "Ledgerling là ứng dụng ghi chép chi tiêu cá nhân đơn giản, nhẹ nhàng.",
       "what": {
         "title": "Ứng dụng làm gì",
@@ -1248,7 +1270,7 @@
       },
       "built": {
         "title": "Được xây dựng thế nào",
-        "text": "React ở phía giao diện, Node.js với Express cho API và MongoDB để lưu dữ liệu. Mã nguồn có trên GitHub."
+        "text": "React ở phía giao diện, Node.js với Express cho API và MongoDB để lưu dữ liệu. Mã nguồn có trên <a>GitHub</a>."
       }
     },
     "privacy": {
@@ -1256,15 +1278,15 @@
       "lead": "Ledgerling lưu gì về bạn, nói bằng lời dễ hiểu.",
       "collect": {
         "title": "Những gì được lưu",
-        "text": "Tên, email, ảnh đại diện, bản mã hóa của mật khẩu (bcrypt, không bao giờ là mật khẩu gốc) và mọi thứ bạn nhập: giao dịch, danh mục, ngân sách, quy tắc, khoản vay nợ và khoản tiết kiệm. Không có quảng cáo và không có công cụ phân tích."
+        "text": "Tên, email, ảnh đại diện, bản mã hoá của mật khẩu (bcrypt, không bao giờ là mật khẩu gốc) và mọi thứ bạn nhập: ví, chuyển tiền, giao dịch, danh mục, ngân sách, quy tắc, mẫu, khoản vay nợ và khoản tiết kiệm. Không có quảng cáo và không có công cụ phân tích."
       },
       "where": {
         "title": "Lưu ở đâu",
-        "text": "Dữ liệu nằm trong cơ sở dữ liệu MongoDB Atlas; trang web chạy trên Vercel và Render. Phông chữ lấy từ Google Fonts. Trình duyệt của bạn giữ mã đăng nhập và các lựa chọn như giao diện, ngôn ngữ."
+        "text": "Dữ liệu nằm trong cơ sở dữ liệu MongoDB Atlas; trang web chạy trên Vercel và Render. Trình duyệt của bạn giữ mã đăng nhập, các lựa chọn như giao diện, ngôn ngữ và một bản sao những gì bạn xem gần nhất để mở app là thấy ngay. Phần nào trong bản sao đó cũ hơn 7 ngày sẽ không được hiện nữa và bị xoá vào lần mở app kế tiếp; đăng xuất thì xoá hết bản sao ngay lập tức."
       },
       "control": {
         "title": "Bạn có thể làm gì",
-        "text": "Trong Cài đặt, bạn có thể tải toàn bộ dữ liệu về thành một tệp và xóa tài khoản, thao tác này xóa mọi thứ thuộc về tài khoản đó."
+        "text": "Trong Cài đặt, bạn có thể tải toàn bộ dữ liệu về thành một tệp và xoá tài khoản, thao tác này xoá mọi thứ thuộc về tài khoản đó."
       }
     },
     "terms": {
@@ -1276,7 +1298,7 @@
       },
       "data": {
         "title": "Dữ liệu của bạn",
-        "text": "Những gì bạn nhập vẫn là của bạn. Quản trị viên có thể khóa tài khoản vi phạm các điều khoản này. Hãy giữ bản sao những gì quan trọng: một ngày nào đó dịch vụ có thể dừng hoặc được đặt lại."
+        "text": "Những gì bạn nhập vẫn là của bạn. Quản trị viên có thể khoá tài khoản vi phạm các điều khoản này. Hãy giữ bản sao những gì quan trọng: một ngày nào đó dịch vụ có thể dừng hoặc được đặt lại."
       },
       "warranty": {
         "title": "Không bảo đảm",
@@ -1288,40 +1310,39 @@
     "wallet": "Ví",
     "all": "Tất cả ví",
     "yours": "Ví của bạn",
-    "subtitle": "Tiền của bạn đang nằm ở đâu.",
+    "subtitle": "Tiền của bạn trong từng ví",
     "totalAll": "Tổng số dư mọi ví",
     "count_one": "{{count}} ví",
     "count_other": "{{count}} ví",
     "loading": "Đang tải ví…",
     "loadFailed": "Không tải được danh sách ví.",
-    "new": "Ví mới",
+    "new": "Thêm ví",
     "edit": "Sửa ví",
     "save": "Lưu ví",
     "added": "Đã thêm ví",
     "updated": "Đã cập nhật ví",
-    "deleted": "Đã xóa ví",
+    "deleted": "Đã xoá ví",
     "archived": "Đã lưu trữ ví",
-    "restored": "Đã dùng lại ví",
+    "restored": "Đã bỏ lưu trữ ví",
     "archiveName": "Lưu trữ {{name}}",
-    "restoreName": "Dùng lại {{name}}",
+    "restoreName": "Bỏ lưu trữ {{name}}",
     "type": {
       "label": "Loại",
       "cash": "Tiền mặt",
       "bank": "Ngân hàng",
       "ewallet": "Ví điện tử"
     },
-    "namePlaceholder": "Ví dụ: Vietcombank",
+    "namePlaceholder": "VD: Vietcombank",
     "initialBalance": "Số dư ban đầu",
     "initialHint": "Số tiền trong ví này trước giao dịch đầu tiên của bạn.",
     "defaultBadge": "Mặc định",
-    "defaultHint": "Giao dịch không chọn ví sẽ vào đây. Ví này không thể lưu trữ hoặc xóa.",
+    "defaultHint": "Giao dịch không chọn ví sẽ vào đây. Ví này không thể lưu trữ hoặc xoá.",
     "archivedTitle": "Đã lưu trữ",
     "archivedHint": "Các ví này giữ nguyên số dư và không nhận giao dịch hay chuyển tiền mới.",
     "moneyIn": "Vào",
     "moneyOut": "Ra",
     "startedWith": "Ban đầu {{amount}}",
-    "deleteQuestion": "Xóa ví này?",
-    "deleteText": "Không thể hoàn tác. Ví đã có giao dịch hoặc chuyển tiền thì không xóa được: hãy lưu trữ ví.",
+    "deleteQuestion": "Xoá ví này?",
     "transfer": {
       "open": "Chuyển tiền",
       "title": "Chuyển tiền",
@@ -1339,10 +1360,10 @@
       "loadFailed": "Không tải được lịch sử chuyển tiền.",
       "count_one": "{{count}} lần chuyển",
       "count_other": "{{count}} lần chuyển",
-      "deleteName": "Xóa lần chuyển từ {{from}} đến {{to}}",
-      "deleteQuestion": "Xóa lần chuyển tiền này?",
+      "deleteName": "Xoá lần chuyển từ {{from}} đến {{to}}",
+      "deleteQuestion": "Xoá lần chuyển tiền này?",
       "deleteText": "Tiền sẽ trở về {{from}}.",
-      "deleted": "Đã xóa lần chuyển tiền"
+      "deleted": "Đã xoá lần chuyển tiền"
     },
     "available": "Có thể sử dụng",
     "actual": "Số dư thực tế",
@@ -1352,7 +1373,15 @@
       "saved": "Vượt {{over}} so với số Có thể sử dụng của {{wallet}} ({{available}}), tức là lấn vào tiền đã để dành. Bạn vẫn lưu được.",
       "empty": "Vượt {{over}} so với số Có thể sử dụng của {{wallet}} ({{available}}), số dư ví sẽ âm. Bạn vẫn lưu được.",
       "after": "Số Có thể sử dụng của {{wallet}} đang âm: {{available}}."
-    }
+    },
+    "others": "Ví khác",
+    "goesToDefault": "Giao dịch sẽ được ghi vào ví mặc định: {{wallet}}.",
+    "actualByWallet": "Số dư thực tế theo từng ví",
+    "archive": "Lưu trữ ví",
+    "archiving": "Đang lưu trữ…",
+    "inUseTitle": "Không xoá được ví này",
+    "inUseText": "Ví này đã có giao dịch hoặc chuyển tiền. Bạn có thể lưu trữ ví: số dư vẫn giữ nguyên và ví không nhận giao dịch mới.",
+    "inUseArchived": "Ví này đã có giao dịch hoặc chuyển tiền nên vẫn nằm trong mục lưu trữ."
   },
   "debts": {
     "added": "Đã thêm khoản vay nợ",
@@ -1366,7 +1395,7 @@
     "deleteText_one": "Khoản vay nợ và {{count}} giao dịch của nó sẽ bị xoá, số dư các ví được tính lại. Không thể hoàn tác thao tác này.",
     "deleteText_other": "Khoản vay nợ và {{count}} giao dịch của nó sẽ bị xoá, số dư các ví được tính lại. Không thể hoàn tác thao tác này.",
     "dueDate": "Hạn trả",
-    "emptyText": "Ghi lại tiền bạn đi vay hoặc cho vay, rồi trả dần trong một hay nhiều lần và theo dõi số còn lại.",
+    "emptyText": "Ghi lại tiền bạn cho mượn hoặc đi mượn, ghi từng lần trả và xem còn lại bao nhiêu.",
     "emptyTitle": "Chưa có khoản vay nợ nào",
     "filter": {
       "all": "Tất cả",
@@ -1385,11 +1414,14 @@
       "borrower": "Người vay",
       "dueDate": "Hạn trả (không bắt buộc)",
       "edit": "Sửa khoản vay nợ",
-      "enterPerson": "Vui lòng nhập tên người vay hoặc cho vay.",
+      "enterPerson": {
+        "borrow": "Vui lòng nhập tên người cho vay.",
+        "lend": "Vui lòng nhập tên người vay."
+      },
       "kind": "Loại",
       "kindHint": {
-        "borrow": "Tiền vào ví, số Còn phải trả tăng.",
-        "lend": "Tiền ra khỏi ví, số Còn phải thu tăng."
+        "borrow": "Tiền vào ví, bạn nợ người này thêm số tiền đó.",
+        "lend": "Tiền ra khỏi ví, người này nợ bạn thêm số tiền đó."
       },
       "kindLocked": "Không thể đổi loại của khoản vay nợ.",
       "lender": "Người cho vay",
@@ -1397,12 +1429,14 @@
       "newLend": "Cho vay",
       "personPlaceholder": "VD: Anh Nam",
       "save": "Lưu khoản vay nợ",
-      "walletIn": "Ví nhận tiền",
-      "walletOut": "Ví chi tiền"
+      "walletIn": "Nhận vào ví",
+      "walletOut": "Lấy từ ví"
     },
     "history": {
-      "deleted": "Đã xoá khoản thanh toán",
-      "deletePayment": "Xoá khoản thanh toán {{amount}}",
+      "deleted": "Đã xoá lần trả",
+      "deletePayment": "Xoá lần trả {{amount}}",
+      "deleteQuestion": "Xoá lần trả này?",
+      "deleteText": "Số còn lại của khoản nợ và số dư ví sẽ được tính lại như chưa có lần trả này. Không thể hoàn tác thao tác này.",
       "loading": "Đang tải lịch sử…",
       "summaryBorrow": "Đã trả {{paid}} / {{principal}}",
       "summaryLend": "Đã thu {{paid}} / {{principal}}",
@@ -1429,7 +1463,7 @@
       "amountRepay": "Số tiền trả",
       "chooseInterestCategory": "Hãy chọn danh mục cho tiền lãi.",
       "interestCategory": "Danh mục của tiền lãi",
-      "interestFailed": "Đã ghi khoản thanh toán, nhưng chưa ghi được tiền lãi: {{reason}}",
+      "interestFailed": "Đã ghi lần trả này, nhưng chưa ghi được tiền lãi: {{reason}}",
       "interestPaid": "Tiền lãi phải trả (nếu có)",
       "interestPaidHint": "Ghi thành một khoản chi riêng, không tính vào khoản nợ.",
       "interestPaidNote": "Tiền lãi trả {{person}}",

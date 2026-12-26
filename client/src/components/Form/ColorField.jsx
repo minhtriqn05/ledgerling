@@ -8,7 +8,7 @@ import styles from './Form.module.css';
 // The 8 preset colors of a category, a wallet or a savings goal. value and onChange hold the hex code.
 export default function ColorField({ value, onChange, disabled }) {
   const { t } = useTranslation();
-  const colors = useMemo(presetColors, []);
+  const colors = useMemo(() => presetColors(), []);
   return (
     <FieldGroup label={t('common.color')}>
       <div className={styles.swatches}>

@@ -1,7 +1,8 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { answered } from '../../test/answers.js';
 import { chooseOption } from '../../test/chooseOption.js';
 import { pickDate } from '../../test/pickDate.js';
 import TransactionFormDialog from './TransactionFormDialog.jsx';
@@ -86,14 +87,16 @@ const saved = { _id: 'new', type: 'expense', category: { _id: 'food', name: 'Foo
 // The error the API answers when it refuses something
 const refusal = (code, message) => ({ response: { data: { code, message } } });
 
+// onShow: the page goes to where the transaction can be seen, and gives back what returns to the filters before
 function renderDialog(props = {}) {
-  const handlers = { onSaved: vi.fn(), onClose: vi.fn(), onDelete: vi.fn() };
+  const goBack = vi.fn();
+  const handlers = { onShow: vi.fn(() => goBack), onSaved: vi.fn(), onClose: vi.fn(), onDelete: vi.fn() };
   render(
     <MemoryRouter>
-      <TransactionFormDialog transaction={null} categories={categories} wallets={wallets} {...handlers} {...props} />
+      <TransactionFormDialog transaction={null} categories={answered(categories)} wallets={wallets} {...handlers} {...props} />
     </MemoryRouter>
   );
-  return handlers;
+  return { ...handlers, goBack };
 }
 
 const button = (name) => screen.getByRole('button', { name });
@@ -122,13 +125,6 @@ async function retypeAmount(digits) {
 
 const save = () => user.click(button('Save transaction'));
 const saveChanges = () => user.click(button('Save changes'));
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -273,14 +269,16 @@ describe('TransactionFormDialog: an expense or an income', () => {
     expect(createTransaction.mock.calls[0][0]).not.toHaveProperty('walletId');
   });
 
-  it('asks for an amount, then for a category, and sends nothing before it has both', async () => {
+  it('asks for an amount and for a category, and sends nothing before it has both', async () => {
     renderDialog();
     await save();
-    expect(screen.getByRole('alert')).toHaveTextContent('Please enter an amount greater than 0.');
+    expect(amountBox()).toHaveAccessibleDescription('Please enter an amount greater than 0.');
+    expect(amountBox()).toHaveFocus();
+    expect(screen.getByRole('group', { name: 'Category' })).toHaveAccessibleDescription('Please choose a category.');
 
     await user.type(amountBox(), '0');
     await save();
-    expect(screen.getByRole('alert')).toHaveTextContent('Please enter an amount greater than 0.');
+    expect(amountBox()).toHaveAccessibleDescription('Please enter an amount greater than 0.');
 
     await user.type(amountBox(), '45000');
     await save();
@@ -298,7 +296,7 @@ describe('TransactionFormDialog: an expense or an income', () => {
   });
 
   it('says so when the type has no category yet', async () => {
-    renderDialog({ categories: categories.filter((category) => category.type !== 'income') });
+    renderDialog({ categories: answered(categories.filter((category) => category.type !== 'income')) });
     await user.click(button('Income'));
 
     expect(screen.getByText(/^No income categories yet\./)).toHaveTextContent('No income categories yet. Create one first.');
@@ -712,29 +710,35 @@ describe('TransactionFormDialog: while saving and when the API refuses', () => {
   it('cannot be sent twice or closed while it saves', async () => {
     let answer;
     createTransaction.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    const { onSaved } = renderDialog();
+    const { onShow, goBack, onSaved } = renderDialog();
     await user.type(amountBox(), '45000');
     await user.click(button('Food'));
     await save();
 
-    expect(button('Saving…')).toBeDisabled();
-    expect(button('Cancel')).toBeDisabled();
-    expect(button('Close')).toBeDisabled();
+    // The transaction is in the list already, so the dialog is out of sight. Nothing in it can be clicked while it leaves.
+    expect(onShow).toHaveBeenCalledWith(expect.objectContaining({ amount: 45000 }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    for (const name of ['Saving…', 'Cancel', 'Close']) {
+      expect(screen.getByRole('button', { name, hidden: true })).toBeDisabled();
+    }
     expect(onSaved).not.toHaveBeenCalled();
 
     await act(async () => answer(saved));
     expect(onSaved).toHaveBeenCalledWith(saved);
+    expect(goBack).not.toHaveBeenCalled();
   });
 
   it('stays open with what was typed when a new payment is refused', async () => {
     // Another device paid a part of the debt after this list was loaded
     createTransaction.mockRejectedValue(refusal('PAYMENT_TOO_MUCH', 'Refused'));
-    const { onSaved, onClose } = renderDialog();
+    const { goBack, onSaved, onClose } = renderDialog();
     await user.type(amountBox(), '3000000');
     await choosePayment(/Anh Nam/);
     await save();
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('The amount is more than what is left of this debt'));
+    // The list is the one from before
+    expect(goBack).toHaveBeenCalledTimes(1);
     expect(onSaved).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
     expect(amountBox()).toHaveValue('3,000,000');

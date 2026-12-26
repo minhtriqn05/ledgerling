@@ -7,10 +7,11 @@ import { useEffect } from 'react';
 //   const ref = useRef(null);
 //   usePauseOffscreen(ref);
 //   <span ref={ref} className={styles.aurora}>...</span>      CSS: .aurora[data-offscreen] .blob { animation-play-state: paused; }
-export function usePauseOffscreen(ref) {
+// moves: false for one that stands still anyway
+export function usePauseOffscreen(ref, moves = true) {
   useEffect(() => {
     const element = ref.current;
-    if (!element || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!moves || !element || typeof IntersectionObserver === 'undefined') return undefined;
 
     const observer = new IntersectionObserver(([entry]) => {
       element.toggleAttribute('data-offscreen', !entry.isIntersecting);
@@ -20,5 +21,5 @@ export function usePauseOffscreen(ref) {
       observer.disconnect();
       element.removeAttribute('data-offscreen');
     };
-  }, [ref]);
+  }, [ref, moves]);
 }

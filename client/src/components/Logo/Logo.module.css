@@ -21,6 +21,9 @@
   width: var(--logo-size);
   height: var(--logo-size);
   perspective: calc(var(--logo-size) * 5);
+}
+
+.logo[data-turning] .mark {
   animation: arrive 900ms var(--ease-out) backwards;
 }
 
@@ -91,9 +94,9 @@
   transition: transform 1200ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-/* Never stops: one turn in 16 seconds, in 480 small steps (30 a second, 0.75 degree each, a fraction of a pixel at the
-   rim). The screen then changes 30 times a second for it instead of on every refresh (60 to 144 times). */
-.drift {
+/* On the public pages: one turn in 16 seconds, in 480 small steps (30 a second, 0.75 degree each, a fraction of a pixel at
+   the rim). The screen then changes 30 times a second for it instead of on every refresh (60 to 144 times). */
+.logo[data-turning] .drift {
   animation: turn 16s steps(480) infinite;
 }
 
@@ -133,7 +136,8 @@
   }
 }
 
-/* The tails of the g reach below the x-height, so the word sits a little lower to look centered. */
+/* The tails of the g reach below the x-height, so the word sits a little lower to look centered. A place with a second line
+   under the name lifts it (--logo-word-top). */
 /* The name may get a little smaller when its row is short of room (a phone header in a long language),
    instead of pushing the buttons next to it out of the screen. It keeps its proportions (viewBox). */
 .word {
@@ -141,5 +145,5 @@
   flex-shrink: 1;
   min-width: 0;
   height: auto;
-  margin-top: 3px;
+  margin-top: var(--logo-word-top, 3px);
 }

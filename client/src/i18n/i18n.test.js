@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import i18n, { languageBackend } from './index.js';
-import { LANGUAGES } from './languages.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import i18n, { languageBackend, languageChoice } from './index.js';
+import { LANGUAGES, LANGUAGE_STORAGE_KEY } from './languages.js';
 
 // English is in the main file of the build; every other language is its own file, downloaded the first time it is used.
 
@@ -28,5 +28,41 @@ describe('loading a language on demand', () => {
     expect(i18n.t('nav.dashboard')).toBe(i18n.getResourceBundle('ja', 'translation').nav.dashboard);
     expect(document.documentElement.lang).toBe('ja');
     await i18n.changeLanguage('en');
+  });
+});
+
+describe('the language chosen on this device', () => {
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    await i18n.changeLanguage('en');
+    localStorage.clear();
+  });
+
+  it('is kept as soon as it is chosen, for the next visit', async () => {
+    await i18n.changeLanguage('ko');
+    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('ko');
+    expect(languageChoice.detect()).toBe('ko');
+  });
+
+  it('is nothing on a first visit, whatever the language of the browser', () => {
+    localStorage.clear();
+    vi.stubGlobal('navigator', { language: 'fr-FR', languages: ['fr-FR'] });
+    expect(languageChoice.detect()).toBeUndefined();
+  });
+
+  it('is English when a language is stored that the app does not have', async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'xx');
+    await i18n.changeLanguage();
+    expect(i18n.resolvedLanguage).toBe('en');
+  });
+
+  it('lasts until the page is closed where the storage is blocked', async () => {
+    const blocked = () => {
+      throw new Error('blocked');
+    };
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, clear: () => {} });
+    expect(languageChoice.detect()).toBeUndefined();
+    await i18n.changeLanguage('de');
+    expect(i18n.t('nav.dashboard')).toBe(i18n.getResourceBundle('de', 'translation').nav.dashboard);
   });
 });

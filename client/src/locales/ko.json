@@ -2,7 +2,6 @@
   "common": {
     "actions": "작업",
     "amount": "금액",
-    "balance": "잔액",
     "cancel": "취소",
     "cannotUndo": "이 작업은 되돌릴 수 없습니다.",
     "category": "카테고리",
@@ -38,7 +37,12 @@
     "viewAll": "모두 보기",
     "back": "뒤로",
     "skipToContent": "본문으로 건너뛰기",
-    "debt": "빚"
+    "debt": "빚",
+    "notSaved": "변경 사항이 저장되지 않았습니다. {{reason}}",
+    "showMore": "{{count}}개 더 보기",
+    "chartFailed": "차트를 불러오지 못했습니다.",
+    "net": "수입 − 지출",
+    "total": "합계"
   },
   "nav": {
     "admin": "관리",
@@ -77,7 +81,8 @@
   "apiStatus": {
     "checking": "서버 확인 중…",
     "connected": "서버 연결됨",
-    "unreachable": "서버에 연결할 수 없음"
+    "unreachable": "서버에 연결할 수 없음",
+    "updating": "업데이트 중…"
   },
   "picker": {
     "nextMonth": "다음 달",
@@ -130,7 +135,8 @@
       "shopping": "쇼핑",
       "transport": "교통",
       "travel": "여행"
-    }
+    },
+    "nameInGroup": "{{group}}, 아이콘 {{number}}"
   },
   "tags": {
     "invalid": "태그는 영문자, 숫자, 하이픈 1~20자로 입력하세요.",
@@ -147,7 +153,7 @@
     "search": "거래 검색",
     "title": "키보드 단축키",
     "sidebar": "사이드바 접기 또는 펼치기",
-    "palette": "명령 팔레트 열기"
+    "palette": "검색 열기"
   },
   "errorPage": {
     "reload": "새로 고침",
@@ -174,14 +180,15 @@
     "loginSubtitle": "로그인하고 지출 기록을 이어가세요.",
     "newHere": "Ledgerling이 처음이신가요?",
     "password": "비밀번호",
-    "passwordShort": "비밀번호는 6자 이상이어야 합니다.",
+    "passwordShort": "비밀번호는 8자 이상이어야 합니다.",
     "pitchHeadline": "내 돈이 어디로 가는지 한눈에.",
     "pitchLead": "수입과 지출을 차분하고 간단하게 기록하세요.",
     "registerSubtitle": "수입과 지출 기록을 시작하세요.",
     "savedThisMonth": "이번 달 저축",
     "showPassword": "비밀번호 표시",
     "thisWeek": "이번 주",
-    "welcomeBack": "다시 오신 것을 환영합니다"
+    "welcomeBack": "다시 오신 것을 환영합니다",
+    "passwordHint": "8자 이상"
   },
   "dashboard": {
     "barLabel": "최근 6개월 지출",
@@ -203,7 +210,6 @@
     "noDeadline": "기한 없음",
     "noExpenses": "{{month}} 지출이 없습니다.",
     "savingsGoals": "저축",
-    "spent": "지출",
     "spendingByCategory": "카테고리별 지출",
     "subtitle": "{{month}} 현황입니다.",
     "recent": "최근 거래",
@@ -214,8 +220,7 @@
       "afternoon": "좋은 오후예요, {{name}}님",
       "evening": "좋은 저녁이에요, {{name}}님"
     },
-    "notSpent": "수입의 {{percent}} 미지출",
-    "monthNet": "수입 − 지출",
+    "notSpent": "수입의 {{percent}}를 남겼습니다(저축 포함)",
     "spentPart": "실제 지출",
     "seeDebts": "하나씩 보기",
     "nothingPayable": "지금은 갚을 빚이 없습니다.",
@@ -240,7 +245,13 @@
       "warning": "한도 임박"
     },
     "expenseByDay": "일별 지출",
-    "dayOthers": "그날의 다른 거래(합계에 포함되지 않음)"
+    "dayOthers": "그날의 다른 거래(합계에 포함되지 않음)",
+    "now": {
+      "available": "현재 사용 가능",
+      "payable": "현재 갚을 돈",
+      "receivable": "현재 받을 돈"
+    },
+    "manage": "관리"
   },
   "transactions": {
     "add": "거래 추가",
@@ -277,7 +288,6 @@
     "moveHint": "수입 카테고리로 옮기면 지출이 수입으로 바뀌며, 반대도 마찬가지입니다.",
     "moveTo_one": "선택한 거래 {{count}}건을 옮길 위치:",
     "moveTo_other": "선택한 거래 {{count}}건을 옮길 위치:",
-    "net": "순액",
     "noMatch": "\"{{q}}\"와(과) 일치하는 거래가 없습니다",
     "noMatchFilters": "이 필터와 일치하는 거래가 없습니다",
     "noMatchFiltersText": "다른 기간, 카테고리, 태그를 시도하거나 거래를 추가하세요.",
@@ -347,7 +357,12 @@
       "deposit": "저축 내역은 수정할 수 없습니다. 삭제한 뒤 다시 추가하세요. 이 내역을 삭제하면 그 돈을 지갑에서 다시 사용할 수 있습니다.",
       "withdrawal": "저축 내역은 수정할 수 없습니다. 삭제한 뒤 다시 추가하세요. 이 출금을 삭제하면 돈이 저축 목표로 돌아갑니다."
     },
-    "savingNote": "지출에는 저축으로 모아 둔 {{amount}}가 포함되어 있습니다."
+    "savingNote": "지출에는 저축으로 모아 둔 {{amount}}가 포함되어 있습니다.",
+    "results_one": "결과 {{count}}건",
+    "results_other": "결과 {{count}}건",
+    "filters": "필터",
+    "activeFilters_one": "필터 {{count}}개 사용 중",
+    "activeFilters_other": "필터 {{count}}개 사용 중"
   },
   "import": {
     "action_one": "{{count}}행 가져오기",
@@ -381,7 +396,9 @@
     "title": "CSV 가져오기",
     "tooBig": "파일이 너무 큽니다. Ledgerling에서 내보낸 CSV 파일을 선택하세요.",
     "tooManyRows": "파일이 {{count}}행입니다. 한 번에 최대 {{max}}행까지 가져올 수 있습니다.",
-    "unreadable": "파일을 읽지 못했습니다."
+    "unreadable": "파일을 읽지 못했습니다.",
+    "actionWithoutFile": "가져오기",
+    "chooseFile": "CSV 파일 선택"
   },
   "quickAdd": {
     "deleteTemplate": "템플릿 {{name}} 삭제",
@@ -395,12 +412,14 @@
     "templatesHint": "템플릿 · 한 번 클릭으로 저장",
     "text": "빠른 입력",
     "title": "빠른 추가",
-    "tooltip": "빠른 추가 (N)"
+    "tooltip": "빠른 추가 (N)",
+    "deleteQuestion": "이 템플릿을 삭제할까요?",
+    "deleteText": "이 템플릿으로 추가한 거래는 그대로 남습니다."
   },
   "categories": {
     "added": "카테고리를 추가했습니다",
     "create": "카테고리 만들기",
-    "deleteQuestion": "\"{{name}}\"을(를) 삭제할까요?",
+    "deleteQuestion": "이 카테고리를 삭제할까요?",
     "deleted": "카테고리를 삭제했습니다",
     "edit": "카테고리 수정",
     "editSubtitle": "이름, 색상, 아이콘 변경",
@@ -443,7 +462,8 @@
     "worksAs": "역할: {{kind}}",
     "system": "기본",
     "systemHint": "빚 계산에 필요합니다. 이름은 바꿀 수 있지만 삭제할 수는 없습니다.",
-    "loadFailed": "카테고리를 불러오지 못했습니다."
+    "loadFailed": "카테고리를 불러오지 못했습니다.",
+    "deleteText": "거래가 없는 카테고리만 삭제할 수 있습니다. 해당 예산과 템플릿도 함께 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
   },
   "budgets": {
     "add": "예산 추가",
@@ -456,7 +476,7 @@
     "count_one": "예산 {{count}}개",
     "count_other": "예산 {{count}}개",
     "deleteName": "{{name}} 예산 삭제",
-    "deleteQuestion": "\"{{name}}\" 예산을 삭제할까요?",
+    "deleteQuestion": "이 예산을 삭제할까요?",
     "deleteText": "거래 내역에는 영향을 주지 않습니다. 이 작업은 되돌릴 수 없습니다.",
     "deleted": "예산을 삭제했습니다",
     "edit": "예산 수정",
@@ -473,7 +493,8 @@
     "updated": "예산을 수정했습니다",
     "totalLimit": "총 예산",
     "totalSpent": "지출",
-    "totalLeft": "남은 금액"
+    "totalLeft": "남은 금액",
+    "forMonth": "{{month}} 예산"
   },
   "recurring": {
     "active": "활성: {{name}}",
@@ -545,7 +566,7 @@
     "perMonth": "매월 {{amount}}씩 모으면 달성할 수 있습니다",
     "reached": "목표 달성",
     "save": "목표 저장",
-    "savedOf": "{{saved}} / {{target}} 저축",
+    "savedOf": "{{saved}} / {{target}} 저축",
     "target": "목표 금액",
     "toGo": "{{amount}} 남음",
     "updated": "저축 목표를 수정했습니다",
@@ -571,20 +592,20 @@
     "withdrawUpTo": "최대 {{amount}}까지 돌려놓을 수 있습니다.",
     "depositMax": "최대 {{amount}}까지 모을 수 있습니다. 이 지갑의 사용 가능 금액입니다.",
     "depositHint": "돈은 지갑에 그대로 있지만 사용 가능 금액에서 빠집니다. 지출에도 저축 기록으로 추가됩니다.",
-    "inWallets": "보관 지갑: {{list}}"
+    "inWallets": "보관 지갑: {{list}}",
+    "deleteEntryQuestion": "이 내역을 삭제할까요?",
+    "deleteEntryText": "모은 금액과 지출은 이 내역이 없던 것으로 다시 계산됩니다. 이 작업은 되돌릴 수 없습니다."
   },
   "reports": {
     "averagePerDay": "일평균",
-    "calendarHint": "날짜를 클릭하면 거래를 볼 수 있습니다.",
     "calendarOf": "{{month}} 달력",
     "calendarTitle": "지출 달력",
+    "change": "증감",
     "dailyChartLabel": "{{month}} 일별 지출",
     "dailyExpense": "일별 지출",
     "dayNoSpending": "{{day}}: 지출 없음",
     "daySpent": "{{day}}: 지출 {{amount}}",
-    "daysWithoutExpense_one": "일 지출 없음",
-    "daysWithoutExpense_other": "일 지출 없음",
-    "downFromLastMonth": "지난달보다 {{size}} 감소",
+    "downFromLastMonth": "지난달 같은 기간보다 {{size}} 감소",
     "emptyText": "첫 수입이나 지출을 추가하면 이 보고서가 채워집니다.",
     "expenseByTag": "태그별 지출",
     "highestMonth": "지출이 가장 많은 달:",
@@ -596,9 +617,10 @@
     "month": "월",
     "monthByMonth": "월별 내역",
     "more": "많음",
-    "noChange": "지난달과 같음",
-    "noDataLastMonth": "지난달 데이터 없음",
-    "noExpensesThisMonth": "이번 달 지출 없음",
+    "newThisMonth": "신규",
+    "noChange": "지난달 같은 기간과 같음",
+    "noDataLastMonth": "지난달 같은 기간에는 없음",
+    "noExpensesThisMonth": "지출 없음",
     "noneInMonth": "{{month}} 수입이나 지출이 없습니다",
     "noneInYear": "{{year}}년 수입이나 지출이 없습니다",
     "noSpendDays": "무지출 일수",
@@ -607,10 +629,10 @@
     "quickFacts": "주요 수치",
     "share": "비중",
     "spent": "지출",
-    "spentThisMonth": "이번 달 지출:",
+    "spentThisMonth": "이달의 총지출:",
     "subtitle": {
       "calendar": "어느 날 가장 많이 썼는지 확인하세요. 날짜를 클릭하면 거래가 열립니다.",
-      "monthly": "{{month}}과(와) 지난달 비교입니다.",
+      "monthly": "{{month}}과(와) 지난달 같은 기간의 비교입니다.",
       "yearly": "{{year}}년 월별 수입과 지출입니다."
     },
     "tabs": {
@@ -621,8 +643,8 @@
     "topCategories": "상위 카테고리",
     "topTags": "상위 태그",
     "type": "보고서 유형",
-    "upFromLastMonth": "지난달보다 {{size}} 증가",
-    "vsLastMonth": "지난달 대비",
+    "upFromLastMonth": "지난달 같은 기간보다 {{size}} 증가",
+    "vsLastMonth": "지난달 같은 기간 대비",
     "whereMoneyWent": "돈이 쓰인 곳",
     "yearlyChartLabel": "{{year}}년 월별 수입과 지출"
   },
@@ -630,14 +652,14 @@
     "codes": {
       "BUDGET_FORECAST": "이 속도라면 월말까지 {{category}}에 약 {{projected}}을(를) 써서 예산 {{budget}}을(를) 넘게 됩니다.",
       "BUDGET_OVER": "{{category}} 예산을 이미 초과했습니다 ({{spent}} / {{budget}}).",
-      "CATEGORY_DOWN": "좋아요! {{category}}에 지난달보다 {{amount}}({{percent}}%) 적게 썼습니다.",
-      "CATEGORY_UP": "{{category}}에 지난달보다 {{amount}}({{percent}}%) 더 썼습니다.",
+      "CATEGORY_DOWN": "좋아요! {{category}}에 지난달 같은 기간보다 {{amount}}({{percent}}%) 적게 썼습니다.",
+      "CATEGORY_UP": "{{category}}에 지난달 같은 기간보다 {{amount}}({{percent}}%) 더 썼습니다.",
       "LARGEST_EXPENSE": "가장 큰 지출은 {{category}}의 {{amount}}입니다 ({{day}}).",
       "NO_SPEND_DAYS_one": "{{month}}에 무지출일이 {{count}}일 있었습니다.",
       "NO_SPEND_DAYS_other": "{{month}}에 무지출일이 {{count}}일 있었습니다.",
       "NO_SPEND_NONE": "{{month}}에는 지금까지 매일 지출이 있었습니다. 무지출일에 도전해 보세요.",
-      "SAVINGS_GOOD": "훌륭해요! {{month}}에 수입의 {{rate}}%를 쓰지 않고 남겼습니다.",
-      "SAVINGS_LOW": "{{month}}에 수입의 {{rate}}%를 쓰지 않고 남겼습니다. {{target}}% 이상을 목표로 해 보세요.",
+      "SAVINGS_GOOD": "훌륭해요! {{month}}에 수입의 {{rate}}%를 남겼습니다(저축 포함).",
+      "SAVINGS_LOW": "{{month}}에 수입의 {{rate}}%를 남겼습니다(저축 포함). {{target}}% 이상을 목표로 해 보세요.",
       "SAVINGS_NEGATIVE": "{{month}}에 번 것보다 {{amount}} 더 썼습니다.",
       "SAVINGS_NO_INCOME": "{{month}}에 {{amount}}을(를) 썼지만 기록된 수입이 없습니다."
     },
@@ -769,7 +791,7 @@
     },
     "data": {
       "title": "내 데이터",
-      "text": "Ledgerling에 있는 모든 데이터를 JSON 파일 하나로 내려받습니다: 프로필, 카테고리, 거래, 예산, 반복 규칙, 빚, 저축 목표, 템플릿. 비밀번호는 포함되지 않습니다.",
+      "text": "Ledgerling에 있는 모든 데이터를 JSON 파일 하나로 내려받습니다: 프로필, 지갑, 이체, 카테고리, 거래, 예산, 반복 규칙, 빚, 저축 목표, 템플릿. 비밀번호는 포함되지 않습니다.",
       "download": "내 데이터 다운로드",
       "working": "준비 중…",
       "done": "데이터를 내려받았습니다."
@@ -798,7 +820,7 @@
       },
       "security": {
         "label": "보안",
-        "description": "비밀번호와 로그인된 기기"
+        "description": "비밀번호와 세션"
       },
       "appearance": {
         "label": "화면 모양",
@@ -1062,8 +1084,8 @@
     "CANNOT_DISABLE_ADMIN": "다른 관리자는 비활성화할 수 없습니다",
     "CANNOT_DISABLE_SELF": "자신의 계정은 비활성화할 수 없습니다",
     "CATEGORY_EXISTS": "이미 있는 카테고리입니다",
-    "CATEGORY_HAS_RULES": "이 카테고리에 정기 거래 규칙이 남아 있습니다",
-    "CATEGORY_IN_USE": "이 카테고리에 거래가 남아 있습니다",
+    "CATEGORY_HAS_RULES": "이 카테고리에 정기 거래 규칙이 남아 있어 아직 삭제할 수 없습니다. 먼저 규칙을 바꾸거나 삭제하세요.",
+    "CATEGORY_IN_USE": "이 카테고리에 거래가 남아 있어 아직 삭제할 수 없습니다. 먼저 다른 카테고리로 옮기세요.",
     "CATEGORY_NOT_FOUND": "카테고리를 찾을 수 없습니다",
     "CATEGORY_REQUIRED": "카테고리는 필수입니다",
     "COLOR_INVALID": "올바른 색상을 선택하세요",
@@ -1101,7 +1123,7 @@
     "NOT_FOUND": "찾을 수 없습니다",
     "PASSWORD_REQUIRED": "비밀번호는 필수입니다",
     "PASSWORD_TOO_LONG": "비밀번호는 최대 72자입니다",
-    "PASSWORD_TOO_SHORT": "비밀번호는 6자 이상이어야 합니다",
+    "PASSWORD_TOO_SHORT": "비밀번호는 8자 이상이어야 합니다",
     "PASSWORD_UNCHANGED": "새 비밀번호는 현재 비밀번호와 달라야 합니다",
     "PAYLOAD_TOO_LARGE": "전송한 데이터가 너무 큽니다.",
     "RATE_LIMITED": "요청이 너무 많습니다. 몇 분 후에 다시 시도하세요.",
@@ -1184,7 +1206,7 @@
     "steps": {
       "quickAdd": {
         "title": "빠른 추가",
-        "text": "이 버튼이나 N 키로 어느 페이지에서든 거래를 추가하세요. “커피 35k #업무”를 입력해 보세요."
+        "text": "이 버튼으로 어느 페이지에서든 거래를 추가하세요. “커피 35k #업무”를 입력해 보세요."
       },
       "dashboard": {
         "title": "대시보드",
@@ -1204,13 +1226,13 @@
       },
       "account": {
         "title": "내 계정",
-        "text": "이 메뉴에서 테마 변경, 단축키 보기, 로그아웃, 둘러보기 다시 보기를 할 수 있습니다."
+        "text": "이 메뉴에서 테마 변경, 로그아웃, 둘러보기 다시 보기를 할 수 있습니다."
       }
     }
   },
   "commandPalette": {
     "open": "검색…",
-    "title": "이동",
+    "title": "검색",
     "placeholder": "페이지, 명령 또는 거래 메모를 입력하세요",
     "searchLanguage": "언어를 입력하세요",
     "results": "결과",
@@ -1248,7 +1270,7 @@
       },
       "built": {
         "title": "만든 방법",
-        "text": "클라이언트는 React, API는 Node.js와 Express, 데이터는 MongoDB를 사용합니다. 소스 코드는 GitHub에 있습니다."
+        "text": "클라이언트는 React, API는 Node.js와 Express, 데이터는 MongoDB를 사용합니다. 소스 코드는 <a>GitHub</a>에 있습니다."
       }
     },
     "privacy": {
@@ -1256,11 +1278,11 @@
       "lead": "Ledgerling이 저장하는 정보를 쉬운 말로 설명합니다.",
       "collect": {
         "title": "저장하는 내용",
-        "text": "이름, 이메일, 아바타, 암호화된 비밀번호(bcrypt, 비밀번호 자체는 저장하지 않음)와 입력한 모든 내용(거래, 카테고리, 예산, 규칙, 빚, 저축 목표)입니다. 광고와 분석 도구는 없습니다."
+        "text": "이름, 이메일, 아바타, 암호화된 비밀번호(bcrypt, 비밀번호 자체는 저장하지 않음)와 입력한 모든 내용(지갑, 이체, 거래, 카테고리, 예산, 규칙, 템플릿, 빚, 저축 목표)입니다. 광고와 분석 도구는 없습니다."
       },
       "where": {
         "title": "저장 위치",
-        "text": "데이터는 MongoDB Atlas 데이터베이스에 있고, 사이트는 Vercel과 Render에서 실행됩니다. 글꼴은 Google Fonts에서 가져옵니다. 브라우저에는 로그인 토큰과 테마, 언어 같은 선택이 저장됩니다."
+        "text": "데이터는 MongoDB Atlas 데이터베이스에 있고, 사이트는 Vercel과 Render에서 실행됩니다. 브라우저에는 로그인 토큰, 테마와 언어 같은 선택, 그리고 앱이 바로 열리도록 마지막으로 본 내용의 사본이 저장됩니다. 이 사본에서 7일이 지난 내용은 더 이상 표시되지 않고 다음에 앱을 열 때 삭제되며, 로그아웃하면 사본 전체가 바로 삭제됩니다."
       },
       "control": {
         "title": "할 수 있는 일",
@@ -1288,7 +1310,7 @@
     "wallet": "지갑",
     "all": "모든 지갑",
     "yours": "내 지갑",
-    "subtitle": "지금 내 돈이 어디에 있는지 보여 줍니다.",
+    "subtitle": "지금 내 돈이 있는 곳",
     "totalAll": "모든 지갑 합계",
     "count_one": "지갑 {{count}}개",
     "count_other": "지갑 {{count}}개",
@@ -1321,7 +1343,6 @@
     "moneyOut": "출금",
     "startedWith": "시작 {{amount}}",
     "deleteQuestion": "이 지갑을 삭제할까요?",
-    "deleteText": "되돌릴 수 없습니다. 거래나 이체가 있는 지갑은 삭제할 수 없으니 보관하세요.",
     "transfer": {
       "open": "돈 옮기기",
       "title": "돈 옮기기",
@@ -1352,7 +1373,15 @@
       "saved": "{{wallet}}의 사용 가능 금액({{available}})보다 {{over}} 많아 모아 둔 돈을 쓰게 됩니다. 그래도 저장할 수 있습니다.",
       "empty": "{{wallet}}의 사용 가능 금액({{available}})보다 {{over}} 많아 잔액이 마이너스가 됩니다. 그래도 저장할 수 있습니다.",
       "after": "{{wallet}}의 사용 가능 금액이 마이너스가 되었습니다: {{available}}."
-    }
+    },
+    "others": "기타 지갑",
+    "goesToDefault": "거래는 기본 지갑에 들어갑니다: {{wallet}}.",
+    "actualByWallet": "지갑별 실제 잔액",
+    "archive": "지갑 보관",
+    "archiving": "보관하는 중…",
+    "inUseTitle": "이 지갑은 삭제할 수 없습니다",
+    "inUseText": "이미 거래나 이체가 있습니다. 보관하면 잔액은 그대로이고 새 내역은 받지 않습니다.",
+    "inUseArchived": "거래나 이체가 있어 보관함에 그대로 남습니다."
   },
   "debts": {
     "added": "빚을 추가했습니다",
@@ -1366,7 +1395,7 @@
     "deleteText_one": "이 빚과 거래 {{count}}건이 삭제되고 지갑 잔액이 다시 계산됩니다. 되돌릴 수 없습니다.",
     "deleteText_other": "이 빚과 거래 {{count}}건이 삭제되고 지갑 잔액이 다시 계산됩니다. 되돌릴 수 없습니다.",
     "dueDate": "기한",
-    "emptyText": "빌리거나 빌려준 돈을 기록하고, 한 번 또는 여러 번에 나눠 갚으며 남은 금액을 확인하세요.",
+    "emptyText": "빌려주거나 빌린 돈과 상환을 기록하고, 남은 금액을 확인하세요.",
     "emptyTitle": "아직 빚이 없습니다",
     "filter": {
       "all": "전체",
@@ -1385,7 +1414,10 @@
       "borrower": "빌린 사람",
       "dueDate": "기한 (선택)",
       "edit": "빚 수정",
-      "enterPerson": "상대방 이름을 입력하세요.",
+      "enterPerson": {
+        "borrow": "빌려준 사람을 입력하세요.",
+        "lend": "빌린 사람을 입력하세요."
+      },
       "kind": "종류",
       "kindHint": {
         "borrow": "돈이 지갑으로 들어오고 갚을 돈이 늘어납니다.",
@@ -1403,6 +1435,8 @@
     "history": {
       "deleted": "상환을 삭제했습니다",
       "deletePayment": "{{amount}} 상환 삭제",
+      "deleteQuestion": "이 상환을 삭제할까요?",
+      "deleteText": "남은 빚과 지갑 잔액은 이 상환이 없던 것으로 다시 계산됩니다. 이 작업은 되돌릴 수 없습니다.",
       "loading": "기록을 불러오는 중…",
       "summaryBorrow": "{{principal}} 중 {{paid}} 상환",
       "summaryLend": "{{principal}} 중 {{paid}} 회수",

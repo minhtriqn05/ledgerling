@@ -90,11 +90,21 @@ describe('WelcomePage', () => {
 
   it('opens the Dashboard after the demo signed in', async () => {
     const user = userEvent.setup();
-    loginAsDemo.mockResolvedValue();
+    loginAsDemo.mockResolvedValue(true);
     renderPage();
 
     await user.click(screen.getByRole('button', { name: 'Try the demo' }));
     expect(await screen.findByText('Dashboard page')).toBeInTheDocument();
+  });
+
+  it('goes nowhere when somebody has signed in another way before the demo answered', async () => {
+    const user = userEvent.setup();
+    loginAsDemo.mockResolvedValue(false);
+    renderPage();
+
+    await user.click(screen.getByRole('button', { name: 'Try the demo' }));
+    await waitFor(() => expect(loginAsDemo).toHaveBeenCalled());
+    expect(screen.queryByText('Dashboard page')).not.toBeInTheDocument();
   });
 
   it('shows a signed-in user the page with Open app instead of Log in, Get started and the demo', () => {
