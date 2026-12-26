@@ -52,6 +52,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   transactions.
 - `npm run perf`: measures in a real browser, with 5,000 transactions, how quickly the app opens, saves, scrolls and types,
   on a computer and on a slow phone.
+- A new landing page: one day of money, from a night of "Where did all the money go?" through the morning mist to a quiet night,
+  over a valley of rice terraces that turn into the chart of a month. It is there before any code runs, and weak devices,
+  reduced motion and saved data get still pictures.
+- "Try the demo" opens the app at once with sample numbers, also while the server is still waking up.
+- Transactions can be added, changed and deleted without a network or while the server sleeps. They show at once, wait on the
+  device and are sent as soon as the server answers, each of them exactly once. What another device changed in the meantime is asked about.
 - `npm run setup` and `npm run demo` in the root folder: the whole app with sample data on your own computer, without a
   database, an account or a `.env` file.
 - `npm run ci:local`: every step of the CI on your own computer, in a clean copy of the project.

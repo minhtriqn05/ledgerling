@@ -30,7 +30,7 @@
 
 <br>
 
-[![The Ledgerling landing page: the headline "Know where your money goes." above a preview of the Dashboard](docs/screenshots/welcome-1440.jpg)](https://ledgerling-ten.vercel.app/welcome)
+[![The Ledgerling landing page at night: the headline "Where did all the money go?" over rice terraces, with a glass coin in the place of the moon](docs/screenshots/welcome-1440.jpg)](https://ledgerling-ten.vercel.app/welcome)
 
 Ledgerling is an individual final project by Nguyễn Minh Trí. The name is *ledger* (the book where income and expenses
 are written down) plus *-ling* (small, as in *duckling*): a little ledger that keeps your money in order. The REST API,
@@ -67,7 +67,7 @@ More detail lives in [docs/](docs/README.md): architecture, database, API, testi
 > before, the last numbers are there meanwhile. After that it is fast.
 
 The demo account is shared and reset from time to time, so please do not write anything private in it. To keep your own
-data, click **Get started** and make an account (a name, an email and a password, nothing else).
+data, click **Create a free account** and make one (a name, an email and a password, nothing else).
 
 ## Highlights
 
@@ -77,7 +77,8 @@ data, click **Get started** and make an account (a name, an email and a password
   at once, a new transaction is in the list before the server has answered (and is taken back, with a word, when it is
   refused), and a page asks the API at most two questions.
 - **Works offline.** Ledgerling is an installable PWA: what you opened in the last seven days stays readable without a
-  network, and writing is locked until the connection is back, so nothing is lost or saved twice.
+  network. Transactions can be added, changed and deleted meanwhile: they count at once, wait on the device and are sent when
+  the server answers, each exactly once.
 - **<!-- facts:languages -->8<!-- /facts --> languages.** <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Dates and numbers follow
   the language through `Intl`; the API sends stable error codes and the app translates them.
 - **Budgets and insights.** Monthly budgets per expense category with a warning from 80% and an alert above 100%,
@@ -91,7 +92,7 @@ data, click **Get started** and make an account (a name, an email and a password
   counts as income or expense.
 - **Admin and sessions.** Role-based Admin page, disabling an account, and "log out of all devices" through a token
   version stored in every JWT.
-- **Tested end to end.** <!-- facts:unit.tests -->3,266<!-- /facts --> unit and API tests, <!-- facts:chrome.tests -->564<!-- /facts --> Playwright tests on Chrome (desktop and phone), the main flows
+- **Tested end to end.** <!-- facts:unit.tests -->3,348<!-- /facts --> unit and API tests, <!-- facts:chrome.tests -->592<!-- /facts --> Playwright tests on Chrome (desktop and phone), the main flows
   again on Firefox and iPhone Safari, axe accessibility checks in both themes, CI on every pull request and every push
   to `main`, and a live smoke test after every deploy.
 
@@ -229,8 +230,9 @@ data, click **Get started** and make an account (a name, an email and a password
 
 - Profile with a ready-made avatar or your own photo (cropped in the browser), password change, log out of all devices,
   theme (light, dark, system), first day of the week, language, data export (JSON) and account deletion.
-- Real-time sync between devices and offline reading as an installed app.
-- Public landing page at `/welcome` with a one-click demo, SEO tags and share cards.
+- Real-time sync between devices; as an installed app it opens and takes new transactions without a network.
+- Public landing page at `/welcome` that tells one day of money, from night to night, over a valley of rice terraces. **Try the demo** opens the app
+  at once with sample numbers, also while the free server still sleeps.
 - Admin page (role `admin`): site statistics, the list of accounts, disabling and enabling an account.
 
 <details>
@@ -682,6 +684,7 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 | server | `npm run lint` | ESLint, zero warnings allowed |
 | server | `npm run migrate` | Shows what the open migrations would change; `-- --apply` does it |
 | server | `npm run typecheck` | Looks for wrong types (TypeScript) |
+| server | `npm run demo:pack` | Packs the sample data of the demo into files that the client can show without the server |
 | client | `npm run dev` | Vite dev server on port 5173 |
 | client | `npm run build` | Production build into `dist/` |
 | client | `npm run size` | Checks the JavaScript of the first load against its budget |
@@ -697,7 +700,7 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 | client | `npm run generate-pwa-assets` | Makes the icons of the installed app |
 | client | `npm run i18n:check` | Every key present in every language |
 | client | `npm run og-image` | Makes the picture of a shared link |
-| client | `npm run screenshots` | Takes the pictures of the landing page again |
+| client | `npm run terraces` | Draws the rice terraces of the landing page again |
 | client | `npm run screenshots:docs` | Takes the pictures of `docs/screenshots` again |
 | client | `npm run typecheck` | Looks for wrong types (TypeScript) |
 
@@ -708,13 +711,13 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 | Kind | Tools | Result (<!-- facts:measured.date -->26 December 2026<!-- /facts -->) |
 |------|-------|--------------------------|
 | API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1,044<!-- /facts --> tests** in <!-- facts:server.files -->62<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
-| API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->95.5%<!-- /facts --> lines, <!-- facts:server.branches -->91.7%<!-- /facts --> branches** (the run fails below 80%) |
-| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2,222<!-- /facts --> tests** in <!-- facts:client.files -->204<!-- /facts --> files |
-| Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->89.4%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->94.9%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.3%<!-- /facts --> (fails below 60% / 80%) |
-| End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->531<!-- /facts --> passed, <!-- facts:chrome.skipped -->33<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->71<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
+| API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->93.9%<!-- /facts --> lines, <!-- facts:server.branches -->91.2%<!-- /facts --> branches** (the run fails below 80%) |
+| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2,304<!-- /facts --> tests** in <!-- facts:client.files -->217<!-- /facts --> files |
+| Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->88%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.4%<!-- /facts --> (fails below 60% / 80%) |
+| End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->559<!-- /facts --> passed, <!-- facts:chrome.skipped -->33<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->75<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
 | Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page (the signed-in ones in both themes), the user menu, the form of a transaction, the drawer, the tour and the command palette |
 | Live | Playwright against the deployed site | health, Swagger, the app and its headers, the demo, the rate limit and the main flow with one temporary account that is deleted at the end |
-| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,232<!-- /facts --> keys |
+| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,297<!-- /facts --> keys |
 
 The end-to-end tests start their own API with an in-memory database, so they never touch Atlas. How each suite is
 organised and how to run one file: [docs/testing.md](docs/testing.md).
@@ -722,7 +725,7 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 ## Performance
 
 - Every page is a file of its own, and so are the dialogs, the charts, the movements, the real-time connection and every
-  language but English. They come when they are needed or when the browser has nothing else to do: the first page needs about **<!-- facts:build.firstLoad -->184 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
+  language but English. They come when they are needed or when the browser has nothing else to do: the first page needs about **<!-- facts:build.firstLoad -->190 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
 - The answers of the API are kept, in memory and on the device (TanStack Query, IndexedDB; searches and the Admin pages in
   memory only). They are asked for again when something changed them, or after ten minutes (30 seconds without the live
   connection). The Dashboard is one request instead of six, and at most 15 MongoDB commands instead of 50.
@@ -731,9 +734,10 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 - `npm run perf` measures all of it in a real browser with 5,000 transactions: [docs/testing.md](docs/testing.md).
 - The API compresses its answers (gzip), and every list and check reads through an index
   (`server/src/core/db/indexes.test.js` checks the main queries with `explain()`).
-- Lighthouse, first visit of the production build (<!-- facts:lighthouse.date -->25 December 2026<!-- /facts -->): performance on desktop is **<!-- facts:lighthouse.welcome.desktop -->98<!-- /facts -->** for `/welcome` and
-  **<!-- facts:lighthouse.dashboard.desktop -->97<!-- /facts -->** for the Dashboard; on a throttled phone it is **<!-- facts:lighthouse.welcome.phone -->75–78<!-- /facts -->** and **<!-- facts:lighthouse.dashboard.phone -->53–57<!-- /facts -->**, because the pages are drawn by
-  JavaScript. Accessibility, Best Practices and SEO are **100**.
+- Lighthouse, first visit of the production build (<!-- facts:lighthouse.date -->26 December 2026<!-- /facts -->): performance on desktop is **<!-- facts:lighthouse.welcome.desktop -->99<!-- /facts -->** for `/welcome` and
+  **<!-- facts:lighthouse.dashboard.desktop -->91<!-- /facts -->** for the Dashboard; on a throttled phone it is **<!-- facts:lighthouse.welcome.phone -->92–98<!-- /facts -->** and **<!-- facts:lighthouse.dashboard.phone -->61–81<!-- /facts -->**.
+  `/welcome` is HTML from the server already, the Dashboard is drawn by JavaScript. These are the lowest of three runs, and
+  on a phone the lowest and the highest. Accessibility, Best Practices and SEO are **100**.
 
 ## Accessibility
 
@@ -816,7 +820,9 @@ ledgerling/
 │       ├── styles/     palette, tokens, parts: every color, font and space
 │       ├── utils/      formatting, Vietnam dates, CSV, quick add parser ...
 │       ├── assets/     the avatars, the fonts and the pictures of the landing page
-│       └── test/       set-up of the unit tests
+│       ├── test/       set-up of the unit tests
+│       ├── demo/       the demo of the landing page, which works before the server is awake
+│       └── outbox/     what was entered without a connection, until the server has it
 ├── server/             Express API
 │   ├── src/
 │   │   ├── scripts/    make-admin
@@ -832,7 +838,6 @@ ledgerling/
 
 ## Roadmap
 
-- Prerender the landing page so the phone Lighthouse score goes above 90.
 - More currencies with exchange rates (today every amount is VND).
 - Rate limits shared between server instances (they live in memory now).
 - Deleting a category and creating a transaction for it at the same moment on two devices can leave one orphan

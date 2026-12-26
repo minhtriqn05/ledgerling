@@ -3,42 +3,42 @@
   "node": "24.22.3",
   "server": {
     "tests": 1044,
-    "lines": 95.47,
-    "branches": 91.7
+    "lines": 93.86,
+    "branches": 91.19
   },
   "client": {
-    "tests": 2222,
-    "lines": 89.39,
-    "utils": 94.87,
-    "hooks": 99.33
+    "tests": 2304,
+    "lines": 88.03,
+    "utils": 94.96,
+    "hooks": 99.35
   },
   "chrome": {
-    "passed": 531,
+    "passed": 559,
     "skipped": 33
   },
   "smoke": {
-    "passed": 71,
+    "passed": 75,
     "skipped": 1
   },
   "build": {
-    "firstLoadKb": 183.6,
-    "precache": 207
+    "firstLoadKb": 189.5,
+    "precache": 214
   },
   "lighthouse": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "welcome": {
-      "desktop": 98,
+      "desktop": 99,
       "phone": [
-        75,
-        78
+        92,
+        98
       ],
-      "lcp": 4.6
+      "lcp": 3.3
     },
     "dashboard": {
-      "desktop": 97,
+      "desktop": 91,
       "phone": [
-        53,
-        57
+        61,
+        81
       ]
     }
   }

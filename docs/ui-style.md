@@ -61,7 +61,7 @@ The block is inside `@media screen`, so paper always gets the ink colors of Porc
 
 | Token | Value | Use |
 |---|---|---|
-| `--aurora-emerald` / `--aurora-ice` / `--aurora-warm` | `#2fc79c` / `#4f9ff0` / `#e0c483` | The lights of `components/Aurora`: soft gradients, top left and top right, and on the public pages a little warmth at the bottom. They drift slowly on the public pages only. |
+| `--aurora-emerald` / `--aurora-ice` | `#2fc79c` / `#4f9ff0` | The lights of `components/Aurora`: soft gradients, top left and top right. They stand still. |
 | `--color-hero-base` | `#0b1012` | What the lights fall on |
 | `--color-hero-text` / `-soft` | white / white 78% | Text on the hero |
 | `--logo-gold-*`, `--logo-jade-*` | tip → mid → base, plus `-edge` | The glass coin of the logo: two gold L and two jade L |
@@ -139,7 +139,7 @@ The person picks **Light**, **Dark** or **System** in Settings > Appearance or t
 `<html>`: `data-theme="light"` or `data-theme="dark"`. `:root` in `tokens.css` and `parts.css` holds Porcelain; Noir replaces only the colors.
 
 - **Somebody who never chose gets Noir.** `DEFAULT_THEME` in `utils/theme.ts` and the default of `preferences.theme` on the server are both `dark`. An older account that has `system` saved keeps following its device.
-- **In Porcelain the sidebar, the hero and the wallet cards stay dark on purpose.** The look of the app stays the same, on a warm canvas. The landing page and the login are Noir in both themes.
+- **In Porcelain the sidebar, the hero and the wallet cards stay dark on purpose.** The look of the app stays the same, on a warm canvas. The landing page and the login look the same in both themes: Noir, with a Porcelain sheet in the middle of the landing page.
 - **Before React loads**, a small script in `client/index.html` reads `localStorage['ledgerling.theme']` and sets `data-theme`, so a page never flashes in the wrong colors.
 - The choice is kept in localStorage and saved on the account (`preferences.theme`), so it follows the person to another device (`PreferencesSync`).
 - **The change itself:** the other theme spreads from the button as a coin, round with a square hole, until it covers the page, in under half a second (`utils/coinReveal.ts`). From the keyboard, with reduced motion or in a browser without View Transitions it is simply there.
@@ -157,7 +157,7 @@ The person picks **Light**, **Dark** or **System** in Settings > Appearance or t
 ## 4. Typography
 
 - **Font: [Manrope](https://fonts.google.com/specimen/Manrope)**, variable 300–800, for the whole app, numbers included. Full Vietnamese.
-- **Headlines of the landing page, the login, the static pages and the 404: [Newsreader](https://fonts.google.com/specimen/Newsreader)** (`--font-display`), weight 400. Never on a number that matters: the hero figure stays in Manrope.
+- **Headlines of the login, the static pages and the 404: [Newsreader](https://fonts.google.com/specimen/Newsreader)** (`--font-display`), weight 400. Never on a number that matters: the hero figure stays in Manrope.
 - Both fonts are files of the project (`client/src/assets/fonts`, SIL Open Font License next to them), described in `styles/fonts.css`: no other website is asked, and they are there without internet. A browser downloads only the alphabets a page needs. Until a font is there, a system font stretched to the same width stands in for it, so no text moves when it arrives.
 - Chinese, Japanese and Korean letters come from the system: `:lang(zh-CN)`, `:lang(ja)` and `:lang(ko)` switch both fonts to a stack with the system font of that script; `<html lang>` follows the chosen language.
 - Sizes: `--font-size-xs` 12 · `sm` 14 (body) · `md` 16 (card titles) · `lg` 20 · `xl` 26 (stat numbers) · `2xl` 34 (page titles) · `3xl` 44 · `hero` 40–60 (the one number) · `display` 48–96 (the landing page).
@@ -188,16 +188,15 @@ Four rules come before the list below:
 3. What is there already does not appear again: going back to a page shows it at once, without a fade.
 4. A movement can be interrupted: a dialog that closes leaves the page usable at once.
 
-- **Aurora:** on the landing page and the login the three lights drift over 26–38 seconds, in steps of 1/30 s, a fraction of a pixel each; they wait while they are out of the window (`hooks/usePauseOffscreen.ts`). In the heroes of the app they stand still. Measurements: `docs/review/performance.md`.
 - **Spotlight:** a soft light follows the mouse over a card (`hooks/useSpotlight.ts` tells the card where the mouse is, once per frame; `[data-spot]`). Not on touch screens.
 - **Wallet card:** rises 3px, a shadow in its own color, and a band of light crosses it once.
 - **Page change:** the content rises 6px in 160ms, without a fade (`AppLayout/PageArea`): what was asked for can be read from the first frame. "View all" on a card takes the title of the card along to the top of its page, and a press on a transaction takes its amount to the details, both in 200ms (`utils/carryOver.ts`); the page can be used meanwhile, and the keyboard never waits for it.
 - **Sheets on a phone:** a dialog comes up from the bottom and follows the finger that pulls it down (`hooks/useSheetDrag.ts`). In the installed app a page that is pulled down refreshes (`components/PullToRefresh`).
-- **Lists and cards:** in the app they are simply there; a new row or card slides into its place once (`[data-fresh]` in `global.css`). On the landing page they come one after the other as they scroll into view (`components/Motion/Reveal.tsx`).
+- **Lists and cards:** in the app they are simply there; a new row or card slides into its place once (`[data-fresh]` in `global.css`).
 - **Numbers:** the amounts of the Dashboard run to their new value in 400ms when something changed them, never on opening the page (`CountUp.tsx`).
-- **Landing page:** the picture of the app lies back 16° and stands up while the page scrolls (`useScroll` + `useTransform`).
+- **Landing page:** the scroll is the one of the browser, and the film follows it (`pages/welcome/film/camera.ts`); it stops drawing when nothing moves.
 - **Hover and press:** primary buttons rise 1px, cards 2px; pressing scales to 0.98. The + turns 90° on hover (only with a mouse: a finger would leave it turned). A rising element keeps the mouse while it is up: a strip under it as tall as its border and its lift, or the list item around a card (which does not move), so a mouse resting on the bottom edge does not make it bounce. Styles for `:hover` exist for a mouse only: the build puts them into `@media (hover: hover)` (`scripts/hoverOnly.js`), so nothing stays lit under a finger.
-- **Still pages:** after 8 seconds without any input (mouse, touch, key, wheel, scroll, focus) the endless decorations (aurora, coin, band of light, landing caret) stop where they are and go on with the next input (`utils/idleDecorations.ts`, `html[data-idle]`): the same picture, almost no processor time.
+- **Still pages:** after 8 seconds without any input (mouse, touch, key, wheel, scroll, focus) the endless decorations (coin, band of light, places that wait for data) stop where they are and go on with the next input (`utils/idleDecorations.ts`, `html[data-idle]`): the same picture, almost no processor time.
 - **Logo:** in the app the coin stands still. On the public pages it turns once in 16s (in steps of 1/30 s) and a band of light crosses it every 6s (at the pace of a 60 Hz screen); out of the window both wait. On hover or keyboard focus it flips once, tilts, opens into its four L, lights up inside and turns fast; nothing jumps when the mouse arrives or leaves. A press tosses it, and it lands with a ring and small square chips (`docs/brand/README.md`).
 - **Menu:** the active pill is measured from the open link and slides between items, so it fits every language. The theme thumb slides too.
 - **Charts:** a chart grows in 500ms, the first time it is seen. When somebody comes back to the page the chart is simply there. A skeleton breathes with its opacity; it has the size of what comes, and it is only for the very first time. A page that waits draws everything it knows already (titles, labels, buttons), and only the numbers are missing.
@@ -235,7 +234,13 @@ Four rules come before the list below:
 - **Categories:** Expense/Income/Debt switch with the number of each, cards with a soft light in the category color from the corner, the form in a column on the right. A debt category whose name is another one says which of the four kinds it works as; the four default ones have a small Default pill with a lock and no delete button.
 - **Reports:** tabs in a pill. Monthly: number cards with the change from the same days of the month before (income and expense in percent, income minus expense in money), the daily expense as a line with a fading fill over the thin dashed line of the month before, insights, top categories and tags. Yearly: pairs of capsules, with a dash where the expense of the year before was. Calendar: a heat map; the days with an expense are ranked against each other and get one of four shades, so one large bill does not turn every other day pale. Today has a ring, and the days ahead are pale without a word about them. A phone that is turned on its side shows the chart alone, over the whole screen.
 - **Notifications, Settings, Admin:** the hero, then their lists and forms in cards. Settings keeps one section at a time, each with its own address; Danger zone stands apart, with a red border.
-- **Landing page** (`/welcome`, Noir in both themes): a floating glass header; the aurora falling from the top of the page; the headline in Newsreader; Get started (pearl) and Try the demo (glass); the picture of the app in a frame that stands up on scroll; four small facts; a bento grid of six features, each with a small live drawing; the screenshots; three numbered steps; a last invitation on the aurora.
+- **Landing page** (`/welcome`): one day of money, and the further somebody scrolls, the lighter it gets. Night ("Where did all the money go?"), the mist that lifts, one quiet
+  thought, a day in five moments with the same example cards as in the app, the terraces that become the chart of a month, a line to try (read on the device,
+  sent nowhere), five things made for how people here spend, and the night again. The night is Noir and the sheet in the middle Porcelain, in both themes.
+  Behind it stands one canvas (`pages/welcome/film`, WebGL 2 without a library): photos of one valley at four hours, drawn by `npm run terraces`, with a map of
+  how far away every point is. A phone loads the film only after the first touch or scroll; a device that cannot keep up gets a smaller picture, then the
+  still one. With reduced motion, saved data or no WebGL every scene stands over a picture. The build draws the page as HTML in advance
+  (`scripts/pagesInAdvance.js`), so its words are there before any code.
 - **Login and Register** (Noir in both themes): half of the screen is the terraces in the light of the hour, with the coin in the sky; they lean a little after the mouse. The form stands beside it, and what is wrong is said at its field. On phones the picture is a band above the form.
 - **Page not found, a big error, the server waking up:** the same place. On the 404 the coin has lost its way in the mist, which the mouse or a finger wipes away. While the server wakes up the night turns into morning, as fast as it took the last times (`components/WakingScene`).
 - **About, Privacy, Terms:** one card of short text with the title in Newsreader. They follow the theme.
@@ -288,11 +293,11 @@ In the expense by day (`pages/dashboard/DailyExpenseChart.tsx`) every day is a b
 | `client/src/hooks/useSpotlight.ts` | The light that follows the mouse |
 | `client/src/utils/format.ts` | Money, number and date formatting (follows the language) |
 | `client/src/utils/categoryIcons.ts` | Category icon registry, emoji mapping and the guess from the name |
-| `client/src/components/Motion/` | `Reveal` (one after the other, on the landing page), `CountUp`, and `useStill`: may something move now? |
+| `client/src/components/Motion/` | `CountUp`, and `useStill`: may something move now? |
 | `client/src/styles/fonts.css`, `client/src/assets/fonts/` | The two fonts and their stand-ins |
 | `client/src/components/Select/`, `DatePicker/`, `Popover/` | The form controls that replace the browser's own |
 | `client/src/i18n/`, `client/src/locales/` | i18next setup and the 8 translation files |
 | `client/src/utils/cssVar.ts` | Reads a token in JavaScript (the preset colors, the room of the top bar) |
-| `client/e2e/screenshots.capture.js` | Takes the pictures of the landing page: `npm run screenshots` after a change in the look |
+| `client/src/pages/welcome/`, `client/src/assets/welcome/` | The nine scenes of the landing page, its film and its pictures (`npm run terraces`) |
 | `client/scripts/og-image.html` | The picture of a shared link: `npm run og-image` |
 | `docs/brand/` | Logo concepts, comparison, decision and inspiration notes |

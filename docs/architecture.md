@@ -258,8 +258,15 @@ own way:
   the app opens without a network.
 - The service worker keeps the files of the app only, fonts and avatars included. The numbers come from the copy on the device
   ([above](#why-nothing-has-to-be-waited-for)), so there is one place that keeps data and one place that deletes it.
-- While offline, an `OfflineBanner` is shown and every write button is disabled (`useOnline`): a write is never queued
-  and replayed later, so nothing can be saved twice.
+- A server that sleeps, a lost network and an answer that never comes are the same thing: the app goes on with what it has.
+- **Transactions can be written without the server** (`client/src/outbox`). A new, changed or deleted one is an entry in IndexedDB before
+  anything is sent. `overlay.ts` lays the waiting entries over every kept answer, so lists, balances and budgets count them at
+  once; `sender.ts` sends them one after the other, in the order in which they were made, as soon as the server answers.
+- **Nothing is saved twice.** A new transaction carries a `clientId` the server knows for good, an edit the `version` it was made on. When the
+  answer to a request gets lost, the same entry goes again and the server says what it already has.
+- **Another device was faster.** An edit made on an older version stays on the device and is asked about: keep mine or take theirs.
+- Everything else (budgets, savings, debts, transfers) needs the server: while offline an `OfflineBanner` is shown and those buttons say why
+  they are locked (`useOnline`).
 - The app can be installed from the browser or from **Settings → App**.
 
 ## Recurring rules without a cron job
@@ -327,7 +334,7 @@ leads to `/welcome` and every other page to `/login`.
 
 | Path | Component | What it is |
 |------|-----------|------------|
-| `/welcome` | `WelcomePage` | The landing page: what the app does, with **Try the demo** and **Get started** |
+| `/welcome` | `WelcomePage` | The landing page: one day of money in nine scenes, with **Try the demo** and **Create a free account** |
 | `/about` | `StaticPage` | About the project |
 | `/privacy` | `StaticPage` | What is stored and who can read it |
 | `/terms` | `StaticPage` | The rules of use |

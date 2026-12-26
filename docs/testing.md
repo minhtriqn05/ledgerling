@@ -28,17 +28,17 @@ commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](m
 | Clean code | `npm run lint`, `npm run quality` | no problem found |
 | Server lint | `cd server && npm run lint` | 0 warnings |
 | Server tests | `cd server && npm test` | <!-- facts:server.files -->62<!-- /facts --> files, **<!-- facts:server.tests -->1,044<!-- /facts --> passed** |
-| Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->95.5%<!-- /facts --> lines**, <!-- facts:server.branches -->91.7%<!-- /facts --> branches (fails below 80% lines or branches) |
+| Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->93.9%<!-- /facts --> lines**, <!-- facts:server.branches -->91.2%<!-- /facts --> branches (fails below 80% lines or branches) |
 | Types | `npm run typecheck` in `server/` and `client/` | no error |
 | Client lint | `cd client && npm run lint` | 0 warnings, and every color, font, corner and space is a token (`client/scripts/design-check.js`) |
-| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->204<!-- /facts --> files, **<!-- facts:client.tests -->2,222<!-- /facts --> passed** |
-| Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->89.4%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->94.9%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.3%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
-| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,232<!-- /facts --> keys each, and no page uses a text it does not load |
-| Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->207<!-- /facts --> entries |
-| Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->184 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
+| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->217<!-- /facts --> files, **<!-- facts:client.tests -->2,304<!-- /facts --> passed** |
+| Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->88%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.4%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
+| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,297<!-- /facts --> keys each, and no page uses a text it does not load |
+| Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->214<!-- /facts --> entries |
+| Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->190 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
 | Special days | `npm run test:dates` in both folders, in two time zones | every unit test green on 5 difficult days |
-| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **<!-- facts:chrome.passed -->531<!-- /facts --> passed**, <!-- facts:chrome.skipped -->33<!-- /facts --> skipped (tests written for a phone only or a wide screen only) |
-| End-to-end, Firefox + WebKit | `cd client && npm run test:e2e:smoke` | **<!-- facts:smoke.passed -->71<!-- /facts --> passed**, <!-- facts:smoke.skipped -->1<!-- /facts --> skipped (<!-- facts:smoke.flows -->36<!-- /facts --> `@smoke` flows × 2 browsers) |
+| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **<!-- facts:chrome.passed -->559<!-- /facts --> passed**, <!-- facts:chrome.skipped -->33<!-- /facts --> skipped (tests written for a phone only or a wide screen only) |
+| End-to-end, Firefox + WebKit | `cd client && npm run test:e2e:smoke` | **<!-- facts:smoke.passed -->75<!-- /facts --> passed**, <!-- facts:smoke.skipped -->1<!-- /facts --> skipped (<!-- facts:smoke.flows -->38<!-- /facts --> `@smoke` flows × 2 browsers) |
 
 ## Server: Vitest + Supertest
 
@@ -79,7 +79,7 @@ Run one file: `npx vitest run src/modules/budgets` (in `server/`). `npm run type
 
 ## Client: Vitest + React Testing Library
 
-The <!-- facts:client.files -->204<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.tsx`). jsdom stands in for the browser;
+The <!-- facts:client.files -->217<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.tsx`). jsdom stands in for the browser;
 `src/test/setup.js` adds the `jest-dom` matchers. The code goes through the React Compiler first, like the one of the build
 (`scripts/reactPlugins.js`). The helpers in `src/utils` (formatting, Vietnam dates, CSV, the
 quick-add parser) and the hooks in `src/hooks` have the strictest threshold, because they hold the logic.
@@ -145,7 +145,7 @@ in-memory database (`npm run start:e2e` in `server/`) and runs `client/e2e/*.spe
 - `debts.spec.js` plays the scenario of `scenario.test.js` through the screens and reads every number of the Dashboard after
   each step; `daily-chart.spec.js` checks the chart by day, its two colors and the list of the day that was clicked.
 - `realtime.spec.js` opens two browsers on one account; `offline.spec.js` cuts the network and checks the saved pages
-  and the locked writes; `layout-shift.spec.js` checks that pages do not jump while their data arrives.
+  and the locked writes; `outbox.spec.js` blocks the API for a minute, adds three transactions and finds exactly three after it; `layout-shift.spec.js` checks that pages do not jump while their data arrives.
 - `long-texts.spec.js` makes every text 40% longer and looks for cut words and pages that scroll sideways, down to 320px;
   `touch-size.spec.js` presses 21px beside the middle of every control on a phone; `showcase.spec.js` opens every shared component in
   every state (`/showcase`, only in the development and test builds); `app-feel.spec.js` checks what moves between two pages, what a
@@ -185,8 +185,8 @@ download (`npm run size`), the requests and the elements of a page, its layout s
 
 ## Accessibility and performance audits
 
-- **Lighthouse** (first visit, production build, <!-- facts:lighthouse.date -->25 December 2026<!-- /facts -->): desktop performance <!-- facts:lighthouse.welcome.desktop -->98<!-- /facts --> on `/welcome`
-  and <!-- facts:lighthouse.dashboard.desktop -->97<!-- /facts --> on the Dashboard; on a throttled phone <!-- facts:lighthouse.welcome.phone -->75–78<!-- /facts --> and <!-- facts:lighthouse.dashboard.phone -->53–57<!-- /facts -->; Accessibility, Best Practices and SEO 100 on both
+- **Lighthouse** (first visit, production build, <!-- facts:lighthouse.date -->26 December 2026<!-- /facts -->): desktop performance <!-- facts:lighthouse.welcome.desktop -->99<!-- /facts --> on `/welcome`
+  and <!-- facts:lighthouse.dashboard.desktop -->91<!-- /facts --> on the Dashboard; on a throttled phone <!-- facts:lighthouse.welcome.phone -->92–98<!-- /facts --> and <!-- facts:lighthouse.dashboard.phone -->61–81<!-- /facts -->; Accessibility, Best Practices and SEO 100 on both
   pages. The numbers of 2 November are in [review/final-review.md](review/final-review.md).
 - **axe**: 0 violations of any impact on 28 pages × 2 themes in a one-off sweep on 1 November
   ([review/baseline.md](review/baseline.md)).
