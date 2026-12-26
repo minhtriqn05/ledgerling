@@ -6,7 +6,7 @@ import Notification from "../src/models/Notification.js";
 import { currentMonth } from "../src/utils/month.js";
 import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
-// Phase 18: profile, password, log out of all devices, preferences, data export and account deletion.
+// Profile, password, log out of all devices, preferences, data export and account deletion.
 
 // A new user who also owns one document in every collection, so deleting and exporting have something to work on
 async function newUserWithData() {

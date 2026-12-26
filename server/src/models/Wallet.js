@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { publicJson } from "../utils/modelJson.js";
 
 const walletSchema = new mongoose.Schema(
   {
@@ -25,13 +26,6 @@ walletSchema.index({ userId: 1, name: 1 }, { unique: true, collation: { locale: 
 // Partial: the other wallets are not in this index, so a user can have many of them.
 walletSchema.index({ userId: 1, isDefault: 1 }, { unique: true, partialFilterExpression: { isDefault: true } });
 
-// userId and __v are internal, so they never reach the client
-walletSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    delete ret.userId;
-    delete ret.__v;
-    return ret;
-  },
-});
+walletSchema.set("toJSON", publicJson());
 
 export default mongoose.model("Wallet", walletSchema);

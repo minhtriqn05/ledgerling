@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import User from "../models/User.js";
-import { httpError } from "../utils/httpError.js";
+import { httpError, invalidToken } from "../utils/httpError.js";
 import { isDemoEmail } from "../utils/demo.js";
 import { DEFAULT_LANGUAGE, headerLanguage } from "../utils/languages.js";
 import { DATA_VERSION, upgradeAccount } from "../services/upgradeService.js";
@@ -20,7 +20,7 @@ export async function authenticateToken(token) {
     payload = jwt.verify(token, process.env.JWT_SECRET);
   } catch {
     // Wrong signature, malformed or expired token
-    throw httpError(401, "Not authorized, invalid token", "TOKEN_INVALID");
+    throw invalidToken();
   }
 
   const user = mongoose.isValidObjectId(payload.sub)
@@ -28,7 +28,7 @@ export async function authenticateToken(token) {
     : null;
   // A token made before tokenVersion existed has no "tv"; it counts as version 0
   if (!user || user.status === "disabled" || (payload.tv ?? 0) !== (user.tokenVersion ?? 0)) {
-    throw httpError(401, "Not authorized, invalid token", "TOKEN_INVALID");
+    throw invalidToken();
   }
 
   return {

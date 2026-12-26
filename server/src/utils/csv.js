@@ -6,7 +6,7 @@
 const FORMULA_START_REGEX = /^[=+\-@\t\r]/;
 const NEEDS_QUOTES_REGEX = /[",\r\n]/;
 
-export function csvCell(value) {
+function csvCell(value) {
   let text = value === null || value === undefined ? "" : String(value);
   if (typeof value !== "number" && FORMULA_START_REGEX.test(text)) text = `'${text}`;
   if (NEEDS_QUOTES_REGEX.test(text)) text = `"${text.replace(/"/g, '""')}"`;

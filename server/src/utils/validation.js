@@ -1,11 +1,13 @@
 import { httpError } from "./httpError.js";
-import { isValidDay } from "./month.js";
+import { MONTH_REGEX, isValidDay } from "./month.js";
 
 // The checks that the request validators (middlewares/validate*.js) share. Each helper checks one value and returns
 // it cleaned, or throws a 400 that errorHandler sends as { success: false, message, code }.
 
 export const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
-export const COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
+const COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
+// An ISO 4217 code in upper case, like VND or USD
+const CURRENCY_REGEX = /^[A-Z]{3}$/;
 const WHOLE_NUMBER_REGEX = /^\d+$/;
 // Must start like an ISO 8601 date (YYYY-MM-DD...), because new Date() alone accepts things like "1"
 const ISO_DATE_REGEX = /^(\d{4}-\d{2}-\d{2})/;
@@ -17,7 +19,7 @@ export const MAX_AMOUNT = 999_999_999_999;
 export const MIN_YEAR = 1970;
 export const MAX_YEAR = 2100;
 // A page number bigger than this would only skip past every document there is
-export const MAX_PAGE = 100_000;
+const MAX_PAGE = 100_000;
 
 // Anything that is not a string counts as empty
 export function text(value) {
@@ -76,6 +78,17 @@ export function checkColor(value) {
   const color = text(value).trim();
   if (!COLOR_REGEX.test(color)) throw httpError(400, "Color must be a hex code like #FF7043", "COLOR_INVALID");
   return color;
+}
+
+// A currency code. The one in a query has to be in upper case already ("usd" is refused).
+export function checkCurrency(value) {
+  if (!CURRENCY_REGEX.test(text(value))) throw httpError(400, "Currency must be a 3-letter ISO code", "CURRENCY_INVALID");
+  return value;
+}
+
+export function checkMonth(value, label = "Month") {
+  if (!MONTH_REGEX.test(text(value))) throw httpError(400, `${label} must be in YYYY-MM format`, "MONTH_INVALID");
+  return value;
 }
 
 // A calendar day "YYYY-MM-DD" that exists ("2026-02-30" does not) and lies in MIN_YEAR..MAX_YEAR

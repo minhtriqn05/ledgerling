@@ -3,7 +3,7 @@ import User from "../src/models/User.js";
 import Transaction from "../src/models/Transaction.js";
 import { api, auth, findCategory, registerUser } from "./helpers.js";
 
-// Phase 19: roles, the Admin API and disabled accounts.
+// Roles, the Admin API and disabled accounts.
 
 // No API route can create an admin (that is the point), so the tests change the role in the database,
 // like `npm run make-admin` does. The token stays valid: the role is read from the database on every request.

@@ -7,8 +7,8 @@ export async function stats(req, res) {
 }
 
 export async function users(req, res) {
-  const { users: data, meta } = await adminService.listUsers(req.listQuery);
-  res.status(200).json({ success: true, data, meta });
+  const { items, meta } = await adminService.listUsers(req.listQuery);
+  res.status(200).json({ success: true, data: items, meta });
 }
 
 export async function setStatus(req, res) {

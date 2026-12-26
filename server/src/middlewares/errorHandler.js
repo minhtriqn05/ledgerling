@@ -1,4 +1,5 @@
 import { DEFAULT_CODES } from "../utils/httpError.js";
+import { DUPLICATE_KEY } from "../utils/mongoErrors.js";
 
 export function notFound(req, res) {
   res.status(404).json({ success: false, message: "Route not found", code: "ROUTE_NOT_FOUND" });
@@ -25,7 +26,7 @@ function normalizeError(err) {
     return { status: 400, message: `Invalid ${err.path}`, code: "VALIDATION_ERROR" };
   }
   // MongoDB unique index violated
-  if (err.code === 11000) {
+  if (err.code === DUPLICATE_KEY) {
     return { status: 409, message: "Duplicate value", code: "DUPLICATE_VALUE" };
   }
   // Anything unexpected is a 500 with a fixed message: the real error (and its stack trace) goes to the server log only,

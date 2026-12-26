@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
+import { VND } from "../utils/currency.js";
 import { DEBT_KINDS } from "../utils/debtKinds.js";
+import { publicJson } from "../utils/modelJson.js";
 
 const transactionSchema = new mongoose.Schema(
   {
@@ -24,7 +26,7 @@ const transactionSchema = new mongoose.Schema(
       },
     },
     // ISO 4217 code like VND or USD
-    currency: { type: String, default: "VND", match: /^[A-Z]{3}$/ },
+    currency: { type: String, default: VND, match: /^[A-Z]{3}$/ },
     note: { type: String, default: "", trim: true, maxlength: 200 },
     date: { type: Date, default: Date.now },
     // Lower case, at most 5, each 1-20 of a-z 0-9 - (checked by the request validation)
@@ -65,22 +67,6 @@ transactionSchema.index({ userId: 1, debtId: 1 }, { partialFilterExpression: { d
 // The saved amount of each goal and of each wallet. Partial: only savings lines are in it.
 transactionSchema.index({ userId: 1, goalId: 1 }, { partialFilterExpression: { goalId: { $exists: true } } });
 
-// userId and __v are internal. categoryId, walletId, debtId and goalId are populated, so they are returned as
-// "category", "wallet", "debt" and "goal".
-transactionSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    ret.category = ret.categoryId;
-    ret.wallet = ret.walletId;
-    if (ret.debtId !== undefined) ret.debt = ret.debtId;
-    if (ret.goalId !== undefined) ret.goal = ret.goalId;
-    delete ret.categoryId;
-    delete ret.walletId;
-    delete ret.debtId;
-    delete ret.goalId;
-    delete ret.userId;
-    delete ret.__v;
-    return ret;
-  },
-});
+transactionSchema.set("toJSON", publicJson({ categoryId: "category", walletId: "wallet", debtId: "debt", goalId: "goal" }));
 
 export default mongoose.model("Transaction", transactionSchema);

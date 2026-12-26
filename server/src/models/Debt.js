@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { OPENING_KINDS } from "../utils/debtKinds.js";
+import { publicJson } from "../utils/modelJson.js";
 
 // Money borrowed from someone (kind "borrow", Đi vay) or lent to someone (kind "lend", Cho vay).
 // The money itself is in transactions (type "debt"): the one that opened the debt, with its amount, wallet, day and note,
@@ -23,13 +24,6 @@ const debtSchema = new mongoose.Schema(
 // The list of the user's debts, newest first
 debtSchema.index({ userId: 1, createdAt: -1 });
 
-// userId and __v are internal, so they never reach the client
-debtSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    delete ret.userId;
-    delete ret.__v;
-    return ret;
-  },
-});
+debtSchema.set("toJSON", publicJson());
 
 export default mongoose.model("Debt", debtSchema);

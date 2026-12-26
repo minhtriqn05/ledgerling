@@ -15,7 +15,7 @@ function tooManyRequests(req, res) {
 // The visitor's address. On Render, Cloudflare writes it into CF-Connecting-IP; a visitor cannot send that header
 // himself (Cloudflare refuses such a request with 403). Without the header (on this computer, in the tests) it is
 // req.ip, found with "trust proxy" in app.js.
-export function visitorAddress(req) {
+function visitorAddress(req) {
   const fromCloudflare = req.get("CF-Connecting-IP")?.trim();
   return fromCloudflare && isIP(fromCloudflare) ? fromCloudflare : req.ip;
 }

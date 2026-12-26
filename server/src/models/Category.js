@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
 import { DEBT_KINDS } from "../utils/debtKinds.js";
+import { publicJson } from "../utils/modelJson.js";
 
 // income and expense are the usual groups. debt holds Đi vay, Trả nợ, Cho vay, Thu nợ and the user's own debt
 // categories, each with one of the four debt kinds. saving is the one hidden category of the savings lines: it is never
 // listed and never chosen by hand (see categoryService.js).
-export const CATEGORY_TYPES = ["income", "expense", "debt", "saving"];
+const CATEGORY_TYPES = ["income", "expense", "debt", "saving"];
 
 const categorySchema = new mongoose.Schema(
   {
@@ -48,13 +49,6 @@ categorySchema.index(
 // create them at the same moment. Partial: the user's own categories are not in this index.
 categorySchema.index({ userId: 1, type: 1, debtKind: 1 }, { unique: true, partialFilterExpression: { system: true } });
 
-// userId and __v are internal, so they never reach the client
-categorySchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    delete ret.userId;
-    delete ret.__v;
-    return ret;
-  },
-});
+categorySchema.set("toJSON", publicJson());
 
 export default mongoose.model("Category", categorySchema);

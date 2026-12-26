@@ -23,7 +23,7 @@ export function monthRange(month) {
 }
 
 // A calendar day like "2026-10-15"
-export const DAY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 // false for days that do not exist like "2026-02-30" (Date.UTC would quietly turn it into March 2nd)
 export function isValidDay(day) {
@@ -71,6 +71,9 @@ export function shiftMonth(month, delta) {
   const shifted = new Date(Date.UTC(year, monthNumber - 1 + delta, 1));
   return shifted.toISOString().slice(0, 7);
 }
+
+// Months in a row: monthsFrom("2026-11", 3) -> ["2026-11", "2026-12", "2027-01"]
+export const monthsFrom = (first, count) => Array.from({ length: count }, (_, i) => shiftMonth(first, i));
 
 // The ISO week of a day: "2026-10-31" -> "2026-W44". An ISO week starts on Monday and belongs to the year that
 // holds its Thursday, so "2026-01-01" is in "2026-W01" and "2027-01-01" is in "2026-W53".

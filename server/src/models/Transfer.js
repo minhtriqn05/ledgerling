@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { publicJson } from "../utils/modelJson.js";
 
 // Money moved between two wallets of one user. It is not a Transaction on purpose: income, expense, budgets, reports
 // and insights only read transactions, so a transfer can never change them. Only the wallet balances read this.
@@ -23,17 +24,6 @@ transferSchema.index({ userId: 1, date: -1 });
 transferSchema.index({ userId: 1, fromWalletId: 1 });
 transferSchema.index({ userId: 1, toWalletId: 1 });
 
-// userId and __v are internal. Both wallets are always populated, so they are returned as "from" and "to".
-transferSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    ret.from = ret.fromWalletId;
-    ret.to = ret.toWalletId;
-    delete ret.fromWalletId;
-    delete ret.toWalletId;
-    delete ret.userId;
-    delete ret.__v;
-    return ret;
-  },
-});
+transferSchema.set("toJSON", publicJson({ fromWalletId: "from", toWalletId: "to" }));
 
 export default mongoose.model("Transfer", transferSchema);

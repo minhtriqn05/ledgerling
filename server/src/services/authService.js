@@ -1,18 +1,13 @@
-import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import { createDefaultCategories } from "./categoryService.js";
 import { ensureDefaultWallet } from "./walletService.js";
 import { DATA_VERSION } from "./upgradeService.js";
-import { httpError } from "../utils/httpError.js";
+import { httpError, invalidToken } from "../utils/httpError.js";
 import { DEMO_EMAIL } from "../utils/demo.js";
 import { randomPresetAvatar } from "../utils/avatars.js";
 import { DEFAULT_LANGUAGE } from "../utils/languages.js";
-
-const SALT_ROUNDS = 10;
-// Compared with when the email has no account, so that login takes as long as a wrong password: a quicker answer
-// would tell an attacker which emails are registered
-const UNKNOWN_USER_HASH = bcrypt.hashSync("no account has this password", SALT_ROUNDS);
+import { UNKNOWN_USER_HASH, hashPassword, isPassword } from "../utils/passwords.js";
 
 // The token says who the user is (sub = subject) and which token version it belongs to (tv).
 // It is signed, not encrypted: never put secrets in it.
@@ -28,7 +23,7 @@ export async function register({ name, email, password, language = DEFAULT_LANGU
   const existing = await User.exists({ email });
   if (existing) throw httpError(409, "Email is already registered", "EMAIL_TAKEN");
 
-  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  const passwordHash = await hashPassword(password);
   // A new account is up to date: it never needs the upgrade of older accounts (services/upgradeService.js)
   const user = await User.create({ name, email, passwordHash, avatar: randomPresetAvatar(), dataVersion: DATA_VERSION });
   // Every new account starts with a ready-made set of categories and one wallet
@@ -41,14 +36,14 @@ export async function register({ name, email, password, language = DEFAULT_LANGU
 export async function getCurrentUser(userId) {
   // A valid token can outlive its account (e.g. the user was deleted), so check the database
   const user = await User.findById(userId);
-  if (!user) throw httpError(401, "Not authorized, invalid token", "TOKEN_INVALID");
+  if (!user) throw invalidToken();
   return user;
 }
 
 export async function login({ email, password }) {
   const user = await User.findOne({ email });
   // Same message (and the same work) for an unknown email and a wrong password, so nobody can learn which emails exist
-  const matches = await bcrypt.compare(password, user?.passwordHash ?? UNKNOWN_USER_HASH);
+  const matches = await isPassword(password, user?.passwordHash ?? UNKNOWN_USER_HASH);
   if (!user || !matches) throw httpError(401, "Invalid email or password", "INVALID_CREDENTIALS");
   // Checked after the password, so only the owner of the account learns that it was disabled
   if (user.status === "disabled") throw httpError(403, "Account disabled", "ACCOUNT_DISABLED");
@@ -60,7 +55,7 @@ export async function login({ email, password }) {
 // The device that asked gets a new token, so it stays signed in.
 export async function logoutAll(userId) {
   const user = await User.findByIdAndUpdate(userId, { $inc: { tokenVersion: 1 } }, { returnDocument: "after" });
-  if (!user) throw httpError(401, "Not authorized, invalid token", "TOKEN_INVALID");
+  if (!user) throw invalidToken();
   return { token: signToken(user), user };
 }
 

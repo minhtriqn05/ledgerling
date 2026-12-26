@@ -1,11 +1,11 @@
 import Debt from "../models/Debt.js";
-import Category from "../models/Category.js";
 import Transaction from "../models/Transaction.js";
+import { VND } from "../utils/currency.js";
 import { httpError } from "../utils/httpError.js";
 import { dayNoon, vietnamDay } from "../utils/month.js";
-import { OPENING_KINDS, PAYMENT_KIND_OF } from "../utils/debtKinds.js";
-import { findSystemCategory } from "./categoryService.js";
-import { ensureDefaultWallet, findUsableWallet } from "./walletService.js";
+import { OPENING_KINDS, PAYMENT_KINDS, PAYMENT_KIND_OF } from "../utils/debtKinds.js";
+import { categoryNotAllowed, findOwnedCategory, findSystemCategory, getCategory } from "./categoryService.js";
+import { WALLET_FIELDS, ensureDefaultWallet, findUsableWallet } from "./walletService.js";
 
 // Debts ("Vay nợ"): money borrowed from someone (borrow, Đi vay) or lent to someone (lend, Cho vay).
 // A debt is opened by one transaction of its kind (POST /debts) and paid back by payments (POST /transactions with a
@@ -15,25 +15,30 @@ import { ensureDefaultWallet, findUsableWallet } from "./walletService.js";
 // The transactions are type "debt": they move money in their wallets, and no income or expense total counts them.
 
 const CATEGORY_FIELDS = "name color icon type debtKind system";
-const WALLET_FIELDS = "name type color archived";
-const DEBT_CURRENCY = "VND";
 
 const isOpening = (transaction) => OPENING_KINDS.includes(transaction.debtKind);
+// The id of the debt of a transaction, whether it is populated or not
+const debtIdOf = (transaction) => transaction.debtId?._id ?? transaction.debtId;
+
+const debtNotFound = () => httpError(404, "Debt not found", "DEBT_NOT_FOUND");
+const dueTooEarly = () => httpError(400, "The due date cannot be before the day of the debt", "DUE_BEFORE_DATE");
+const paymentTooEarly = () => httpError(400, "A payment cannot be dated before the day of its debt", "PAYMENT_BEFORE_DEBT");
+const belowPaid = () => httpError(400, "The amount cannot be less than what was already paid", "DEBT_BELOW_PAID");
+const paymentTooMuch = () => httpError(400, "The amount is more than what is left of this debt", "PAYMENT_TOO_MUCH");
+const debtInVnd = () => httpError(400, "A debt is always in VND", "CURRENCY_INVALID");
+export const noDebtHere = () => httpError(400, "Only a debt payment can name a debt");
 
 // Filtering by userId as well means another user's debt looks like it does not exist (404)
-export async function findOwnedDebt(userId, id) {
+async function findOwned(userId, id) {
   const debt = await Debt.findOne({ _id: id, userId });
-  if (!debt) throw httpError(404, "Debt not found", "DEBT_NOT_FOUND");
+  if (!debt) throw debtNotFound();
   return debt;
 }
 
 // A debt category of the user for this debt kind (404 for a category of another user, 400 for another kind)
 async function findDebtCategory(userId, categoryId, debtKind) {
-  const category = await Category.findOne({ _id: categoryId, userId, type: { $in: ["income", "expense", "debt"] } });
-  if (!category) throw httpError(404, "Category not found", "CATEGORY_NOT_FOUND");
-  if (category.type !== "debt" || category.debtKind !== debtKind) {
-    throw httpError(400, "This category cannot be used for this kind of debt", "CATEGORY_NOT_ALLOWED");
-  }
+  const category = await getCategory(userId, categoryId);
+  if (category.debtKind !== debtKind) throw categoryNotAllowed("This category cannot be used for this kind of debt");
   return category;
 }
 
@@ -47,7 +52,7 @@ async function transactionsOf(userId, debtIds, except) {
     .populate("walletId", WALLET_FIELDS)
     .populate("categoryId", CATEGORY_FIELDS);
   const byDebt = new Map(debtIds.map((id) => [String(id), []]));
-  for (const transaction of transactions) byDebt.get(String(transaction.debtId))?.push(transaction);
+  for (const transaction of transactions) byDebt.get(String(transaction.debtId)).push(transaction);
   return byDebt;
 }
 
@@ -55,15 +60,14 @@ async function transactionsOf(userId, debtIds, except) {
 function amountsFrom(transactions) {
   const opening = transactions.find(isOpening) ?? null;
   const payments = transactions.filter((transaction) => !isOpening(transaction));
-  const principal = transactions.filter(isOpening).reduce((sum, transaction) => sum + transaction.amount, 0);
+  const principal = opening?.amount ?? 0;
   const paid = payments.reduce((sum, transaction) => sum + transaction.amount, 0);
   return { opening, payments, principal, paid, remaining: principal - paid };
 }
 
-// What is still to pay back (or to collect) on one debt. `except`: a payment that is not counted.
-export async function amountsOfDebt(userId, debt, except) {
-  const byDebt = await transactionsOf(userId, [debt._id], except);
-  return amountsFrom(byDebt.get(String(debt._id)));
+async function amountsOf(userId, debtId, except) {
+  const byDebt = await transactionsOf(userId, [debtId], except);
+  return amountsFrom(byDebt.get(String(debtId)));
 }
 
 // The debt as the API returns it. date, wallet, note and category are those of its opening transaction.
@@ -116,15 +120,10 @@ export async function debtTotals(userId) {
 
 // The debt with its history: every transaction of it, newest first
 export async function getDebt(userId, id) {
-  const debt = await findOwnedDebt(userId, id);
+  const debt = await findOwned(userId, id);
   const transactions = (await transactionsOf(userId, [debt._id])).get(String(debt._id));
   return { ...withAmounts(debt, transactions), history: [...transactions].reverse() };
 }
-
-const dueTooEarly = () => httpError(400, "The due date cannot be before the day of the debt", "DUE_BEFORE_DATE");
-const paymentTooEarly = () => httpError(400, "A payment cannot be dated before the day of its debt", "PAYMENT_BEFORE_DEBT");
-export const belowPaid = () => httpError(400, "The amount cannot be less than what was already paid", "DEBT_BELOW_PAID");
-export const paymentTooMuch = () => httpError(400, "The amount is more than what is left of this debt", "PAYMENT_TOO_MUCH");
 
 // Opens a debt: the Debt and its first transaction (money in for borrow, out for lend). The category is the system one of
 // the kind (Đi vay / Cho vay) unless the request names one of the user's own debt categories of that kind.
@@ -146,7 +145,7 @@ export async function createDebt(userId, data, language) {
       debtKind: kind,
       debtId: debt._id,
       amount,
-      currency: DEBT_CURRENCY,
+      currency: VND,
       note,
       date,
     });
@@ -160,8 +159,8 @@ export async function createDebt(userId, data, language) {
 
 // What must stay true between a debt, its opening and its payments when the opening changes, on the debt itself or on its
 // transaction: the amount covers what was already paid, the debt is due on or after its day, and no payment is before that
-// day. `amounts` comes from amountsOfDebt; `amount` and `date` are the new values, undefined when they stay as they are.
-export function checkOpening(debt, { opening, paid, payments }, { amount, date }) {
+// day. `amount` and `date` are the new values, undefined when they stay as they are.
+function checkOpening(debt, { opening, paid, payments }, { amount, date }) {
   if (amount !== undefined && amount < paid) throw belowPaid();
   const day = vietnamDay(date ?? opening.date);
   if (debt.dueDate && vietnamDay(debt.dueDate) < day) throw dueTooEarly();
@@ -171,10 +170,10 @@ export function checkOpening(debt, { opening, paid, payments }, { amount, date }
 // person and dueDate are the debt's own. amount, walletId, date, note and categoryId change its opening transaction.
 // The amount cannot go below what was already paid back, so "remaining" never goes below 0.
 export async function updateDebt(userId, id, changes) {
-  const debt = await findOwnedDebt(userId, id);
-  const amounts = await amountsOfDebt(userId, debt);
+  const debt = await findOwned(userId, id);
+  const amounts = await amountsOf(userId, debt._id);
   const { opening } = amounts;
-  if (!opening) throw httpError(404, "Debt not found", "DEBT_NOT_FOUND");
+  if (!opening) throw debtNotFound();
 
   const openingChanges = {};
   if (changes.amount !== undefined) openingChanges.amount = changes.amount;
@@ -189,50 +188,87 @@ export async function updateDebt(userId, id, changes) {
   if (changes.dueDate !== undefined) debt.dueDate = changes.dueDate ? dayNoon(changes.dueDate) : null;
   checkOpening(debt, amounts, openingChanges);
 
-  if (Object.keys(openingChanges).length > 0) {
-    const before = opening.toObject({ depopulate: true });
-    opening.set(openingChanges);
-    await opening.save();
-    // A payment that arrived at the same moment was checked against the old amount: then this change is undone
-    if (openingChanges.amount !== undefined && (await isOverpaid(userId, debt._id))) {
-      opening.set(Object.fromEntries(Object.keys(openingChanges).map((field) => [field, before[field]])));
-      await opening.save();
-      throw belowPaid();
-    }
-  }
+  if (Object.keys(openingChanges).length > 0) await saveDebtChanges(userId, opening, openingChanges);
   await debt.save();
   return getDebt(userId, debt._id);
 }
 
 // The debt and every transaction of it go, so the wallets are as if it never happened (a debt entered by mistake)
 export async function deleteDebt(userId, id) {
-  const debt = await findOwnedDebt(userId, id);
+  const debt = await findOwned(userId, id);
   const { deletedCount } = await Transaction.deleteMany({ userId, debtId: debt._id });
   await debt.deleteOne();
   return { _id: debt._id, deletedTransactions: deletedCount };
 }
 
-// ----- payments, for transactionService -----
+// ----- the transactions of a debt, for transactionService -----
 
 // A payment of this kind (repay or collect) for this debt, of this amount and date: the debt must be the user's, of the
 // kind the payment pays back (Trả nợ pays a debt the user borrowed, Thu nợ one the user lent), the amount cannot be more
 // than what remains, and the date cannot be before the day of the debt. `except`: the payment being edited, whose old
-// amount is not counted. Returns the debt.
-export async function checkPayment(userId, { debtId, paymentKind, amount, date, except }) {
-  const debt = await findOwnedDebt(userId, debtId);
+// amount is not counted.
+async function checkPayment(userId, { debtId, paymentKind, amount, date, except }) {
+  const debt = await findOwned(userId, debtId);
   if (PAYMENT_KIND_OF[debt.kind] !== paymentKind) {
     throw httpError(400, "This category cannot pay back this debt", "DEBT_KIND_MISMATCH");
   }
-  const { opening, remaining } = await amountsOfDebt(userId, debt, except);
+  const { opening, remaining } = await amountsOf(userId, debt._id, except);
   if (amount > remaining) throw paymentTooMuch();
   if (opening && vietnamDay(date) < vietnamDay(opening.date)) throw paymentTooEarly();
-  return debt;
 }
 
-// After a debt transaction was saved or changed: true when requests sent at the same moment together went past what
-// remained, or when the debt was deleted meanwhile (nothing is owed any more, so the payment would belong to nothing)
-export async function isOverpaid(userId, debtId) {
-  return (await amountsOfDebt(userId, { _id: debtId })).remaining < 0;
+// What a new transaction with a debt category gets on top of the usual fields, once it is checked. Trả nợ / Thu nợ (repay,
+// collect) need the debt they pay back; Đi vay / Cho vay open one, which is done with POST /debts (a debt needs a person).
+export async function newPaymentFields(userId, { debtKind }, { debtId, amount, currency = VND, date = new Date() }) {
+  if (!PAYMENT_KINDS.includes(debtKind)) throw categoryNotAllowed("A new loan or debt is created in Debts");
+  if (!debtId) throw httpError(400, "Choose the debt this payment is for", "DEBT_REQUIRED");
+  if (currency !== VND) throw debtInVnd();
+  await checkPayment(userId, { debtId, paymentKind: debtKind, amount, date });
+  return { debtKind, debtId, currency };
+}
+
+// The checks of an edit of a debt transaction. It stays a transaction of its debt kind (a Trả nợ can move to another
+// Trả nợ category, never to an expense). The opening of a debt keeps to its payments and its due date (checkOpening); a
+// payment cannot pay more than what is left (without its own old amount) or be before the day of its debt.
+export async function checkDebtChanges(userId, transaction, changes) {
+  if (changes.currency !== undefined && changes.currency !== VND) throw debtInVnd();
+  if (changes.categoryId !== undefined) {
+    const category = await findOwnedCategory(userId, changes.categoryId);
+    if (category.debtKind !== transaction.debtKind) throw categoryNotAllowed("This category cannot be used for this transaction");
+  }
+
+  if (isOpening(transaction)) {
+    if (changes.debtId !== undefined) throw noDebtHere();
+    const debt = await findOwned(userId, debtIdOf(transaction));
+    checkOpening(debt, await amountsOf(userId, debt._id), changes);
+  } else if (changes.amount !== undefined || changes.date !== undefined || changes.debtId !== undefined) {
+    const { amount, date, debtId } = { amount: transaction.amount, date: transaction.date, debtId: debtIdOf(transaction), ...changes };
+    await checkPayment(userId, { debtId, paymentKind: transaction.debtKind, amount, date, except: transaction._id });
+  }
+}
+
+// Two requests at the same moment can both pass the checks above, so what is left of the debt is looked at again once a
+// payment is saved. Below 0, or when the debt was deleted meanwhile (nothing is owed any more, so the payment would belong
+// to nothing), it is taken back and refused. Both can be: nothing is lost, and the user sends the payment again.
+const isOverpaid = async (userId, transaction) => (await amountsOf(userId, debtIdOf(transaction))).remaining < 0;
+
+export async function keepPayment(userId, payment) {
+  if (!(await isOverpaid(userId, payment))) return;
+  await payment.deleteOne();
+  throw paymentTooMuch();
+}
+
+// The same for a change of a payment or of the opening of a debt: it is put back to what it was
+export async function saveDebtChanges(userId, transaction, changes) {
+  const before = transaction.toObject({ depopulate: true });
+  transaction.set(changes);
+  await transaction.save();
+  const movesDebt = changes.amount !== undefined || changes.debtId !== undefined;
+  if (!movesDebt || !(await isOverpaid(userId, transaction))) return;
+
+  transaction.set(Object.fromEntries(Object.keys(changes).map((field) => [field, before[field]])));
+  await transaction.save();
+  throw isOpening(transaction) ? belowPaid() : paymentTooMuch();
 }
 
 // The debts whose opening transaction is among these transactions, for a delete: an opening goes together with its debt,
@@ -242,7 +278,7 @@ export async function debtsClosedBy(userId, transactions) {
   const openings = transactions.filter(isOpening);
   if (openings.length === 0) return [];
   const leaving = new Set(transactions.map((transaction) => String(transaction._id)));
-  const debtIds = openings.map((transaction) => transaction.debtId._id ?? transaction.debtId);
+  const debtIds = openings.map(debtIdOf);
   const byDebt = await transactionsOf(userId, debtIds);
   for (const list of byDebt.values()) {
     if (list.some((transaction) => !leaving.has(String(transaction._id)))) {

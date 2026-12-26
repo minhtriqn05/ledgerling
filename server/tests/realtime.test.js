@@ -8,7 +8,7 @@ import { attachSocket, closeSocket } from "../src/services/realtimeService.js";
 import { currentMonth } from "../src/utils/month.js";
 import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 
-// Phase 22: real-time events. A real HTTP server with Socket.IO, and real clients connecting to it.
+// Real-time events. A real HTTP server with Socket.IO, and real clients connecting to it.
 
 let url;
 let server;
