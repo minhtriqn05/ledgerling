@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { publicJson } from "../utils/modelJson.js";
 
 const recurringRuleSchema = new mongoose.Schema(
   {
@@ -26,17 +27,10 @@ recurringRuleSchema.index({ userId: 1, active: 1, nextRunDate: 1 });
 // Speeds up the check made before a category is deleted
 recurringRuleSchema.index({ userId: 1, categoryId: 1 });
 
-// userId and __v are internal. categoryId is always populated, so it is returned as "category".
-// ended tells the client that the rule has passed its end date and will not run again.
-recurringRuleSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    ret.category = ret.categoryId;
-    ret.ended = Boolean(ret.endDate && ret.nextRunDate > ret.endDate);
-    delete ret.categoryId;
-    delete ret.userId;
-    delete ret.__v;
-    return ret;
-  },
-});
+// ended tells the client that the rule has passed its end date and will not run again
+const addEnded = (ret) => {
+  ret.ended = Boolean(ret.endDate && ret.nextRunDate > ret.endDate);
+};
+recurringRuleSchema.set("toJSON", publicJson({ categoryId: "category" }, addEnded));
 
 export default mongoose.model("RecurringRule", recurringRuleSchema);

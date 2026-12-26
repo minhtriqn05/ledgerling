@@ -1,3 +1,4 @@
+import * as contributionService from "../services/contributionService.js";
 import * as goalService from "../services/goalService.js";
 
 // The user always comes from the token (req.user.id, set by requireAuth).
@@ -29,11 +30,11 @@ export async function remove(req, res) {
 
 // The note of the savings line is written in the user's language
 export async function addContribution(req, res) {
-  const data = await goalService.addContribution(req.user.id, req.params.id, req.body, req.user.language);
+  const data = await contributionService.addContribution(req.user.id, req.params.id, req.body, req.user.language);
   res.status(201).json({ success: true, data });
 }
 
 export async function removeContribution(req, res) {
-  const data = await goalService.removeContribution(req.user.id, req.params.id, req.params.contributionId, req.user.language);
+  const data = await contributionService.removeContribution(req.user.id, req.params.id, req.params.contributionId, req.user.language);
   res.status(200).json({ success: true, data });
 }

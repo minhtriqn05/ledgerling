@@ -1,23 +1,13 @@
 import { httpError } from "../utils/httpError.js";
-import { MONTH_REGEX } from "../utils/month.js";
-import { MAX_YEAR, MIN_YEAR } from "../utils/validation.js";
-import { CURRENCY_REGEX } from "./validateStats.js";
+import { MAX_YEAR, MIN_YEAR, checkCurrency, checkMonth } from "../utils/validation.js";
 
 const YEAR_REGEX = /^\d{4}$/;
 
-function checkCurrency(currency) {
-  if (currency !== undefined && (typeof currency !== "string" || !CURRENCY_REGEX.test(currency))) {
-    throw httpError(400, "Currency must be a 3-letter ISO code", "CURRENCY_INVALID");
-  }
-}
-
-// The optional ?month= and ?currency= of GET /reports/monthly and GET /insights
+// The optional ?month= and ?currency= of the dashboard numbers (/stats), the monthly report and the insights
 export function validateMonthQuery(req, res, next) {
   const { month, currency } = req.query;
-  if (month !== undefined && (typeof month !== "string" || !MONTH_REGEX.test(month))) {
-    throw httpError(400, "Month must be in YYYY-MM format", "MONTH_INVALID");
-  }
-  checkCurrency(currency);
+  if (month !== undefined) checkMonth(month);
+  if (currency !== undefined) checkCurrency(currency);
   next();
 }
 
@@ -27,6 +17,6 @@ export function validateYearQuery(req, res, next) {
   if (year !== undefined && (typeof year !== "string" || !YEAR_REGEX.test(year) || year < MIN_YEAR || year > MAX_YEAR)) {
     throw httpError(400, `Year must be a 4-digit year from ${MIN_YEAR} to ${MAX_YEAR}`);
   }
-  checkCurrency(currency);
+  if (currency !== undefined) checkCurrency(currency);
   next();
 }

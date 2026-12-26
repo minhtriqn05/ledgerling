@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { LANGUAGE_CODES } from "../utils/languages.js";
 import { isDemoEmail } from "../utils/demo.js";
+import { publicJson } from "../utils/modelJson.js";
 
 // The picture of the user. "preset" = the id of a ready-made avatar (utils/avatars.js), "upload" = a data URL of the
 // user's own photo (a 256x256 WebP made by the app). No avatar at all = the app shows the first letter of the name.
@@ -51,18 +52,14 @@ const userSchema = new mongoose.Schema(
 // The Admin page: the newest accounts first, and the accounts made per day
 userSchema.index({ createdAt: -1, _id: -1 });
 
-// Runs whenever a user is turned into JSON (e.g. res.json(user)),
-// so the password hash, the token version and Mongoose's internal __v never reach the client
-userSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    delete ret.passwordHash;
-    delete ret.tokenVersion;
-    delete ret.dataVersion;
-    delete ret.__v;
-    // The app hides the settings that would lock other visitors out of the shared demo account
-    ret.isDemo = isDemoEmail(ret.email);
-    return ret;
-  },
-});
+// Runs whenever a user is turned into JSON (e.g. res.json(user)), so the password hash and the versions never reach the
+// client. The app hides the settings that would lock other visitors out of the shared demo account (isDemo).
+const hideSecrets = (ret) => {
+  delete ret.passwordHash;
+  delete ret.tokenVersion;
+  delete ret.dataVersion;
+  ret.isDemo = isDemoEmail(ret.email);
+};
+userSchema.set("toJSON", publicJson({}, hideSecrets));
 
 export default mongoose.model("User", userSchema);

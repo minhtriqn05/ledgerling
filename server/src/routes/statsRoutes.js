@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { daily, summary } from "../controllers/statsController.js";
-import { validateStatsSummary } from "../middlewares/validateStats.js";
+import { validateMonthQuery } from "../middlewares/validateReports.js";
 import { requireAuth } from "../middlewares/requireAuth.js";
 
 const router = Router();
@@ -190,7 +190,7 @@ router.use(requireAuth);
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-router.get("/summary", validateStatsSummary, summary);
+router.get("/summary", validateMonthQuery, summary);
 
 /**
  * @openapi
@@ -278,6 +278,6 @@ router.get("/summary", validateStatsSummary, summary);
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-router.get("/daily", validateStatsSummary, daily);
+router.get("/daily", validateMonthQuery, daily);
 
 export default router;

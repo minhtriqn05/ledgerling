@@ -19,7 +19,7 @@ import {
 } from "../src/utils/month.js";
 import { api, auth, registerUser } from "./helpers.js";
 
-// Phase 21: the shared demo account ("Try the demo"), its seed and the actions it may not do.
+// The shared demo account ("Try the demo"), its seed and the actions it may not do.
 // The tests run in file order on one in-memory database: first the demo does not exist, then it is seeded.
 
 const PASSWORD = "demo-test-secret";

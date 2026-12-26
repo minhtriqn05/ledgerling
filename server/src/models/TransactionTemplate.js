@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { publicJson } from "../utils/modelJson.js";
 
 const templateSchema = new mongoose.Schema(
   {
@@ -15,15 +16,6 @@ const templateSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// userId and __v are internal. categoryId is always populated, so it is returned as "category".
-templateSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    ret.category = ret.categoryId;
-    delete ret.categoryId;
-    delete ret.userId;
-    delete ret.__v;
-    return ret;
-  },
-});
+templateSchema.set("toJSON", publicJson({ categoryId: "category" }));
 
 export default mongoose.model("TransactionTemplate", templateSchema);

@@ -1,6 +1,7 @@
 import { budgetsOfMonth } from "./budgetService.js";
 import { processDueRules } from "./recurringService.js";
 import { loadMonthlyReport } from "./reportService.js";
+import { VND } from "../utils/currency.js";
 import { currentMonth, monthProgress, todayInVietnam, vietnamDay } from "../utils/month.js";
 
 // Insights are plain rules on the numbers of the month (no AI). Each one is { type, severity, message, code, params, link }.
@@ -8,8 +9,6 @@ import { currentMonth, monthProgress, todayInVietnam, vietnamDay } from "../util
 const MAX_INSIGHTS = 6;
 // A category must change by this many percent (up or down) from last month to be mentioned
 const CATEGORY_CHANGE_PERCENT = 20;
-// Budgets are in VND, so the budget rule only runs for VND reports
-const BUDGET_CURRENCY = "VND";
 // Savings rate (income - what was really spent) / income: at or above this is "good"
 const GOOD_SAVINGS_PERCENT = 20;
 // This many days without spending is worth celebrating
@@ -186,7 +185,7 @@ function largestExpenseInsight(report) {
 // The rules, as a pure function of the numbers (so every rule can be tested with made-up numbers).
 // Returns at most 6 insights, warnings first. A month without transactions has none.
 // - report, categories, saving: from loadMonthlyReport()
-// - budgets: the month's budgets with `amount`, `spent` and `category.name` (from budgetsOfMonth), [] whenunused
+// - budgets: the month's budgets with `amount`, `spent` and `category.name` (from budgetsOfMonth), [] when unused
 // - today: "YYYY-MM-DD" in Vietnam time
 export function buildInsights({ month, report, categories, saving = 0, budgets, today }) {
   // Nothing was recorded: "31 days without spending" would only be noise. The totals alone do not say so: savings taken
@@ -206,11 +205,11 @@ export function buildInsights({ month, report, categories, saving = 0, budgets, 
 }
 
 // The recurring transactions that are due are created first, so the numbers include them
-export async function getInsights(userId, { month = currentMonth(), currency = "VND" }) {
+export async function getInsights(userId, { month = currentMonth(), currency = VND }) {
   await processDueRules(userId);
   const today = todayInVietnam();
   const { report, categories, saving } = await loadMonthlyReport(userId, { month, currency, today });
-  // Budgets only matter while the month is running
-  const budgets = month === currentMonth() && currency === BUDGET_CURRENCY ? await budgetsOfMonth(userId, month) : [];
+  // Budgets are in VND and only matter while the month is running
+  const budgets = month === currentMonth() && currency === VND ? await budgetsOfMonth(userId, month) : [];
   return { month, currency, insights: buildInsights({ month, report, categories, saving, budgets, today }) };
 }

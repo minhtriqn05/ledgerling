@@ -1,9 +1,10 @@
 import RecurringRule from "../models/RecurringRule.js";
-import Category from "../models/Category.js";
 import Transaction from "../models/Transaction.js";
 import { httpError } from "../utils/httpError.js";
+import { DUPLICATE_KEY } from "../utils/mongoErrors.js";
 import { dayNoon, nextDayStart, todayInVietnam, vietnamDay } from "../utils/month.js";
 import { firstRunDayFrom, nextRunDay } from "../utils/recurrence.js";
+import { findUsualCategory } from "./categoryService.js";
 import { notifyRecurringCreated } from "./notificationService.js";
 import { emitDataChanged } from "./realtimeService.js";
 import { ensureDefaultWallet } from "./walletService.js";
@@ -12,17 +13,6 @@ import { ensureDefaultWallet } from "./walletService.js";
 const CATEGORY_FIELDS = "name color icon type";
 // One request creates at most this many transactions per rule. A rule with more due dates continues on the next request.
 const MAX_RUNS_PER_PASS = 60;
-const DUPLICATE_KEY = 11000;
-
-// The category must belong to the same user, otherwise it looks like it does not exist (404).
-// A rule repeats an income or an expense: a debt payment needs its debt, and savings are set aside on the Savings page.
-async function checkOwnedCategory(userId, categoryId) {
-  const category = await Category.findOne({ _id: categoryId, userId }).select("type").lean();
-  if (!category) throw httpError(404, "Category not found", "CATEGORY_NOT_FOUND");
-  if (category.type !== "income" && category.type !== "expense") {
-    throw httpError(400, "This category cannot be used here", "CATEGORY_NOT_ALLOWED");
-  }
-}
 
 // Filtering by userId as well means another user's rule looks like it does not exist (404)
 async function findOwned(userId, id) {
@@ -116,7 +106,7 @@ export async function listRules(userId) {
 }
 
 export async function createRule(userId, { startDate, endDate, ...data }) {
-  await checkOwnedCategory(userId, data.categoryId);
+  await findUsualCategory(userId, data.categoryId);
 
   const start = dayNoon(startDate);
   const rule = await RecurringRule.create({
@@ -143,7 +133,7 @@ async function recalculateNextRun(rule, frequency, startDay) {
 // Only the rule changes: the transactions it already created stay as they are.
 export async function updateRule(userId, id, { startDate, endDate, ...data }) {
   const rule = await findOwned(userId, id);
-  await checkOwnedCategory(userId, data.categoryId);
+  await findUsualCategory(userId, data.categoryId);
 
   const scheduleChanged = rule.frequency !== data.frequency || vietnamDay(rule.startDate) !== startDate;
   if (scheduleChanged) {

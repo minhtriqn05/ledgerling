@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
+import { publicJson } from "../utils/modelJson.js";
 
 // Each type belongs to one switch in User.preferences.notifications (see notificationService.js)
-export const NOTIFICATION_TYPES = [
+const NOTIFICATION_TYPES = [
   "budget_warning",
   "budget_over",
   "goal_completed",
@@ -36,14 +37,6 @@ notificationSchema.index({ userId: 1, read: 1, createdAt: -1 });
 // The list of all notifications (read or not), newest first
 notificationSchema.index({ userId: 1, createdAt: -1 });
 
-// userId and __v are internal, so they never reach the client
-notificationSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    delete ret.userId;
-    delete ret.dedupeKey;
-    delete ret.__v;
-    return ret;
-  },
-});
+notificationSchema.set("toJSON", publicJson({}, (ret) => delete ret.dedupeKey));
 
 export default mongoose.model("Notification", notificationSchema);

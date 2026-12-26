@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { MONTH_REGEX } from "../utils/month.js";
+import { publicJson } from "../utils/modelJson.js";
 
 const budgetSchema = new mongoose.Schema(
   {
@@ -21,15 +22,6 @@ budgetSchema.index({ userId: 1, categoryId: 1, month: 1 }, { unique: true });
 // The list of one month (GET /budgets?month=) and the copy from one month to another
 budgetSchema.index({ userId: 1, month: 1 });
 
-// userId and __v are internal. categoryId is always populated, so it is returned as "category".
-budgetSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    ret.category = ret.categoryId;
-    delete ret.categoryId;
-    delete ret.userId;
-    delete ret.__v;
-    return ret;
-  },
-});
+budgetSchema.set("toJSON", publicJson({ categoryId: "category" }));
 
 export default mongoose.model("Budget", budgetSchema);

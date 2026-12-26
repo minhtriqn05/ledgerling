@@ -22,7 +22,7 @@ try {
   await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
   const user = await User.findOneAndUpdate({ email }, { $set: { role: "admin" } }, { returnDocument: "after" });
   if (user) {
-    console.log(`${user.email} is now an admin (database: ${mongoose.connection.name}). Log in again to see the Admin page.`);
+    console.info(`${user.email} is now an admin (database: ${mongoose.connection.name}). Log in again to see the Admin page.`);
   } else {
     console.error(`No account with the email ${email} (database: ${mongoose.connection.name}). Register it first.`);
     exitCode = 1;

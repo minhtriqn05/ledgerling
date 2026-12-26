@@ -20,9 +20,9 @@ if (!process.env.DEMO_PASSWORD || process.env.DEMO_PASSWORD.length < 6) {
 let exitCode = 0;
 try {
   await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-  console.log(`Seeding the demo account in the database "${mongoose.connection.name}"...`);
+  console.info(`Seeding the demo account in the database "${mongoose.connection.name}"...`);
   const summary = await seedDemo({ password: process.env.DEMO_PASSWORD });
-  console.log("Done:", summary);
+  console.info("Done:", summary);
 } catch (err) {
   console.error("Could not seed the demo account:", err.message);
   exitCode = 1;

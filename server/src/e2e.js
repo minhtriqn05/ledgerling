@@ -57,7 +57,7 @@ const { attachSocket } = await import("./services/realtimeService.js");
 
 const server = app.listen(PORT, (error) => {
   if (error) throw error;
-  console.log(`E2E API running on http://localhost:${PORT} (in-memory database)`);
+  console.info(`E2E API running on http://localhost:${PORT} (in-memory database)`);
 });
 attachSocket(server);
 

@@ -39,7 +39,7 @@ async function start() {
       console.error(`The server cannot use port ${PORT}: ${error.message}`);
       process.exit(1);
     }
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.info(`Server running on http://localhost:${PORT}`);
   });
   // The real-time events share the port of the API
   attachSocket(server);

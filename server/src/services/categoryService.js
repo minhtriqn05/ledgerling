@@ -12,7 +12,7 @@ const NAME_COLLATION = { locale: "en", strength: 2 };
 
 // The types a person sees and chooses. The savings category ("saving") only labels the savings lines, so it is left out
 // of every list and every route that takes a category id.
-export const LISTED_TYPES = ["income", "expense", "debt"];
+const LISTED_TYPES = ["income", "expense", "debt"];
 
 // Every new account starts with the default categories, named in the language of the app at sign-up
 export async function createDefaultCategories(userId, language) {
@@ -57,6 +57,25 @@ export async function findSystemCategory(userId, type, debtKind = null, language
   return Category.findOne(filter);
 }
 
+const categoryNotFound = () => httpError(404, "Category not found", "CATEGORY_NOT_FOUND");
+export const categoryNotAllowed = (message = "This category cannot be used here") => httpError(400, message, "CATEGORY_NOT_ALLOWED");
+
+// The type and the debt kind of the category a request names. It must belong to the same user, otherwise it looks like it
+// does not exist (404).
+export async function findOwnedCategory(userId, id) {
+  const category = await Category.findOne({ _id: id, userId }).select("type debtKind").lean();
+  if (!category) throw categoryNotFound();
+  return category;
+}
+
+// The same for what holds an income or an expense and nothing else (a recurring rule, a template, a bulk change): a debt
+// payment needs its debt, and savings are set aside for a goal.
+export async function findUsualCategory(userId, id) {
+  const category = await findOwnedCategory(userId, id);
+  if (category.type !== "income" && category.type !== "expense") throw categoryNotAllowed();
+  return category;
+}
+
 export async function listCategories(userId, { type }) {
   const filter = { userId, type: type ?? { $in: LISTED_TYPES } };
   return Category.find(filter).sort({ type: 1, name: 1 }).collation(NAME_COLLATION);
@@ -64,18 +83,14 @@ export async function listCategories(userId, { type }) {
 
 // Filtering by userId as well means another user's category looks like it does not exist (404).
 // The hidden savings category is not found either.
-async function findOwned(userId, id) {
+export async function getCategory(userId, id) {
   const category = await Category.findOne({ _id: id, userId, type: { $in: LISTED_TYPES } });
-  if (!category) throw httpError(404, "Category not found", "CATEGORY_NOT_FOUND");
+  if (!category) throw categoryNotFound();
   return category;
 }
 
-export async function getCategory(userId, id) {
-  return findOwned(userId, id);
-}
-
 export async function updateCategory(userId, id, changes) {
-  const category = await findOwned(userId, id);
+  const category = await getCategory(userId, id);
 
   if (changes.name !== undefined) {
     // Another category (not this one) with the same name and type
@@ -93,7 +108,7 @@ export async function updateCategory(userId, id, changes) {
 }
 
 export async function deleteCategory(userId, id) {
-  const category = await findOwned(userId, id);
+  const category = await getCategory(userId, id);
   // The debt rules need Đi vay, Trả nợ, Cho vay and Thu nợ: they can be renamed, never deleted
   if (category.system) throw httpError(409, "This category is needed by the app and cannot be deleted", "CATEGORY_LOCKED");
   const inUse = await Transaction.exists({ userId, categoryId: category._id });

@@ -1,23 +1,21 @@
 import User from "../models/User.js";
 import Transaction from "../models/Transaction.js";
+import { dayOf, fillGaps } from "../utils/aggregation.js";
 import { httpError } from "../utils/httpError.js";
 import { escapeRegex } from "../utils/regex.js";
-import { VIETNAM_TIMEZONE, addDays, dayStart, nextDayStart, todayInVietnam } from "../utils/month.js";
+import { addDays, dayStart, nextDayStart, todayInVietnam } from "../utils/month.js";
+import { findPage } from "../utils/paging.js";
 
 const STATS_DAYS = 30;
 const ACTIVE_DAYS = 7;
 
-const dayOfCreation = { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: VIETNAM_TIMEZONE } };
-
-// How many documents of a model were created on each of the given days (Vietnam time).
-// Days without any get 0, so a chart gets one point per day.
+// How many documents of a model were created on each of the given days (Vietnam time)
 async function countPerDay(model, days) {
   const rows = await model.aggregate([
     { $match: { createdAt: { $gte: dayStart(days[0]), $lt: nextDayStart(days[days.length - 1]) } } },
-    { $group: { _id: dayOfCreation, count: { $sum: 1 } } },
+    { $group: { _id: dayOf("$createdAt"), count: { $sum: 1 } } },
   ]);
-  const counts = new Map(rows.map((row) => [row._id, row.count]));
-  return days.map((date) => ({ date, count: counts.get(date) ?? 0 }));
+  return fillGaps("date", days, rows, { count: 0 });
 }
 
 // Numbers for the Admin page. Only totals: no user data and no transaction details.
@@ -70,24 +68,13 @@ async function countsFor(userIds) {
 }
 
 // Newest accounts first. q finds a part of the name or the email (case-insensitive).
-export async function listUsers({ q, page, limit }) {
-  const filter = q ? { $or: [{ name: new RegExp(escapeRegex(q), "i") }, { email: new RegExp(escapeRegex(q), "i") }] } : {};
+export async function listUsers({ q, ...paging }) {
+  const search = new RegExp(escapeRegex(q), "i");
+  const filter = q ? { $or: [{ name: search }, { email: search }] } : {};
+  const page = await findPage(User.find(filter).select(USER_FIELDS).sort({ createdAt: -1, _id: -1 }).lean(), paging);
+  const counts = await countsFor(page.items.map((user) => user._id));
 
-  const [total, users] = await Promise.all([
-    User.countDocuments(filter),
-    User.find(filter)
-      .select(USER_FIELDS)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .lean(),
-  ]);
-  const counts = await countsFor(users.map((user) => user._id));
-
-  return {
-    users: users.map((user) => toAdminUser(user, counts.get(String(user._id)) ?? 0)),
-    meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
-  };
+  return { ...page, items: page.items.map((user) => toAdminUser(user, counts.get(String(user._id)) ?? 0)) };
 }
 
 // Disables or enables an account. An admin cannot disable himself or another admin.

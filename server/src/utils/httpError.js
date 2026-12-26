@@ -17,3 +17,6 @@ export function httpError(status, message, code = DEFAULT_CODES[status]) {
   err.code = code;
   return err;
 }
+
+// A token that is wrong, expired or older than a password change, and one whose account is gone
+export const invalidToken = () => httpError(401, "Not authorized, invalid token", "TOKEN_INVALID");

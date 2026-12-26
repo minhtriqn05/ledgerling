@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { publicJson } from "../utils/modelJson.js";
 
 // One deposit (amount > 0) or withdrawal (amount < 0). Lives inside the goal, so it has no userId of its own.
 // Since savings come from a wallet, each one also made a savings line in the expenses (models/Transaction.js, goalId)
@@ -35,13 +36,6 @@ const goalSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// userId and __v are internal, so they never reach the client
-goalSchema.set("toJSON", {
-  transform: (_doc, ret) => {
-    delete ret.userId;
-    delete ret.__v;
-    return ret;
-  },
-});
+goalSchema.set("toJSON", publicJson());
 
 export default mongoose.model("Goal", goalSchema);

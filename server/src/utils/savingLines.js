@@ -1,3 +1,7 @@
+// The wallet of a contribution, as a string. One made before savings came from wallets has none: its money is in the
+// default wallet.
+export const walletOf = (contribution, defaultWalletId) => String(contribution.walletId ?? defaultWalletId);
+
 // How much each contribution of a savings goal counts in the expenses: the amount of its savings line.
 // A contribution counts with its whole amount, but for one case. The money of a contribution without a walletId was set
 // aside before savings came from wallets: it was never counted as an expense, so it has no line, and taking it back must
@@ -10,8 +14,7 @@ export function lineAmounts(contributions, defaultWalletId) {
   const amounts = new Map();
   const wallets = new Map();
   for (const entry of contributions) {
-    // The older money is in the default wallet
-    const wallet = String(entry.walletId ?? defaultWalletId);
+    const wallet = walletOf(entry, defaultWalletId);
     if (!wallets.has(wallet)) wallets.set(wallet, { counted: 0, older: 0 });
     const money = wallets.get(wallet);
     if (!entry.walletId) {

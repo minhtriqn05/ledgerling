@@ -1,11 +1,12 @@
 import { httpError } from "../utils/httpError.js";
-import { MONTH_REGEX } from "../utils/month.js";
 import {
   OBJECT_ID_REGEX,
   checkAmount,
+  checkCurrency,
   checkDay,
   checkId,
   checkIsoDate,
+  checkMonth,
   checkNote,
   isAppDay,
   isObjectId,
@@ -18,18 +19,12 @@ import {
 // A CSV row is income or expense; the list can also show only the debt transactions
 const TYPES = ["income", "expense"];
 const LIST_TYPES = ["income", "expense", "debt"];
-const CURRENCY_REGEX = /^[A-Z]{3}$/;
 
 // Each helper checks one field and returns the cleaned value, or throws a 400.
 const checkCategoryId = (value) => checkId(value, "Category id is invalid");
 const checkWalletId = (value) => checkId(value, "Wallet id is invalid");
 const checkDebtId = (value) => checkId(value, "Debt id is invalid");
-
-function checkCurrency(value) {
-  const currency = text(value).trim().toUpperCase();
-  if (!CURRENCY_REGEX.test(currency)) throw httpError(400, "Currency must be a 3-letter ISO code", "CURRENCY_INVALID");
-  return currency;
-}
+const readCurrency = (value) => checkCurrency(text(value).trim().toUpperCase());
 
 // ----- Tags -----
 const TAG_REGEX = /^[a-z0-9-]{1,20}$/;
@@ -65,7 +60,7 @@ export function validateCreateTransaction(req, res, next) {
   // Optional fields: when left out, the service uses the default wallet and the model defaults apply (VND, empty note, now)
   if (body.walletId !== undefined) data.walletId = checkWalletId(body.walletId);
   if (body.debtId !== undefined) data.debtId = checkDebtId(body.debtId);
-  if (body.currency !== undefined) data.currency = checkCurrency(body.currency);
+  if (body.currency !== undefined) data.currency = readCurrency(body.currency);
   if (body.note !== undefined) data.note = checkNote(body.note);
   if (body.date !== undefined) data.date = checkIsoDate(body.date);
   if (body.tags !== undefined) data.tags = checkTags(body.tags);
@@ -82,7 +77,7 @@ export function validateUpdateTransaction(req, res, next) {
   if (body.walletId !== undefined) changes.walletId = checkWalletId(body.walletId);
   if (body.debtId !== undefined) changes.debtId = checkDebtId(body.debtId);
   if (body.amount !== undefined) changes.amount = checkAmount(body.amount);
-  if (body.currency !== undefined) changes.currency = checkCurrency(body.currency);
+  if (body.currency !== undefined) changes.currency = readCurrency(body.currency);
   if (body.note !== undefined) changes.note = checkNote(body.note);
   if (body.date !== undefined) changes.date = checkIsoDate(body.date);
   if (body.tags !== undefined) changes.tags = checkTags(body.tags);
@@ -117,9 +112,7 @@ function readFilters(query) {
   if (month !== undefined && (from !== undefined || to !== undefined)) {
     throw httpError(400, "Use either month or from/to, not both");
   }
-  if (month !== undefined && (typeof month !== "string" || !MONTH_REGEX.test(month))) {
-    throw httpError(400, "Month must be in YYYY-MM format", "MONTH_INVALID");
-  }
+  if (month !== undefined) checkMonth(month);
   if (type !== undefined && !LIST_TYPES.includes(type)) {
     throw httpError(400, "Type must be income, expense or debt", "TYPE_INVALID");
   }
@@ -169,7 +162,7 @@ export function validateExportTransactions(req, res, next) {
 
 // ----- POST /transactions/import -----
 
-export const MAX_IMPORT_ROWS = 500;
+const MAX_IMPORT_ROWS = 500;
 // The date format of the export ("2026-10-27 12:30", Vietnam time) or just a day
 const IMPORT_DATE_REGEX = /^(\d{4}-\d{2}-\d{2})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/;
 
@@ -205,7 +198,7 @@ function cleanImportRow(raw) {
 
   const row = { type, categoryName, amount: checkAmount(raw.amount) };
   if (!isBlank(raw.date)) row.date = checkImportDate(raw.date);
-  if (!isBlank(raw.currency)) row.currency = checkCurrency(raw.currency);
+  if (!isBlank(raw.currency)) row.currency = readCurrency(raw.currency);
   if (!isBlank(raw.note)) row.note = checkNote(raw.note);
   if (!isBlank(raw.tags)) row.tags = checkTags(raw.tags);
   return row;
@@ -236,7 +229,7 @@ export function validateImportTransactions(req, res, next) {
 
 // ----- POST /transactions/bulk-delete and PATCH /transactions/bulk-category -----
 
-export const MAX_BULK_IDS = 200;
+const MAX_BULK_IDS = 200;
 
 // The body has `ids`: an array of 1 to 200 transaction ids. Duplicates are removed (in lower case: an ObjectId is
 // the same in either case). A malformed id is a 400 here (unlike /transactions/:id, where it is a 404): it is part of

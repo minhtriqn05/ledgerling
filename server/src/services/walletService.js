@@ -1,18 +1,18 @@
-import mongoose from "mongoose";
 import Wallet from "../models/Wallet.js";
 import Transaction from "../models/Transaction.js";
 import Transfer from "../models/Transfer.js";
 import Goal from "../models/Goal.js";
+import { EXPENSE, INCOME, SAVING, sumIf, toObjectId } from "../utils/aggregation.js";
+import { VND } from "../utils/currency.js";
 import { httpError } from "../utils/httpError.js";
 import { MONEY_IN_KINDS, MONEY_OUT_KINDS } from "../utils/debtKinds.js";
 import { DEFAULT_LANGUAGE } from "../utils/languages.js";
 import { DUPLICATE_KEY } from "../utils/mongoErrors.js";
-import { IS_SAVING_LINE, sumIf } from "../utils/transactionSums.js";
 
 // Same case-insensitive comparison as the unique index on the model
 const NAME_COLLATION = { locale: "en", strength: 2 };
-// A wallet holds VND, so 10 USD is never added as 10 VND (like the stats)
-const WALLET_CURRENCY = "VND";
+// What a transaction, a transfer, a debt or a savings goal shows of its wallet, instead of just its id
+export const WALLET_FIELDS = "name type color archived";
 const NO_TOTALS = { income: 0, expense: 0, debtIn: 0, debtOut: 0, transfersIn: 0, transfersOut: 0, saved: 0 };
 
 const DEFAULT_WALLET = { type: "cash", color: "#3DB383", isDefault: true };
@@ -51,25 +51,26 @@ export async function findUsableWallet(userId, id) {
 
 // The totals of every wallet of the user, as a Map from wallet id to
 // { income, expense, debtIn, debtOut, transfersIn, transfersOut, saved }.
-// - expense leaves out the savings lines: money set aside for a goal is still in the wallet.
+// - expense leaves out the savings lines: money set aside for a goal is still in the wallet. A wallet holds VND, so only
+//   transactions in VND count.
 // - saved is the money of the wallet set aside for savings goals: the contributions of the goals from this wallet
 //   (a deposit is positive, a withdrawal negative). A contribution made before savings came from wallets has none and
 //   counts in the default wallet, like a transaction saved before wallets existed ($ifNull).
 // - debtIn / debtOut: money borrowed or collected comes in, money lent or paid back goes out (utils/debtKinds.js).
 // Nothing is written.
 async function loadTotals(userId, defaultWalletId) {
-  // Unlike find(), aggregate() does not cast types: the id from the token is a string and must become an ObjectId
-  const owner = new mongoose.Types.ObjectId(userId);
+  const owner = toObjectId(userId);
   const sumBy = (field) => [{ $match: { userId: owner } }, { $group: { _id: field, total: { $sum: "$amount" } } }];
 
   const [transactions, transfersOut, transfersIn, savings] = await Promise.all([
     Transaction.aggregate([
-      { $match: { userId: owner, currency: WALLET_CURRENCY } },
+      { $match: { userId: owner, currency: VND } },
       {
         $group: {
           _id: { $ifNull: ["$walletId", defaultWalletId] },
-          income: sumIf({ $eq: ["$type", "income"] }),
-          expense: sumIf({ $and: [{ $eq: ["$type", "expense"] }, { $not: [IS_SAVING_LINE] }] }),
+          income: INCOME,
+          expense: EXPENSE,
+          savingLines: SAVING,
           debtIn: sumIf({ $in: ["$debtKind", MONEY_IN_KINDS] }),
           debtOut: sumIf({ $in: ["$debtKind", MONEY_OUT_KINDS] }),
         },
@@ -90,7 +91,9 @@ async function loadTotals(userId, defaultWalletId) {
     if (!totals.has(key)) totals.set(key, { ...NO_TOTALS });
     return totals.get(key);
   };
-  for (const { _id, ...row } of transactions) Object.assign(totalsOf(_id), row);
+  for (const { _id, savingLines, ...row } of transactions) {
+    Object.assign(totalsOf(_id), row, { expense: row.expense - savingLines });
+  }
   for (const row of transfersOut) totalsOf(row._id).transfersOut = row.total;
   for (const row of transfersIn) totalsOf(row._id).transfersIn = row.total;
   for (const row of savings) totalsOf(row._id).saved = row.total;

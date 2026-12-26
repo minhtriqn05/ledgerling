@@ -1,15 +1,15 @@
-import mongoose from "mongoose";
 import Notification from "../models/Notification.js";
 import Transaction from "../models/Transaction.js";
 import Category from "../models/Category.js";
 import User from "../models/User.js";
-import { findBudgetProgress } from "./budgetService.js";
 import { emitNotification } from "./realtimeService.js";
+import { toObjectId } from "../utils/aggregation.js";
+import { VND } from "../utils/currency.js";
 import { httpError } from "../utils/httpError.js";
-import { addDays, dayStart, isoWeekKey, nextDayStart, todayInVietnam, vietnamDay } from "../utils/month.js";
+import { DUPLICATE_KEY } from "../utils/mongoErrors.js";
+import { addDays, dayStart, isoWeekKey, nextDayStart, todayInVietnam } from "../utils/month.js";
+import { findPage } from "../utils/paging.js";
 
-const DUPLICATE_KEY = 11000;
-const CURRENCY = "VND";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Which switch in User.preferences.notifications turns each type off
@@ -21,8 +21,8 @@ const PREFERENCE_OF_TYPE = {
   weekly_summary: "weekly",
 };
 
-// 12345678 -> "12,345,678" (the stored English text; the client formats numbers in the user's language)
-const money = (amount) => `${Math.round(amount).toLocaleString("en-US")} VND`;
+// 12345678 -> "12,345,678 VND" (the stored English text; the client formats numbers in the user's language)
+export const money = (amount) => `${Math.round(amount).toLocaleString("en-US")} VND`;
 
 // Creates a notification, unless the user turned this type off or the same event (dedupeKey) already notified.
 // Returns the notification, or null when nothing was created.
@@ -43,7 +43,7 @@ export async function notify(userId, { type, title, message, link = "", params =
 }
 
 // A notification is a side effect: if it fails, the transaction, contribution... that caused it must still succeed.
-async function bestEffort(task) {
+export async function bestEffort(task) {
   try {
     await task();
   } catch (err) {
@@ -52,31 +52,6 @@ async function bestEffort(task) {
 }
 
 // ----- events -----
-
-// Call after an expense was created or edited. Warns once when its budget (same category, same month)
-// reaches 80% and once when it goes past 100%. Only VND expenses count, like on the Budgets page.
-export function notifyBudgetThresholds(userId, transaction) {
-  return bestEffort(async () => {
-    if (transaction.type !== "expense" || transaction.currency !== CURRENCY) return;
-
-    const month = vietnamDay(transaction.date).slice(0, 7);
-    const categoryId = transaction.categoryId?._id ?? transaction.categoryId;
-    const budget = await findBudgetProgress(userId, categoryId, month);
-    if (!budget || budget.status === "ok") return;
-
-    const isOver = budget.status === "over";
-    const level = isOver ? 100 : 80;
-    const name = budget.category.name;
-    await notify(userId, {
-      type: isOver ? "budget_over" : "budget_warning",
-      title: isOver ? `Over budget: ${name}` : `Budget warning: ${name}`,
-      message: `${name} has used ${budget.percent}% of its ${month} budget (${money(budget.spent)} of ${money(budget.amount)}).`,
-      link: `/budgets?month=${month}`,
-      params: { categoryName: name, month, percent: budget.percent, spent: budget.spent, amount: budget.amount },
-      dedupeKey: `budget:${budget._id}:${month}:${level}`,
-    });
-  });
-}
 
 // Call after a deposit. `goal` is the goal after the change, `amount` the deposit. Only the deposit that makes
 // savedAmount reach the target notifies, so more deposits afterwards (or a withdrawal) do not.
@@ -120,10 +95,10 @@ async function loadWeekSpending(userId, today) {
   const rows = await Transaction.aggregate([
     {
       $match: {
-        userId: new mongoose.Types.ObjectId(userId),
+        userId: toObjectId(userId),
         type: "expense",
         goalId: { $exists: false },
-        currency: CURRENCY,
+        currency: VND,
         date: { $gte: dayStart(addDays(today, -6)), $lt: nextDayStart(today) },
       },
     },
@@ -168,25 +143,15 @@ export function ensureWeeklySummary(userId) {
 // ----- routes -----
 
 // Filtering by userId as well means another user's notification looks like it does not exist (404)
-function notFound() {
-  return httpError(404, "Notification not found", "NOTIFICATION_NOT_FOUND");
-}
+const notFound = () => httpError(404, "Notification not found", "NOTIFICATION_NOT_FOUND");
 
 // query = req.listQuery, already checked and with defaults (see validateListNotifications)
-export async function listNotifications(userId, { page, limit, unread }) {
+export async function listNotifications(userId, { unread, ...paging }) {
   await ensureWeeklySummary(userId);
 
   const filter = { userId };
   if (unread) filter.read = false;
-
-  const [items, total] = await Promise.all([
-    Notification.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Notification.countDocuments(filter),
-  ]);
-  return { items, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  return findPage(Notification.find(filter).sort({ createdAt: -1, _id: -1 }), paging);
 }
 
 export async function countUnread(userId) {

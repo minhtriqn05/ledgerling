@@ -1,16 +1,18 @@
+import * as bulkService from "../services/transactionBulkService.js";
+import * as listService from "../services/transactionListService.js";
 import * as transactionService from "../services/transactionService.js";
 
 // The user always comes from the token (req.user.id, set by requireAuth).
 
 // data stays an array (one page); meta tells the client how many pages there are
 export async function list(req, res) {
-  const { items, meta } = await transactionService.listTransactions(req.user.id, req.listQuery);
+  const { items, meta } = await listService.listTransactions(req.user.id, req.listQuery);
   res.status(200).json({ success: true, data: items, meta });
 }
 
 // A file, not JSON: the answer is the CSV text itself
 export async function exportCsv(req, res) {
-  const { filename, csv } = await transactionService.exportTransactions(req.user.id, req.listQuery);
+  const { filename, csv } = await listService.exportTransactions(req.user.id, req.listQuery);
   res
     .status(200)
     .set({
@@ -23,7 +25,7 @@ export async function exportCsv(req, res) {
 
 // 200 even when some rows were refused: the answer lists them, the good rows are saved
 export async function importCsv(req, res) {
-  const data = await transactionService.importTransactions(req.user.id, req.importRows, req.importErrors);
+  const data = await bulkService.importTransactions(req.user.id, req.importRows, req.importErrors);
   res.status(200).json({ success: true, data });
 }
 
@@ -48,11 +50,11 @@ export async function remove(req, res) {
 }
 
 export async function bulkDelete(req, res) {
-  const data = await transactionService.bulkDeleteTransactions(req.user.id, req.body.ids);
+  const data = await bulkService.bulkDeleteTransactions(req.user.id, req.body.ids);
   res.status(200).json({ success: true, data });
 }
 
 export async function bulkCategory(req, res) {
-  const data = await transactionService.bulkChangeCategory(req.user.id, req.body.ids, req.body.categoryId);
+  const data = await bulkService.bulkChangeCategory(req.user.id, req.body.ids, req.body.categoryId);
   res.status(200).json({ success: true, data });
 }

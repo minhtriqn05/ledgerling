@@ -1,26 +1,17 @@
-import mongoose from "mongoose";
 import Budget from "../models/Budget.js";
-import Category from "../models/Category.js";
 import Transaction from "../models/Transaction.js";
+import { toObjectId } from "../utils/aggregation.js";
+import { VND } from "../utils/currency.js";
 import { httpError } from "../utils/httpError.js";
 import { currentMonth, monthRange } from "../utils/month.js";
+import { findOwnedCategory } from "./categoryService.js";
 import { processDueRules } from "./recurringService.js";
 
 // Shows the category's name and color instead of just its id
 const CATEGORY_FIELDS = "name color icon";
-// A budget has no currency: it is in VND, so only VND expenses count as spent
-const BUDGET_CURRENCY = "VND";
 // Below 80% a budget is "ok", from 80% up to 100% (the limit itself included) "warning", above 100% "over"
 const WARNING_PERCENT = 80;
 const OVER_PERCENT = 100;
-
-// The category must belong to the same user (otherwise 404, as if it did not exist) and be an expense category
-async function findOwnedExpenseCategory(userId, categoryId) {
-  const category = await Category.findOne({ _id: categoryId, userId }).select("type").lean();
-  if (!category) throw httpError(404, "Category not found", "CATEGORY_NOT_FOUND");
-  if (category.type !== "expense") throw httpError(400, "Budgets are only for expense categories", "BUDGET_EXPENSE_ONLY");
-  return category;
-}
 
 // Filtering by userId as well means another user's budget looks like it does not exist (404)
 async function findOwned(userId, id) {
@@ -29,17 +20,17 @@ async function findOwned(userId, id) {
   return budget;
 }
 
-// Total VND expense of each category in the month, as a Map: category id (string) -> total.
+// Total VND expense of each category in the month, as a Map: category id (string) -> total. A budget has no currency: it is
+// in VND, so only VND expenses count as spent.
 // One aggregation for all the budgets of the month. A category without expenses is not in the Map.
 async function spentByCategory(userId, month, categoryIds) {
   const { from, to } = monthRange(month);
   const totals = await Transaction.aggregate([
     {
       $match: {
-        // aggregate() does not cast types like find(), so the id from the token must become an ObjectId
-        userId: new mongoose.Types.ObjectId(userId),
+        userId: toObjectId(userId),
         type: "expense",
-        currency: BUDGET_CURRENCY,
+        currency: VND,
         categoryId: { $in: categoryIds },
         date: { $gte: from, $lt: to },
       },
@@ -98,7 +89,8 @@ export async function budgetsOfMonth(userId, month) {
 }
 
 export async function createBudget(userId, { categoryId, month, amount }) {
-  await findOwnedExpenseCategory(userId, categoryId);
+  const category = await findOwnedCategory(userId, categoryId);
+  if (category.type !== "expense") throw httpError(400, "Budgets are only for expense categories", "BUDGET_EXPENSE_ONLY");
 
   // Friendly message first; the unique index is the safety net if two requests race
   const existing = await Budget.exists({ userId, categoryId, month });
