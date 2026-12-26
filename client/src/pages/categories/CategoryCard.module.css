@@ -1,7 +1,7 @@
-/* Added to the Card. --tone (the category color) is set inline from the API data. */
+/* Added to the Card. --tone (the category color) is set inline from the API data. The name stands closer to the lines below
+   it than in the other cards: there is no gap, each part has its own margin. */
 .card {
-  position: relative;
-  height: 100%;
+  --question-margin: var(--space-1) 0 var(--space-4);
   overflow: hidden;
 }
 
@@ -36,17 +36,10 @@
   margin-bottom: var(--space-3);
 }
 
-/* Pulled into the corner so the icons line up with the top of the avatar. */
+/* Pulled into the corner so the icons line up with the top of the category icon. */
 .actions {
   display: flex;
   margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0;
-}
-
-/* Long names wrap instead of overflowing the card. */
-.name {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  overflow-wrap: anywhere;
 }
 
 /* "Works as: Repay debt" under a debt category */
@@ -69,24 +62,4 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
-}
-
-/* ---------- Delete confirmation ---------- */
-.confirmText {
-  margin: var(--space-1) 0 var(--space-4);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
-
-/* Two buttons of the same width at the bottom; on a very narrow card they wrap onto two lines. */
-.confirmActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: auto;
-}
-
-.confirmActions > button {
-  flex: 1 1 auto;
-  padding: 0 var(--space-3);
 }

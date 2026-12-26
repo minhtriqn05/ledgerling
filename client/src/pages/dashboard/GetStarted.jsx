@@ -1,38 +1,29 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getBudgets } from '../../api/budgets.js';
 import { getGoals } from '../../api/goals.js';
+import { useLoad } from '../../hooks/useLoad.js';
 import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
 import { getStartedSteps } from '../../utils/onboarding.js';
 import Card, { CardHeader } from '../../components/Card/Card.jsx';
 import Icon from '../../components/Icon.jsx';
+import SrOnly from '../../components/SrOnly/SrOnly.jsx';
 import styles from './GetStarted.module.css';
 
+// How many budgets and savings goals there are. A failed request counts as none: its step just stays unticked.
+async function loadCounts() {
+  const [budgets, goals] = await Promise.allSettled([getBudgets(), getGoals()]);
+  return { budgetCount: budgets.value?.length ?? 0, goalCount: goals.value?.length ?? 0 };
+}
+
 // "Get started" card of an empty Dashboard: three steps (first transaction, a budget, a savings goal) with a tick
-// once each one is done. Like the other dashboard cards it loads its own data: a failed request just leaves the
-// step unticked, it never breaks the page. Each step links to the page where it is done.
-// hasTransactions: the Dashboard already knows whether there are transactions.
+// once each one is done. Like the other dashboard cards it loads its own data, and a failed request never breaks the page.
+// Each step links to the page where it is done.
+// hasTransactions ticks the first step. The Dashboard shows this card only while there are none.
 export default function GetStarted({ hasTransactions = false }) {
   const { t } = useTranslation();
-  // null while loading
-  const [counts, setCounts] = useState(null);
-  const [reloadKey, setReloadKey] = useState(0);
-  useLiveRefresh(['budgets', 'goals'], () => setReloadKey((key) => key + 1));
-
-  useEffect(() => {
-    let cancelled = false; // StrictMode runs effects twice in dev; ignore the first run's answer
-    Promise.allSettled([getBudgets(), getGoals()]).then(([budgets, goals]) => {
-      if (cancelled) return;
-      setCounts({
-        budgetCount: budgets.status === 'fulfilled' ? budgets.value.length : 0,
-        goalCount: goals.status === 'fulfilled' ? goals.value.length : 0,
-      });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadKey]);
+  const { data: counts, refresh } = useLoad(loadCounts, []);
+  useLiveRefresh(['budgets', 'goals'], refresh);
 
   const steps = getStartedSteps({ hasTransactions, ...counts });
   const doneCount = steps.filter((step) => step.done).length;
@@ -55,7 +46,8 @@ export default function GetStarted({ hasTransactions = false }) {
               </Link>
               <p>{t(`onboarding.steps.${step.key}.text`)}</p>
             </div>
-            <span className={styles.state}>{step.done ? t('onboarding.done') : t('onboarding.todo')}</span>
+            {/* The tick in words, so it is not the only signal */}
+            <SrOnly>{step.done ? t('onboarding.done') : t('onboarding.todo')}</SrOnly>
           </li>
         ))}
       </ol>

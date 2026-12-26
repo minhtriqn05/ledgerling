@@ -4,57 +4,6 @@
   gap: var(--space-5);
 }
 
-.stats {
-  display: grid;
-  /* As many cards side by side as fit (3, 2 or 1): the room left next to the sidebar decides, not the window */
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-  gap: var(--space-4);
-}
-
-/* ---------- Month by month ---------- */
-/* position: relative keeps hidden labels inside the scroll area (else the page scrolls sideways) */
-.tableWrap {
-  position: relative;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.table th,
-.table td {
-  padding: var(--space-2) var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.table thead th {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-
-.table tbody tr:last-child th,
-.table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.table .number {
-  text-align: right;
-}
-
-.income {
-  color: var(--color-income-text);
-}
-
-.expense {
-  color: var(--color-expense-text);
-}
-
 .headerExtra {
   display: flex;
   flex-direction: column;
@@ -76,3 +25,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Month by month ---------- */
+.income {
+  color: var(--color-income-text);
+}
+
+.expense {
+  color: var(--color-expense-text);
+}

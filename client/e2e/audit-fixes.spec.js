@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { apiCall, register } from './helpers/account.js';
 import { isPhone } from './helpers/device.js';
-import { API_URL } from './helpers/servers.js';
 import { waitUntilStill } from './helpers/still.js';
 
 // The bugs found by the full audit (docs/review/ui-audit.md), one test each, so they cannot
@@ -349,29 +349,12 @@ test('a page nobody touches stops its endless decorations after 8 s, and they go
 
 // ---------- Large and long data (a new account filled through the API) ----------
 
-async function registerFresh(page, testInfo, label) {
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Audit Tester');
-  await page.getByLabel('Email').fill(`e2e-audit-${label}-${testInfo.project.name}-${Date.now()}@example.com`);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
-
-// Calls the API as the signed-in user, for the setup that is not what the test is about
-async function apiCall(page, method, path, data) {
-  const token = await page.evaluate(() => localStorage.getItem('token'));
-  const response = await page.request.fetch(`${API_URL}${path}`, { method, data, headers: { Authorization: `Bearer ${token}` } });
-  expect(response.ok(), `${method} ${path}`).toBe(true);
-  return (await response.json()).data;
-}
-
 const sidewaysScroll = (page) => page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth);
 
 test('a very large amount stays inside its pane of the Dashboard hero, on a phone and on a wide screen', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(isPhone(testInfo) ? { width: 360, height: 780 } : { width: 1440, height: 900 });
-  await registerFresh(page, testInfo, 'big-amount');
+  await register(page, testInfo, 'big-amount');
   const categories = await apiCall(page, 'GET', '/categories');
   const food = categories.find((c) => c.name === 'Food');
   const salary = categories.find((c) => c.name === 'Salary');
@@ -403,7 +386,7 @@ test('a very large amount stays inside its pane of the Dashboard hero, on a phon
 
 test('one long word in a category name breaks inside its budget card instead of running under the buttons', async ({ page }, testInfo) => {
   if (isPhone(testInfo)) await page.setViewportSize({ width: 360, height: 780 });
-  await registerFresh(page, testInfo, 'long-word');
+  await register(page, testInfo, 'long-word');
   const name = 'Gesundheitsvorsorgeleistungen';
   const category = await apiCall(page, 'POST', '/categories', { name, type: 'expense', color: '#0EA5E9' });
   const month = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 7);
@@ -421,7 +404,7 @@ test('one long word in a category name breaks inside its budget card instead of 
 test('Profile: the tabs of the avatar groups never make the page scroll sideways (Vietnamese, French, Spanish)', async ({ page }, testInfo) => {
   // The demo account has no avatar choices: a new account
   await page.setViewportSize(isPhone(testInfo) ? { width: 360, height: 780 } : { width: 1024, height: 768 });
-  await registerFresh(page, testInfo, 'avatar-tabs');
+  await register(page, testInfo, 'avatar-tabs');
   for (const language of ['vi', 'fr', 'es']) {
     await useLanguage(page, language);
     await page.goto('/settings/profile');
@@ -440,7 +423,7 @@ test('Profile: the tabs of the avatar groups never make the page scroll sideways
 test('Categories: with many categories the form is not pushed down when the list arrives (1060 px)', async ({ page }, testInfo) => {
   test.skip(isPhone(testInfo), 'The one-column layout of a narrow desktop window');
   await page.setViewportSize({ width: 1060, height: 800 });
-  await registerFresh(page, testInfo, 'many-categories');
+  await register(page, testInfo, 'many-categories');
   for (let i = 1; i <= 24; i += 1) {
     await apiCall(page, 'POST', '/categories', { name: `Category number ${i}`, type: 'expense', color: '#0EA5E9' });
   }

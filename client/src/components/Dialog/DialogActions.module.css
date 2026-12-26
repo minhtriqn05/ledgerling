@@ -1,0 +1,13 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Phones: the buttons share the row equally; the ones whose words do not fit go to the next line */
+@media (max-width: 480px) {
+  .actions > button {
+    flex: 1;
+  }
+}

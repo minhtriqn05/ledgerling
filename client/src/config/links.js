@@ -4,5 +4,4 @@
 export const APP_URL = 'https://ledgerling-ten.vercel.app';
 export const API_ORIGIN = 'https://ledgerling-api.onrender.com';
 export const API_URL = `${API_ORIGIN}/api`;
-export const API_DOCS_URL = `${API_ORIGIN}/api-docs`;
 export const REPO_URL = 'https://github.com/minhtriqn05/ledgerling';

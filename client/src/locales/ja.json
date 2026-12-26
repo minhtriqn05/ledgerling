@@ -104,8 +104,7 @@
     "noCategories": {
       "expense": "支出カテゴリがまだありません。先に<a>作成してください</a>。",
       "income": "収入カテゴリがまだありません。先に<a>作成してください</a>。"
-    },
-    "pickDate": "日付を選択してください。"
+    }
   },
   "colors": {
     "apricot": "アプリコット",
@@ -119,7 +118,6 @@
   },
   "icons": {
     "auto": "自動",
-    "none": "なし",
     "groups": {
       "bills": "請求書",
       "education": "教育",
@@ -264,7 +262,6 @@
     "clearSelection": "選択を解除",
     "count_one": "{{count}} 件の取引",
     "count_other": "{{count}} 件の取引",
-    "deleteQuestion": "この取引を削除しますか？",
     "deleteSelected": "選択した項目を削除",
     "deleted": "取引を削除しました",
     "details": "取引の詳細",
@@ -500,7 +497,6 @@
     "monthly": "毎月",
     "nextRun": "次回の実行",
     "paused": "一時停止中",
-    "pickStart": "開始日を選択してください。",
     "save": "ルールを保存",
     "startDate": "開始日",
     "turnedOff": "ルールをオフにしました",
@@ -564,7 +560,6 @@
     "addMoneyAny": "貯蓄に入金",
     "chooseGoal": "入金先の貯蓄目標を選んでください。",
     "chooseGoalOption": "貯蓄目標を選ぶ",
-    "chooseWallet": "ウォレットを選んでください。",
     "receivingGoal": "入金先の貯蓄目標",
     "fromWallet": "入金元のウォレット",
     "backToWallet": "戻すウォレット",

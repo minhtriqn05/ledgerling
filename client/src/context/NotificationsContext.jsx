@@ -10,7 +10,7 @@ import { useSocketEvent } from './SocketContext.jsx';
 
 const NotificationsContext = createContext(null);
 
-export const POLL_INTERVAL_MS = 60 * 1000;
+const POLL_INTERVAL_MS = 60 * 1000;
 
 export function NotificationsProvider({ children }) {
   const [unread, setUnreadState] = useState(0);

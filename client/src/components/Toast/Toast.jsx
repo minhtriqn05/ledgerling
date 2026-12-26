@@ -25,7 +25,7 @@ export default function Toast({ toast, onDismiss }) {
   }
 
   return (
-    <div className={`${styles.toast} ${styles[type]}`} role={type === 'error' ? 'alert' : 'status'}>
+    <div className={`${styles.toast} ${styles[type] ?? ''}`} role={type === 'error' ? 'alert' : 'status'}>
       <span className={styles.tile}>
         <Icon name={type === 'success' ? 'check' : 'alert'} size={18} />
       </span>

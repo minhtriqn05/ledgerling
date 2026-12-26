@@ -7,95 +7,21 @@
   list-style: none;
 }
 
-/* Loading, error and "no budgets" text */
-.note {
-  margin: 0;
-  color: var(--color-text-secondary);
-}
-
-.invite {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-/* Same colors as the bars on the Budgets page: green, yellow from 80%, red above 100%. */
-.ok {
-  --tone: var(--color-income);
-  --status-text: var(--color-income-text);
-}
-
-.warning {
-  --tone: var(--color-warning);
-  --status-text: var(--color-warning-text);
-}
-
-.over {
-  --tone: var(--color-expense);
-  --status-text: var(--color-expense-text);
-}
-
-.item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+/* Its data-hue colors the row, the bar, the status and what is left, like a card on the Budgets page */
+.budget {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--tone) 9%, var(--color-surface));
-  font-variant-numeric: tabular-nums;
-}
-
-/* The name and the status above the bar, the amounts and what is left under it. On a narrow card the right part wraps. */
-.line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-}
-
-.name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  font-weight: var(--font-weight-medium);
-}
-
-.name > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .status {
   padding: 2px var(--space-2);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--tone) 16%, var(--color-surface));
-  color: var(--status-text);
+  color: var(--tone-text);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
-}
-
-.track {
-  height: 8px;
-  overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--pattern-track);
-}
-
-.bar {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-full);
-  background: var(--tone);
-}
-
-.amounts {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
 }
 
 .amounts strong {
@@ -104,7 +30,6 @@
 }
 
 .left {
-  color: var(--status-text);
-  font-size: var(--font-size-sm);
+  color: var(--tone-text);
   font-weight: var(--font-weight-medium);
 }

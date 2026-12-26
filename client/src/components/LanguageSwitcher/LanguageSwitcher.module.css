@@ -3,7 +3,7 @@
   min-width: 0;
 }
 
-/* The list is wider than the small button: it needs room for the name of a language */
+/* A globe and a short code: the closed button needs less room than the box of a form */
 .switcher [role='combobox'] {
   gap: var(--space-1);
   padding: 0 var(--space-3) 0 var(--space-2);

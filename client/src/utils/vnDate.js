@@ -66,9 +66,12 @@ export const MAX_YEAR = 2100;
 export function isAppDay(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text ?? '')) return false;
   const [year, month, day] = text.split('-').map(Number);
-  const exists = new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) === text;
-  return exists && year >= MIN_YEAR && year <= MAX_YEAR;
+  const isReal = new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) === text;
+  return isReal && year >= MIN_YEAR && year <= MAX_YEAR;
 }
+
+// true for a "YYYY-MM" that the API accepts
+export const isAppMonth = (text) => isAppDay(`${text}-01`);
 
 // A day from an <input type="date"> -> the ISO 8601 text the API expects (noon in Vietnam, so the day cannot shift).
 export function fromDateInput(day) {

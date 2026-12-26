@@ -1,9 +1,9 @@
 // Turning a photo from the user's computer into an avatar: crop a square, shrink it to 256x256 and save it as a
 // small WebP (a JPEG where the browser cannot make WebP). Nothing is uploaded until the user presses save.
 
-export const AVATAR_SIZE = 256;
+const AVATAR_SIZE = 256;
 // The server accepts up to 120 kB; the app aims lower so a photo is never refused
-export const MAX_AVATAR_BYTES = 100 * 1024;
+const MAX_AVATAR_BYTES = 100 * 1024;
 // The file the user picks may be big (a phone photo): it is only read here, then shrunk
 export const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];

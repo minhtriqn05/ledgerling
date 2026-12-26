@@ -1,14 +1,13 @@
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getTransactions } from '../../api/transactions.js';
 import { useLoad } from '../../hooks/useLoad.js';
 import { useLiveRefresh } from '../../hooks/useLiveRefresh.js';
 import { formatMonth } from '../../utils/vnDate.js';
-import Button from '../../components/Button/Button.jsx';
 import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.jsx';
 import LoadingState from '../../components/LoadingState/LoadingState.jsx';
+import CardNote from './CardNote.jsx';
 import TransactionRows from './TransactionRows.jsx';
-import styles from './RecentTransactions.module.css';
+import ViewAllButton from './ViewAllButton.jsx';
 
 const HOW_MANY = 5;
 
@@ -16,25 +15,13 @@ const HOW_MANY = 5;
 // It loads its own data like the other dashboard cards, so a failed request only affects this card.
 export default function RecentTransactions({ month }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { data, loading, error, reload, refresh } = useLoad(() => getTransactions({ month, limit: HOW_MANY, sort: '-date' }), [month]);
   useLiveRefresh(['transactions', 'categories'], refresh);
 
   function renderBody() {
     if (loading) return <LoadingState skeleton="rows" count={3}>{t('transactions.loading')}</LoadingState>;
-    if (error) {
-      return (
-        <div className={styles.invite}>
-          <p className={styles.note}>{t('dashboard.recentFailed')}</p>
-          <Button variant="secondary" size="sm" onClick={reload}>
-            {t('common.tryAgain')}
-          </Button>
-        </div>
-      );
-    }
-    if (data.items.length === 0) {
-      return <p className={styles.note}>{t('transactions.noneInMonth', { month: formatMonth(month) })}</p>;
-    }
+    if (error) return <CardNote text={t('dashboard.recentFailed')} onRetry={reload} />;
+    if (data.items.length === 0) return <CardNote text={t('transactions.noneInMonth', { month: formatMonth(month) })} />;
     return <TransactionRows transactions={data.items} />;
   }
 
@@ -45,11 +32,7 @@ export default function RecentTransactions({ month }) {
       tone="teal"
       title={t('dashboard.recent')}
       subtitle={formatMonth(month)}
-      actions={
-        <Button variant="secondary" size="sm" onClick={() => navigate('/transactions')}>
-          {t('common.viewAll')}
-        </Button>
-      }
+      actions={<ViewAllButton to="/transactions" />}
     >
       {renderBody()}
     </CollapsibleCard>

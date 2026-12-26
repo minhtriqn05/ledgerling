@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { isPhone } from './helpers/device.js';
 import { waitUntilStill } from './helpers/still.js';
 
-// Phase 21: accessibility check with axe-core. Every page below must have no violation of impact "serious" or "critical"
+// Accessibility check with axe-core. Every page below must have no violation of impact "serious" or "critical"
 // (labels, color contrast, alt text, button names, heading order, ...). The signed-in pages use the demo account, which has data.
 
 const LEVELS = ['serious', 'critical'];

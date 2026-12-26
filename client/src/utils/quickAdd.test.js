@@ -163,6 +163,12 @@ describe('parseQuickAdd: dates', () => {
     expect(parse('lunch 50k 29/02/2025').date).toBeNull(); // 2025 is not a leap year
   });
 
+  it('refuses a year the API would not take', () => {
+    expect(parse('lunch 50k 01/02/1950')).toMatchObject({ date: null, note: 'lunch 01/02/1950' });
+    expect(parse('lunch 50k 01/02/2101').date).toBeNull();
+    expect(parse('lunch 50k 01/02/1970').date).toBe('1970-02-01');
+  });
+
   it('reads 29/02 in a leap year', () => {
     expect(parse('lunch 50k 29/02/2028').date).toBe('2028-02-29');
   });

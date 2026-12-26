@@ -16,9 +16,9 @@ const wallets = [
   { _id: 'momo', name: 'MoMo', balance: 0 },
 ];
 
-function renderDialog() {
+function renderDialog(props = {}) {
   const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
-  render(<TransferDialog wallets={wallets} {...handlers} />);
+  render(<TransferDialog wallets={wallets} {...handlers} {...props} />);
   return handlers;
 }
 
@@ -91,6 +91,14 @@ describe('TransferDialog', () => {
 
     expect(screen.getByText('Choose two different wallets.')).toBeInTheDocument();
     expect(createTransfer).not.toHaveBeenCalled();
+  });
+
+  it('says what is missing when another device has just archived every other wallet', async () => {
+    renderDialog({ wallets: wallets.slice(0, 1) });
+    await userEvent.type(screen.getByLabelText('Amount'), '1000');
+    await save();
+    expect(createTransfer).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
   it('asks for an amount and sends nothing', async () => {

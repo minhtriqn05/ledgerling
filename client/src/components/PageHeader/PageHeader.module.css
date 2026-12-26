@@ -49,8 +49,13 @@
   height: 60px;
   border: 1px solid color-mix(in srgb, var(--glass-light) 16%, transparent);
   border-radius: 20px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--glass-light) 20%, transparent) 0%, color-mix(in srgb, var(--glass-light) 4%, transparent) 100%);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 28%, transparent), 0 14px 28px -14px color-mix(in srgb, var(--glass-shade) 70%, transparent);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--glass-light) 20%, transparent) 0%,
+    color-mix(in srgb, var(--glass-light) 4%, transparent) 100%
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 28%, transparent),
+    0 14px 28px -14px color-mix(in srgb, var(--glass-shade) 70%, transparent);
   color: var(--color-hero-text);
 }
 

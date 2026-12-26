@@ -1,11 +1,12 @@
 import Icon from '../../components/Icon.jsx';
 import styles from './StatCard.module.css';
 
-// A number card of the Reports page. tone: 'income' | 'expense' | 'balance' (the vivid hero card) | 'neutral'.
+// A number card (Reports, Admin). tone: 'income' | 'expense' (the colors of data-hue, styles/global.css), or a look of its own:
+// 'balance' (the vivid one) | 'neutral'.
 // children (optional) go under the value, e.g. a ChangeBadge.
 export default function StatCard({ tone, icon, label, value, children }) {
   return (
-    <article className={`${styles.card} ${styles[tone]}`}>
+    <article className={`${styles.card} ${styles[tone] ?? ''}`} data-hue={tone}>
       <span className={styles.tile}>
         <Icon name={icon} size={18} />
       </span>

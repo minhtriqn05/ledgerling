@@ -12,12 +12,12 @@ const FOOD = { _id: 'food', name: 'Food', type: 'expense', color: '#F07D62' };
 
 function renderDialog(props = {}) {
   const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
-  render(
+  const { unmount } = render(
     <MemoryRouter>
       <BudgetFormDialog budget={null} month="2026-12" availableCategories={[FOOD]} {...handlers} {...props} />
     </MemoryRouter>
   );
-  return handlers;
+  return { ...handlers, unmount };
 }
 
 beforeAll(() => {
@@ -66,6 +66,19 @@ describe('BudgetFormDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save budget' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Please enter an amount greater than 0.');
     expect(createBudget).not.toHaveBeenCalled();
+  });
+
+  it('says that the categories are still loading, or could not be loaded, and asks for them again', async () => {
+    const onReloadCategories = vi.fn();
+    const { unmount } = renderDialog({ availableCategories: null });
+    expect(screen.getByText('Loading categories…')).toBeInTheDocument();
+    expect(screen.queryByText(/already has a budget/)).not.toBeInTheDocument();
+    unmount();
+
+    renderDialog({ availableCategories: null, categoriesFailed: true, onReloadCategories });
+    expect(screen.getByRole('button', { name: 'Save budget' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(onReloadCategories).toHaveBeenCalledTimes(1);
   });
 
   it('links to Categories when every category has its budget', () => {

@@ -1,10 +1,10 @@
 // Reads a line typed in "Quick add" like "coffee 35k #work" or "salary 15tr yesterday".
 // Nothing here talks to the server: it is plain text in, a plain object out (see quickAdd.test.js).
+import { addDays } from './datePicker.js';
+import { CATEGORY_WORDS, DAY_WORDS } from './quickAddWords.js';
+import { MAX_TAGS, isTag } from './tags.js';
 import { MAX_AMOUNT } from './validators.js';
-import { todayInput } from './vnDate.js';
-
-const MAX_TAGS = 5;
-const TAG_REGEX = /^[a-z0-9-]{1,20}$/;
+import { isAppDay, todayInput } from './vnDate.js';
 
 // ----- Amount -----
 // 35k, 1.2tr, 1,2tr, 2m, 35.000, 1,500,000, 35000đ ...
@@ -41,25 +41,16 @@ function parseAmount(token) {
 }
 
 // ----- Date -----
-// The words for a day, with how many days back it is
-const DAY_WORDS = new Map([['today', 0], ['yesterday', 1], ['hôm nay', 0], ['hôm qua', 1], ['hom nay', 0], ['hom qua', 1]]);
-
-function shiftDay(day, delta) {
-  const [year, month, date] = day.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, date + delta)).toISOString().slice(0, 10);
-}
-
+// null for a day that does not exist (31/02), or in a year the app does not work with
 function realDay(year, month, day) {
   const text = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  const date = new Date(Date.UTC(year, month - 1, day));
-  // 31/02 has the right shape but Date quietly turns it into 3 March
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text ? text : null;
+  return isAppDay(text) ? text : null;
 }
 
 // today, yesterday (hôm nay, hôm qua), dd/mm, dd/mm/yyyy. Returns "YYYY-MM-DD" or null.
 function parseDate(text, today) {
   const daysBack = DAY_WORDS.get(text.toLowerCase());
-  if (daysBack !== undefined) return shiftDay(today, -daysBack);
+  if (daysBack !== undefined) return addDays(today, -daysBack);
 
   const match = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(text);
   if (!match) return null;
@@ -77,135 +68,8 @@ function parseDate(text, today) {
 }
 
 // ----- Category -----
-// A simple word table (English and Vietnamese) for the default categories. A word is looked for as a whole word in the
-// text. The category itself is found by NAME among the user's categories, so it works only when the user still has a
-// category called like that (a renamed or deleted default simply guesses nothing).
-// - names: the default name in each language, because a new account gets its categories in the language of the app
-//   (server/src/utils/defaultCategories.js; a test compares the two). Transport, Shopping and Bills are defaults of
-//   older accounts only, which were all in English.
-// - The order counts when a text holds words of two groups: "ăn cưới" is a wedding and not a meal, "thuốc lá" is not a
-//   medicine, and the older groups come after the ones that replaced them.
-// - except: a text with one of these is not about the group, though it holds its name or one of its words.
-const KEYWORDS = [
-  {
-    type: 'income',
-    names: {
-      en: 'Gifts', vi: 'Được tặng', fr: 'Cadeaux reçus', de: 'Geschenke', es: 'Regalos recibidos',
-      'zh-CN': '收到的礼金', ja: 'もらったお金', ko: '선물 받은 돈',
-    },
-    words: ['gift from', 'gift money', 'được cho', 'được biếu'],
-  },
-  {
-    type: 'expense',
-    names: {
-      en: 'Weddings & funerals', vi: 'Hiếu hỉ', fr: 'Mariages et deuils', de: 'Hochzeiten & Trauerfälle',
-      es: 'Bodas y funerales', 'zh-CN': '婚丧礼金', ja: '冠婚葬祭', ko: '경조사',
-    },
-    words: ['wedding', 'funeral', 'gift', 'cưới', 'đám tang', 'phúng điếu', 'giỗ', 'đầy tháng', 'thôi nôi', 'quà', 'hiếu hỷ'],
-  },
-  {
-    type: 'expense',
-    names: {
-      en: 'Entertainment', vi: 'Hưởng thụ', fr: 'Loisirs', de: 'Freizeit', es: 'Ocio', 'zh-CN': '休闲娱乐', ja: '娯楽', ko: '여가',
-    },
-    words: [
-      'movie', 'movies', 'cinema', 'game', 'games', 'netflix', 'spotify', 'concert', 'karaoke', 'party', 'youtube',
-      'phim', 'du lịch', 'travel', 'trip', 'hotel', 'khách sạn', 'thuốc lá',
-    ],
-  },
-  {
-    type: 'expense',
-    names: {
-      en: 'Food', vi: 'Ăn uống', fr: 'Alimentation', de: 'Essen & Trinken', es: 'Comida', 'zh-CN': '餐饮', ja: '食費', ko: '식비',
-    },
-    words: [
-      'coffee', 'cafe', 'café', 'cà phê', 'ca phe', 'lunch', 'dinner', 'breakfast', 'brunch', 'pho', 'phở', 'bún',
-      'cơm', 'restaurant', 'snack', 'tea', 'trà', 'milk tea', 'boba', 'pizza', 'burger', 'noodle', 'noodles', 'food',
-      'drink', 'beer', 'bia', 'grocery', 'groceries', 'market', 'chợ', 'ăn', 'uống', 'bánh', 'nhậu', 'siêu thị',
-    ],
-  },
-  {
-    type: 'expense',
-    names: {
-      en: 'Clothing', vi: 'Trang phục', fr: 'Vêtements', de: 'Kleidung', es: 'Ropa', 'zh-CN': '服饰', ja: '衣服', ko: '의류',
-    },
-    words: ['clothes', 'shirt', 'shoes', 'shoe', 'dress', 'jeans', 'quần', 'áo', 'váy', 'giày', 'dép'],
-  },
-  {
-    type: 'expense',
-    names: {
-      en: 'Health', vi: 'Sức khoẻ', fr: 'Santé', de: 'Gesundheit', es: 'Salud', 'zh-CN': '医疗健康', ja: '健康', ko: '건강',
-    },
-    words: [
-      'doctor', 'hospital', 'medicine', 'pharmacy', 'dentist', 'gym', 'thuốc', 'khám', 'bác sĩ', 'bệnh viện', 'nha khoa',
-      'sức khỏe',
-    ],
-  },
-  {
-    type: 'expense',
-    names: { en: 'Home', vi: 'Nhà cửa', fr: 'Logement', de: 'Wohnen', es: 'Hogar', 'zh-CN': '住房', ja: '住まい', ko: '주거' },
-    words: [
-      'electricity', 'electric', 'water', 'internet', 'wifi', 'rent', 'phone', 'bill', 'bills', 'furniture',
-      'tiền điện', 'tiền nước', 'tiền nhà', 'tiền trọ', 'tiền mạng', 'thuê nhà', 'điện thoại',
-    ],
-  },
-  {
-    type: 'expense',
-    names: {
-      en: 'Self-improvement', vi: 'Phát triển bản thân', fr: 'Développement personnel', de: 'Weiterbildung',
-      es: 'Desarrollo personal', 'zh-CN': '自我提升', ja: '自己投資', ko: '자기계발',
-    },
-    words: ['tuition', 'course', 'class', 'book', 'books', 'học', 'sách'],
-  },
-  {
-    type: 'expense',
-    names: { en: 'Bank', vi: 'Ngân hàng', fr: 'Banque', de: 'Bank', es: 'Banco', 'zh-CN': '银行', ja: '銀行', ko: '은행' },
-    words: ['card fee', 'loan interest', 'phí thẻ', 'phí chuyển khoản', 'lãi vay', 'trả lãi'],
-  },
-  {
-    type: 'expense',
-    names: { en: 'Transport' },
-    words: ['grab', 'taxi', 'uber', 'bus', 'xe', 'xăng', 'petrol', 'fuel', 'parking', 'train', 'flight', 'toll', 'metro', 'gojek'],
-  },
-  {
-    type: 'expense',
-    names: { en: 'Shopping' },
-    words: ['shopping', 'clothes', 'shirt', 'shoes', 'shoe', 'bag', 'shopee', 'lazada', 'tiki', 'amazon', 'mall', 'gift', 'book', 'books'],
-  },
-  {
-    type: 'expense',
-    names: { en: 'Bills' },
-    words: ['electricity', 'electric', 'water', 'internet', 'wifi', 'rent', 'phone', 'bill', 'bills', 'tuition', 'insurance'],
-  },
-  {
-    type: 'income',
-    names: { en: 'Salary', vi: 'Lương', fr: 'Salaire', de: 'Gehalt', es: 'Salario', 'zh-CN': '工资', ja: '給料', ko: '급여' },
-    words: ['salary', 'lương', 'luong', 'payroll', 'wage', 'paycheck'],
-  },
-  {
-    type: 'income',
-    names: { en: 'Bonus', vi: 'Thưởng', fr: 'Prime', de: 'Bonus', es: 'Bonificación', 'zh-CN': '奖金', ja: 'ボーナス', ko: '보너스' },
-    words: ['bonus', 'thưởng'],
-  },
-  {
-    type: 'income',
-    names: { en: 'Interest', vi: 'Tiền lãi', fr: 'Intérêts', de: 'Zinsen', es: 'Intereses', 'zh-CN': '利息', ja: '利息', ko: '이자' },
-    words: ['interest', 'dividend', 'lãi', 'cổ tức'],
-    // Interest the user pays is an expense (Bank)
-    except: ['loan interest', 'lãi vay', 'trả lãi', 'trả tiền lãi'],
-  },
-  {
-    type: 'income',
-    names: {
-      en: 'Other Income', vi: 'Khác', fr: 'Autres revenus', de: 'Sonstige Einnahmen', es: 'Otros ingresos',
-      'zh-CN': '其他收入', ja: 'その他の収入', ko: '기타 수입',
-    },
-    words: ['refund', 'freelance', 'cashback', 'hoàn tiền', 'bonus', 'thưởng', 'interest', 'dividend'],
-  },
-];
-
-// The name in every language, for the test that compares this table with the default categories of the server
-export const KEYWORD_CATEGORIES = KEYWORDS.map(({ type, names }) => ({ type, names }));
+// The names of each group of words, for the test that compares them with the default categories of the server
+export const KEYWORD_CATEGORIES = CATEGORY_WORDS.map(({ type, names }) => ({ type, names }));
 
 // Lower case, punctuation turned into spaces, one space at both ends: " milk tea " (so " tea " matches whole words only)
 function normalize(text) {
@@ -233,8 +97,8 @@ function guessCategory(note, categories, language) {
   const text = normalize(note);
   if (!text.trim()) return null;
 
-  const groups = KEYWORDS.filter(({ except = [] }) => !except.some((words) => hasWord(text, words)));
-  const isExcepted = (category) => KEYWORDS.some((group) => !groups.includes(group) && findDefault(group, [category], language));
+  const groups = CATEGORY_WORDS.filter(({ except = [] }) => !except.some((words) => hasWord(text, words)));
+  const isExcepted = (category) => CATEGORY_WORDS.some((group) => !groups.includes(group) && findDefault(group, [category], language));
 
   const byName = [...categories].sort((a, b) => b.name.length - a.name.length);
   const named = byName.find((category) => normalize(category.name).trim() && hasWord(text, category.name) && !isExcepted(category));
@@ -271,7 +135,7 @@ export function parseQuickAdd(text, { categories = [], language = 'en', today = 
 
     if (token.startsWith('#')) {
       const tag = token.slice(1).toLowerCase();
-      if (TAG_REGEX.test(tag) && tags.length < MAX_TAGS) {
+      if (isTag(tag) && tags.length < MAX_TAGS) {
         used.add(index);
         if (!tags.includes(tag)) tags.push(tag);
       }

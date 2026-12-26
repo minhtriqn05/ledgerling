@@ -69,11 +69,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.expense strong {
+.borrow strong {
   color: var(--color-expense-text);
 }
 
-.income strong {
+.lend strong {
   color: var(--color-income-text);
 }
 

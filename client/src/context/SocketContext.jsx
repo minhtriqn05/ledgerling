@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { setSocketId } from '../api/axios.js';
 import { useAuth } from './AuthContext.jsx';
@@ -32,11 +32,8 @@ export function SocketProvider({ children }) {
   const { token, expireSession } = useAuth();
   const [status, setStatus] = useState('reconnecting');
   const listeners = useRef(new Map()); // event name -> Set of handlers
-  // The latest function, so a new render never opens a new socket
-  const latestExpire = useRef(expireSession);
-  useEffect(() => {
-    latestExpire.current = expireSession;
-  });
+  // The newest function, so a new render never opens a new socket
+  const expire = useEffectEvent(expireSession);
 
   const subscribe = useCallback((event, handler) => {
     if (!listeners.current.has(event)) listeners.current.set(event, new Set());
@@ -78,7 +75,7 @@ export function SocketProvider({ children }) {
     socket.on('connect_error', (error) => {
       // The session ended on another device, by an admin or because the token expired: show the "Session expired" dialog
       if (error.message === 'TOKEN_INVALID') {
-        if (localStorage.getItem('token') === token) latestExpire.current();
+        if (localStorage.getItem('token') === token) expire();
         return;
       }
       // Refused by the server for another reason (socket.active is false): it does not try again by itself
@@ -103,14 +100,11 @@ export function SocketProvider({ children }) {
 // Calls handler(payload) for every such event while the component is on screen. The handler may be a new function on every render.
 export function useSocketEvent(event, handler) {
   const subscribe = useContext(SocketContext)?.subscribe;
-  const latest = useRef(handler);
-  useEffect(() => {
-    latest.current = handler;
-  });
+  const handle = useEffectEvent(handler);
 
   useEffect(() => {
     if (!subscribe) return undefined;
-    return subscribe(event, (payload) => latest.current(payload));
+    return subscribe(event, (payload) => handle(payload));
   }, [subscribe, event]);
 }
 

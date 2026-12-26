@@ -1,9 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { formatNumber, formatSignedVnd, formatVnd, vndGap, vndSymbol } from '../../utils/format.js';
-import { walletIcon } from '../../utils/wallets.js';
-import IconButton from '../../components/IconButton/IconButton.jsx';
+import { formatSignedVnd, formatVnd } from '../../utils/format.js';
+import { availableIn, walletIcon } from '../../utils/wallets.js';
 import Icon from '../../components/Icon.jsx';
+import IconButton from '../../components/IconButton/IconButton.jsx';
+import LargeAmount from './LargeAmount.jsx';
 import styles from './WalletCard.module.css';
+
+// What came in or went out in total. Nothing at all has no plus or minus sign and no color.
+function Flow({ label, amount, type }) {
+  return (
+    <span>
+      <em>{label}</em>
+      <b className={type === 'income' && amount > 0 ? styles.in : undefined}>{amount > 0 ? formatSignedVnd(amount, type) : formatVnd(0)}</b>
+    </span>
+  );
+}
 
 // One wallet, drawn like a real card: dark in both themes (data-tone), lit in the color of the wallet.
 // The default wallet cannot be archived or deleted, so those buttons are not there. An archived wallet can only come back.
@@ -11,33 +22,37 @@ import styles from './WalletCard.module.css';
 // what is set aside for savings goals (Đã để dành). Money in and out counts debts too (borrowed, collected / lent, paid back).
 export default function WalletCard({ wallet, onEdit, onArchive, onRestore, onDelete }) {
   const { t } = useTranslation();
-  const moneyIn = wallet.income + wallet.transfersIn + (wallet.debtIn ?? 0);
-  const moneyOut = wallet.expense + wallet.transfersOut + (wallet.debtOut ?? 0);
-  const available = wallet.available ?? wallet.balance;
+  const { name } = wallet;
 
   return (
-    <article className={`${styles.card} ${wallet.archived ? styles.archived : ''}`} style={{ '--tone': wallet.color }} data-tone="noir" data-testid="wallet-card">
+    <article
+      className={`${styles.card} ${wallet.archived ? styles.archived : ''}`}
+      style={{ '--tone': wallet.color }}
+      data-tone="noir"
+      data-testid="wallet-card"
+    >
       <div className={styles.top}>
         <span className={styles.tile} aria-hidden="true">
           <Icon name={walletIcon(wallet.type)} size={20} />
         </span>
         <div className={styles.names}>
-          <h2 className={styles.name}>{wallet.name}</h2>
+          <h2 className={styles.name}>{name}</h2>
           <span className={styles.type}>
             {t(`wallets.type.${wallet.type}`)}
             {wallet.isDefault && <b className={styles.badge}>{t('wallets.defaultBadge')}</b>}
           </span>
         </div>
         <div className={styles.actions}>
-          <IconButton needsNetwork icon="edit" label={t('common.editName', { name: wallet.name })} onClick={() => onEdit(wallet)} />
-          {!wallet.isDefault &&
-            (wallet.archived ? (
-              <IconButton needsNetwork icon="repeat" label={t('wallets.restoreName', { name: wallet.name })} onClick={() => onRestore(wallet)} />
-            ) : (
-              <IconButton needsNetwork icon="archive" label={t('wallets.archiveName', { name: wallet.name })} onClick={() => onArchive(wallet)} />
-            ))}
+          <IconButton needsNetwork icon="edit" label={t('common.editName', { name })} onClick={() => onEdit(wallet)} />
           {!wallet.isDefault && (
-            <IconButton needsNetwork icon="trash" danger label={t('common.deleteName', { name: wallet.name })} onClick={() => onDelete(wallet)} />
+            <>
+              {wallet.archived ? (
+                <IconButton needsNetwork icon="repeat" label={t('wallets.restoreName', { name })} onClick={() => onRestore(wallet)} />
+              ) : (
+                <IconButton needsNetwork icon="archive" label={t('wallets.archiveName', { name })} onClick={() => onArchive(wallet)} />
+              )}
+              <IconButton needsNetwork icon="trash" danger label={t('common.deleteName', { name })} onClick={() => onDelete(wallet)} />
+            </>
           )}
         </div>
       </div>
@@ -45,11 +60,7 @@ export default function WalletCard({ wallet, onEdit, onArchive, onRestore, onDel
       <div className={styles.balance}>
         <span className="eyebrow">{t('wallets.available')}</span>
         <strong data-testid="wallet-available">
-          {formatNumber(available)}
-          <small>
-            {vndGap()}
-            {vndSymbol()}
-          </small>
+          <LargeAmount value={availableIn(wallet)} />
         </strong>
         <span className={styles.split}>
           <span>
@@ -63,14 +74,8 @@ export default function WalletCard({ wallet, onEdit, onArchive, onRestore, onDel
       </div>
 
       <div className={styles.flows}>
-        <span>
-          <em>{t('wallets.moneyIn')}</em>
-          <b className={moneyIn > 0 ? styles.in : ''}>{moneyIn > 0 ? formatSignedVnd(moneyIn, 'income') : formatVnd(0)}</b>
-        </span>
-        <span>
-          <em>{t('wallets.moneyOut')}</em>
-          <b>{moneyOut > 0 ? formatSignedVnd(moneyOut, 'expense') : formatVnd(0)}</b>
-        </span>
+        <Flow label={t('wallets.moneyIn')} amount={wallet.income + wallet.transfersIn + (wallet.debtIn ?? 0)} type="income" />
+        <Flow label={t('wallets.moneyOut')} amount={wallet.expense + wallet.transfersOut + (wallet.debtOut ?? 0)} type="expense" />
       </div>
     </article>
   );

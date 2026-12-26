@@ -1,0 +1,12 @@
+.text {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-secondary);
+}
+
+/* Not DialogActions: here the buttons stand further apart and keep their own width on a phone */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

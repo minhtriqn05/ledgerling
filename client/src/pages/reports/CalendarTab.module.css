@@ -8,7 +8,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 7 columns, Monday first. Week day names, then the day cells. The cells read its width (container). */
+/* 7 columns: the names of the week days, then the day cells. The cells read its width (container). */
 .grid {
   container-type: inline-size;
   display: grid;
@@ -53,11 +53,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.day:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
 .dayNumber {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
@@ -79,7 +74,7 @@
   }
 }
 
-/* Darker = more spent. Coral (the expense color) mixed into white in 4 steps. */
+/* Stronger = more spent: coral (the expense color) mixed into the color of the card in 4 steps. */
 .level0 {
   background: var(--color-surface-muted);
 }
@@ -100,7 +95,7 @@
   background: color-mix(in srgb, var(--color-expense) 70%, var(--color-surface));
 }
 
-/* In the dark theme the text is light, so the two darkest steps are kept a little paler (text 4.5:1 or more) */
+/* In the dark theme the text is light, so the two strongest steps are kept a little paler (text 4.5:1 or more) */
 [data-theme='dark'] .level3 {
   background: color-mix(in srgb, var(--color-expense) 44%, var(--color-surface));
 }

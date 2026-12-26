@@ -1,31 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { apiCall, register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
-import { API_URL } from './helpers/servers.js';
+import { openMenuIfNeeded } from './helpers/device.js';
 
-// Phase 23: wallets and transfers. Every test starts with a new account, so its numbers are its own.
-
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
-
-async function register(page, testInfo, label) {
-  const email = `wallets-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Wallet Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
-
-// Calls the API as the signed-in user, for the setup that is not what the test is about
-async function apiCall(page, method, path, data) {
-  const token = await page.evaluate(() => localStorage.getItem('token'));
-  const response = await page.request.fetch(`${API_URL}${path}`, { method, data, headers: { Authorization: `Bearer ${token}` } });
-  expect(response.ok()).toBe(true);
-  return (await response.json()).data;
-}
+// Wallets and transfers. Every test starts with a new account, so its numbers are its own.
 
 async function categoryId(page, name) {
   const categories = await apiCall(page, 'GET', '/categories');

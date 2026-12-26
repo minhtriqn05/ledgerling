@@ -104,8 +104,7 @@
     "noCategories": {
       "expense": "Chưa có danh mục chi tiêu. Hãy <a>tạo một danh mục</a> trước.",
       "income": "Chưa có danh mục thu nhập. Hãy <a>tạo một danh mục</a> trước."
-    },
-    "pickDate": "Vui lòng chọn ngày."
+    }
   },
   "colors": {
     "apricot": "Cam đào",
@@ -119,7 +118,6 @@
   },
   "icons": {
     "auto": "Tự động",
-    "none": "Không có",
     "groups": {
       "bills": "Hoá đơn",
       "education": "Giáo dục",
@@ -264,7 +262,6 @@
     "clearSelection": "Bỏ chọn",
     "count_one": "{{count}} giao dịch",
     "count_other": "{{count}} giao dịch",
-    "deleteQuestion": "Xoá giao dịch này?",
     "deleteSelected": "Xoá mục đã chọn",
     "deleted": "Đã xoá giao dịch",
     "details": "Chi tiết giao dịch",
@@ -500,7 +497,6 @@
     "monthly": "Hằng tháng",
     "nextRun": "Lần chạy tới",
     "paused": "Đang tạm dừng",
-    "pickStart": "Vui lòng chọn ngày bắt đầu.",
     "save": "Lưu quy tắc",
     "startDate": "Ngày bắt đầu",
     "turnedOff": "Đã tắt quy tắc",
@@ -564,7 +560,6 @@
     "addMoneyAny": "Thêm tiền tiết kiệm",
     "chooseGoal": "Vui lòng chọn khoản tiết kiệm nhận tiền.",
     "chooseGoalOption": "Chọn khoản tiết kiệm",
-    "chooseWallet": "Vui lòng chọn ví.",
     "receivingGoal": "Khoản tiết kiệm nhận tiền",
     "fromWallet": "Ví trích tiền",
     "backToWallet": "Trả về ví",

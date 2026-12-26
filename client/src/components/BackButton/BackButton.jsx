@@ -5,9 +5,8 @@ import styles from './BackButton.module.css';
 
 // "‹ Back": one level up from a page below another one. With `to` it is a link; with `onClick` a button
 // (something on top of the page closes, like the transaction drawer).
-export default function BackButton({ to, onClick, className = '' }) {
+export default function BackButton({ to, onClick }) {
   const { t } = useTranslation();
-  const classes = `${styles.back} ${className}`;
   const content = (
     <>
       <Icon name="chevronLeft" size={16} />
@@ -17,13 +16,13 @@ export default function BackButton({ to, onClick, className = '' }) {
 
   if (to) {
     return (
-      <Link to={to} className={classes}>
+      <Link to={to} className={styles.back}>
         {content}
       </Link>
     );
   }
   return (
-    <button type="button" className={classes} onClick={onClick}>
+    <button type="button" className={styles.back} onClick={onClick}>
       {content}
     </button>
   );

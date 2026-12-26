@@ -1,0 +1,101 @@
+/* A dashed card; the whole card opens the file chooser and accepts a dropped file. */
+.zone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 92px;
+  padding: var(--space-4);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.zone:hover {
+  border-color: var(--color-primary-text);
+  background: color-mix(in srgb, var(--color-primary-soft) 60%, var(--color-surface));
+}
+
+.zone:focus-within {
+  border-color: var(--color-primary-text);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+/* A file is being dragged over the zone */
+.dragging {
+  border-style: solid;
+  border-color: var(--color-primary-text);
+  background: var(--color-primary-soft);
+  transform: scale(1.01);
+}
+
+/* The rows of the chosen file could be read */
+.good {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--color-income) 40%, var(--color-border));
+  background: color-mix(in srgb, var(--color-income-soft) 55%, var(--color-surface));
+}
+
+.zone[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- The invitation, or the chosen file ---------- */
+.content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.fileIcon {
+  color: var(--color-income-text);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+}
+
+.text strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.browse {
+  color: var(--color-primary-text);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

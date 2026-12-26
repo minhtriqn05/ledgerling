@@ -1,0 +1,20 @@
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-height);
+  padding: 0 var(--space-1);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
+
+  --icon-button: 30px;
+}
+
+.picker > span {
+  min-width: 118px;
+  padding: 0 var(--space-1);
+  text-align: center;
+  white-space: nowrap;
+}

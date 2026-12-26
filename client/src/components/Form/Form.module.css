@@ -1,0 +1,212 @@
+/* The look of every form: labels, the amount box, the category chips, the colors and the buttons. Only the components of
+   this folder use it; a dialog keeps its own css for what it has alone. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+/* The browser's own frame of a fieldset goes; min-width: 0 lets it shrink on phones */
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.fieldset > legend {
+  margin-bottom: var(--space-1);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.hint a {
+  color: var(--color-primary-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---------- Amount: the number takes the color of its type ---------- */
+.amountBox {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-input);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.amountBox:focus-within {
+  border-color: var(--color-primary-text);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+/* width: 100% replaces the input's default width (about 20 characters), so it can shrink. */
+.amountInput {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.amountInput::placeholder {
+  color: var(--color-text-muted);
+}
+
+.expense {
+  color: var(--color-expense-text);
+}
+
+.income {
+  color: var(--color-income-text);
+}
+
+.amountBox > span {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Category chips (one selected) ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3px var(--space-3) 3px 3px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--tone) 14%, var(--color-surface));
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* The check of the selected chip takes the place of the icon tile, so the chip keeps its width. */
+.chip > svg {
+  flex-shrink: 0;
+  width: 22px;
+}
+
+.chip:hover {
+  border-color: color-mix(in srgb, var(--tone) 40%, var(--color-surface));
+}
+
+.chipSelected,
+.chipSelected:hover {
+  background: color-mix(in srgb, var(--tone) 24%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--tone) 60%, var(--color-surface));
+  font-weight: var(--font-weight-semibold);
+}
+
+.chipGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.chipGroup + .chipGroup {
+  margin-top: var(--space-2);
+}
+
+.chipGroupLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+/* ---------- 8 preset colors as two even rows of four ---------- */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 32px);
+  gap: var(--space-3);
+  padding-top: var(--space-1);
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--tone);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.swatch:hover {
+  transform: scale(1.08);
+}
+
+/* A gap and a colored ring around the chosen color; the focus ring goes around both */
+.swatchSelected {
+  box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 5px var(--tone);
+  outline-offset: 5px;
+}
+
+/* ---------- Buttons ---------- */
+.actions {
+  padding-top: var(--space-1);
+}
+
+.deleteButton {
+  margin-right: auto;
+}
+
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

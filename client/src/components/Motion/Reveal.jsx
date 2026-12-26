@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
+import { EASE_OUT } from './ease.js';
 
 // One item of a list that appears shortly after the one before it (a stagger).
 //   <Reveal as="li" index={i}>...</Reveal>   as: the HTML element to render, index: its place in the list.
@@ -19,12 +20,12 @@ export default function Reveal({ as = 'div', index = 0, onScroll = false, childr
   }
 
   const MotionTag = motion[as];
-  const trigger = onScroll ? { whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' } } : { animate: SHOWN };
+  const trigger = onScroll ? { whileInView: SHOWN, viewport: { once: true, margin: '-60px' } } : { animate: SHOWN };
   return (
     <MotionTag
       initial={onScroll ? { opacity: 0, y: 24 } : HIDDEN}
       {...trigger}
-      transition={{ duration: onScroll ? 0.5 : 0.22, delay: Math.min(index * STEP, MAX_DELAY), ease: [0.22, 0.61, 0.36, 1] }}
+      transition={{ duration: onScroll ? 0.5 : 0.22, delay: Math.min(index * STEP, MAX_DELAY), ease: EASE_OUT }}
       {...rest}
     >
       {children}

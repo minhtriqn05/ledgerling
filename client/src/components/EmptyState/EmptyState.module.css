@@ -6,7 +6,7 @@
   text-align: center;
 }
 
-/* Three overlapping soft circles behind an icon. */
+/* Three overlapping soft lights behind an icon. */
 .art {
   position: relative;
   width: 120px;
@@ -19,15 +19,14 @@
   width: 64px;
   height: 64px;
   border-radius: var(--radius-full);
+  filter: blur(14px);
 }
 
-/* Soft lights behind the icon */
 .blobSky {
   top: 0;
   left: 8px;
   background: var(--accent-sky);
   opacity: 0.28;
-  filter: blur(14px);
 }
 
 .blobMint {
@@ -35,7 +34,6 @@
   right: 6px;
   background: var(--accent-mint);
   opacity: 0.28;
-  filter: blur(14px);
 }
 
 .blobSun {
@@ -43,7 +41,6 @@
   left: 30px;
   background: var(--accent-sun);
   opacity: 0.16;
-  filter: blur(14px);
 }
 
 .icon {

@@ -104,8 +104,7 @@
     "noCategories": {
       "expense": "No expense categories yet. <a>Create one</a> first.",
       "income": "No income categories yet. <a>Create one</a> first."
-    },
-    "pickDate": "Please pick a date."
+    }
   },
   "colors": {
     "apricot": "Apricot",
@@ -119,7 +118,6 @@
   },
   "icons": {
     "auto": "Auto",
-    "none": "None",
     "groups": {
       "bills": "Bills",
       "education": "Education",
@@ -264,7 +262,6 @@
     "clearSelection": "Clear selection",
     "count_one": "{{count}} transaction",
     "count_other": "{{count}} transactions",
-    "deleteQuestion": "Delete this transaction?",
     "deleteSelected": "Delete selected",
     "deleted": "Transaction deleted",
     "details": "Transaction details",
@@ -500,7 +497,6 @@
     "monthly": "Monthly",
     "nextRun": "Next run",
     "paused": "Paused",
-    "pickStart": "Please pick a start date.",
     "save": "Save rule",
     "startDate": "Start date",
     "turnedOff": "Rule turned off",
@@ -564,7 +560,6 @@
     "addMoneyAny": "Set money aside",
     "chooseGoal": "Please choose the savings goal that gets the money.",
     "chooseGoalOption": "Choose a savings goal",
-    "chooseWallet": "Please choose a wallet.",
     "receivingGoal": "Savings goal that gets the money",
     "fromWallet": "From the wallet",
     "backToWallet": "Back to the wallet",

@@ -1,0 +1,44 @@
+/* The states are written with :where, which makes them as weak as a single class: a control that uses the box can change
+   them from its own css, whatever the order of the two files. */
+.button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-input);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.button:where(:focus-visible, [aria-expanded='true']) {
+  outline: none;
+  border-color: var(--color-primary-text);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.button:where(:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button > svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+/* What is chosen; a long text is cut off */
+.button > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

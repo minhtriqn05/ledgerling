@@ -60,4 +60,42 @@ describe('useLoad', () => {
     expect(result.current.loading).toBe(true);
     await waitFor(() => expect(result.current.loading).toBe(false));
   });
+
+  it('change() shows at once what the page saved', async () => {
+    const { result } = await loaded(vi.fn().mockResolvedValue(['a']));
+    act(() => result.current.change((list) => [...list, 'b']));
+    expect(result.current.data).toEqual(['a', 'b']);
+    expect(result.current.loading).toBe(false);
+  });
+
+  it('does not use an answer that was asked for before a change, and asks once more', async () => {
+    let answerLate;
+    const loader = vi
+      .fn()
+      .mockResolvedValueOnce(['a'])
+      .mockReturnValueOnce(new Promise((resolve) => (answerLate = resolve)))
+      .mockResolvedValueOnce(['a', 'b', 'c']);
+    const { result } = await loaded(loader);
+
+    act(() => result.current.refresh());
+    act(() => result.current.change((list) => [...list, 'b']));
+    await act(async () => answerLate(['a']));
+    // The late answer does not know "b" yet. The list keeps it, and the next answer has everything
+    await waitFor(() => expect(result.current.data).toEqual(['a', 'b', 'c']));
+    expect(loader).toHaveBeenCalledTimes(3);
+  });
+
+  it('a change while the first answer is on its way waits for the complete list', async () => {
+    let answerFirst;
+    const loader = vi
+      .fn()
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+      .mockResolvedValueOnce(['a', 'b']);
+    const { result } = renderHook(() => useLoad(loader, []));
+
+    act(() => result.current.change((list) => [...list, 'b']));
+    expect(result.current).toMatchObject({ data: null, loading: true });
+    await act(async () => answerFirst(['a']));
+    await waitFor(() => expect(result.current.data).toEqual(['a', 'b']));
+  });
 });

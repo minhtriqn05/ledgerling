@@ -66,4 +66,16 @@ describe('BudgetsPage', () => {
     expect(screen.queryByRole('heading', { name: 'Food' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Travel' })).toBeInTheDocument();
   });
+
+  it('shows the budgets also when the categories could not be loaded', async () => {
+    getCategories.mockRejectedValue(new Error('Network Error'));
+    getBudgets.mockResolvedValue([data.FOOD]);
+    render(
+      <MemoryRouter>
+        <BudgetsPage />
+      </MemoryRouter>
+    );
+    expect(await screen.findByRole('heading', { name: 'Food' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });

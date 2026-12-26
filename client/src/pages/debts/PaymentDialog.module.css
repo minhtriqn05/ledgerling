@@ -23,6 +23,7 @@
   align-self: flex-start;
   padding: 0;
   border: none;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--color-primary-text);
   font: inherit;
@@ -33,30 +34,7 @@
   cursor: pointer;
 }
 
-.fill:focus-visible {
-  outline: none;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
 .fill:disabled {
   cursor: default;
   opacity: 0.6;
-}
-
-/* Interest is a transaction of its own: a quiet box below the payment */
-.interest {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-}
-
-/* A legend sits on the top edge of its fieldset, where the box starts; a floating one moves inside */
-.interest > legend {
-  float: left;
-  width: 100%;
-}
-
-.interest > legend + * {
-  clear: both;
 }

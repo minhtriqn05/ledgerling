@@ -1,32 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { PASSWORD, register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
-import { isPhone } from './helpers/device.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
-
-const PASSWORD = 'secret123';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
 
 async function closeMenuIfNeeded(page) {
   const closeButton = page.getByRole('button', { name: 'Close menu' });
   if (await closeButton.isVisible()) await closeButton.click();
-}
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label, name = 'Settings Tester') {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-  return email;
 }
 
 // What another device would do: sign in with the API and get its own token

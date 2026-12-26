@@ -75,6 +75,30 @@ h4 {
   display: flow-root;
 }
 
+/* One ring around everything the keyboard reaches. :where() gives the rule no weight: a field or a link with a look of
+   its own only sets its own outline. The offset is written out because browsers move the ring of a link or a checkbox. */
+:where(:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 0;
+}
+
+/* The two colors of money that comes in, goes out or needs attention: --tone for tints, bars and icons, --tone-text for
+   words and numbers. The color is never the only sign: a word, a + or a − says the same. */
+[data-hue='income'] {
+  --tone: var(--color-income);
+  --tone-text: var(--color-income-text);
+}
+
+[data-hue='expense'] {
+  --tone: var(--color-expense);
+  --tone-text: var(--color-expense-text);
+}
+
+[data-hue='warning'] {
+  --tone: var(--color-warning);
+  --tone-text: var(--color-warning-text);
+}
+
 /* The Skip to content link puts the focus on <main>: no ring around the whole page */
 main:focus {
   outline: none;
@@ -142,11 +166,6 @@ input[type='checkbox']:checked::before {
 input[type='checkbox']:indeterminate::before {
   clip-path: inset(40% 10% 40% 10% round 2px);
   transform: scale(1);
-}
-
-input[type='checkbox']:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 input[type='checkbox']:disabled {

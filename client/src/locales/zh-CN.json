@@ -104,8 +104,7 @@
     "noCategories": {
       "expense": "还没有支出分类。请先<a>创建一个</a>。",
       "income": "还没有收入分类。请先<a>创建一个</a>。"
-    },
-    "pickDate": "请选择日期。"
+    }
   },
   "colors": {
     "apricot": "杏色",
@@ -119,7 +118,6 @@
   },
   "icons": {
     "auto": "自动",
-    "none": "无",
     "groups": {
       "bills": "账单",
       "education": "教育",
@@ -264,7 +262,6 @@
     "clearSelection": "取消选择",
     "count_one": "{{count}} 笔交易",
     "count_other": "{{count}} 笔交易",
-    "deleteQuestion": "删除这笔交易？",
     "deleteSelected": "删除所选",
     "deleted": "交易已删除",
     "details": "交易详情",
@@ -500,7 +497,6 @@
     "monthly": "每月",
     "nextRun": "下次执行",
     "paused": "已暂停",
-    "pickStart": "请选择开始日期。",
     "save": "保存规则",
     "startDate": "开始日期",
     "turnedOff": "规则已关闭",
@@ -564,7 +560,6 @@
     "addMoneyAny": "存入储蓄",
     "chooseGoal": "请选择接收资金的储蓄目标。",
     "chooseGoalOption": "选择储蓄目标",
-    "chooseWallet": "请选择钱包。",
     "receivingGoal": "接收资金的储蓄目标",
     "fromWallet": "从钱包",
     "backToWallet": "退回到钱包",

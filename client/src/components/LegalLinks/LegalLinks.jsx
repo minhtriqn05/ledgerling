@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // About, Privacy and Terms: the links in the footer of the public pages
-export const LEGAL_PAGES = ['about', 'privacy', 'terms'];
+const LEGAL_PAGES = ['about', 'privacy', 'terms'];
 
 export default function LegalLinks({ className = '', linkClassName = '' }) {
   const { t } = useTranslation();

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 // The breadcrumb trail comes from the address (config/breadcrumbs.js). A page that opens something on top of itself,
 // like the transaction drawer, adds one more level through useBreadcrumbDetail, so the trail can show it.
@@ -21,13 +21,12 @@ export function useCurrentBreadcrumbDetail() {
 // page itself calls it instead of navigating (so the filters in the address stay).
 export function useBreadcrumbDetail(labelKey, onBack) {
   const { setDetail } = useContext(BreadcrumbContext);
-  // The latest onBack, without making the effect run again on every render
-  const latest = useRef(onBack);
-  latest.current = onBack;
+  // The newest onBack, without making the effect run again on every render
+  const goBack = useEffectEvent(() => onBack?.());
 
   useEffect(() => {
     if (!labelKey) return undefined;
-    setDetail({ labelKey, onBack: () => latest.current?.() });
+    setDetail({ labelKey, onBack: () => goBack() });
     return () => setDetail(null);
   }, [labelKey, setDetail]);
 }

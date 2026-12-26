@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { settingsLabelKey, settingsPath } from '../../config/settingsSections.js';
 import Icon from '../../components/Icon.jsx';
+import IconTile from '../../components/IconTile/IconTile.jsx';
 import styles from './SettingsMenu.module.css';
 
 // The sections of Settings: a column next to the open section on a wide screen, a list of cards on a phone
@@ -18,9 +19,7 @@ export default function SettingsMenu({ sections }) {
               to={settingsPath(section.id)}
               className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''} ${section.danger ? styles.danger : ''}`}
             >
-              <span className={styles.tile} style={{ '--tone': `var(--accent-${section.tone})` }}>
-                <Icon name={section.icon} size={18} />
-              </span>
+              <IconTile icon={section.icon} tone={section.tone} />
               <span className={styles.text}>
                 <span className={styles.label}>{t(settingsLabelKey(section.id))}</span>
                 <span className={styles.description}>{t(`settings.sections.${section.id}.description`)}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkeletonCards, SkeletonRows } from '../Skeleton/Skeleton.jsx';
+import SrOnly from '../SrOnly/SrOnly.jsx';
 import styles from './LoadingState.module.css';
 
 // How long the first text stays before slowText replaces it
@@ -29,7 +30,7 @@ export default function LoadingState({ children, spacious = false, fullScreen = 
   if (skeleton) {
     return (
       <div role="status" aria-busy="true">
-        <span className={styles.srOnly}>{text}</span>
+        <SrOnly>{text}</SrOnly>
         {skeleton === 'cards' ? <SkeletonCards count={count} /> : <SkeletonRows count={count} />}
       </div>
     );

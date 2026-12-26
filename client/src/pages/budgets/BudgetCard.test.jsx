@@ -40,13 +40,13 @@ describe('BudgetCard', () => {
 
   it('is green below 80%', () => {
     renderCard(makeBudget({ status: 'ok' }));
-    expect(cardOf()).toHaveClass('ok');
+    expect(cardOf()).toHaveAttribute('data-hue', 'income');
   });
 
   it('turns yellow from 80%', () => {
     renderCard(makeBudget({ spent: 800000, remaining: 200000, percent: 80, status: 'warning' }));
 
-    expect(cardOf()).toHaveClass('warning');
+    expect(cardOf()).toHaveAttribute('data-hue', 'warning');
     expect(screen.getByText(`200,000${NBSP}₫ left`)).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '80');
   });
@@ -54,7 +54,7 @@ describe('BudgetCard', () => {
   it('turns red above 100% and says "Over by" with the amount over the limit', () => {
     renderCard(makeBudget({ spent: 1250000, remaining: -250000, percent: 125, status: 'over' }));
 
-    expect(cardOf()).toHaveClass('over');
+    expect(cardOf()).toHaveAttribute('data-hue', 'expense');
     expect(screen.getByText(`Over by 250,000${NBSP}₫`)).toBeInTheDocument();
     // The bar never grows past the card
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
@@ -64,7 +64,7 @@ describe('BudgetCard', () => {
   it('is still yellow and says "0 ₫ left" when the spending is exactly the limit', () => {
     renderCard(makeBudget({ spent: 1000000, remaining: 0, percent: 100, status: 'warning' }));
 
-    expect(cardOf()).toHaveClass('warning');
+    expect(cardOf()).toHaveAttribute('data-hue', 'warning');
     expect(screen.getByText(`0${NBSP}₫ left`)).toBeInTheDocument();
   });
 

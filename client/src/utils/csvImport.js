@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
 import i18n from '../i18n/index.js';
 import { isWholeAmount } from './validators.js';
+import { MAX_TAGS, isTag } from './tags.js';
 import { isAppDay } from './vnDate.js';
 
 // Reads the CSV file of "Import CSV" and checks its rows before they are sent (POST /transactions/import).
@@ -11,8 +12,6 @@ export const MAX_IMPORT_ROWS = 500;
 
 const REQUIRED_COLUMNS = ['type', 'category', 'amount'];
 const TYPES = ['income', 'expense'];
-const MAX_TAGS = 5;
-const TAG_REGEX = /^[a-z0-9-]{1,20}$/;
 const CURRENCY_REGEX = /^[A-Za-z]{3}$/;
 // The date of the export ("2026-10-27 12:30") or just a day
 const EXPORT_DATE_REGEX = /^(\d{4}-\d{2}-\d{2})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/;
@@ -94,7 +93,7 @@ export function validateImportRow(row, categories) {
   if (row.currency && !CURRENCY_REGEX.test(row.currency)) return i18n.t('errors.CURRENCY_INVALID');
   if (row.note.length > 200) return i18n.t('errors.NOTE_TOO_LONG');
   if (row.tags.length > MAX_TAGS) return i18n.t('errors.TOO_MANY_TAGS');
-  if (row.tags.some((tag) => !TAG_REGEX.test(tag))) return i18n.t('errors.TAG_INVALID');
+  if (row.tags.some((tag) => !isTag(tag))) return i18n.t('errors.TAG_INVALID');
 
   const name = row.category.toLowerCase();
   const exists = categories.some((c) => c.type === row.type && c.name.toLowerCase() === name);

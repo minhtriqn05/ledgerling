@@ -2,9 +2,11 @@
   position: relative;
 }
 
-/* A folded card next to an open one keeps its own height */
+/* A folded card next to an open one keeps its own height. In a column of cards "start" is about the width instead, so that
+   is set as well. */
 .collapsed {
   align-self: start;
+  width: 100%;
 }
 
 /* Room for the chevron in the corner */
@@ -25,23 +27,9 @@
   top: calc(var(--space-5) + 3px);
   right: var(--space-4);
   z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
-}
+  transition: transform var(--duration-base) var(--ease-out);
 
-.toggle:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text);
+  --icon-button: 32px;
 }
 
 @media (max-width: 767px) {
@@ -49,11 +37,6 @@
     top: calc(var(--space-4) + 3px);
     right: var(--space-3);
   }
-}
-
-.toggle:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .collapsed .toggle {

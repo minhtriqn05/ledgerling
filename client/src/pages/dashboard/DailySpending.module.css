@@ -1,0 +1,19 @@
+.daily {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The legend with the totals of the month on the left, the month on the right */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* As tall as the chart with its day numbers, so the card keeps its height while another month loads */
+.chart {
+  min-height: 260px;
+}

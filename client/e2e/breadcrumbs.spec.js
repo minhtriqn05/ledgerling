@@ -1,22 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { PASSWORD, register } from './helpers/account.js';
 import { isPhone } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
 
 // Breadcrumbs: every signed-in page has one, made from the route configuration, and it starts with a Home icon that leads to
 // the landing page. On a phone the icon and the level above are shown ("Home ‹ Reports"); the links that are visible are the
 // ones to click on either screen.
-const PASSWORD = 'secret123';
 const PAGES = ['/', '/transactions', '/categories', '/budgets', '/recurring', '/savings', '/debts', '/reports', '/notifications', '/settings'];
-
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Crumb Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
 
 const crumbs = (page) => page.getByRole('navigation', { name: 'Breadcrumb' });
 

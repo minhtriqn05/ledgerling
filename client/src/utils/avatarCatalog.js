@@ -9,7 +9,7 @@ export const AVATAR_GROUPS = {
 };
 
 export const AVATAR_GROUP_KEYS = Object.keys(AVATAR_GROUPS);
-export const PRESET_AVATAR_IDS = Object.values(AVATAR_GROUPS).flat();
+const PRESET_AVATAR_IDS = Object.values(AVATAR_GROUPS).flat();
 
 export const isPresetAvatarId = (id) => PRESET_AVATAR_IDS.includes(id);
 

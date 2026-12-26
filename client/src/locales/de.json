@@ -104,8 +104,7 @@
     "noCategories": {
       "expense": "Noch keine Ausgabenkategorien. <a>Erstelle zuerst eine</a>.",
       "income": "Noch keine Einnahmenkategorien. <a>Erstelle zuerst eine</a>."
-    },
-    "pickDate": "Bitte wähle ein Datum."
+    }
   },
   "colors": {
     "apricot": "Aprikose",
@@ -119,7 +118,6 @@
   },
   "icons": {
     "auto": "Automatisch",
-    "none": "Keines",
     "groups": {
       "bills": "Rechnungen",
       "education": "Bildung",
@@ -264,7 +262,6 @@
     "clearSelection": "Auswahl aufheben",
     "count_one": "{{count}} Buchung",
     "count_other": "{{count}} Buchungen",
-    "deleteQuestion": "Diese Buchung löschen?",
     "deleteSelected": "Auswahl löschen",
     "deleted": "Buchung gelöscht",
     "details": "Buchungsdetails",
@@ -500,7 +497,6 @@
     "monthly": "Monatlich",
     "nextRun": "Nächste Ausführung",
     "paused": "Pausiert",
-    "pickStart": "Bitte wähle ein Startdatum.",
     "save": "Dauerauftrag speichern",
     "startDate": "Startdatum",
     "turnedOff": "Dauerauftrag ausgeschaltet",
@@ -564,7 +560,6 @@
     "addMoneyAny": "Geld zurücklegen",
     "chooseGoal": "Bitte wähle das Sparziel, das das Geld bekommt.",
     "chooseGoalOption": "Sparziel wählen",
-    "chooseWallet": "Bitte wähle eine Geldbörse.",
     "receivingGoal": "Sparziel, das das Geld bekommt",
     "fromWallet": "Aus der Geldbörse",
     "backToWallet": "Zurück in die Geldbörse",

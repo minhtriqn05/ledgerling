@@ -104,8 +104,7 @@
     "noCategories": {
       "expense": "Aucune catégorie de dépenses. <a>Créez-en une</a> d'abord.",
       "income": "Aucune catégorie de revenus. <a>Créez-en une</a> d'abord."
-    },
-    "pickDate": "Veuillez choisir une date."
+    }
   },
   "colors": {
     "apricot": "Abricot",
@@ -119,7 +118,6 @@
   },
   "icons": {
     "auto": "Auto",
-    "none": "Aucune",
     "groups": {
       "bills": "Factures",
       "education": "Éducation",
@@ -264,7 +262,6 @@
     "clearSelection": "Désélectionner",
     "count_one": "{{count}} transaction",
     "count_other": "{{count}} transactions",
-    "deleteQuestion": "Supprimer cette transaction ?",
     "deleteSelected": "Supprimer la sélection",
     "deleted": "Transaction supprimée",
     "details": "Détails de la transaction",
@@ -500,7 +497,6 @@
     "monthly": "Mensuelle",
     "nextRun": "Prochaine échéance",
     "paused": "En pause",
-    "pickStart": "Veuillez choisir une date de début.",
     "save": "Enregistrer la règle",
     "startDate": "Date de début",
     "turnedOff": "Règle désactivée",
@@ -564,7 +560,6 @@
     "addMoneyAny": "Mettre de côté",
     "chooseGoal": "Choisissez l’objectif d’épargne qui reçoit l’argent.",
     "chooseGoalOption": "Choisir un objectif d’épargne",
-    "chooseWallet": "Veuillez choisir un portefeuille.",
     "receivingGoal": "Objectif d’épargne qui reçoit l’argent",
     "fromWallet": "Depuis le portefeuille",
     "backToWallet": "Retour dans le portefeuille",

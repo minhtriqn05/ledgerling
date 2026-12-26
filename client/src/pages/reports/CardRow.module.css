@@ -1,0 +1,7 @@
+/* As many cards side by side as fit (3, 2 or 1): the room left next to the sidebar decides, not the window.
+   --card-columns: other columns, for a report that sets them. */
+.row {
+  display: grid;
+  grid-template-columns: var(--card-columns, repeat(auto-fit, minmax(min(15rem, 100%), 1fr)));
+  gap: var(--space-4);
+}

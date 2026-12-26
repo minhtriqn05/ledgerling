@@ -1,0 +1,31 @@
+/* ---------- Top bar ---------- */
+/* Stays at the top while the page scrolls; the page shows through it, blurred. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: calc(var(--topbar-height) + var(--frame-gap));
+  padding: var(--space-3) var(--space-5) var(--space-2);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 86%, transparent) 0%, color-mix(in srgb, var(--color-bg) 58%, transparent) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+.topbarActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto; /* on the right also when the breadcrumb is above the page instead (a tablet, AppLayout.jsx) */
+}
+
+/* ---------- Print: only the page, without the sidebar and the footer ---------- */
+@media print {
+  .topbar {
+    display: none;
+  }
+}

@@ -1,0 +1,176 @@
+/* The links take the room that is left and scroll by themselves, so the account always stays on screen */
+.nav {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  margin-right: calc(var(--space-1) * -1);
+  padding-right: var(--space-1);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.groupLabel {
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* The glass pill behind the open page's link. AppLayout measures the link; CSS slides the pill there. */
+.indicator {
+  position: absolute;
+  right: var(--space-1);
+  left: 0;
+  border: 1px solid color-mix(in srgb, var(--glass-light) 10%, transparent);
+  border-radius: var(--radius-md);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--aurora-emerald) 20%, transparent) 0%, color-mix(in srgb, var(--aurora-ice) 14%, transparent) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 10%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--aurora-ice) 70%, transparent);
+  transition: top var(--duration-base) var(--ease-out), height var(--duration-base) var(--ease-out);
+}
+
+/* One line, cut off by its own box: while the sidebar moves, the words do not jump to a second line. */
+.navLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.navItem > svg {
+  flex-shrink: 0;
+}
+
+.navItem:active {
+  transform: scale(0.98);
+}
+
+.navItem:hover {
+  background: color-mix(in srgb, var(--glass-light) 5%, transparent);
+  color: var(--color-text);
+}
+
+.navItem:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
+
+.navActive,
+.navActive:hover {
+  background: transparent; /* the sliding pill is behind it */
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.navActive > svg {
+  color: var(--color-primary-text);
+}
+
+/* The titles of the groups become a thin line */
+[data-sidebar='collapsed'] .groupLabel {
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  padding: 0;
+  background: var(--color-border);
+  font-size: 0;
+}
+
+[data-sidebar='collapsed'] .navGroup:first-of-type .groupLabel {
+  display: none;
+}
+
+/* The tooltips of the links must be able to leave the column */
+[data-sidebar='collapsed'] .nav {
+  margin-right: 0;
+  padding-right: 0;
+  overflow: visible;
+}
+
+[data-sidebar='collapsed'] .indicator {
+  right: 0;
+}
+
+[data-sidebar='collapsed'] .navItem {
+  justify-content: center;
+  gap: 0;
+  padding-inline: 0;
+}
+
+/* Out of sight, but a screen reader still hears the name of the link */
+[data-sidebar='collapsed'] .navLabel {
+  flex: 0 0 0;
+  width: 0;
+}
+
+/* A low window (a small laptop): everything a little tighter; the group titles give way first */
+@media (min-width: 768px) and (max-height: 860px) {
+  .nav {
+    gap: var(--space-1);
+  }
+
+  .navItem {
+    min-height: 36px;
+    padding-block: var(--space-1);
+  }
+
+  .groupLabel {
+    display: none;
+  }
+
+  [data-sidebar='collapsed'] .groupLabel {
+    display: block;
+  }
+
+  .navGroup + .navGroup {
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--color-border);
+  }
+
+  [data-sidebar='collapsed'] .navGroup + .navGroup {
+    padding-top: 0;
+    border-top: none;
+  }
+}
+
+/* ---------- Narrow screens: the sidebar becomes one floating bar with a menu button ---------- */
+@media (max-width: 767px) {
+  .nav {
+    flex: none;
+    margin-right: 0;
+    padding-right: 0;
+    overflow: visible;
+  }
+
+  .indicator {
+    right: 0;
+  }
+}

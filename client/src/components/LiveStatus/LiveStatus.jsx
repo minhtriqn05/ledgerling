@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useLiveStatus } from '../../context/SocketContext.jsx';
 import { useOnline } from '../../hooks/useOnline.js';
+import StatusDot from '../StatusDot/StatusDot.jsx';
 import styles from './LiveStatus.module.css';
 
 // The small dot in the navigation: is this device receiving the changes of the other devices right now?
@@ -10,10 +11,11 @@ export default function LiveStatus() {
   const socketStatus = useLiveStatus();
   const online = useOnline();
   const status = online ? socketStatus : 'reconnecting';
+  const live = status === 'live';
 
   return (
-    <span className={`${styles.status} ${styles[status]}`} role="status" title={t(`live.${status}Hint`)} data-testid="live-status" data-status={status}>
-      <span className={styles.dot} aria-hidden="true" />
+    <span className={styles.status} role="status" title={t(`live.${status}Hint`)} data-testid="live-status" data-status={status}>
+      <StatusDot tone={live ? 'income' : undefined} glow={live} />
       {t(`live.${status}`)}
     </span>
   );

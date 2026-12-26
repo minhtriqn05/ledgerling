@@ -1,7 +1,10 @@
 import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
 
 // npm run lint. The recommended rules of ESLint for the React app (src/), its tests, the Playwright tests (e2e/),
 // the scripts and the config files. JSX is parsed by ESLint itself (ESLint 10 counts a component used in JSX as used).
+// The app also follows the rules of React hooks, prints nothing to the console, and has no function (or component) longer
+// than a screen. A test may be as long as the story it tells.
 
 const names = (list) => Object.fromEntries(list.map((name) => [name, 'readonly']));
 
@@ -32,6 +35,20 @@ export default [
     },
     // A disable comment that is no longer needed is an error too
     linterOptions: { reportUnusedDisableDirectives: 'error' },
+  },
+  {
+    files: ['src/**'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
+      'no-console': ['error', { allow: ['error'] }],
+    },
+  },
+  {
+    files: ['src/**', 'scripts/**'],
+    ignores: ['**/*.test.{js,jsx}', 'src/test/**'],
+    rules: { 'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }] },
   },
   {
     files: ['e2e/**', 'scripts/**', '*.config.js', 'pwa-assets.config.js'],

@@ -1,0 +1,39 @@
+/* position: relative keeps the hidden words of the change badges inside the scroll area (else the page scrolls sideways) */
+.scroller {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  --row-space: var(--space-3);
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tight {
+  --row-space: var(--space-2);
+}
+
+.table th,
+.table td {
+  padding: var(--row-space) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: none;
+}

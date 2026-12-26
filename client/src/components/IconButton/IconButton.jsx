@@ -5,7 +5,7 @@ import styles from './IconButton.module.css';
 // Round button that shows only an icon. `label` is read by screen readers, because there is no visible text.
 // `danger` turns it red on hover (for delete). `needsNetwork`: locked while offline, like Button.
 // Any other prop (onClick...) goes straight to the <button>.
-export default function IconButton({ icon, label, size = 18, danger = false, needsNetwork = false, disabled, title, ...rest }) {
+export default function IconButton({ icon, label, size = 18, danger = false, needsNetwork = false, disabled, ...rest }) {
   const { locked, note } = useOfflineLock(needsNetwork);
   return (
     <button
@@ -13,7 +13,7 @@ export default function IconButton({ icon, label, size = 18, danger = false, nee
       className={`${styles.button} ${danger ? styles.danger : ''}`}
       aria-label={label}
       disabled={disabled || locked}
-      title={note ?? title}
+      title={note}
       {...rest}
     >
       <Icon name={icon} size={size} />

@@ -1,31 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { apiCall, register } from './helpers/account.js';
 import { isPhone } from './helpers/device.js';
-import { API_URL } from './helpers/servers.js';
 
 // The expense chart of the Dashboard: by month (as before) or by day, one column per day with the money really spent and
 // the money set aside for savings in two colors.
-
-async function register(page, testInfo, label) {
-  const email = `e2e-daily-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Chart Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
-
-// Calls the API as the signed-in user, for the setup that is not what the test is about
-async function apiCall(page, method, path, data) {
-  const token = await page.evaluate(() => localStorage.getItem('token'));
-  const response = await page.request.fetch(`${API_URL}${path}`, {
-    method,
-    data,
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(response.ok(), `${method} ${path}`).toBe(true);
-  return (await response.json()).data;
-}
 
 // The month that is `offset` months from the current one in Vietnam time, "YYYY-MM"
 function monthFromNow(offset) {

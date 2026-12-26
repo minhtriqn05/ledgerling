@@ -25,45 +25,19 @@ function Trail() {
   return (
     <nav aria-label={t('breadcrumb.label')} className={styles.nav}>
       <ol className={styles.list}>
-        {trail.map((item, index) => {
+        {trail.map(({ labelKey, to, home, onBack }, index) => {
           const isLast = index === trail.length - 1;
-          const label = t(item.labelKey);
+          const label = t(labelKey);
 
           return (
-            <li key={`${index}-${item.labelKey}`} className={styles.item}>
+            <li key={`${index}-${labelKey}`} className={styles.item}>
               {isLast ? (
                 <span className={styles.current} aria-current="page">
                   {label}
                 </span>
-              ) : item.home ? (
-                <>
-                  <Link to={item.to} className={`${styles.link} ${styles.home}`} aria-label={label} title={label}>
-                    <Icon name="home" size={16} />
-                  </Link>
-                  <span className={styles.separator} aria-hidden="true">
-                    <Icon name="chevronRight" size={14} />
-                  </span>
-                </>
               ) : (
                 <>
-                  <span className={styles.backIcon} aria-hidden="true">
-                    <Icon name="chevronLeft" size={16} />
-                  </span>
-                  <Link
-                    to={item.to}
-                    className={styles.link}
-                    // Something is open on this page (the drawer): closing it is the way up, and the filters stay in the address
-                    onClick={
-                      item.onBack
-                        ? (event) => {
-                            event.preventDefault();
-                            item.onBack();
-                          }
-                        : undefined
-                    }
-                  >
-                    {label}
-                  </Link>
+                  {home ? <HomeLink to={to} label={label} /> : <LevelLink to={to} label={label} onBack={onBack} />}
                   <span className={styles.separator} aria-hidden="true">
                     <Icon name="chevronRight" size={14} />
                   </span>
@@ -74,5 +48,32 @@ function Trail() {
         })}
       </ol>
     </nav>
+  );
+}
+
+function HomeLink({ to, label }) {
+  return (
+    <Link to={to} className={`${styles.link} ${styles.home}`} aria-label={label} title={label}>
+      <Icon name="home" size={16} />
+    </Link>
+  );
+}
+
+function LevelLink({ to, label, onBack }) {
+  function closeWhatIsOpen(event) {
+    event.preventDefault();
+    onBack();
+  }
+
+  return (
+    <>
+      <span className={styles.backIcon} aria-hidden="true">
+        <Icon name="chevronLeft" size={16} />
+      </span>
+      {/* Something is open on this page (the drawer): closing it is the way up, and the filters stay in the address */}
+      <Link to={to} className={styles.link} onClick={onBack ? closeWhatIsOpen : undefined}>
+        {label}
+      </Link>
+    </>
   );
 }
