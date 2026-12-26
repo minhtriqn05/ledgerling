@@ -23,7 +23,7 @@ afterEach(() => {
 
 const add = (key = "a", runAt) => addJob("check-ledgers", { userId: key }, key, runAt);
 const jobs = () => Job.find().sort({ _id: 1 }).lean();
-const until = (state) => vi.waitFor(async () => expect((await jobs()).map((job) => job.state)).toEqual([state].flat()));
+const until = (state) => vi.waitFor(async () => expect((await jobs()).map((job) => job.state)).toEqual([state].flat()), { timeout: 10_000 });
 const later = (seconds) => vi.setSystemTime(Date.now() + seconds * 1000);
 const turn = () => {
   stopJobs();

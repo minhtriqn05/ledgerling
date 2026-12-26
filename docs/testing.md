@@ -31,9 +31,9 @@ commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](m
 | Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->93.9%<!-- /facts --> lines**, <!-- facts:server.branches -->91.2%<!-- /facts --> branches (fails below 80% lines or branches) |
 | Types | `npm run typecheck` in `server/` and `client/` | no error |
 | Client lint | `cd client && npm run lint` | 0 warnings, and every color, font, corner and space is a token (`client/scripts/design-check.js`) |
-| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->217<!-- /facts --> files, **<!-- facts:client.tests -->2,304<!-- /facts --> passed** |
+| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->223<!-- /facts --> files, **<!-- facts:client.tests -->2,304<!-- /facts --> passed** |
 | Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->88%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.4%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
-| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,297<!-- /facts --> keys each, and no page uses a text it does not load |
+| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,306<!-- /facts --> keys each, and no page uses a text it does not load |
 | Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->214<!-- /facts --> entries |
 | Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->190 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
 | Special days | `npm run test:dates` in both folders, in two time zones | every unit test green on 5 difficult days |
@@ -79,7 +79,7 @@ Run one file: `npx vitest run src/modules/budgets` (in `server/`). `npm run type
 
 ## Client: Vitest + React Testing Library
 
-The <!-- facts:client.files -->217<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.tsx`). jsdom stands in for the browser;
+The <!-- facts:client.files -->223<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.tsx`). jsdom stands in for the browser;
 `src/test/setup.js` adds the `jest-dom` matchers. The code goes through the React Compiler first, like the one of the build
 (`scripts/reactPlugins.js`). The helpers in `src/utils` (formatting, Vietnam dates, CSV, the
 quick-add parser) and the hooks in `src/hooks` have the strictest threshold, because they hold the logic.

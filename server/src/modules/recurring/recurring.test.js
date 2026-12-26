@@ -3,7 +3,7 @@ import RecurringRule from "./RecurringRule.ts";
 import Transaction from "../transactions/Transaction.ts";
 import { processDueRules } from "./dueRules.ts";
 import { dayNoon, vietnamDay } from "../../core/time/month.ts";
-import { api, auth, findCategory, registerUser } from "../../../tests/helpers.js";
+import { api, auth, findCategory, fundCash, registerUser } from "../../../tests/helpers.js";
 
 // Only Date is faked: real timers keep running, so MongoDB and the HTTP requests work as usual.
 // The clock must be set before registerUser, because the token lasts 1 hour from "now".
@@ -416,6 +416,32 @@ describe("recurring rules: running at the same time", () => {
     );
 
     expect(answers.map((res) => res.body.data.totalExpense)).toEqual([100, 100, 100, 100, 100]);
+  });
+
+  it("a deposit that arrives while the first look of the day is going on waits for nothing", async () => {
+    setToday("2026-11-30");
+    const user = await newUser();
+    await fundCash(user.token);
+    const goal = await api().post("/api/goals").set(auth(user.token)).send({ name: "Trip", targetAmount: 5000000, color: "#4A9FE3" }).expect(201);
+    const rule = await createRule(user, { startDate: "2026-08-31" });
+
+    const deposit = () => api().post(`/api/goals/${goal.body.data._id}/contributions`).set(auth(user.token)).send({ amount: 1000 });
+    const answers = await Promise.all([listTransactions(user), deposit(), listTransactions(user), deposit()]);
+
+    expect(answers.map((res) => res.status)).toEqual([200, 201, 200, 201]);
+    expect(await runDays(rule._id)).toEqual(["2026-08-31", "2026-09-30", "2026-10-31", "2026-11-30"]);
+  });
+
+  it("a deposit that is refused takes the transactions it made back, and the next request makes them", async () => {
+    setToday("2026-11-30");
+    const user = await newUser();
+    const goal = await api().post("/api/goals").set(auth(user.token)).send({ name: "Trip", targetAmount: 5000000, color: "#4A9FE3" }).expect(201);
+    const rule = await createRule(user, { startDate: "2026-08-31" });
+
+    await api().post(`/api/goals/${goal.body.data._id}/contributions`).set(auth(user.token)).send({ amount: 1000 }).expect(400);
+    await listTransactions(user).expect(200);
+
+    expect(await runDays(rule._id)).toEqual(["2026-08-31", "2026-09-30", "2026-10-31", "2026-11-30"]);
   });
 
   it("ignores the duplicate error when the transaction of the date already exists", async () => {

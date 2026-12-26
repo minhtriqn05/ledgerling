@@ -48,6 +48,10 @@ export function overAvailable(wallet: Money | null | undefined, amount: number, 
   return { over, available, belowZero: wallet.balance + takenBefore < amount };
 }
 
+// Nobody has said yet what is in it, so of course an expense takes it below zero
+export const isUnset = ({ initialBalance, income, debtIn, transfersIn }: Wallet) =>
+  initialBalance === 0 && income === 0 && debtIn === 0 && transfersIn === 0;
+
 // The wallets that can take new money
 export function activeWallets<Known extends Choice>(wallets: Known[]) {
   return wallets.filter((wallet) => !wallet.archived);

@@ -5,6 +5,7 @@ import { deleteAccount } from '../../api/users.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useToast } from '../../context/ToastContext.tsx';
 import { useRequest } from '../../hooks/useRequest.ts';
+import { emptyOutbox } from '../../outbox/outbox.ts';
 import { DELETE_WORD } from '../../utils/validators.ts';
 import Card, { CardHeader } from '../../components/Card/Card.tsx';
 import TextField from '../../components/TextField/TextField.tsx';
@@ -35,6 +36,7 @@ export default function DangerSection() {
 
     run(async () => {
       await deleteAccount(password);
+      await emptyOutbox(); // nobody can send any more what waits here
       logout();
       navigate('/login', { replace: true });
       toast.success(t('settings.danger.deleted'));

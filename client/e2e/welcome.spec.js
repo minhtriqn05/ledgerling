@@ -253,7 +253,8 @@ test('an empty Dashboard shows the Get started card, and ticks a step once it is
   await expect(card.getByRole('link', { name: 'Add your first transaction' })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Set a budget' })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Create a savings goal' })).toBeVisible();
-  await expect(card.getByText('0 of 3 done')).toBeVisible();
+  await expect(card.getByRole('link', { name: 'How much money do you have now?' })).toBeVisible();
+  await expect(card.getByText('0 of 4 done')).toBeVisible();
 
   // Create a goal (setup through the API), then the step has its tick after a reload
   const token = await page.evaluate(() => localStorage.getItem('token'));
@@ -263,7 +264,7 @@ test('an empty Dashboard shows the Get started card, and ticks a step once it is
   });
   expect(created.status()).toBe(201);
   await page.reload();
-  await expect(card.getByText('1 of 3 done')).toBeVisible();
+  await expect(card.getByText('1 of 4 done')).toBeVisible();
   await expect(card.locator('li[data-done="true"]')).toHaveCount(1);
   await expect(card.locator('li[data-done="true"]')).toContainText('Create a savings goal');
 

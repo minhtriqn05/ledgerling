@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { apiCall, openDemo, register } from './helpers/account.js';
-import { openMenuIfNeeded } from './helpers/device.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
 import { keptAnswers } from './helpers/kept.js';
 import { addQuickly, rowsWith } from './helpers/quickly.js';
 
@@ -43,7 +43,7 @@ test('offline, the dashboard that was loaded is still there, with the banner, an
   await expect(page.getByTestId('live-status')).toHaveAttribute('data-status', 'live', { timeout: 15000 });
 });
 
-test('the banner comes up on an open page; transactions stay open for changes, and what needs the server is locked', async ({ page, context }) => {
+test('the banner comes up on an open page; transactions stay open for changes, and what needs the server is locked', async ({ page, context }, testInfo) => {
   await loadThroughServiceWorker(page, '/transactions');
   await expect(page.getByText("You're offline – showing saved data")).toBeHidden();
 
@@ -51,7 +51,10 @@ test('the banner comes up on an open page; transactions stay open for changes, a
   await expect(page.getByText("You're offline – showing saved data")).toBeVisible();
   await expect(page.getByTestId('live-status')).toHaveAttribute('data-status', 'reconnecting');
   await expect(page.getByRole('button', { name: 'Add transaction' }).first()).toBeEnabled();
-  const importButton = page.getByRole('button', { name: 'Import' });
+  // On a phone it is a line of the menu
+  const phone = isPhone(testInfo);
+  if (phone) await page.getByRole('button', { name: 'Import and export' }).click();
+  const importButton = page.getByRole(phone ? 'menuitem' : 'button', { name: 'Import' });
   await expect(importButton).toBeDisabled();
   await expect(importButton).toHaveAttribute('title', "Not available while you're offline");
 

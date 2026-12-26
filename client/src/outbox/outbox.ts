@@ -57,8 +57,13 @@ export async function openOutbox(fresh = true) {
   if (kept && writes === 0 && answersOwner() === owner) show(kept);
 }
 
-// Somebody has logged out: nothing of theirs is on the screen any more. What was not sent stays on the device for their next login.
-export const closeOutbox = () => show(NONE);
+// Somebody has logged out: nothing of theirs is on the screen any more. What was not sent stays on the device for their next login,
+// what the API has goes with the rest of the copy.
+export function closeOutbox() {
+  const owner = answersOwner();
+  show(NONE);
+  if (owner) void changeOnDevice(owner, (list) => list.filter(isUnsent));
+}
 
 // The demo that was open before the server was awake has become the real account (context/earlyDemo.ts): what waits goes along
 export async function handOverOutbox(owner: string, toTheirs: (entry: Entry) => Entry) {

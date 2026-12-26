@@ -712,12 +712,12 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 |------|-------|--------------------------|
 | API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1,044<!-- /facts --> tests** in <!-- facts:server.files -->62<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
 | API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->93.9%<!-- /facts --> lines, <!-- facts:server.branches -->91.2%<!-- /facts --> branches** (the run fails below 80%) |
-| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2,304<!-- /facts --> tests** in <!-- facts:client.files -->217<!-- /facts --> files |
+| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2,304<!-- /facts --> tests** in <!-- facts:client.files -->223<!-- /facts --> files |
 | Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->88%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.4%<!-- /facts --> (fails below 60% / 80%) |
 | End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->559<!-- /facts --> passed, <!-- facts:chrome.skipped -->33<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->75<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
 | Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page (the signed-in ones in both themes), the user menu, the form of a transaction, the drawer, the tour and the command palette |
 | Live | Playwright against the deployed site | health, Swagger, the app and its headers, the demo, the rate limit and the main flow with one temporary account that is deleted at the end |
-| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,297<!-- /facts --> keys |
+| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,306<!-- /facts --> keys |
 
 The end-to-end tests start their own API with an in-memory database, so they never touch Atlas. How each suite is
 organised and how to run one file: [docs/testing.md](docs/testing.md).

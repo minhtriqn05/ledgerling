@@ -75,6 +75,7 @@
   --font-size-headline: clamp(2.25rem, 6vw, 5.5rem);
   --font-size-thought: clamp(1.9rem, 5vw, 4.75rem);
   --font-size-chapter: clamp(1.9rem, 4vw, 3.5rem);
+  --film-edge: clamp(var(--space-4), 5vw, 5.5rem); /* from the side of the window to the words */
   --film-text: clamp(1.05rem, 1.4vw, 1.3rem);
   --film-space: clamp(5.5rem, 16vh, 11rem);    /* over and under a scene */
   --film-space-part: clamp(5rem, 13vh, 9rem);  /* between two parts of one scene */

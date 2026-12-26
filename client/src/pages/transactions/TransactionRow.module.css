@@ -150,6 +150,17 @@
     display: none;
   }
 
+  /* Without a column for them the rows stand under the name of their day */
+  @container ledger (max-width: 619px) {
+    .item:not([data-selecting] *) .row {
+      grid-template-areas:
+        'mark note amount'
+        'mark about about'
+        '. tags tags';
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+  }
+
   [data-selecting] [data-testid='transaction-row'] .check {
     display: flex;
   }
@@ -167,7 +178,7 @@
 
   .check,
   .buttons {
-    opacity: 0.35;
+    opacity: 0.75; /* 3:1 on every surface */
   }
 
   .row:hover .check,

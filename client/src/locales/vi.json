@@ -73,7 +73,7 @@
       "insight": "Hiểu tiền"
     },
     "debts": "Vay nợ",
-    "more": "Thêm",
+    "more": "Menu",
     "quickAccess": "Truy cập nhanh"
   },
   "breadcrumb": {
@@ -397,7 +397,10 @@
       "amount": "Sửa số tiền",
       "category": "Đổi danh mục",
       "select": "Chọn"
-    }
+    },
+    "files": "Nhập và xuất tệp",
+    "noMatchInMonth": "Mới tìm trong {{month}}. Hãy thử từ khác, hoặc tìm trong mọi tháng.",
+    "searchAllMonths": "Tìm trong mọi tháng"
   },
   "import": {
     "action_one": "Nhập {{count}} dòng",
@@ -449,7 +452,8 @@
     "title": "Thêm nhanh",
     "tooltip": "Thêm nhanh (N)",
     "deleteQuestion": "Xoá mẫu này?",
-    "deleteText": "Các giao dịch đã thêm bằng mẫu này vẫn được giữ lại."
+    "deleteText": "Các giao dịch đã thêm bằng mẫu này vẫn được giữ lại.",
+    "demoShared": "Đây là bản demo dùng chung: ai cũng xem và sửa được những gì ghi ở đây. Hãy tạo tài khoản riêng để ghi tiền thật của bạn."
   },
   "categories": {
     "added": "Đã thêm danh mục",
@@ -629,10 +633,12 @@
     "depositHint": "Tiền vẫn nằm trong ví nhưng không còn tính vào Có thể sử dụng. Khoản này cũng được ghi thành một dòng Tiết kiệm trong Chi tiêu.",
     "inWallets": "Đang để dành trong: {{list}}",
     "deleteEntryQuestion": "Xoá khoản này?",
-    "deleteEntryText": "Số tiền đã để dành và tổng chi tiêu sẽ được tính lại như chưa có khoản này. Không thể hoàn tác thao tác này."
+    "deleteEntryText": "Số tiền đã để dành và tổng chi tiêu sẽ được tính lại như chưa có khoản này. Không thể hoàn tác thao tác này.",
+    "depositNothing": "Ví này đang có 0đ nên chưa để dành được. Trước tiên hãy <a>nhập số tiền bạn đang có ở trang Ví</a>.",
+    "depositNothingShort": "Ví này chưa có tiền để để dành."
   },
   "reports": {
-    "averagePerDay": "Trung bình mỗi ngày",
+    "averagePerDay": "Trung bình mỗi ngày, gồm cả tiền để dành",
     "calendarOf": "Lịch {{month}}",
     "calendarTitle": "Lịch chi tiêu",
     "change": "Thay đổi",
@@ -1011,7 +1017,7 @@
   },
   "welcome": {
     "documentTitle": "Tiền đi đâu hết rồi?",
-    "demoHint": "Không cần đăng ký. Khám phá một tài khoản có sẵn với dữ liệu bốn tháng.",
+    "demoHint": "Không cần đăng ký. Đây là tài khoản mẫu dùng chung có dữ liệu bốn tháng: đừng nhập thông tin thật.",
     "demoStarting": "Đang khởi động máy chủ, việc này có thể mất tới một phút…",
     "footerNote": "Đồ án cuối kỳ cá nhân của Nguyễn Minh Trí",
     "github": "Xem trên GitHub",
@@ -1128,7 +1134,7 @@
   },
   "onboarding": {
     "title": "Bắt đầu với Ledgerling",
-    "subtitle": "Chỉ ba bước là trang Tổng quan có số liệu của bạn.",
+    "subtitle": "Vài bước ngắn là trang Tổng quan có số liệu của bạn.",
     "progress": "Đã xong {{done}}/{{total}}",
     "done": "Xong",
     "todo": "Chưa làm",
@@ -1144,6 +1150,10 @@
       "goal": {
         "title": "Tạo khoản tiết kiệm",
         "text": "Để dành cho điều bạn muốn."
+      },
+      "wallet": {
+        "title": "Bạn đang có bao nhiêu tiền?",
+        "text": "Bấm Sửa ở ví của bạn rồi nhập vào ô Số dư ban đầu, để app tính đúng số còn lại."
       }
     }
   },
@@ -1309,7 +1319,7 @@
   "commandPalette": {
     "open": "Tìm kiếm…",
     "title": "Tìm kiếm",
-    "placeholder": "Tìm, thêm “cà phê 35k” hoặc tính 350000/3",
+    "placeholder": "Tìm hoặc gõ “cà phê 35k”",
     "searchLanguage": "Gõ tên ngôn ngữ",
     "results": "Kết quả",
     "toggleTheme": "Đổi sáng/tối",
@@ -1456,7 +1466,8 @@
     "over": {
       "saved": "Vượt {{over}} so với số Có thể sử dụng của {{wallet}} ({{available}}), tức là lấn vào tiền đã để dành. Bạn vẫn lưu được.",
       "empty": "Vượt {{over}} so với số Có thể sử dụng của {{wallet}} ({{available}}), số dư ví sẽ âm. Bạn vẫn lưu được.",
-      "after": "Số Có thể sử dụng của {{wallet}} đang âm: {{available}}."
+      "after": "Số Có thể sử dụng của {{wallet}} đang âm: {{available}}.",
+      "unset": "Bạn chưa nhập số tiền đang có trong {{wallet}}, nên số dư sẽ là {{after}}. Bạn có thể nhập ở trang Ví, lúc nào cũng được."
     },
     "others": "Ví khác",
     "goesToDefault": "Giao dịch sẽ được ghi vào ví mặc định: {{wallet}}.",

@@ -397,7 +397,10 @@
       "amount": "修改金额",
       "category": "更改分类",
       "select": "选择"
-    }
+    },
+    "files": "导入和导出",
+    "noMatchInMonth": "只搜索了{{month}}。换个词试试，或在所有月份中搜索。",
+    "searchAllMonths": "在所有月份中搜索"
   },
   "import": {
     "action_one": "导入 {{count}} 行",
@@ -449,7 +452,8 @@
     "title": "快速添加",
     "tooltip": "快速添加 (N)",
     "deleteQuestion": "删除这个模板？",
-    "deleteText": "用它添加的交易会保留。"
+    "deleteText": "用它添加的交易会保留。",
+    "demoShared": "这是共用的演示账户：所有人都能看到并修改这里的内容。记录真实账目请注册自己的账户。"
   },
   "categories": {
     "added": "分类已添加",
@@ -629,10 +633,12 @@
     "depositHint": "钱仍留在钱包中，但不再是可用金额，并会作为一条储蓄记录计入支出。",
     "inWallets": "存放于：{{list}}",
     "deleteEntryQuestion": "删除这条记录？",
-    "deleteEntryText": "已存金额和支出会按没有这条记录重新计算。此操作无法撤销。"
+    "deleteEntryText": "已存金额和支出会按没有这条记录重新计算。此操作无法撤销。",
+    "depositNothing": "这个钱包里还没有钱，暂时无法存入。请先<a>在“钱包”页填入你现有的钱</a>。",
+    "depositNothingShort": "这个钱包里还没有可存的钱。"
   },
   "reports": {
-    "averagePerDay": "日均",
+    "averagePerDay": "日均（含存款）",
     "calendarOf": "{{month}} 日历",
     "calendarTitle": "支出日历",
     "change": "变化",
@@ -1011,7 +1017,7 @@
   },
   "welcome": {
     "documentTitle": "钱都花到哪儿去了？",
-    "demoHint": "无需注册。体验一个已有四个月数据的现成账户。",
+    "demoHint": "无需注册。这是大家共用的示例账户，内有四个月的数据：请勿填写真实信息。",
     "demoStarting": "正在启动服务器，最多可能需要一分钟…",
     "footerNote": "Nguyễn Minh Trí 的个人期末项目",
     "github": "在 GitHub 上查看",
@@ -1128,7 +1134,7 @@
   },
   "onboarding": {
     "title": "开始使用 Ledgerling",
-    "subtitle": "三个简单步骤，让仪表盘丰富起来。",
+    "subtitle": "只需几步，总览就会有你的数据。",
     "progress": "已完成 {{done}}/{{total}}",
     "done": "已完成",
     "todo": "待办",
@@ -1144,6 +1150,10 @@
       "goal": {
         "title": "创建储蓄目标",
         "text": "为想要的东西攒钱。"
+      },
+      "wallet": {
+        "title": "你现在有多少钱？",
+        "text": "在钱包上点“编辑”，填入初始余额，应用就能算出还剩多少。"
       }
     }
   },
@@ -1309,7 +1319,7 @@
   "commandPalette": {
     "open": "搜索…",
     "title": "搜索",
-    "placeholder": "搜索、记一笔“咖啡 35k”或计算 350000/3",
+    "placeholder": "搜索，或输入“咖啡 35k”",
     "searchLanguage": "输入语言",
     "results": "结果",
     "toggleTheme": "切换主题",
@@ -1456,7 +1466,8 @@
     "over": {
       "saved": "比 {{wallet}} 的可用金额（{{available}}）多出 {{over}}，会动用已存下的钱。仍然可以保存。",
       "empty": "比 {{wallet}} 的可用金额（{{available}}）多出 {{over}}，余额会变成负数。仍然可以保存。",
-      "after": "{{wallet}} 的可用金额现在为负：{{available}}。"
+      "after": "{{wallet}} 的可用金额现在为负：{{available}}。",
+      "unset": "{{wallet}}还没有填入金额，余额将是{{after}}。你可以随时在“钱包”页填入现有的钱。"
     },
     "others": "其他钱包",
     "goesToDefault": "交易会记入默认钱包：{{wallet}}。",

@@ -54,9 +54,9 @@ or deleting the account. A device with an old token is then refused with `TOKEN_
 - **Sending a request again**: every POST of a signed-in user can carry the header `Idempotency-Key`, 8 to 100 letters, digits,
   `-` or `_` (the app takes a new UUID for each thing it makes). When its answer got lost, the same request with the same key
   is not done a second time: it gets the first answer again, with the header `Idempotent-Replayed: true`. The answers are kept
-  for 24 hours. The same key for another address or body is refused (409 `IDEMPOTENCY_KEY_REUSED`). A new transaction can also
-  carry a `clientId`, a UUID that stays with it for good: a device that was offline for days can send it again and gets the one
-  that is there.
+  for 24 hours, but never one with a token or a code that opens an account. The same key for another address or body is refused
+  (409 `IDEMPOTENCY_KEY_REUSED`). A new transaction can also carry a `clientId`, a UUID that stays with it for good: a device
+  that was offline for days can send it again and gets the one that is there.
 - **Two devices, one object**: every saved object has a `version` that counts its changes (left out in the examples below). A
   PATCH or PUT may name the one it was made from, `"version": 3`. When it was changed in the meantime, nothing is written: 409
   `VERSION_CONFLICT`, with the newest object in `data`. Without a `version` the last change wins.

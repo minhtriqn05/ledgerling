@@ -66,6 +66,23 @@ export async function changePassword(userId: string, passwords: z.output<typeof 
   return { token: signToken(user), user };
 }
 
+// The transactions for the file below, a few hundred at a time: ten years of them as full documents do not fit into the memory of
+// the free server.
+async function allTransactions(userId: string) {
+  const cursor = Transaction.find({ userId })
+    .sort({ date: -1, _id: -1 })
+    .populate([
+      { path: "categoryId", select: "name type" },
+      { path: "walletId", select: "name type" },
+      { path: "debtId", select: "person kind" },
+      { path: "goalId", select: "name" },
+    ])
+    .cursor({ batchSize: 500 });
+  const rows: object[] = [];
+  for await (const transaction of cursor) rows.push(transaction.toJSON());
+  return rows;
+}
+
 // Everything the user owns, as one JSON document the user can keep. No password hash (User.toJSON removes it).
 // categoryId is populated so the file is readable on its own; the toJSON of each model renames it to "category". _id decides
 // between documents of the same moment, so two exports of the same data have the same order. A debt or a savings line names
@@ -76,10 +93,7 @@ export async function exportData(userId: string) {
   const [profile, categories, transactions, budgets, recurringRules, goals, templates, wallets, transfers, debts] = await together(
     () => getCurrentUser(userId),
     () => Category.find({ userId }).sort({ type: 1, name: 1 }),
-    () =>
-      Transaction.find({ userId })
-        .sort({ date: -1, _id: -1 })
-        .populate([CATEGORY, { path: "walletId", select: WALLET }, { path: "debtId", select: "person kind" }, { path: "goalId", select: "name" }]),
+    () => allTransactions(userId),
     () => Budget.find({ userId }).sort({ month: -1, _id: 1 }).populate(CATEGORY),
     () => RecurringRule.find({ userId }).sort({ nextRunDate: 1, _id: 1 }).populate([CATEGORY, { path: "walletId", select: WALLET }]),
     () => Goal.find({ userId }).sort({ createdAt: 1, _id: 1 }),

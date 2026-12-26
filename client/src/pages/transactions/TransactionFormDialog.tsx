@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { Transaction } from '../../api/types.ts';
 import { isDebtOpening } from '../../utils/transactionKinds.ts';
 import { selectableWallets } from '../../utils/wallets.ts';
+import DemoHint from '../../components/DemoHint/DemoHint.tsx';
 import AmountField from '../../components/Form/AmountField.tsx';
 import DateField from '../../components/Form/DateField.tsx';
 import FieldRow from '../../components/Form/FieldRow.tsx';
@@ -68,6 +69,7 @@ export default function TransactionFormDialog(
       onDelete={transaction ? () => onDelete(transaction) : undefined}
       onClose={onClose}
     >
+      <DemoHint />
       <TypeSwitch value={type} onChange={form.changeType} disabled={saving || isDebt} />
       {isDebt && transaction.debt && <DebtNote transaction={transaction} />}
 

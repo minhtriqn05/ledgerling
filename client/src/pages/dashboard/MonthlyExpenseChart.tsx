@@ -29,7 +29,7 @@ export default function MonthlyExpenseChart({ data, selected }: { data: CapsuleM
       {() => (
         <div className={`${styles.tracks} ${grows ? styles.grows : ''}`} aria-hidden="true">
           {data.map(({ month, expense }) => (
-            <span key={month} data-track className={styles.track} style={{ '--share': Math.max(expense / biggest, 0) }}>
+            <span key={month} data-track data-empty={expense > 0 ? undefined : true} className={styles.track} style={{ '--share': Math.max(expense / biggest, 0) }}>
               {/* A month that took back more savings than it spent is below 0 and has no capsule */}
               {expense > 0 && <i className={month === selected ? styles.selected : undefined} />}
               {expense > 0 && <b>{formatCompact(expense)}</b>}

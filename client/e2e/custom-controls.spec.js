@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { register } from './helpers/account.js';
-import { chooseOption, dateField, pickDate, showFilters } from './helpers/controls.js';
+import { chooseFileAction, chooseOption, dateField, pickDate, showFilters } from './helpers/controls.js';
 import { isPhone } from './helpers/device.js';
 
 // The form controls Ledgerling draws itself: the Select lists, the calendar of the DatePicker,
@@ -73,7 +73,7 @@ test('Escape closes the calendar inside a dialog, and not the dialog', async ({ 
 test('the CSV drop zone shows the chosen file', async ({ page }, testInfo) => {
   await register(page, testInfo, 'drop');
   await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Import CSV' }).click();
+  await chooseFileAction(page, 'Import CSV');
   const dialog = page.getByRole('dialog', { name: 'Import CSV' });
 
   // Nobody drags a file with a finger

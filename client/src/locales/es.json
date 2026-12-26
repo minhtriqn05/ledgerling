@@ -397,7 +397,10 @@
       "amount": "Cambiar el importe",
       "category": "Cambiar la categoría",
       "select": "Seleccionar"
-    }
+    },
+    "files": "Importar y exportar",
+    "noMatchInMonth": "Solo se buscó en {{month}}. Prueba otra palabra o busca en todos los meses.",
+    "searchAllMonths": "Buscar en todos los meses"
   },
   "import": {
     "action_one": "Importar {{count}} fila",
@@ -449,7 +452,8 @@
     "title": "Añadir rápido",
     "tooltip": "Añadir rápido (N)",
     "deleteQuestion": "¿Eliminar esta plantilla?",
-    "deleteText": "Los movimientos añadidos con ella se conservan."
+    "deleteText": "Los movimientos añadidos con ella se conservan.",
+    "demoShared": "Esta es la demo compartida: todos pueden ver y cambiar lo que se anota aquí. Crea tu propia cuenta para tu dinero real."
   },
   "categories": {
     "added": "Categoría añadida",
@@ -629,10 +633,12 @@
     "depositHint": "El dinero sigue en la cartera, pero ya no está disponible. También se añade a tus gastos como línea de ahorro.",
     "inWallets": "Apartado en: {{list}}",
     "deleteEntryQuestion": "¿Eliminar esta entrada?",
-    "deleteEntryText": "El importe ahorrado y los gastos se vuelven a calcular sin ella. Esta acción no se puede deshacer."
+    "deleteEntryText": "El importe ahorrado y los gastos se vuelven a calcular sin ella. Esta acción no se puede deshacer.",
+    "depositNothing": "Esta cartera aún no tiene dinero, así que no puedes apartar nada. <a>Anota primero lo que tienes en Carteras</a>.",
+    "depositNothingShort": "Esta cartera aún no tiene nada que apartar."
   },
   "reports": {
-    "averagePerDay": "Media por día",
+    "averagePerDay": "Media por día, con lo ahorrado",
     "calendarOf": "Calendario de {{month}}",
     "calendarTitle": "Calendario de gastos",
     "change": "Cambio",
@@ -1011,7 +1017,7 @@
   },
   "welcome": {
     "documentTitle": "¿Adónde se fue el dinero?",
-    "demoHint": "Sin registro. Explora una cuenta lista con cuatro meses de datos.",
+    "demoHint": "Sin registrarte. Una cuenta ya preparada que todos comparten, con cuatro meses de datos: no escribas nada real.",
     "demoStarting": "Iniciando el servidor, puede tardar hasta un minuto…",
     "footerNote": "Un proyecto final individual de Nguyễn Minh Trí",
     "github": "Ver en GitHub",
@@ -1128,7 +1134,7 @@
   },
   "onboarding": {
     "title": "Empieza con Ledgerling",
-    "subtitle": "Tres pasos rápidos y tu panel cobra vida.",
+    "subtitle": "Unos pasos rápidos y tu panel cobra vida.",
     "progress": "{{done}} de {{total}} hechos",
     "done": "Hecho",
     "todo": "Pendiente",
@@ -1144,6 +1150,10 @@
       "goal": {
         "title": "Crea una meta de ahorro",
         "text": "Ahorra para algo que quieres."
+      },
+      "wallet": {
+        "title": "¿Cuánto dinero tienes ahora?",
+        "text": "Abre Editar en tu cartera y escríbelo como saldo inicial, así la app sabe cuánto queda."
       }
     }
   },
@@ -1309,7 +1319,7 @@
   "commandPalette": {
     "open": "Buscar…",
     "title": "Buscar",
-    "placeholder": "Buscar, añadir «café 35k» o calcular 350000/3",
+    "placeholder": "Buscar o escribir «café 35k»",
     "searchLanguage": "Escribe un idioma",
     "results": "Resultados",
     "toggleTheme": "Cambiar el tema",
@@ -1456,7 +1466,8 @@
     "over": {
       "saved": "Son {{over}} más de lo disponible en {{wallet}} ({{available}}), así que usa dinero apartado. Puedes guardarlo igualmente.",
       "empty": "Son {{over}} más de lo disponible en {{wallet}} ({{available}}), así que su saldo queda por debajo de cero. Puedes guardarlo igualmente.",
-      "after": "Lo disponible en {{wallet}} ha quedado en negativo: {{available}}."
+      "after": "Lo disponible en {{wallet}} ha quedado en negativo: {{available}}.",
+      "unset": "{{wallet}} aún no tiene dinero anotado, así que su saldo será {{after}}. Puedes anotar lo que tienes en Carteras, ahora o más tarde."
     },
     "others": "Otras carteras",
     "goesToDefault": "Los movimientos van a la cartera predeterminada: {{wallet}}.",

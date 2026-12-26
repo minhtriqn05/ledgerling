@@ -63,7 +63,7 @@ export default function TransactionsPage() {
             <FilterBar list={list} pane />
           </Card>
         )}
-        <Card>
+        <Card className={styles.book}>
           {!panes && <FilterBar list={list} />}
           {selection.ids.size > 0 && (
             <BulkBar

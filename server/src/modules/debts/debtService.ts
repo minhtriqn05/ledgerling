@@ -124,8 +124,11 @@ export async function updateDebt(userId: string, id: string, { version, person, 
   if (changes.categoryId !== undefined) await findDebtCategory(userId, changes.categoryId, debt.kind);
   if (changes.walletId !== undefined && changes.walletId !== String(opening.walletId)) await findUsableWallet(userId, changes.walletId);
 
+  // Those fields are kept in the transaction, but to whoever has the debt open they are its own: the version goes up for them too
+  const isOpeningChanged = Object.keys(changes).length > 0;
+  if (isOpeningChanged) debt.markModified("person");
   await debt.save();
-  if (Object.keys(changes).length > 0) await changeTransaction(opening, changes as Partial<TransactionDoc>);
+  if (isOpeningChanged) await changeTransaction(opening, changes as Partial<TransactionDoc>);
   return getDebt(userId, id);
 }
 

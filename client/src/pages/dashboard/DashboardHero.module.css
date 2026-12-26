@@ -16,11 +16,9 @@
 /* A number with many digits gets smaller (LargeAmount); its line stays as high as before */
 .available {
   font-size: var(--font-size-lead);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   line-height: calc(var(--font-size-lead) * 1.08);
   letter-spacing: var(--letter-spacing-display);
-  /* Its width stays the same while it counts up */
-  font-variant-numeric: tabular-nums;
 }
 
 .available small {

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { Session } from '../api/auth.ts';
 import type { User } from '../api/types.ts';
 import type { PackedDemo } from '../demo/packedDemo.ts';
+import { ME, keptMe } from '../data/me.ts';
 import { keepUnread } from '../data/notifications.ts';
 import { queryClient } from '../data/queryClient.ts';
 import { keepStarted } from '../data/started.ts';
@@ -10,10 +11,8 @@ import { closeOutbox, openOutbox } from '../outbox/outbox.ts';
 import { dropDrafts } from '../utils/drafts.ts';
 import { noteDemoWaits } from './demoWaits.ts';
 
-// The user is one of the kept answers (data/storage.ts): the next visit then opens the app at once, before the API has said
-// who the token belongs to
-const KEY = ['me'];
-const keptUser = () => (localStorage.getItem('token') ? (queryClient.getQueryData<User>(KEY) ?? null) : null);
+// The next visit opens the app at once, before the API has said who the token belongs to
+const keptUser = () => (localStorage.getItem('token') ? keptMe() : null);
 
 // The signed-in user and the token, as this device knows them.
 // The token is also kept in localStorage (a choice of the project brief) so the session survives a page refresh;
@@ -29,7 +28,7 @@ export function useStoredSession() {
   // after that person has logged out: then it changes nothing, or the app would open again.
   const updateUser = useCallback((changed: User) => {
     if (answersOwner() !== changed._id) return;
-    queryClient.setQueryData(KEY, changed);
+    queryClient.setQueryData(ME, changed);
     setUser(changed);
   }, []);
 
@@ -67,8 +66,8 @@ export function useStoredSession() {
 
   // The user goes. The token is the last thing: that is when the other tabs look who is still signed in (useTokenChanges.ts).
   function clear() {
+    closeOutbox(); // first: afterwards nobody knows whose it was
     void forgetAnswers();
-    closeOutbox();
     localStorage.removeItem('token');
     noteDemoWaits(false);
     setToken(null);

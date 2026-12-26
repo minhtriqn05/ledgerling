@@ -397,7 +397,10 @@
       "amount": "Change the amount",
       "category": "Change the category",
       "select": "Select"
-    }
+    },
+    "files": "Import and export",
+    "noMatchInMonth": "Only {{month}} was searched. Try another word, or look in every month.",
+    "searchAllMonths": "Search every month"
   },
   "import": {
     "action_one": "Import {{count}} row",
@@ -449,7 +452,8 @@
     "title": "Quick add",
     "tooltip": "Quick add (N)",
     "deleteQuestion": "Delete this template?",
-    "deleteText": "The transactions that were added with it stay."
+    "deleteText": "The transactions that were added with it stay.",
+    "demoShared": "This is the shared demo: everybody can see and change what is entered here. Create your own account for your real money."
   },
   "categories": {
     "added": "Category added",
@@ -629,10 +633,12 @@
     "depositHint": "The money stays in the wallet but is no longer available there. It is also added to your expenses as a savings line.",
     "inWallets": "Set aside in: {{list}}",
     "deleteEntryQuestion": "Delete this entry?",
-    "deleteEntryText": "The saved amount and the expenses are counted again without it. This can't be undone."
+    "deleteEntryText": "The saved amount and the expenses are counted again without it. This can't be undone.",
+    "depositNothing": "There is no money in this wallet yet, so nothing can be set aside. <a>Enter what you have in Wallets</a> first.",
+    "depositNothingShort": "This wallet has nothing to set aside yet."
   },
   "reports": {
-    "averagePerDay": "Average per day",
+    "averagePerDay": "Average per day, savings included",
     "calendarOf": "Calendar of {{month}}",
     "calendarTitle": "Spending calendar",
     "change": "Change",
@@ -1011,7 +1017,7 @@
   },
   "welcome": {
     "documentTitle": "Where did the money go?",
-    "demoHint": "No sign-up needed. Explore a ready-made account with four months of data.",
+    "demoHint": "No sign-up needed. A ready-made account that everybody shares, with four months of data: please enter nothing real.",
     "demoStarting": "Starting the server, this can take up to a minute…",
     "footerNote": "An individual final project by Nguyễn Minh Trí",
     "github": "View on GitHub",
@@ -1128,7 +1134,7 @@
   },
   "onboarding": {
     "title": "Get started with Ledgerling",
-    "subtitle": "Three quick steps and your dashboard comes alive.",
+    "subtitle": "A few quick steps and your dashboard comes alive.",
     "progress": "{{done}} of {{total}} done",
     "done": "Done",
     "todo": "To do",
@@ -1144,6 +1150,10 @@
       "goal": {
         "title": "Create a savings goal",
         "text": "Save up for something you want."
+      },
+      "wallet": {
+        "title": "How much money do you have now?",
+        "text": "Open Edit on your wallet and enter it as the starting balance, so the app can say what is left."
       }
     }
   },
@@ -1309,7 +1319,7 @@
   "commandPalette": {
     "open": "Search…",
     "title": "Search",
-    "placeholder": "Search, add “coffee 35k” or work out 350000/3",
+    "placeholder": "Search or type “coffee 35k”",
     "searchLanguage": "Type a language",
     "results": "Results",
     "toggleTheme": "Toggle theme",
@@ -1456,7 +1466,8 @@
     "over": {
       "saved": "This is {{over}} more than what is available in {{wallet}} ({{available}}), so it uses money you set aside. You can still save it.",
       "empty": "This is {{over}} more than what is available in {{wallet}} ({{available}}), so its balance drops below zero. You can still save it.",
-      "after": "What is available in {{wallet}} is now below zero: {{available}}."
+      "after": "What is available in {{wallet}} is now below zero: {{available}}.",
+      "unset": "{{wallet}} has no money entered yet, so its balance will be {{after}}. You can enter what you have in Wallets, now or later."
     },
     "others": "Other wallets",
     "goesToDefault": "Transactions go to the default wallet: {{wallet}}.",
