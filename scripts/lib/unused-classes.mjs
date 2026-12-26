@@ -6,8 +6,9 @@ import { posix } from 'node:path';
 const CLASS = /\.([a-zA-Z_][\w-]*)(?=[^{}]*\{)/g;
 const IMPORT = /import\s+(\w+)\s+from\s+['"](\.[^'"]+\.module\.css)['"]/g;
 
-const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
-const classesOf = (css) => new Set([...withoutComments(css).matchAll(CLASS)].map(([, name]) => name));
+// :global(...) holds a class of a library, which no component of the sheet can name
+const ownText = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/:global\([^)]*\)/g, '');
+const classesOf = (css) => new Set([...ownText(css).matchAll(CLASS)].map(([, name]) => name));
 
 export function unusedClasses(files, read) {
   const code = files.filter((path) => /\.(jsx?|tsx?)$/.test(path) && !/\.test\.\w+$/.test(path)).map((path) => ({ path, text: read(path) }));

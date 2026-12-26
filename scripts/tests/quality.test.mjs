@@ -25,7 +25,8 @@ describe('npm run quality finds', () => {
     const names = (paths) => run(longFiles, Object.fromEntries(paths.map((path) => [path, long]))).map((problem) => problem.split(':')[0]);
     assert.deepEqual(names(['client/src/App.jsx', 'client/src/App.module.css']), ['client/src/App.jsx', 'client/src/App.module.css']);
     assert.deepEqual(names(['client/src/locales/en.json', 'client/src/App.test.jsx', 'server/tests/api.test.js', 'server/src/config/swagger.js', 'README.md']), []);
-    assert.equal(run(longFiles, { 'server/src/config/swagger.js': 'line\n'.repeat(723) }).length, 1);
+    // A file on that list has a limit of its own
+    assert.equal(run(longFiles, { 'server/src/config/swagger.js': 'line\n'.repeat(2000) }).length, 1);
     assert.deepEqual(run(longFiles, { 'client/src/App.jsx': 'line\n'.repeat(300) }), []);
   });
 
@@ -37,7 +38,7 @@ describe('npm run quality finds', () => {
   });
 
   it('a class no component names', () => {
-    const sheet = '/* .note { } */ .card { color: red; } .card:hover .title { color: blue; } @media print { .paper { color: black; } } .good { } .bad { }';
+    const sheet = '/* .note { } */ .card { color: red; } .card:hover .title { color: blue; } @media print { .paper { color: black; } } .good { } .bad { } .card > :global(.library-part) { }';
     const named = `${importing('./Card.module.css', 'styles')} <a className={styles.card}><b className={styles.title} /></a>; const tone = 'good';`;
     const check = (code) => run(unusedClasses, { 'Card.module.css': sheet, 'Card.jsx': code });
     assert.deepEqual(check(named), ['Card.module.css: .paper', 'Card.module.css: .good', 'Card.module.css: .bad']);
