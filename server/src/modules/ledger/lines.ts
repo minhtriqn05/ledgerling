@@ -18,7 +18,7 @@ export const EFFECTS = {
   transferOut: { wallet: "transfersOut", month: [] },
 } as const;
 
-export type LineKind = keyof typeof EFFECTS;
+type LineKind = keyof typeof EFFECTS;
 export type WalletSum = NonNullable<(typeof EFFECTS)[LineKind]["wallet"]>;
 export type MonthSum = (typeof EFFECTS)[LineKind]["month"][number];
 
