@@ -76,6 +76,8 @@ jobs:
           key: mongodb-ubuntu-24.04-${{ env.MONGOMS_VERSION }}
       - run: npm ci
       - run: npm run lint
+      # Node runs the TypeScript files as they are, without looking at the types: this does
+      - run: npm run typecheck
       # Vitest + Supertest (NODE_ENV=test is set in vitest.config.js). Fails below the coverage thresholds of
       # vitest.config.js: 80% of the lines and of the branches.
       - run: npm run test:coverage
