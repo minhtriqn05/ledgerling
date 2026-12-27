@@ -1,0 +1,14 @@
+/* A character is about 0.55em wide */
+.number {
+  font-size: min(var(--number-size, var(--font-size-xl)), 100cqi / (var(--length, 10) * 0.55));
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-display);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .number {
+    --number-size: var(--font-size-lg);
+  }
+}

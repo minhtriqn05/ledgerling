@@ -1,10 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
+import { openMenuIfNeeded } from './helpers/device.js';
 
 test('register → add a transaction → see it everywhere → log out', { tag: '@smoke' }, async ({ page }, testInfo) => {
   // A new account for every run and every project (desktop / mobile)
@@ -24,7 +19,7 @@ test('register → add a transaction → see it everywhere → log out', { tag: 
 
   // 3. Add an expense on the Transactions page
   await openMenuIfNeeded(page);
-  await page.getByRole('link', { name: 'Transactions' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Transactions' }).click();
   await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Add transaction' }).first().click();
 
@@ -46,7 +41,7 @@ test('register → add a transaction → see it everywhere → log out', { tag: 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' }).click();
   const expenseCard = page.locator('article', { hasText: 'Total Expense' });
   await expect(expenseCard).toContainText('185,000');
-  await expect(page.locator('article', { hasText: 'Balance' })).toContainText('185,000');
+  await expect(page.locator('article', { hasText: 'Income minus expense' })).toContainText('185,000');
 
   // 6. Log out: a visitor on "/" lands on the landing page, and any other protected page sends us to the login page
   await openMenuIfNeeded(page);

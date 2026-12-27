@@ -4,12 +4,35 @@
   box-sizing: border-box;
 }
 
+/* A page that is longer than the window has a scrollbar on many computers. Its room is always there, so nothing moves sideways
+   from a short page to a long one, nor when a dialog opens (Dialog.module.css). */
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-bottom: var(--bottom-bar-height); /* a field that gets the focus never ends up under the bar */
+}
+
+/* The installed app refreshes a page by itself when it is pulled down (components/PullToRefresh) */
+@media (display-mode: standalone) {
+  html {
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* Log in and Sign up are dark in both themes: the empty room would be a light stripe beside them */
+html:has(main[data-tone='noir']) {
+  scrollbar-gutter: auto;
+}
+
+/* isolation: the two lights below stay above the background of <body> when <html> has one of its own (Dialog.module.css).
+   overflow-wrap: a word that is longer than its line, such as a name without a space, breaks instead of leaving its box. */
 body {
+  isolation: isolate;
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-normal);
+  overflow-wrap: break-word;
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
@@ -69,10 +92,87 @@ h4 {
   }
 }
 
+/* What is under the finger answers at once. Whatever has a pressed look of its own keeps it: this rule weighs nothing. */
+:where(a, button, summary, [role='option'], [role='menuitem'], [role='tab']):where(:active:not(:disabled)) {
+  opacity: 0.75;
+}
+
+/* A finger needs 44px. What is drawn stays as small as it is, and the area around it that takes the press grows. This rule
+   weighs nothing, so a part that places its button by itself still does. */
+@media (pointer: coarse) {
+  :where(button, summary, a[class]) {
+    position: relative;
+  }
+
+  :where(button, summary, a[class])::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--touch-size));
+    height: max(100%, var(--touch-size));
+    translate: -50% -50%;
+  }
+}
+
+/* A row or a card that somebody just added (hooks/useJustAdded.ts): the only one of its list that moves */
+[data-fresh] {
+  animation: just-added var(--duration-base) var(--ease-out);
+}
+
+@keyframes just-added {
+  from {
+    /* Readable from the first frame: what was just saved is there at once */
+    opacity: 0.6;
+    transform: translateY(-8px);
+  }
+}
+
+/* A row or a card that is being saved (utils/locked.ts) is paler when that takes longer than a second */
+[data-saving] {
+  animation: still-saving var(--duration-base) var(--ease-out) 1s forwards;
+}
+
+[data-fresh][data-saving] {
+  animation:
+    just-added var(--duration-base) var(--ease-out),
+    still-saving var(--duration-base) var(--ease-out) 1s forwards;
+}
+
+@keyframes still-saving {
+  to {
+    opacity: 0.6;
+  }
+}
+
 /* The top margin of the first part of a page stays inside the app's root: it used to pass through <body>, which then
    moved down 12px when the page replaced its loading screen (a layout shift) */
 #root {
   display: flow-root;
+}
+
+/* One ring around everything the keyboard reaches. :where() gives the rule no weight: a field or a link with a look of
+   its own only sets its own outline. The offset is written out because browsers move the ring of a link or a checkbox. */
+:where(:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 0;
+}
+
+/* The two colors of money that comes in, goes out or needs attention: --tone for tints, bars and icons, --tone-text for
+   words and numbers. The color is never the only sign: a word, a + or a − says the same. */
+[data-hue='income'] {
+  --tone: var(--color-income);
+  --tone-text: var(--color-income-text);
+}
+
+[data-hue='expense'] {
+  --tone: var(--color-expense);
+  --tone-text: var(--color-expense-text);
+}
+
+[data-hue='warning'] {
+  --tone: var(--color-warning);
+  --tone-text: var(--color-warning-text);
 }
 
 /* The Skip to content link puts the focus on <main>: no ring around the whole page */
@@ -100,13 +200,13 @@ input[type='checkbox'] {
   height: 18px;
   margin: 0;
   border: 1.5px solid var(--color-border-strong);
-  border-radius: calc(var(--radius-sm) * 0.75);
+  border-radius: var(--radius-xs);
   background: var(--color-input);
   cursor: pointer;
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
   transition:
     background var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
 }
 
@@ -144,11 +244,6 @@ input[type='checkbox']:indeterminate::before {
   transform: scale(1);
 }
 
-input[type='checkbox']:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
 input[type='checkbox']:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -160,18 +255,25 @@ input[type='checkbox']:disabled {
   scrollbar-color: color-mix(in srgb, var(--color-text) 22%, transparent) transparent;
 }
 
-/* ---------- A small label above a number: "BALANCE THIS MONTH" ---------- */
-/* Letter case changes nothing for a screen reader; Chinese, Japanese and Korean have no capitals and need no extra spacing. */
+/* ---------- A small label above a number: "Balance this month" ---------- */
 .eyebrow {
-  font-size: 0.6875rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
-:lang(zh-CN) .eyebrow,
-:lang(ja) .eyebrow,
-:lang(ko) .eyebrow {
-  font-size: var(--font-size-xs);
-  letter-spacing: 0.02em;
+/* ---------- A soft round light in the color --light ----------
+   It has the look of a blurred circle: these are points of the curve a blur gives. A gradient is painted once, while a blur
+   is worked out again whenever something near it moves. The box is about twice as wide as the circle seems to be. */
+.glow {
+  position: absolute;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--light) 97%, transparent),
+    color-mix(in srgb, var(--light) 86%, transparent) 25%,
+    color-mix(in srgb, var(--light) 50%, transparent) 50%,
+    color-mix(in srgb, var(--light) 14%, transparent) 75%,
+    color-mix(in srgb, var(--light) 4%, transparent) 90%,
+    transparent
+  );
+  pointer-events: none;
 }

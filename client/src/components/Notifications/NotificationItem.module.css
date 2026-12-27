@@ -35,23 +35,6 @@
   cursor: pointer;
 }
 
-.main:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
-/* Icon on a soft tint of --tone, like the icon tiles of the cards */
-.tile {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 15%, var(--color-surface));
-  color: color-mix(in srgb, var(--tone) 62%, var(--color-text));
-}
-
 .text {
   display: flex;
   flex: 1;
@@ -87,15 +70,4 @@
   border-radius: var(--radius-full);
   background: var(--color-primary-text);
   box-shadow: 0 0 10px var(--color-primary-text);
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

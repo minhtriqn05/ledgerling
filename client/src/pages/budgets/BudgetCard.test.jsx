@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import BudgetCard from './BudgetCard.jsx';
+import BudgetCard from './BudgetCard.tsx';
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫
 const NBSP = ' ';
@@ -40,29 +40,31 @@ describe('BudgetCard', () => {
 
   it('is green below 80%', () => {
     renderCard(makeBudget({ status: 'ok' }));
-    expect(cardOf()).toHaveClass('ok');
+    expect(cardOf()).toHaveAttribute('data-hue', 'income');
   });
 
   it('turns yellow from 80%', () => {
     renderCard(makeBudget({ spent: 800000, remaining: 200000, percent: 80, status: 'warning' }));
 
-    expect(cardOf()).toHaveClass('warning');
+    expect(cardOf()).toHaveAttribute('data-hue', 'warning');
     expect(screen.getByText(`200,000${NBSP}₫ left`)).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '80');
   });
 
-  it('turns red at 100% and says "Over by" once the limit is passed', () => {
+  it('turns red above 100% and says "Over by" with the amount over the limit', () => {
     renderCard(makeBudget({ spent: 1250000, remaining: -250000, percent: 125, status: 'over' }));
 
-    expect(cardOf()).toHaveClass('over');
+    expect(cardOf()).toHaveAttribute('data-hue', 'expense');
     expect(screen.getByText(`Over by 250,000${NBSP}₫`)).toBeInTheDocument();
     // The bar never grows past the card
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     expect(screen.getByRole('progressbar').firstChild).toHaveStyle({ width: '100%' });
   });
 
-  it('says "0 ₫ left" when the spending is exactly the limit', () => {
-    renderCard(makeBudget({ spent: 1000000, remaining: 0, percent: 100, status: 'over' }));
+  it('is still yellow and says "0 ₫ left" when the spending is exactly the limit', () => {
+    renderCard(makeBudget({ spent: 1000000, remaining: 0, percent: 100, status: 'warning' }));
+
+    expect(cardOf()).toHaveAttribute('data-hue', 'warning');
     expect(screen.getByText(`0${NBSP}₫ left`)).toBeInTheDocument();
   });
 
@@ -75,26 +77,13 @@ describe('BudgetCard', () => {
     expect(onEdit).toHaveBeenCalledWith(budget);
   });
 
-  it('asks before deleting, and Cancel keeps the budget', async () => {
+  // The page asks "Are you sure?" (BudgetsPage.test.jsx)
+  it('tells the page which budget to delete', async () => {
     const onDelete = vi.fn();
-    renderCard(makeBudget(), { onDelete });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Delete the Food budget' }));
-    expect(screen.getByText('Delete the "Food" budget?')).toBeInTheDocument();
-    expect(onDelete).not.toHaveBeenCalled();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(onDelete).not.toHaveBeenCalled();
-  });
-
-  it('deletes only after the confirmation', async () => {
-    const onDelete = vi.fn().mockResolvedValue();
     const budget = makeBudget();
     renderCard(budget, { onDelete });
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete the Food budget' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(onDelete).toHaveBeenCalledWith(budget);
   });
 });

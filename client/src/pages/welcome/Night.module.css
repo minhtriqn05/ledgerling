@@ -1,0 +1,128 @@
+.night {
+  --scene: 340vh;
+
+  view-timeline: --night block;
+}
+
+.pinned {
+  color: var(--film-pearl);
+}
+
+.words {
+  position: absolute;
+  right: var(--edge);
+  bottom: clamp(var(--space-6), 8vh, 6rem);
+  left: var(--edge);
+}
+
+/* A shade that belongs to the words and goes with them */
+.words::before {
+  content: '';
+  position: absolute;
+  inset: -34vh calc(var(--edge) * -1) -20vh;
+  z-index: -1;
+  background: radial-gradient(ellipse 78% 74% at 10% 66%, var(--film-shade), transparent 74%);
+}
+
+.title {
+  max-width: 12em;
+  font-size: var(--font-size-poster);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.text {
+  max-width: 30em;
+  margin: var(--space-4) 0 0;
+  color: color-mix(in srgb, var(--film-pearl) 88%, transparent);
+  font-size: var(--film-text);
+  text-wrap: pretty;
+}
+
+/* The sentence in the light at the end of the tunnel. Without the scroll that brings it, it is not there. */
+.through {
+  display: none;
+}
+
+/* The end of the tunnel is white */
+.light {
+  position: absolute;
+  top: 141vh;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:not([data-still])) > main .words {
+      animation: words-leave linear both;
+      animation-timeline: --night;
+      animation-range: contain 1.5% contain 13%;
+    }
+
+    :global(:not([data-still])) > main .through {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      margin: 0;
+      padding: 0 var(--edge);
+      color: var(--film-ink);
+      font-size: var(--font-size-thought);
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: -0.04em;
+      text-align: center;
+      text-wrap: balance;
+      animation: through-comes linear both;
+      animation-timeline: --night;
+      animation-range: contain 57% contain 99%;
+      pointer-events: none;
+    }
+  }
+}
+
+@keyframes words-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-5vh);
+    visibility: hidden;
+  }
+}
+
+@keyframes through-comes {
+  0% {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+
+  24%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A browser without this timeline: the words scroll away with the page instead of standing in the light */
+@supports not (animation-timeline: view()) {
+  .words {
+    position: absolute;
+  }
+
+  .pinned {
+    position: relative;
+  }
+}
+
+@media (max-width: 767px) {
+  .words::before {
+    inset: -20vh calc(var(--edge) * -1) -20vh;
+    background: linear-gradient(transparent, var(--film-shade) 42%);
+  }
+}

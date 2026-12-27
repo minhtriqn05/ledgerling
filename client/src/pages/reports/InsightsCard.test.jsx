@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import i18n from '../../i18n/index.js';
-import InsightsCard from './InsightsCard.jsx';
-import { getInsights } from '../../api/reports.js';
+import i18n from '../../i18n/index.ts';
+import InsightsCard from './InsightsCard.tsx';
+import { getInsights } from '../../api/reports.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/reports.js', () => ({ getInsights: vi.fn() }));
+vi.mock('../../api/reports.ts', () => ({ getInsights: vi.fn() }));
 
 function renderCard(month = '2026-10') {
   return render(
@@ -44,7 +44,7 @@ describe('InsightsCard', () => {
           message: 'You spent 200,000 ₫ (25%) more on Bills than last month.',
           link: '/transactions?month=2026-10',
         },
-        { type: 'savings-rate', severity: 'success', message: 'Great! You saved 94% of your income.', link: '/reports' },
+        { type: 'savings-rate', severity: 'success', message: 'Great! 94% of your income was not spent.', link: '/reports' },
       ],
     });
     renderCard();
@@ -53,7 +53,7 @@ describe('InsightsCard', () => {
     expect(warning).toHaveAttribute('href', '/transactions?month=2026-10');
     // The severity is written out for screen readers, so the color is never the only signal
     expect(warning).toHaveTextContent('Warning: You spent 200,000');
-    expect(screen.getByRole('link', { name: /Great! You saved 94%/ })).toHaveTextContent('Good news: Great! You saved 94%');
+    expect(screen.getByRole('link', { name: /Great! 94% of your income/ })).toHaveTextContent('Good news: Great! 94% of your income');
   });
 
   it('opens the page of an insight when it is clicked', async () => {

@@ -1,21 +1,8 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { chooseOption } from './helpers/controls.js';
-
-// The API Playwright starts (see playwright.config.js). Used to put data in quickly, so each test only
-// clicks through the part it is about.
-const API_URL = 'http://localhost:4100/api';
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Tools Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
+import { register } from './helpers/account.js';
+import { chooseFileAction, chooseOption, showFilters } from './helpers/controls.js';
+import { API_URL } from './helpers/servers.js';
 
 // Creates transactions through the API for the signed-in user. rows: [{ category: 'Food', amount, note, tags }]
 async function seed(page, rows) {
@@ -38,7 +25,7 @@ async function seed(page, rows) {
   }
 }
 
-// Only the notes of the rows that are on screen (a table on desktop, a list on phones: one of them is hidden)
+// Only the notes that are on screen: a dialog that has just closed can still have one
 const visibleNotes = (page, pattern) => page.getByText(pattern).filter({ visible: true });
 
 test('search, page through the results and keep the filters after F5', async ({ page }, testInfo) => {
@@ -48,7 +35,7 @@ test('search, page through the results and keep the filters after F5', async ({ 
   // 30 coffees (2 pages of 20) and 15 other rows
   const rows = [
     ...Array.from({ length: 30 }, (_, i) => ({ category: 'Food', amount: 10000 + i, note: `Coffee ${i + 1}` })),
-    ...Array.from({ length: 15 }, (_, i) => ({ category: 'Bills', amount: 50000 + i, note: `Rent ${i + 1}` })),
+    ...Array.from({ length: 15 }, (_, i) => ({ category: 'Home', amount: 50000 + i, note: `Rent ${i + 1}` })),
   ];
   await seed(page, rows);
 
@@ -79,6 +66,7 @@ test('search, page through the results and keep the filters after F5', async ({ 
   await expect(visibleNotes(page, /^Coffee \d+$/)).toHaveCount(10);
 
   // A new filter goes back to page 1; Clear filters empties the search box and the URL
+  await showFilters(page);
   await chooseOption(page.getByLabel('Sort'), 'Lowest amount');
   await expect(page).toHaveURL(/sort=amount/);
   await expect(page).not.toHaveURL(/page=/);
@@ -126,6 +114,9 @@ test('tag a transaction, then click its tag to filter the list', { tag: '@smoke'
   await expect(page.getByText('Tag: #work')).toBeVisible();
   await expect(visibleNotes(page, 'Team lunch')).toBeVisible();
   await expect(visibleNotes(page, 'Plain coffee')).toHaveCount(0);
+  // The same tag once more changes nothing: the list stays where it is
+  await page.getByRole('button', { name: 'Filter by tag work' }).click();
+  await expect(visibleNotes(page, 'Team lunch')).toBeVisible();
 
   // 4. F5 keeps the tag filter
   await page.reload();
@@ -152,7 +143,7 @@ test('export the list as a CSV file, then import that same file', { tag: '@smoke
 
   // 1. Export: a file is downloaded with the right name and content
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export CSV' }).click();
+  await chooseFileAction(page, 'Export CSV');
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^ledgerling-\d{4}-\d{2}\.csv$/);
   const file = testInfo.outputPath('export.csv');
@@ -167,7 +158,7 @@ test('export the list as a CSV file, then import that same file', { tag: '@smoke
   expect(content).toContain("'=SUM(A1)"); // a formula is made harmless in the file
 
   // 2. Import the same file: the preview shows 3 good rows
-  await page.getByRole('button', { name: 'Import CSV' }).click();
+  await chooseFileAction(page, 'Import CSV');
   const dialog = page.getByRole('dialog', { name: 'Import CSV' });
   await dialog.getByLabel('CSV file').setInputFiles(file);
   await expect(dialog.getByText('3 rows found.')).toContainText('All rows look fine.');
@@ -191,7 +182,7 @@ test('importing a file with a bad row marks it and imports only the good rows', 
   await register(page, testInfo, 'badrow');
 
   await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Import CSV' }).click();
+  await chooseFileAction(page, 'Import CSV');
   const dialog = page.getByRole('dialog', { name: 'Import CSV' });
 
   // A file that is not an export is refused with a message
@@ -201,7 +192,7 @@ test('importing a file with a bad row marks it and imports only the good rows', 
     buffer: Buffer.from('Date,Note\n2026-10-01,Lunch\n'),
   });
   await expect(dialog.getByText(/has no Type, Category, Amount column/)).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Import 0 rows' })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Import', exact: true })).toBeDisabled();
 
   // Row 2 uses a category that does not exist
   const csv = [

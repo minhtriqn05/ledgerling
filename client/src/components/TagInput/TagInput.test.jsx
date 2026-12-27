@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import TagInput, { cleanTag } from './TagInput.jsx';
+import TagInput, { cleanTag } from './TagInput.tsx';
 
 // The component is controlled, so the tests need a parent that keeps the tags
 function Harness({ initial = [], suggestions = [], onChange = () => {} }) {
@@ -35,6 +35,17 @@ describe('cleanTag', () => {
 });
 
 describe('TagInput', () => {
+  it('leaves Enter to an input method that is still choosing a word', () => {
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
+    fireEvent.change(box(), { target: { value: 'work' } });
+
+    fireEvent.keyDown(box(), { key: 'Enter', isComposing: true });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith(['work']);
+  });
+
   it('adds a cleaned tag on Enter, comma or space', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
@@ -96,6 +107,13 @@ describe('TagInput', () => {
     await user.click(box());
     await user.keyboard('{Backspace}');
     expect(chips()).toEqual(['Remove tag a']);
+  });
+
+  it('takes a press anywhere in its box, also beside the text', async () => {
+    render(<Harness />);
+    // The box itself, without the text in it
+    await userEvent.click(box().parentElement);
+    expect(box()).toHaveFocus();
   });
 
   it('does not take a 6th tag: the box is disabled', () => {

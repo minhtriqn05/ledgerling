@@ -1,10 +1,14 @@
-/* The stack. A popover has default browser styles (centered, bordered), so they are reset here. */
+/* The stack stands in the bottom corner, on a phone above the bar: a thumb reaches "Undo" there, and the search, the bell and the main button of the page
+   stay free. The box is as high as the screen, so the messages keep their places in it when another one comes or leaves.
+   A popover has default browser styles (centered, bordered), so they are reset here. */
 .viewport {
+  --toast-side: var(--space-5);
+  --toast-from: 12px; /* a new one comes up a little */
+
   position: fixed;
-  inset: auto;
-  top: var(--space-5);
-  right: var(--space-5);
-  width: min(360px, calc(100vw - 2 * var(--space-4)));
+  inset: var(--space-4) var(--toast-side) calc(var(--toast-side) + var(--bottom-bar-height)) auto;
+  width: min(360px, calc(100vw - 2 * var(--toast-side)));
+  height: auto;
   margin: 0;
   padding: 0;
   border: 0;
@@ -12,8 +16,16 @@
   color: var(--color-text);
   overflow: visible;
   flex-direction: column;
+  justify-content: flex-end;
   gap: var(--space-2);
   pointer-events: none; /* only the toasts themselves react to the mouse */
+}
+
+/* Over a dialog they are at the top: the keyboard of a phone may cover the bottom */
+.viewport[data-over-dialog] {
+  --toast-from: -12px;
+
+  justify-content: flex-start;
 }
 
 /* Shown only while it is open (the browser hides a closed popover). */
@@ -21,12 +33,20 @@
   display: flex;
 }
 
+/* A browser without popovers: an ordinary box above the bars of the page */
+@supports not selector(:popover-open) {
+  .viewport {
+    z-index: 70;
+    display: flex;
+  }
+}
+
 .toast {
   --tone: var(--color-income);
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
+  padding: var(--space-3);
   border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--color-border));
   border-radius: var(--radius-lg);
   background: var(--sheen-card), var(--color-surface-raised);
@@ -34,11 +54,15 @@
   pointer-events: auto;
 }
 
+.warning {
+  --tone: var(--color-warning);
+}
+
 .error {
   --tone: var(--color-expense);
 }
 
-/* Same recipe as the icon tiles: 15% tone, icon in 62% tone + ink. */
+/* Same recipe as the icon tiles: a light tint of the tone behind a darker icon */
 .tile {
   display: grid;
   place-items: center;
@@ -77,15 +101,16 @@
   background: var(--color-primary-soft);
 }
 
-.action:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
+@media (max-width: 767px) {
+  .viewport {
+    --toast-side: var(--space-3);
+
+    width: min(420px, calc(100vw - 2 * var(--toast-side)));
+  }
 }
 
-/* Phones: a full-width stack with the 16px page padding. */
-@media (max-width: 560px) {
+@media print {
   .viewport {
-    top: var(--space-4);
-    right: var(--space-4);
+    display: none;
   }
 }

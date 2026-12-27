@@ -1,0 +1,23 @@
+/* The slot cuts the word off below its line. clip-path and not overflow: the marks of Vietnamese letters stand above and below the
+   line and must not be cut once the word is up. */
+.slot {
+  display: inline-block;
+  clip-path: inset(-0.3em -0.3em -0.16em);
+}
+
+.word {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    animation: rise 900ms var(--ease-out) both;
+    animation-delay: calc(var(--turn) * 55ms);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(125%) rotate(4deg);
+  }
+}

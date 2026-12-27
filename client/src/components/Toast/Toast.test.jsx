@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Toast, { DEFAULT_DURATION } from './Toast.jsx';
+import Toast, { DEFAULT_DURATION } from './Toast.tsx';
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -40,6 +40,15 @@ describe('Toast', () => {
       vi.advanceTimersByTime(1);
     });
     expect(onDismiss).toHaveBeenCalledWith(1);
+  });
+
+  it.each([
+    ['success', 'status'],
+    ['warning', 'status'],
+    ['error', 'alert'],
+  ])('is read out with the right urgency (%s)', (type, role) => {
+    render(<Toast toast={{ ...base, type }} onDismiss={vi.fn()} />);
+    expect(screen.getByRole(role)).toHaveTextContent('Transaction deleted');
   });
 
   it('shows no action button unless it is given one', () => {

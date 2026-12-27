@@ -1,0 +1,10 @@
+.tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--tone) 15%, var(--color-surface));
+  color: color-mix(in srgb, var(--tone) 62%, var(--color-text));
+}

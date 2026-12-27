@@ -1,0 +1,167 @@
+.day {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--film-space) var(--film-edge) 0;
+  scroll-margin-top: calc(var(--space-6) * -1);
+}
+
+.stage {
+  position: relative;
+  height: clamp(420px, 56vh, 640px);
+  margin-top: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--film-night);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.08);
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 5600ms var(--ease-out);
+}
+
+.light[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Like the pictures of Scene, which it follows */
+.late {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 40%;
+}
+
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(400px, calc(100% - 2 * var(--space-4)));
+  translate: -50% -50%;
+}
+
+.moments {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--film-gap);
+  margin-top: var(--space-5);
+}
+
+.moment {
+  display: block;
+  padding: 0 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  vertical-align: top;
+  cursor: pointer;
+}
+
+.moment:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+  outline-offset: 4px;
+}
+
+.line {
+  display: block;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.line::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.moment[data-state='over'] .line::before {
+  transform: none;
+}
+
+/* As long as MOMENT_MS in useDayStory.ts */
+.moment[data-state='plays'] .line::before {
+  animation: fill 5600ms linear both;
+}
+
+@keyframes fill {
+  to {
+    transform: none;
+  }
+}
+
+.moment time {
+  display: block;
+  margin-top: var(--space-3);
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.moment b {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+}
+
+.about {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.aboutNow {
+  display: none;
+}
+
+.note {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 767px) {
+  .stage {
+    height: min(62vh, 480px);
+  }
+
+  .moment {
+    min-height: 48px;
+  }
+
+  .moment time {
+    font-size: var(--font-size-sm);
+  }
+
+  /* Read by a screen reader with its button; the eye reads the line below */
+  .moment b,
+  .about {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .aboutNow {
+    display: block;
+    min-height: 4.8em;
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-secondary);
+  }
+}

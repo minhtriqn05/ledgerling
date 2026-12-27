@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import i18n from '../i18n/index.js';
-import { navItems } from './navItems.js';
-import { buildTrail, childLevels } from './breadcrumbs.js';
-import { SETTINGS_SECTIONS, settingsPath } from './settingsSections.js';
+import i18n from '../i18n/index.ts';
+import { navItems } from './navItems.ts';
+import { buildTrail, childLevels } from './breadcrumbs.ts';
+import { SETTINGS_SECTIONS, settingsPath } from './settingsSections.ts';
 
 const HOME = 'breadcrumb.home';
 const where = (pathname, search = '', hash = '') => ({ pathname, search, hash });
@@ -38,7 +38,7 @@ describe('buildTrail', () => {
     expect(labels(buildTrail(where('/settings/profile')))).toEqual([HOME, 'nav.settings', 'settings.sections.profile.label']);
     expect(links(buildTrail(where('/settings/profile')))).toEqual(['/welcome', '/settings', undefined]);
     expect(labels(buildTrail(where('/settings/danger')))[2]).toBe('settings.sections.danger.label');
-    expect(labels(buildTrail(where('/admin/users')))).toEqual([HOME, 'nav.admin', 'admin.users.title']);
+    expect(labels(buildTrail(where('/admin/users')))).toEqual([HOME, 'nav.admin', 'breadcrumb.users']);
     expect(links(buildTrail(where('/admin/users')))).toEqual(['/welcome', '/admin', undefined]);
   });
 
@@ -65,7 +65,7 @@ describe('buildTrail', () => {
 });
 
 describe('the texts of the trail', () => {
-  const keys = new Set([HOME, 'breadcrumb.label', 'breadcrumb.transactionDetails', 'admin.users.title']);
+  const keys = new Set([HOME, 'breadcrumb.label', 'breadcrumb.transactionDetails', 'breadcrumb.users']);
   for (const item of navItems) keys.add(item.labelKey);
   for (const search of ['', '?tab=monthly', '?tab=yearly', '?tab=calendar']) keys.add(childLevels['/reports'](where('/reports', search)));
   for (const section of SETTINGS_SECTIONS) keys.add(childLevels['/settings'](where(settingsPath(section.id))));

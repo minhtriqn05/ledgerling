@@ -1,92 +1,42 @@
 /*
- * Design tokens for Ledgerling ("Noir", with "Porcelain" as its light theme).
- * Every color, font, radius, shadow and spacing value lives here.
- * Components use var(--token-name) and never hardcode these values.
+ * The second of three layers of design tokens for Ledgerling ("Noir", with "Porcelain" as its light theme): what a color or a
+ * shadow means. palette.css is the layer below, parts.css the one above.
+ * Components use these names with var() and never hardcode a value (scripts/design-check.js).
  * The decisions behind each value are documented in docs/ui-style.md.
- *
- * :root holds the sizes and Porcelain. Noir (the block further down) replaces only the colors.
+ * :root holds Porcelain. Noir (the block further down) replaces the colors.
  */
-:root {
+:root,
+[data-tone='porcelain'] {
   color-scheme: light;
 
-  /* ---------- Brand: controls are ink on Porcelain, pearl on Noir. Color belongs to the data and the hero. ---------- */
+  /* Controls are ink on Porcelain, pearl on Noir. Color belongs to the data and the hero. */
   --color-primary: #111618;       /* primary buttons, checked boxes, the chosen day */
-  --color-primary-hover: #262d30;
   --color-primary-text: #0b6a63;  /* links, the active item: deep teal */
   --color-primary-soft: #e3f1ee;  /* selected items */
   --color-on-primary: #ffffff;
   --color-on-danger: #ffffff;
-  --gradient-button: linear-gradient(180deg, #2a3235 0%, #0e1315 100%);
-  --gradient-button-hover: linear-gradient(180deg, #363f42 0%, #171d1f 100%);
 
-  /* ---------- The aurora of the hero: emerald, ice and a little warmth. It is the same in both themes. ---------- */
-  --color-hero-base: #0b1012;
-  --gradient-hero:
-    radial-gradient(60% 120% at 10% -10%, rgba(45, 190, 150, 0.46) 0%, rgba(45, 190, 150, 0) 70%),
-    radial-gradient(55% 110% at 90% -20%, rgba(70, 150, 235, 0.46) 0%, rgba(70, 150, 235, 0) 70%),
-    radial-gradient(50% 90% at 60% 120%, rgba(226, 196, 130, 0.16) 0%, rgba(226, 196, 130, 0) 70%),
-    linear-gradient(180deg, #0f1719 0%, #0b1012 100%);
-  --color-hero-text: #ffffff;
-  --color-hero-text-soft: rgba(255, 255, 255, 0.78);
-  --color-hero-decor: rgba(255, 255, 255, 0.1);
-  --color-hero-line: rgba(255, 255, 255, 0.14);
-  /* The light and the shade of the glass panels on dark parts (the hero, the sidebar, the landing page). Components mix
-     them with transparent for each effect: color-mix(in srgb, var(--glass-light) 10%, transparent) is white at 10%. */
-  --glass-light: #ffffff;
-  --glass-shade: #000000;
-  --glass-ink: #040e10;     /* the deep green-black under the hero */
-  --glass-night: #0f1316;   /* the frosted bar of the landing page */
-  --aurora-emerald: #2fc79c;
-  --aurora-ice: #4f9ff0;
-  --aurora-warm: #e0c483;
-  --gradient-progress: linear-gradient(90deg, #6fe3bd 0%, #7cc4f5 100%); /* the thin bar along the top */
-
-  /* ---------- The glass coin of the logo: two gold L and two jade L, the same in both themes ---------- */
-  --logo-gold-tip: #ffe7ad;       /* from the round edge of an L ... */
-  --logo-gold-mid: #f6c766;
-  --logo-gold-base: #e39f33;      /* ... to the corner at the hole */
-  --logo-gold-edge: #c98a2c;      /* the side of the coin, seen in a flip */
-  --logo-jade-tip: #b6f9e2;
-  --logo-jade-mid: #46d8ae;
-  --logo-jade-base: #0ea582;
-  --logo-jade-edge: #0b8a6c;
-  --logo-light: #ffffff;          /* the light on the glass */
-  --logo-halo: rgba(246, 199, 102, 0.3); /* behind the coin */
-  --logo-glow: #ffd979;           /* inside the hole, under the mouse */
-
-  /* A fine grain over large soft areas: it stops the gradients from banding and gives them a physical feel */
-  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-opacity: 0.05;
-
-  /* ---------- Soft washes ---------- */
-  --gradient-soft: linear-gradient(135deg, #e6f2f6 0%, #e6f4ec 100%);
-  --ambient-1: rgba(47, 199, 156, 0.07);  /* the light behind the panels, fixed to the window */
-  --ambient-2: rgba(79, 159, 240, 0.07);
-
-  /* ---------- Surfaces ---------- */
+  /* Surfaces */
   --color-bg: #f3f3ef;            /* the canvas: warm porcelain */
   --color-surface: #ffffff;       /* cards, tables */
   --color-surface-raised: #ffffff; /* dialogs, menus */
   --color-surface-muted: #f6f6f2; /* rows, hover states */
   --color-surface-hover: #eeeee9; /* a row under the mouse */
   --color-input: #ffffff;         /* the inside of a field */
-  --color-skeleton: #e9e9e3;      /* loading placeholders */
-  --color-overlay: rgba(16, 21, 23, 0.5); /* behind dialogs */
-  --sheen-card: none;             /* the light that falls on a card from above */
-  --spotlight: rgba(16, 21, 23, 0.035); /* the soft light that follows the mouse over a card */
+  --color-skeleton: color-mix(in srgb, var(--color-text) 9%, transparent); /* loading placeholders, on any surface */
+  --color-overlay: rgba(16, 21, 23, 0.58); /* behind dialogs */
 
-  /* ---------- Text ---------- */
+  /* Text */
   --color-text: #101517;          /* ink */
   --color-text-secondary: #454f4d;
   --color-text-muted: #5c6664;    /* 5:1 or more on every surface */
 
-  /* ---------- Borders ---------- */
+  /* Borders */
   --color-border: #e4e4dd;        /* hairlines */
   --color-border-strong: #858f8b; /* the edge of a field: 3:1 on white */
   --color-focus-ring: rgba(11, 106, 99, 0.28);
 
-  /* ---------- Money: income / expense ---------- */
-  /* Fill = chart lines, icons, bars. Text = amounts written in text. */
+  /* Money: income / expense. Fill = chart lines, icons, bars. Text = amounts written in text. */
   --color-income: #139a6c;
   --color-income-text: #0a7350;
   --color-income-soft: #e2f4ec;
@@ -94,14 +44,18 @@
   --color-expense-text: #b5381f;
   --color-expense-soft: #fceae6;
 
-  /* ---------- Feedback ---------- */
+  /* Feedback */
   --color-danger: #c23f2d;        /* delete buttons: white text 5.2:1 */
   --color-danger-hover: #a83423;
   --color-danger-text: #b5381f;   /* error messages and icons */
   --color-danger-soft: #fceae6;
 
-  /* ---------- Accents: icon tiles, tinted cards, illustrations ---------- */
-  /* Same hues as the category colors; soft tints are mixed in CSS with color-mix(). */
+  /* Not an error, but worth a look: a budget that is almost used, more money than what is available */
+  --color-warning: var(--accent-sun);
+  --color-warning-text: color-mix(in srgb, var(--accent-sun) 45%, var(--color-text));
+
+  /* Accents: icon tiles, tinted cards, illustrations. Same hues as the category colors; soft tints are mixed in CSS with
+     color-mix(). */
   --accent-sky: var(--chart-1);
   --accent-coral: var(--chart-2);
   --accent-teal: var(--chart-3);
@@ -109,103 +63,21 @@
   --accent-periwinkle: var(--chart-5);
   --accent-mint: var(--chart-6);
 
-  /* ---------- Chart ---------- */
-  /* The category presets, in this fixed order. These hex values are stored on the categories of the users: keep them. */
-  --chart-1: #4a9fe3; /* sky */
-  --chart-2: #f07d62; /* coral */
-  --chart-3: #22ada3; /* teal */
-  --chart-4: #f19a52; /* apricot */
-  --chart-5: #7d8ce8; /* periwinkle */
-  --chart-6: #3db383; /* mint */
-  --chart-7: #5d7fd8; /* cornflower */
-  --chart-8: #94c24f; /* lime */
-  /* One series: quiet capsules on a track, the chosen one in the aurora */
-  --chart-bar: #a9c5d6;
-  --chart-bar-track: #eeeeea;
-  --chart-highlight-from: #1f9e86;
-  --chart-highlight-to: #1e6fa8;
-  /* The free part of a progress bar: pale diagonal stripes */
-  --pattern-track: repeating-linear-gradient(135deg, #e6e6e0 0 4px, #f3f3ef 4px 8px);
-  --chart-highlight: #0b6a63;
-  --chart-grid: #e7e7e1;
-  --chart-axis: #5c6664;
+  /* Soft washes */
+  --gradient-soft: linear-gradient(135deg, #e6f2f6 0%, #e6f4ec 100%);
+  --ambient-1: rgba(47, 199, 156, 0.07);  /* the light behind the panels, fixed to the window */
+  --ambient-2: rgba(79, 159, 240, 0.07);
+  --grain-opacity: 0.05;
 
-  /* ---------- Typography ---------- */
-  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* Only the big headlines of the landing page and the login */
-  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  /* These fonts have no Chinese, Japanese or Korean letters: those come from the system, picked by <html lang>. */
-  --font-sans-zh: 'Manrope', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif;
-  --font-sans-ja: 'Manrope', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', system-ui, sans-serif;
-  --font-sans-ko: 'Manrope', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
-
-  --font-size-xs: 0.75rem;   /* 12px: captions, table header, axis labels */
-  --font-size-sm: 0.875rem;  /* 14px: body text, inputs, table rows */
-  --font-size-md: 1rem;      /* 16px: card titles */
-  --font-size-lg: 1.25rem;   /* 20px: section titles, card amounts */
-  --font-size-xl: 1.625rem;  /* 26px: stat numbers */
-  --font-size-2xl: 2.125rem; /* 34px: page titles */
-  --font-size-3xl: 2.75rem;  /* 44px: large headings */
-  --font-size-hero: clamp(2.5rem, 1.7rem + 2.4vw, 3.75rem); /* the one number a page leads with */
-  --font-size-display: clamp(3rem, 1.6rem + 5vw, 6rem);     /* the headline of the landing page */
-
-  --font-weight-light: 300;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
-  --line-height-tight: 1.15;
-  --line-height-normal: 1.55;
-  --letter-spacing-tight: -0.012em;   /* titles */
-  --letter-spacing-display: -0.03em;  /* big numbers and headlines */
-  --letter-spacing-label: 0.09em;     /* the small capitals of a label */
-
-  /* ---------- Spacing (4px scale) ---------- */
-  --space-1: 0.25rem; /* 4px */
-  --space-2: 0.5rem;  /* 8px */
-  --space-3: 0.75rem; /* 12px */
-  --space-4: 1rem;    /* 16px */
-  --space-5: 1.5rem;  /* 24px */
-  --space-6: 2rem;    /* 32px */
-  --space-7: 3rem;    /* 48px */
-  --space-8: 5rem;    /* 80px: between the sections of the landing page */
-
-  /* ---------- Radius ---------- */
-  --radius-sm: 10px;    /* swatches, small badges */
-  --radius-md: 14px;    /* inputs, nav items, tiles, tooltips */
-  --radius-lg: 24px;    /* cards, chart panels, dialogs */
-  --radius-xl: 32px;    /* the sidebar, the hero, the drawer */
-  --radius-full: 999px; /* buttons, pills, chips, chart capsules */
-
-  /* ---------- Shadows ---------- */
-  /* A negative spread keeps a shadow tight under the element, without a grey halo. */
+  /* Shadows. A negative spread keeps a shadow tight under the element, without a grey halo. */
   --shadow-sm: 0 1px 1px rgba(16, 21, 23, 0.03), 0 14px 32px -24px rgba(16, 21, 23, 0.22);
   --shadow-md: 0 22px 44px -26px rgba(16, 21, 23, 0.32);
   --shadow-lg: 0 40px 90px -36px rgba(16, 21, 23, 0.45), 0 0 0 1px rgba(16, 21, 23, 0.04); /* dialogs, floating cards */
-  --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 24px -12px rgba(16, 21, 23, 0.55);
-  --shadow-danger: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -10px rgba(194, 63, 45, 0.6);
-
-  /* ---------- Motion ---------- */
-  /* Everything uses this curve. All of it stops with prefers-reduced-motion (global.css). */
-  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* a small overshoot: check marks, a chosen day */
-  --duration-fast: 160ms;  /* hover, press */
-  --duration-base: 240ms;  /* the sliding menu pill, cards */
-  --duration-slow: 380ms;  /* the drawer */
-
-  /* ---------- Layout ---------- */
-  --sidebar-width: 264px;
-  --sidebar-width-collapsed: 72px; /* only the icons */
-  --frame-gap: 14px;      /* around the floating sidebar */
-  --topbar-height: 60px;  /* the bar at the top of the page */
-  --content-max-width: 1520px;
-  --control-height: 42px; /* buttons and inputs share one height */
 }
 
 /*
  * Noir: the dark theme, and the look of any part marked data-tone="noir" in both themes (the sidebar, the hero).
- * The script in index.html (and utils/theme.js) puts data-theme="dark" on <html>. Screen only: paper always gets the ink colors above.
+ * The script in index.html (and utils/theme.ts) puts data-theme="dark" on <html>. Screen only: paper always gets the ink colors above.
  * Contrast (checked with the WCAG formula): text 14:1 or more, secondary 8.6:1, muted 5.7:1 on every surface;
  * blue, green, coral and red text 7.7:1 or more; ink on the pearl button 15:1.
  */
@@ -215,17 +87,9 @@
     color-scheme: dark;
 
     --color-primary: #f2f5f4;
-    --color-primary-hover: #ffffff;
     --color-primary-text: #a4dcf7;  /* ice */
     --color-primary-soft: #16282f;
     --color-on-primary: #0a0e10;
-    --gradient-button: linear-gradient(180deg, #ffffff 0%, #dfe7e5 100%);
-    --gradient-button-hover: linear-gradient(180deg, #ffffff 0%, #eef3f1 100%);
-
-    --gradient-soft: linear-gradient(135deg, #14262c 0%, #12281f 100%);
-    --ambient-1: rgba(47, 199, 156, 0.075);
-    --ambient-2: rgba(79, 159, 240, 0.075);
-    --grain-opacity: 0.06;
 
     --color-bg: #07090b;
     --color-surface: #0f1316;
@@ -233,10 +97,8 @@
     --color-surface-muted: #171c20;
     --color-surface-hover: #1e252a;
     --color-input: #0b0e11;
-    --color-skeleton: #1b2125;
-    --color-overlay: rgba(3, 5, 6, 0.72);
-    --sheen-card: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0) 42%);
-    --spotlight: rgba(255, 255, 255, 0.055);
+    --color-skeleton: color-mix(in srgb, var(--color-text) 8%, transparent);
+    --color-overlay: rgba(3, 5, 6, 0.8);
 
     --color-text: #f4f6f5;
     --color-text-secondary: #bac3c4;
@@ -257,34 +119,13 @@
     --color-danger-text: #ff9d8c;
     --color-danger-soft: #2e1714;
 
-    --chart-bar: #33424b;
-    --chart-bar-track: #171d21;
-    --chart-highlight-from: #8ff0cd;
-    --chart-highlight-to: #7cc4f5;
-    --pattern-track: repeating-linear-gradient(135deg, #1f272c 0 4px, #161b1f 4px 8px);
-    --chart-highlight: #a4dcf7;
-    --chart-grid: #1d2428;
-    --chart-axis: #949fa1;
+    --gradient-soft: linear-gradient(135deg, #14262c 0%, #12281f 100%);
+    --ambient-1: rgba(47, 199, 156, 0.075);
+    --ambient-2: rgba(79, 159, 240, 0.075);
+    --grain-opacity: 0.06;
 
     --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 40px -28px rgba(0, 0, 0, 0.9);
     --shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 48px -24px rgba(0, 0, 0, 0.85);
     --shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 40px 90px -30px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.05);
-    --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px -12px rgba(190, 240, 225, 0.42);
-    --shadow-danger: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 26px -12px rgba(194, 63, 45, 0.7);
   }
-}
-
-:lang(zh-CN) {
-  --font-sans: var(--font-sans-zh);
-  --font-display: var(--font-sans-zh);
-}
-
-:lang(ja) {
-  --font-sans: var(--font-sans-ja);
-  --font-display: var(--font-sans-ja);
-}
-
-:lang(ko) {
-  --font-sans: var(--font-sans-ko);
-  --font-display: var(--font-sans-ko);
 }

@@ -1,0 +1,127 @@
+/*
+ * The first of three layers of design tokens: raw values. The scales of spacing, type, corners and motion, and the colors that
+ * are the same in both themes. They say what something is. What it is for stands in tokens.css (the meanings, with the two
+ * themes) and in parts.css (single parts of the app).
+ * Every color, font, corner and space of the app comes from these three files: scripts/design-check.js (npm run lint).
+ */
+:root {
+  /* The light and the shade of the glass panels on dark parts (the hero, the sidebar). Components mix them
+     with transparent for each effect: color-mix(in srgb, var(--glass-light) 10%, transparent) is white at 10%. */
+  --glass-light: #ffffff;
+  --glass-shade: #000000;
+  --glass-ink: #040e10;     /* the deep green-black under the hero */
+
+  /* The aurora: emerald, ice and a little warmth */
+  --aurora-emerald: #2fc79c;
+  --aurora-ice: #4f9ff0;
+
+  /* The shade over the rice terraces, one for each light of the day (components/Scene): white text is readable on it */
+  --scene-night: #07171c;
+  --scene-dawn: #3a2f1b;
+  --scene-noon: #0d3524;
+  --scene-dusk: #3b1a16;
+  --scene-mist: #cfd8d6;
+
+  /* The glass coin of the logo: two gold L and two jade L */
+  --logo-gold-tip: #ffe7ad;       /* from the round edge of an L ... */
+  --logo-gold-mid: #f6c766;
+  --logo-gold-base: #e39f33;      /* ... to the corner at the hole */
+  --logo-gold-edge: #c98a2c;      /* the side of the coin, seen in a flip */
+  --logo-jade-tip: #b6f9e2;
+  --logo-jade-mid: #46d8ae;
+  --logo-jade-base: #0ea582;
+  --logo-jade-edge: #0b8a6c;
+  --logo-light: #ffffff;          /* the light on the glass */
+  --logo-halo: rgba(246, 199, 102, 0.3); /* behind the coin */
+  --logo-glow: #ffd979;           /* inside the hole, under the mouse */
+
+  /* The category presets, in this fixed order. These hex values are stored on the categories of the users: keep them. */
+  --chart-1: #4a9fe3; /* sky */
+  --chart-2: #f07d62; /* coral */
+  --chart-3: #22ada3; /* teal */
+  --chart-4: #f19a52; /* apricot */
+  --chart-5: #7d8ce8; /* periwinkle */
+  --chart-6: #3db383; /* mint */
+  --chart-7: #5d7fd8; /* cornflower */
+  --chart-8: #94c24f; /* lime */
+
+  /* A fine grain over large soft areas: it stops the gradients from banding and gives them a physical feel */
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Fonts. Their files, and what a "Stand-in" is: fonts.css */
+  --font-sans: 'Manrope', 'Manrope Stand-in', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Only the big headlines of the landing page and the login */
+  --font-display: 'Newsreader', 'Newsreader Stand-in', 'Iowan Old Style', Georgia, serif;
+
+  /* These fonts have no Chinese, Japanese or Korean letters: those come from the system, picked by <html lang>. */
+  --font-sans-zh: 'Manrope', 'Manrope Stand-in', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif;
+  --font-sans-ja: 'Manrope', 'Manrope Stand-in', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', system-ui, sans-serif;
+  --font-sans-ko: 'Manrope', 'Manrope Stand-in', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+
+  /* Type */
+  --font-size-xs: 0.75rem;   /* 12px: captions, table header, axis labels */
+  --font-size-sm: 0.875rem;  /* 14px: body text, inputs, table rows */
+  --font-size-md: 1rem;      /* 16px: card titles */
+  --font-size-lg: 1.25rem;   /* 20px: section titles, card amounts */
+  --font-size-xl: 1.625rem;  /* 26px: stat numbers */
+  --font-size-2xl: 2.125rem; /* 34px: page titles */
+  --font-size-3xl: 2.75rem;  /* 44px: large headings */
+  --font-size-hero: clamp(2.5rem, 1.7rem + 2.4vw, 3.75rem); /* the one number a page leads with */
+  --font-size-lead: clamp(3rem, 1.9rem + 3.4vw, 5.25rem);   /* the money that can be used, on the picture of the Dashboard */
+  --font-size-display: clamp(3rem, 1.6rem + 5vw, 6rem);     /* the headline of the landing page */
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.15;
+  --line-height-normal: 1.55;
+  --letter-spacing-tight: -0.012em;   /* titles */
+  --letter-spacing-display: -0.03em;  /* big numbers and headlines */
+
+  /* Spacing (4px scale) */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem;  /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem;    /* 16px */
+  --space-5: 1.5rem;  /* 24px */
+  --space-6: 2rem;    /* 32px */
+  --space-7: 3rem;    /* 48px */
+  --space-8: 5rem;    /* 80px: between the sections of the landing page */
+
+  /* Corners */
+  --radius-xs: 4px;     /* checkboxes, the columns of a chart with many of them, legend swatches */
+  --radius-sm: 10px;    /* swatches, small badges */
+  --radius-md: 14px;    /* inputs, nav items, tiles, tooltips */
+  --radius-lg: 24px;    /* cards, chart panels, dialogs */
+  --radius-tile: 18px;  /* a square with an icon, a panel inside a card */
+  --radius-xl: 32px;    /* the sidebar, the hero, the drawer */
+  --radius-full: 999px; /* buttons, pills, chips, chart capsules */
+
+  /* Motion. All of it stops with prefers-reduced-motion (global.css). */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* a small overshoot: check marks, a chosen day */
+  --duration-fast: 160ms;  /* hover, press */
+  --duration-base: 240ms;  /* the sliding menu pill, cards */
+  --duration-slow: 380ms;  /* the light of the logo */
+}
+
+:lang(vi) {
+  --font-display: 'Newsreader', 'Newsreader Stand-in Vietnamese', 'Iowan Old Style', Georgia, serif;
+}
+
+:lang(zh-CN) {
+  --font-sans: var(--font-sans-zh);
+  --font-display: var(--font-sans-zh);
+}
+
+:lang(ja) {
+  --font-sans: var(--font-sans-ja);
+  --font-display: var(--font-sans-ja);
+}
+
+:lang(ko) {
+  --font-sans: var(--font-sans-ko);
+  --font-display: var(--font-sans-ko);
+}

@@ -1,0 +1,79 @@
+/* The <dialog> fills the screen and is the dimmed area; Modal and Drawer place the panel in it. While it fades out it is
+   closed already (Dialog.tsx), so it needs a place above the bars of the page by itself. */
+.overlay {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: none;
+  /* The keyboard of a phone covers the bottom of the window (utils/keyboardRoom.ts) */
+  padding-bottom: var(--keyboard, 0px);
+  background: var(--color-overlay);
+  color: var(--color-text);
+}
+
+.overlay::backdrop {
+  background: none;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+/* The page behind does not scroll while a dialog is open. The room of its scrollbar stays (styles/global.css). That strip
+   belongs to no element, and the overlay does not reach it: <html> gives it the color of the dimmed page. */
+:global(html):has(.overlay[open]) {
+  overflow: hidden;
+  background: linear-gradient(var(--color-overlay) 0 0) var(--color-bg);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--sheen-card), var(--color-surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* On a phone the header is what the finger pulls the sheet down by, and the small bar on top of it says so. Pulling does not
+   scroll what is behind. */
+.handle {
+  position: relative;
+  touch-action: none;
+}
+
+.handle::before {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  content: '';
+}
+
+/* On a phone it is the first thing of the sheet, also when something stands above the title (the breadcrumb of the details) */
+@media (max-width: 560px) {
+  .handle {
+    order: -1;
+  }
+}
+
+/* A long name in it ("Edit Gesundheitsvorsorgeleistungen") breaks instead of pushing the X out of the window */
+.title {
+  min-width: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}

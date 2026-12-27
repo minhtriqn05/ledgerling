@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import PageHeader from './PageHeader.jsx';
-import { HeroStat, HeroStats } from './HeroStat.jsx';
+import PageHeader from './PageHeader.tsx';
+import { HeroStat, HeroStats } from './HeroStat.tsx';
 
 describe('PageHeader', () => {
   it('has the title as the one big heading, and becomes the text of the browser tab', () => {
@@ -12,12 +12,12 @@ describe('PageHeader', () => {
     expect(document.title).toContain('Budgets');
   });
 
-  it('shows the logo only when it is asked for', () => {
-    const { rerender } = render(<PageHeader title="Dashboard" />);
-    expect(screen.queryByRole('img', { name: 'Ledgerling' })).not.toBeInTheDocument();
+  it('has the terraces behind it only when they are asked for', () => {
+    const { rerender, container } = render(<PageHeader title="Dashboard" />);
+    expect(container.querySelector('picture')).toBeNull();
 
-    rerender(<PageHeader title="Dashboard" logo />);
-    expect(screen.getByRole('img', { name: 'Ledgerling' })).toBeInTheDocument();
+    rerender(<PageHeader title="Dashboard" scene />);
+    expect(container.querySelector('picture')).not.toBeNull();
   });
 
   it('documentTitle names a part of the page instead', () => {

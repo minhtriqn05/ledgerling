@@ -1,28 +1,21 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import WalletFormDialog from './WalletFormDialog.jsx';
-import { createWallet, updateWallet } from '../../api/wallets.js';
+import WalletFormDialog from './WalletFormDialog.tsx';
+import { createWallet, updateWallet } from '../../api/wallets.ts';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
-vi.mock('../../api/wallets.js', () => ({ createWallet: vi.fn(), updateWallet: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../api/wallets.ts', () => ({ createWallet: vi.fn(), updateWallet: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 // jsdom does not read tokens.css, so the colors come from here
-vi.mock('../../utils/cssVar.js', () => ({ cssVar: (name) => `#00000${name.slice(-1)}` }));
+vi.mock('../../utils/cssVar.ts', () => ({ cssVar: (name) => `#00000${name.slice(-1)}` }));
 
 function renderDialog(wallet) {
   const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
   render(<WalletFormDialog wallet={wallet} {...handlers} />);
   return handlers;
 }
-
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -40,6 +33,12 @@ describe('WalletFormDialog', () => {
 
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ _id: 'new' }));
     expect(createWallet).toHaveBeenCalledWith({ name: 'Vietcombank', type: 'bank', color: '#000003', initialBalance: 5000000 });
+  });
+
+  it('takes as many digits for the starting balance as the API does', async () => {
+    renderDialog();
+    await userEvent.type(screen.getByLabelText('Starting balance'), '1234567890123');
+    expect(screen.getByLabelText('Starting balance')).toHaveValue('123,456,789,012');
   });
 
   it('asks for a name and sends nothing', async () => {

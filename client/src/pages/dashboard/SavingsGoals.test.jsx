@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import SavingsGoals from './SavingsGoals.jsx';
-import { getGoals } from '../../api/goals.js';
+import SavingsGoals from './SavingsGoals.tsx';
+import { getGoals } from '../../api/goals.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/goals.js', () => ({ getGoals: vi.fn() }));
+vi.mock('../../api/goals.ts', () => ({ getGoals: vi.fn() }));
 
 function makeGoal(name, overrides = {}) {
   return {
@@ -28,7 +28,7 @@ function renderCard() {
     <MemoryRouter initialEntries={['/']}>
       <Routes>
         <Route path="/" element={<SavingsGoals />} />
-        <Route path="/goals" element={<p>Goals page</p>} />
+        <Route path="/savings" element={<p>Savings page</p>} />
       </Routes>
     </MemoryRouter>
   );
@@ -62,6 +62,19 @@ describe('SavingsGoals', () => {
     expect(screen.queryByText('Done')).not.toBeInTheDocument();
   });
 
+  it('shows a goal that is being saved without its share, which only the API works out', async () => {
+    const { progress, remaining, ...typed } = makeGoal('Trip', { savedAmount: 0, saving: true });
+    expect([progress, remaining]).not.toContain(undefined);
+    getGoals.mockResolvedValue([typed]);
+    renderCard();
+
+    const item = (await screen.findByText('Trip')).closest('li');
+    expect(item).toHaveAttribute('aria-busy', 'true');
+    expect(item).toHaveTextContent(/0 ₫ \/ 1,000,000 ₫/);
+    expect(item).not.toHaveTextContent('%');
+    expect(screen.getByRole('progressbar', { name: 'Trip' })).toHaveAttribute('aria-valuenow', '0');
+  });
+
   it('says when a goal has no deadline', async () => {
     getGoals.mockResolvedValue([makeGoal('Trip', { deadline: null })]);
     renderCard();
@@ -73,29 +86,29 @@ describe('SavingsGoals', () => {
     getGoals.mockResolvedValue([]);
     renderCard();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Create a goal' }));
-    expect(screen.getByText('Goals page')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Create a savings goal' }));
+    expect(screen.getByText('Savings page')).toBeInTheDocument();
   });
 
   it('says so when every goal is completed', async () => {
     getGoals.mockResolvedValue([makeGoal('Done', { completed: true, progress: 100 })]);
     renderCard();
 
-    expect(await screen.findByText('All goals completed')).toBeInTheDocument();
+    expect(await screen.findByText('All savings goals completed')).toBeInTheDocument();
   });
 
   it('shows a short message when the goals cannot be loaded', async () => {
     getGoals.mockRejectedValue(new Error('network'));
     renderCard();
 
-    expect(await screen.findByText('Goals could not be loaded.')).toBeInTheDocument();
+    expect(await screen.findByText('Savings could not be loaded.')).toBeInTheDocument();
   });
 
-  it('opens the Goals page from "View all"', async () => {
+  it('opens the Savings page from "View all"', async () => {
     getGoals.mockResolvedValue([makeGoal('Trip')]);
     renderCard();
 
     await userEvent.click(await screen.findByRole('button', { name: 'View all' }));
-    expect(screen.getByText('Goals page')).toBeInTheDocument();
+    expect(screen.getByText('Savings page')).toBeInTheDocument();
   });
 });

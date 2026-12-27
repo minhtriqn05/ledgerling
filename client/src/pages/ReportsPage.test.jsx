@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import ReportsPage from './ReportsPage.jsx';
+import ReportsPage from './ReportsPage.tsx';
+import { getMonthlyReport, getYearlyReport } from '../api/reports.ts';
+
+vi.mock('../api/reports.ts', () => ({ getMonthlyReport: vi.fn(), getYearlyReport: vi.fn(), getInsights: vi.fn() }));
 
 // The three tabs are tested on their own; here they are stubs that show what they were given
-vi.mock('./reports/MonthlyTab.jsx', () => ({ default: ({ month }) => <p>Monthly tab for {month}</p> }));
-vi.mock('./reports/YearlyTab.jsx', () => ({ default: ({ year }) => <p>Yearly tab for {year}</p> }));
-vi.mock('./reports/CalendarTab.jsx', () => ({ default: ({ month }) => <p>Calendar tab for {month}</p> }));
+vi.mock('./reports/MonthlyTab.tsx', () => ({ default: ({ month }) => <p>Monthly tab for {month}</p> }));
+vi.mock('./reports/YearlyTab.tsx', () => ({ default: ({ year }) => <p>Yearly tab for {year}</p> }));
+vi.mock('./reports/CalendarTab.tsx', () => ({ default: ({ month }) => <p>Calendar tab for {month}</p> }));
 
 function Where() {
   const { search } = useLocation();
@@ -25,6 +28,8 @@ function renderPage(url) {
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  getMonthlyReport.mockResolvedValue({});
+  getYearlyReport.mockResolvedValue({});
 });
 
 describe('ReportsPage', () => {
@@ -82,6 +87,18 @@ describe('ReportsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next year' }));
 
     expect(screen.getByText('Yearly tab for 2027')).toBeInTheDocument();
+  });
+
+  it('names the month of the numbers on screen, which stay until those of the next one are there', async () => {
+    renderPage('/reports?month=2026-03');
+    expect(await screen.findByText('How March 2026 compares with the same period last month.')).toBeInTheDocument();
+
+    let answer;
+    getMonthlyReport.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(screen.getByText('How March 2026 compares with the same period last month.')).toBeInTheDocument();
+    await act(async () => answer({}));
+    expect(screen.getByText('How February 2026 compares with the same period last month.')).toBeInTheDocument();
   });
 
   it('falls back to the Monthly tab when the address is nonsense', () => {

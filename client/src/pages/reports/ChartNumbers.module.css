@@ -1,0 +1,29 @@
+.numbers {
+  margin-top: var(--space-3);
+}
+
+.numbers summary {
+  width: fit-content;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.numbers summary:hover {
+  color: var(--color-text);
+}
+
+.numbers summary:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+  outline-offset: 2px;
+}
+
+/* On paper only when somebody has opened it, and then without the words to press */
+@media print {
+  .numbers:not([open]),
+  .numbers summary {
+    display: none;
+  }
+}

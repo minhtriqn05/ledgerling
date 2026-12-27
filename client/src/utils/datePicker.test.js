@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, addMonths, clampDay, isOutside, monthDays, weekdayIndex } from './datePicker.js';
+import { addDays, addMonths, clampDay, isOutside, monthDays, weekdayIndex } from './datePicker.ts';
 
 describe('datePicker helpers', () => {
   it('adds days across months and years', () => {

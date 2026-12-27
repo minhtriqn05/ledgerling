@@ -1,0 +1,14 @@
+/* --card-width is set inline. min() lets a card shrink with a screen that is narrower than that. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-width), 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The cards of one row are equally high */
+.grid > li > * {
+  height: 100%;
+}

@@ -1,0 +1,17 @@
+.area {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* What gets the focus stops above the line that fades out */
+  scroll-padding-block: var(--space-5);
+}
+
+.more {
+  mask-image: linear-gradient(to top, transparent, var(--glass-shade) var(--space-5));
+}
+
+.end {
+  display: block;
+  height: 1px;
+  margin-top: -1px;
+}

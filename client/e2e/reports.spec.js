@@ -1,41 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { isPhone } from './helpers/device.js';
-
-// The API started by playwright.config.js (in-memory database)
-const API_URL = 'http://localhost:4100/api';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Report Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
+import { apiCall, register } from './helpers/account.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
 
 // A day in Vietnam time: 0 = today
 function today() {
   return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-
-// Calls the API as the signed-in user, for the setup that is not what the test is about
-async function apiCall(page, method, path, data) {
-  const token = await page.evaluate(() => localStorage.getItem('token'));
-  const response = await page.request.fetch(`${API_URL}${path}`, {
-    method,
-    data,
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(response.ok()).toBe(true);
-  return (await response.json()).data;
 }
 
 // Adds transactions through the API: [{ category: 'Food', amount, date: ISO text, note }]
@@ -56,14 +25,14 @@ async function seed(page, rows) {
 //   September 2025: income 10,000,000 · expense 800,000
 //   October 2025:   income 12,000,000 · expense 1,000,000 (10 Oct, "Big dinner") + 50,000 (23:30 on 31 Oct, "Taxi late")
 //                   = 1,050,000 · balance 10,950,000
-//   changes: income +20%, expense (1.05M - 0.8M) / 0.8M = +31.3%, balance (10.95M - 9.2M) / 9.2M = +19%
+//   changes: income +20%, expense (1.05M - 0.8M) / 0.8M = +31.3%, balance 10,950,000 - 9,200,000 = +1,750,000 ₫
 //   the year 2025: income 22,000,000 · expense 1,850,000 · balance 20,150,000 · highest-spending month: October
 const OCTOBER = [
   { category: 'Salary', amount: 10000000, date: '2025-09-01T08:00:00+07:00', note: 'September salary' },
   { category: 'Food', amount: 800000, date: '2025-09-10T12:00:00+07:00', note: 'September food' },
   { category: 'Salary', amount: 12000000, date: '2025-10-01T08:00:00+07:00', note: 'October salary' },
   { category: 'Food', amount: 1000000, date: '2025-10-10T19:00:00+07:00', note: 'Big dinner' },
-  { category: 'Transport', amount: 50000, date: '2025-10-31T23:30:00+07:00', note: 'Taxi late' },
+  { category: 'Entertainment', amount: 50000, date: '2025-10-31T23:30:00+07:00', note: 'Taxi late' },
 ];
 
 test('open Reports, switch the three tabs, click a day in the calendar and land on that day in Transactions', { tag: '@smoke' }, async ({ page }, testInfo) => {
@@ -76,7 +45,7 @@ test('open Reports, switch the three tabs, click a day in the calendar and land 
   await page.getByRole('link', { name: 'Reports' }).click();
   await expect(page.getByRole('heading', { name: 'Reports', level: 1 })).toBeVisible();
   await page.goto('/reports?month=2025-02');
-  await expect(page.getByRole('heading', { name: 'No transactions in February 2025' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No income or expenses in February 2025' })).toBeVisible();
 
   // 2. Monthly: the numbers match the hand-made ones, with the change from September
   await page.goto('/reports?month=2025-10');
@@ -85,9 +54,9 @@ test('open Reports, switch the three tabs, click a day in the calendar and land 
   await expect(totals.getByText(/^12,000,000\s₫$/)).toBeVisible();
   await expect(totals.getByText(/^1,050,000\s₫$/)).toBeVisible();
   await expect(totals.getByText(/^10,950,000\s₫$/)).toBeVisible();
-  await expect(totals.getByText('Up 20% from last month')).toBeAttached();
-  await expect(totals.getByText('Up 31.3% from last month')).toBeAttached();
-  await expect(totals.getByText('Up 19% from last month')).toBeAttached();
+  await expect(totals.getByText('Up 20% from the same period last month')).toBeAttached();
+  await expect(totals.getByText('Up 31.3% from the same period last month')).toBeAttached();
+  await expect(totals.getByText(/^Up 1,750,000\s₫ from the same period last month$/)).toBeAttached();
 
   const facts = page.getByRole('region', { name: 'Quick facts' });
   // 1,050,000 / 31 days = 33,870,97 -> 33,871; 3 days have an expense... 10 Oct and 31 Oct -> 29 days without one
@@ -116,7 +85,7 @@ test('open Reports, switch the three tabs, click a day in the calendar and land 
   await expect(page.getByText('Highest-spending month:').locator('..')).toContainText('October');
   // The year picker moves to an empty year
   await page.getByRole('button', { name: 'Previous year' }).click();
-  await expect(page.getByRole('heading', { name: 'No transactions in 2024' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No income or expenses in 2024' })).toBeVisible();
   await page.getByRole('button', { name: 'Next year' }).click();
   await expect(yearTotals).toBeVisible();
 
@@ -124,7 +93,7 @@ test('open Reports, switch the three tabs, click a day in the calendar and land 
   await page.getByRole('tab', { name: 'Calendar' }).click();
   await expect(page).toHaveURL(/tab=calendar/);
   await expect(page).toHaveURL(/month=2025-10/);
-  await expect(page.getByText(/Spent this month:/)).toContainText('1,050,000');
+  await expect(page.getByText(/Total expense of the month:/)).toContainText('1,050,000');
   // 1 Oct 2025 is a Wednesday, so Mon and Tue come before it; the grid starts on Monday
   const weekdayNames = await page.locator('[aria-label="Calendar of October 2025"] > span[aria-hidden="true"]').allTextContents();
   expect(weekdayNames.slice(0, 7)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);

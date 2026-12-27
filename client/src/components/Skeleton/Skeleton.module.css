@@ -1,36 +1,59 @@
 .block {
   display: block;
+  height: 1em;
   max-width: 100%;
   border-radius: var(--radius-sm);
-  background: linear-gradient(
-      100deg,
-      var(--color-skeleton) 30%,
-      var(--color-surface-hover) 50%,
-      var(--color-skeleton) 70%
-    )
-    0 0 / 300% 100%;
-  animation: shimmer 1.2s linear infinite;
+  background: var(--color-skeleton);
+}
+
+/* The shapes breathe while something loads. A list breathes as one, so there is one moving layer and not one for each shape. */
+.block,
+.rows,
+.cards {
+  animation: breathe 900ms ease-in-out infinite alternate;
+}
+
+.rows .block,
+.cards .block {
+  animation: none;
+}
+
+/* Nobody has touched the page for a while (utils/idleDecorations.ts) */
+:global(html[data-idle]) :is(.block, .rows, .cards) {
+  animation-play-state: paused;
 }
 
 .round {
   border-radius: var(--radius-full);
 }
 
+/* In the middle of a line of text, which it does not make higher */
+.inline {
+  display: inline-block;
+  height: 0.8em;
+  vertical-align: baseline;
+}
+
+/* The rows are boxes like the real ones */
 .rows {
   display: flex;
   flex-direction: column;
+  gap: var(--space-2);
+}
+
+.head {
+  height: 18px;
+  margin: var(--space-2) 0 0;
 }
 
 .row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.row:last-child {
-  border-bottom: none;
+  min-height: var(--row-height, 58px);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 .lines {
@@ -41,9 +64,10 @@
   min-width: 0;
 }
 
+/* The columns of CardGrid */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-width), 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -51,17 +75,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
+  min-height: var(--card-height, 122px);
+  padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
-@keyframes shimmer {
-  from {
-    background-position: 100% 0;
-  }
+@keyframes breathe {
   to {
-    background-position: 0 0;
+    opacity: 0.5;
   }
 }

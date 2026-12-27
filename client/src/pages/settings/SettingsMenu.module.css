@@ -40,32 +40,10 @@
   background: var(--color-surface-muted);
 }
 
-@media (max-width: 767px) {
-  .menu {
-    top: var(--space-2);
-  }
-}
-
-.link:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
 .active,
 .active:hover {
   background: var(--color-surface-hover);
   box-shadow: inset 0 0 0 1px var(--color-border);
-}
-
-.tile {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 15%, var(--color-surface));
-  color: color-mix(in srgb, var(--tone) 62%, var(--color-text));
 }
 
 .text {
@@ -98,13 +76,11 @@
   color: var(--color-text-muted);
 }
 
-.danger .label,
-.danger.active .label {
+.danger .label {
   color: var(--color-danger-text);
 }
 
-.danger.active,
-.danger.active:hover {
+.danger.active {
   background: color-mix(in srgb, var(--color-expense) 10%, var(--color-surface));
 }
 

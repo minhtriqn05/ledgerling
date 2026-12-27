@@ -1,0 +1,42 @@
+.stage {
+  display: grid;
+  place-items: center;
+}
+
+/* The square box. The photo inside is moved with a transform, the box itself never moves. */
+.viewport {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* A transparent circle with the rest of the box dimmed around it, and a thin ring on the edge of the circle */
+.mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    transparent 0 calc(50% - 1px),
+    var(--color-surface) calc(50% - 1px) 50%,
+    var(--color-overlay) 50%
+  );
+}

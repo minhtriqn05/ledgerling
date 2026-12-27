@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { openDemo } from './helpers/account.js';
+import { API_URL } from './helpers/servers.js';
 
-// Phase 20: pages are loaded when they are opened, and the API sends security headers.
+// Pages are loaded when they are opened, and the API sends security headers.
 
-const API_URL = 'http://localhost:4100/api';
-
-// The charts library (Recharts) is large. The build puts it in a file whose name it chooses itself, so a script is
-// recognised by its text: Recharts holds the class names it gives the charts, like "recharts-wrapper".
-function watchChartLibrary(page) {
+// The build puts the code of the charts in a file whose name it chooses itself, so a script is recognised by its text: the
+// card of a point has the name "data-chart-card" (components/Chart/ChartCard.tsx).
+function watchChartCode(page) {
   const found = [];
   const reads = [];
   page.on('response', (response) => {
@@ -14,34 +14,41 @@ function watchChartLibrary(page) {
     reads.push(
       response
         .text()
-        .then((text) => text.includes('recharts-wrapper') && found.push(response.url()))
+        .then((text) => text.includes('data-chart-card') && found.push(response.url()))
         .catch(() => {})
     );
   });
-  // The URLs of the downloaded scripts that hold Recharts, once every answer so far has been read
+  // The URLs of the downloaded scripts that hold the charts, once every answer so far has been read
   return async () => {
     await Promise.all(reads);
     return found;
   };
 }
 
-test('the Login page does not download the charts library, the Dashboard does', async ({ page }) => {
-  const chartScripts = watchChartLibrary(page);
+test('the Login page does not wait for the code of the charts, the Dashboard needs it', async ({ page }) => {
+  const chartScripts = watchChartCode(page);
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector('h1')) return;
+      window.titleShownAt = performance.now();
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  });
 
   await page.goto('/login');
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await page.waitForLoadState('networkidle');
-  expect(await chartScripts()).toEqual([]);
+  // The code of the Dashboard is fetched in advance (getAppReady), but only once the Login page stands and has nothing to do
+  const askedTooEarly = await page.evaluate(
+    (urls) => urls.filter((url) => performance.getEntriesByName(url).some(({ startTime }) => startTime < window.titleShownAt)),
+    await chartScripts()
+  );
+  expect(await page.evaluate(() => window.titleShownAt)).toBeGreaterThan(0);
+  expect(askedTooEarly).toEqual([]);
 
-  // Register: the Dashboard (with charts) opens, and only now its code is downloaded
-  const email = `perf-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Perf Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  // The Dashboard of an account with transactions opens, and only now the code of its charts is downloaded
+  await openDemo(page);
+  await expect(page.getByRole('slider').first()).toBeVisible();
   expect((await chartScripts()).length).toBeGreaterThan(0);
 });
 
@@ -76,7 +83,7 @@ test('the API refuses a login body with an operator (400) and a body over 100 kB
   expect(injection.status()).toBe(400);
   expect((await injection.json()).success).toBe(false);
 
-  const tooBig = await request.post(`${API_URL}/auth/login`, { data: { email: 'a@b.co', password: 'x'.repeat(150 * 1024) } });
+  const tooBig = await request.post(`${API_URL}/auth/login`, { data: { email: 'someone@example.com', password: 'x'.repeat(150 * 1024) } });
   expect(tooBig.status()).toBe(413);
   expect((await tooBig.json()).code).toBe('PAYLOAD_TOO_LARGE');
 });

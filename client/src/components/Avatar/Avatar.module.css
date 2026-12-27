@@ -37,12 +37,6 @@
   font-size: var(--font-size-md);
 }
 
-.lg {
-  width: 64px;
-  height: 64px;
-  font-size: var(--font-size-xl);
-}
-
 .xl {
   width: 88px;
   height: 88px;

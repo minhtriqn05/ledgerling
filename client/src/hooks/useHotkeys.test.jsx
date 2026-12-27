@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { isCommandKey, shouldIgnoreHotkey, useCommandKey, useHotkeys } from './useHotkeys.js';
+import { isCommandKey, shouldIgnoreHotkey, useCommandKey, useHotkeys } from './useHotkeys.ts';
 
 // A fake keydown with only the fields the filter reads
 const key = (overrides = {}) => ({
@@ -125,6 +125,39 @@ describe('useHotkeys', () => {
     render(<Page handlers={{ '?': onHelp }} />);
     await user.keyboard('?');
     expect(onHelp).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs the handler of two keys when the second follows the first, and leaves the first alone', async () => {
+    const onT = vi.fn();
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+    render(<Page handlers={{ t: onT, 'g t': onOpen }} />);
+
+    await user.keyboard('t');
+    expect(onT).toHaveBeenCalledTimes(1);
+    await user.keyboard('gt');
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onT).toHaveBeenCalledTimes(1);
+    // T again does not follow a G any more
+    await user.keyboard('t');
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onT).toHaveBeenCalledTimes(2);
+  });
+
+  it('forgets the first of two keys after a second', () => {
+    const onOpen = vi.fn();
+    render(<Page handlers={{ 'g t': onOpen }} />);
+    const press = (name, timeStamp) => {
+      const event = new KeyboardEvent('keydown', { key: name, bubbles: true });
+      Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+      document.body.dispatchEvent(event);
+    };
+    press('g', 5000);
+    press('t', 6500);
+    expect(onOpen).not.toHaveBeenCalled();
+    press('g', 7000);
+    press('t', 7400);
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
   it('does nothing while typing in a field', async () => {

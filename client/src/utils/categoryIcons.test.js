@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORY_ICON_NAMES } from '../../../server/src/utils/categoryIcons.js';
+import { CATEGORY_ICON_NAMES } from '../../../server/src/modules/categories/categoryIcons.ts';
 import {
   GENERIC_ICON_NAME,
   ICON_GROUPS,
@@ -8,8 +8,8 @@ import {
   isEmojiIcon,
   resolveCategoryIcon,
   selectedIconName,
-} from './categoryIcons.js';
-import { EMOJI_CHOICES } from './emoji.js';
+} from './categoryIcons.ts';
+import { EMOJI_CHOICES } from './emoji.ts';
 
 describe('the icon set', () => {
   it('has about 40 icons in named groups, none twice', () => {

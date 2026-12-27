@@ -1,0 +1,84 @@
+.list {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problem {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.problem + .problem {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.problem h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.problem p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.version {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.version h4 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.version dl {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.version dl > div {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+}
+
+.version dt {
+  color: var(--color-text-muted);
+}
+
+.version dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* What is not the same on both sides */
+.version [data-differs] dd {
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-decoration-color: var(--color-warning);
+  text-underline-offset: 3px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}

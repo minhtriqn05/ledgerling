@@ -1,0 +1,63 @@
+/* position: relative keeps the hidden words of the change badges inside the scroll area (else the page scrolls sideways) */
+.scroller {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  --row-space: var(--space-3);
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tight {
+  --row-space: var(--space-2);
+}
+
+.table th,
+.table td {
+  padding: var(--row-space) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+/* A name of a column may be longer than the numbers below it: then it takes a second line, not a wider table */
+.table thead th {
+  vertical-align: bottom;
+  white-space: normal;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* On a phone the last column has to be on the screen too: smaller, closer together, and a long name takes a second line */
+@media screen and (max-width: 767px) {
+  .table {
+    font-size: var(--font-size-xs);
+  }
+
+  .table th,
+  .table td {
+    padding-inline: var(--space-1);
+  }
+
+  .table :is(th, td):first-child {
+    padding-left: 0;
+    white-space: normal;
+  }
+
+  .table :is(th, td):last-child {
+    padding-right: 0;
+  }
+}

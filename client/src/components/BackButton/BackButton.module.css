@@ -22,11 +22,6 @@
   color: var(--color-text);
 }
 
-.back:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
 @media print {
   .back {
     display: none;

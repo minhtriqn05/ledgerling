@@ -1,28 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { isPhone } from './helpers/device.js';
+import { PASSWORD, openDemo, register } from './helpers/account.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
 
 // Avatars: a ready-made one or an uploaded photo, shown in the menu at once and kept after a reload.
 // The API (playwright.config.js, in-memory database) seeds the demo account and one admin when it starts.
-const API_URL = 'http://localhost:4100/api';
-const PASSWORD = 'secret123';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if ((await menuButton.isVisible()) && (await menuButton.getAttribute('aria-expanded')) === 'false') await menuButton.click();
-}
-
-async function register(page, testInfo, label, name = 'Avatar Tester') {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-  return email;
-}
 
 async function openProfile(page) {
   await page.goto('/settings/profile');
@@ -188,9 +171,7 @@ test('the avatar keeps a visible ring on the dark theme', async ({ page }, testI
 });
 
 test('the demo account has its fixed avatar and cannot change it', async ({ page }) => {
-  await page.goto('/welcome');
-  await page.getByRole('button', { name: 'Try the demo' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+  await openDemo(page);
 
   const avatar = await menuAvatar(page);
   await expect(avatar).toHaveAttribute('data-avatar', 'preset');

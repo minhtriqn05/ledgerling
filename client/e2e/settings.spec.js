@@ -1,34 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { PASSWORD, register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
-import { isPhone } from './helpers/device.js';
-
-// The API started by playwright.config.js (in-memory database)
-const API_URL = 'http://localhost:4100/api';
-const PASSWORD = 'secret123';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
-
-async function closeMenuIfNeeded(page) {
-  const closeButton = page.getByRole('button', { name: 'Close menu' });
-  if (await closeButton.isVisible()) await closeButton.click();
-}
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label, name = 'Settings Tester') {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-  return email;
-}
+import { closeMenuIfNeeded, isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
 
 // What another device would do: sign in with the API and get its own token
 async function otherDeviceToken(page, email, password = PASSWORD) {
@@ -276,6 +251,8 @@ test('download my data: a JSON file with the profile and the data, never the pas
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download my data' }).click();
+  // The message hides itself after 3 seconds, and saving and reading the file can take longer than that
+  await expect(page.getByText('Your data was downloaded.')).toBeVisible();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^ledgerling-data-\d{4}-\d{2}-\d{2}\.json$/);
 
@@ -284,10 +261,9 @@ test('download my data: a JSON file with the profile and the data, never the pas
   expect(data.profile.email).toBe(email);
   expect(data.categories.length).toBeGreaterThan(0);
   expect(Object.keys(data)).toEqual(
-    expect.arrayContaining(['profile', 'categories', 'transactions', 'budgets', 'recurringRules', 'goals', 'templates'])
+    expect.arrayContaining(['profile', 'categories', 'transactions', 'budgets', 'recurringRules', 'goals', 'debts', 'templates'])
   );
   expect(text).not.toContain('passwordHash');
-  await expect(page.getByText('Your data was downloaded.')).toBeVisible();
 });
 
 test('delete the account: the button needs DELETE and the password, then everything is gone', { tag: '@smoke' }, async ({ page }, testInfo) => {

@@ -1,31 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { chooseOption } from './helpers/controls.js';
+import { apiCall, register } from './helpers/account.js';
+import { chooseOption, showFilters } from './helpers/controls.js';
+import { openMenuIfNeeded } from './helpers/device.js';
 
-// Phase 23: wallets and transfers. Every test starts with a new account, so its numbers are its own.
-const API_URL = 'http://localhost:4100/api';
-
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
-
-async function register(page, testInfo, label) {
-  const email = `wallets-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Wallet Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
-
-// Calls the API as the signed-in user, for the setup that is not what the test is about
-async function apiCall(page, method, path, data) {
-  const token = await page.evaluate(() => localStorage.getItem('token'));
-  const response = await page.request.fetch(`${API_URL}${path}`, { method, data, headers: { Authorization: `Bearer ${token}` } });
-  expect(response.ok()).toBe(true);
-  return (await response.json()).data;
-}
+// Wallets and transfers. Every test starts with a new account, so its numbers are its own.
 
 async function categoryId(page, name) {
   const categories = await apiCall(page, 'GET', '/categories');
@@ -65,8 +43,8 @@ test('create a wallet → move money → the balances change, and income and exp
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Wallets' }).click();
   await expect(page.getByRole('heading', { name: 'Wallets', level: 1 })).toBeVisible();
   await expect(balanceOf(page, 'Cash')).toHaveText(/^0\s₫$/);
-  await expect(page.getByRole('button', { name: 'Transfer money' })).toBeDisabled();
   await expect(page.getByText('You need at least two wallets to move money.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Transfer money' })).toHaveCount(0);
 
   // A new wallet with money in it
   await addWallet(page, { name: 'Vietcombank', initial: 1000000 });
@@ -81,7 +59,7 @@ test('create a wallet → move money → the balances change, and income and exp
   await apiCall(page, 'POST', '/transactions', { categoryId: await categoryId(page, 'Food'), amount: 100000 });
   await page.reload();
   await expect(balanceOf(page, 'Vietcombank')).toHaveText(/^1,500,000\s₫$/);
-  await expect(balanceOf(page, 'Cash')).toHaveText(/^-100,000\s₫$/);
+  await expect(balanceOf(page, 'Cash')).toHaveText(/^−100,000\s₫$/);
 
   // Move money: one goes down, the other goes up, the total stays
   await moveMoney(page, { from: 'Vietcombank', to: 'Cash', amount: 300000, note: 'ATM' });
@@ -105,7 +83,7 @@ test('create a wallet → move money → the balances change, and income and exp
   await question.getByRole('button', { name: 'Delete' }).click();
   await expect(question).toBeHidden();
   await expect(balanceOf(page, 'Vietcombank')).toHaveText(/^1,500,000\s₫$/);
-  await expect(balanceOf(page, 'Cash')).toHaveText(/^-100,000\s₫$/);
+  await expect(balanceOf(page, 'Cash')).toHaveText(/^−100,000\s₫$/);
 });
 
 test('choose a wallet in the form and in Quick add, and filter the list by wallet', async ({ page }, testInfo) => {
@@ -138,11 +116,13 @@ test('choose a wallet in the form and in Quick add, and filter the list by walle
   await expect(page.getByText('coffee').filter({ visible: true })).toBeVisible();
 
   // The filter keeps the wallet in the address, and F5 keeps the filter
+  await showFilters(page);
   await chooseOption(page.getByRole('combobox', { name: 'Wallet' }), 'MoMo');
   await expect(page).toHaveURL(/wallet=/);
   await expect(page.getByText('coffee').filter({ visible: true })).toHaveCount(0);
   await expect(page.getByText('In momo').filter({ visible: true })).toBeVisible();
   await page.reload();
+  await showFilters(page);
   await expect(page.getByRole('combobox', { name: 'Wallet' })).toHaveText('MoMo');
   await expect(page.getByText('coffee').filter({ visible: true })).toHaveCount(0);
 
@@ -162,15 +142,15 @@ test('the default wallet is locked; a wallet with a history can be archived, not
   await expect(cardOf(page, 'Cash').getByRole('button', { name: 'Archive Cash' })).toHaveCount(0);
   await expect(cardOf(page, 'Cash').getByRole('button', { name: 'Delete Cash' })).toHaveCount(0);
 
-  // A history: the server says no, and says what to do instead
+  // A history: the dialog says why it stays, and offers to archive it instead
   await page.getByRole('button', { name: 'Delete Used' }).click();
-  const question = page.getByRole('dialog', { name: 'Delete this wallet?' });
-  await question.getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText('This wallet still has transactions or transfers. Archive it instead.')).toBeVisible();
-  await question.getByRole('button', { name: 'Cancel' }).click();
+  const locked = page.getByRole('dialog', { name: "This wallet can't be deleted" });
+  await expect(locked.getByRole('button', { name: 'Delete' })).toHaveCount(0);
+  await locked.getByRole('button', { name: 'Archive wallet' }).click();
+  await expect(locked).toBeHidden();
+  await expect(page.getByText('Wallet archived')).toBeVisible();
 
-  // Archive: it keeps its balance, it counts in the total, and it is no longer offered
-  await page.getByRole('button', { name: 'Archive Used' }).click();
+  // Archived: it keeps its balance, it counts in the total, and it is no longer offered
   await expect(page.getByRole('heading', { name: 'Archived' })).toBeVisible();
   await expect(balanceOf(page, 'Used')).toHaveText(/^49,000\s₫$/);
   await expect(page.getByTestId('wallets-total')).toHaveText(/^49,000\s₫$/);
@@ -186,10 +166,40 @@ test('the default wallet is locked; a wallet with a history can be archived, not
   await page.goto('/wallets');
   await page.getByRole('button', { name: 'Bring back Used' }).click();
   await expect(page.getByRole('heading', { name: 'Archived' })).toHaveCount(0);
+  // The button on the card archives without a question
+  await page.getByRole('button', { name: 'Archive Used' }).click();
+  await expect(page.getByRole('heading', { name: 'Archived' })).toBeVisible();
 
   // Without a history it can go
   await page.getByRole('button', { name: 'Delete Empty' }).click();
   await page.getByRole('dialog', { name: 'Delete this wallet?' }).getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('Wallet deleted')).toBeVisible();
   await expect(cardOf(page, 'Empty')).toHaveCount(0);
+});
+
+test('an expense above what is available warns first, and can still be saved', async ({ page }, testInfo) => {
+  test.setTimeout(90000);
+  await register(page, testInfo, 'over');
+  // 1,000,000 ₫ in Cash, 700,000 ₫ of it set aside
+  const [cash] = await apiCall(page, 'GET', '/wallets');
+  await apiCall(page, 'PATCH', `/wallets/${cash._id}`, { initialBalance: 1000000 });
+  const goal = await apiCall(page, 'POST', '/goals', { name: 'Bike', targetAmount: 5000000, color: '#4A9FE3' });
+  await apiCall(page, 'POST', `/goals/${goal._id}/contributions`, { amount: 700000, walletId: cash._id });
+
+  await page.goto('/transactions');
+  await page.getByRole('button', { name: 'Add transaction' }).first().click();
+  const form = page.getByRole('dialog', { name: 'Add transaction' });
+  await expect(form.getByRole('combobox', { name: 'Wallet' })).toHaveText('Cash');
+  const warning = form.getByText(/more than what is available/);
+  await form.getByLabel('Amount').fill('300000');
+  await expect(warning).toHaveCount(0);
+  await form.getByLabel('Amount').fill('400000');
+  await expect(warning).toHaveText(/^This is 100,000\s₫ more than what is available in Cash \(300,000\s₫\)/);
+
+  await form.getByRole('button', { name: 'Food' }).click();
+  await form.getByRole('button', { name: 'Save transaction' }).click();
+  await expect(form).toBeHidden();
+  await page.goto('/wallets');
+  await expect(balanceOf(page, 'Cash')).toHaveText(/^600,000\s₫$/);
+  await expect(cardOf(page, 'Cash').getByTestId('wallet-available')).toHaveText(/^−100,000\s₫$/);
 });

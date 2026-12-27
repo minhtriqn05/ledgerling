@@ -1,0 +1,120 @@
+/*
+ * The third of three layers of design tokens: the values of single parts of the app. Everything else uses the meanings of
+ * tokens.css.
+ */
+:root,
+[data-tone='porcelain'] {
+  /* The buttons */
+  --gradient-button: linear-gradient(180deg, #2a3235 0%, #0e1315 100%);
+  --gradient-button-hover: linear-gradient(180deg, #363f42 0%, #171d1f 100%);
+  --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 24px -12px rgba(16, 21, 23, 0.55);
+  --shadow-danger: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -10px rgba(194, 63, 45, 0.6);
+
+  /* The hero of a page: the same in both themes */
+  --color-hero-base: #0b1012;
+  --color-hero-text: #ffffff;
+  --color-hero-text-soft: rgba(255, 255, 255, 0.78);
+  --color-hero-decor: rgba(255, 255, 255, 0.1);
+  --color-hero-line: rgba(255, 255, 255, 0.14);
+  --gradient-hero:
+    radial-gradient(60% 120% at 10% -10%, rgba(45, 190, 150, 0.46) 0%, rgba(45, 190, 150, 0) 70%),
+    radial-gradient(55% 110% at 90% -20%, rgba(70, 150, 235, 0.46) 0%, rgba(70, 150, 235, 0) 70%),
+    linear-gradient(180deg, #0f1719 0%, #0b1012 100%);
+
+  /* A card */
+  --sheen-card: none;             /* the light that falls on a card from above */
+  --spotlight: rgba(16, 21, 23, 0.035); /* the soft light that follows the mouse over a card */
+
+  /* The thin bar along the top while something loads */
+  --gradient-progress: linear-gradient(90deg, #6fe3bd 0%, #7cc4f5 100%);
+
+  /* Charts. One series: quiet capsules on a track, the chosen one in the aurora */
+  --chart-bar: #a9c5d6;
+  --chart-bar-track: #eeeeea;
+  --chart-highlight-from: #1f9e86;
+  --chart-highlight-to: #1e6fa8;
+
+  /* The two parts of the expenses: what was really spent, and what was set aside for savings. In the daily chart the savings
+     are striped too, so the two never differ by color alone. */
+  --chart-spent: var(--chart-5);
+  --chart-saved: var(--chart-6);
+  --pattern-saved: repeating-linear-gradient(135deg, var(--chart-saved) 0 4px, color-mix(in srgb, var(--chart-saved) 60%, transparent) 4px 6px);
+
+  --chart-grid: #e7e7e1;
+  --chart-axis: #5c6664;
+
+  /* The free part of a progress bar: pale diagonal stripes */
+  --pattern-track: repeating-linear-gradient(135deg, #e6e6e0 0 4px, #f3f3ef 4px 8px);
+
+  /* The frame */
+  --sidebar-width: 264px;
+  --sidebar-width-collapsed: 72px; /* only the icons */
+  --frame-gap: 14px;      /* around the floating sidebar */
+  --topbar-height: 60px;  /* the bar at the top of the page */
+  --bottom-bar-height: 0px; /* the bar of a phone, set below */
+  --content-max-width: 1520px;
+  --control-height: 42px; /* buttons and inputs share one height */
+  --touch-size: 44px; /* what a finger can press, however small it is drawn (global.css) */
+
+  /* The landing page (pages/welcome): what stands over its film. The film itself brings the colors of its pictures. */
+  --film-night: #0b1820;                       /* before the first picture is there */
+  --film-pearl: #ffffff;
+  --film-ink: #0d2a2c;                         /* words on the mist */
+  --film-shade: rgba(4, 14, 18, 0.72);         /* behind the words over the night */
+  --film-glass: rgba(255, 255, 255, 0.14);
+  --film-glass-edge: rgba(255, 255, 255, 0.24);
+  --film-gold: rgba(255, 206, 110, 0.34);      /* the light around the coin */
+  --film-jade: rgba(90, 220, 205, 0.2);
+  --film-water-1: #a9cfe6;                     /* the bands of the chart while they are fields */
+  --film-water-2: #bfe0ee;
+  --film-water-3: #cfe8f1;
+  --film-rice-1: #6da65a;
+  --film-rice-2: #83b765;
+  --film-rice-3: #97c777;
+  --font-size-poster: clamp(3rem, 9.4vw, 9.25rem);
+  --font-size-headline: clamp(2.25rem, 6vw, 5.5rem);
+  --font-size-thought: clamp(1.9rem, 5vw, 4.75rem);
+  --font-size-chapter: clamp(1.9rem, 4vw, 3.5rem);
+  --film-edge: clamp(var(--space-4), 5vw, 5.5rem); /* from the side of the window to the words */
+  --film-text: clamp(1.05rem, 1.4vw, 1.3rem);
+  --film-space: clamp(5.5rem, 16vh, 11rem);    /* over and under a scene */
+  --film-space-part: clamp(5rem, 13vh, 9rem);  /* between two parts of one scene */
+  --film-space-foot: clamp(2rem, 9vh, 6rem);
+  --film-edge: clamp(1rem, 5vw, 5.5rem);       /* beside a scene */
+  --film-side: max(1rem, (100% - 1120px) / 2); /* beside what is as wide as the app's own pages */
+  --film-gap: clamp(0.5rem, 1.6vw, 1.625rem);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --bottom-bar-height: calc(60px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-height: var(--touch-size);
+  }
+}
+
+/* The dark theme, and the parts that are dark in both themes (tokens.css) */
+@media screen {
+  [data-theme='dark'],
+  [data-tone='noir'] {
+    --gradient-button: linear-gradient(180deg, #ffffff 0%, #dfe7e5 100%);
+    --gradient-button-hover: linear-gradient(180deg, #ffffff 0%, #eef3f1 100%);
+    --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px -12px rgba(190, 240, 225, 0.42);
+    --shadow-danger: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 26px -12px rgba(194, 63, 45, 0.7);
+
+    --sheen-card: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0) 42%);
+    --spotlight: rgba(255, 255, 255, 0.055);
+
+    --chart-bar: #33424b;
+    --chart-bar-track: #171d21;
+    --chart-highlight-from: #8ff0cd;
+    --chart-highlight-to: #7cc4f5;
+    --chart-grid: #1d2428;
+    --chart-axis: #949fa1;
+    --pattern-track: repeating-linear-gradient(135deg, #1f272c 0 4px, #161b1f 4px 8px);
+  }
+}

@@ -15,7 +15,7 @@
   gap: 2px;
 }
 
-/* Green: better than last month. Red: worse. Gray: no change or nothing to compare with. */
+/* Green: better than last month. Red: worse. Gray: no change, nothing to compare with, or neither good nor bad. */
 .good {
   background: var(--color-income-soft);
   color: var(--color-income-text);
@@ -29,16 +29,4 @@
 .neutral {
   background: var(--color-surface-muted);
   color: var(--color-text-secondary);
-}
-
-/* Read by screen readers only (the visible text is the short version) */
-.visually {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

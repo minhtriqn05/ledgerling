@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import CountUp from './CountUp.jsx';
+import CountUp from './CountUp.tsx';
 
 // The unit tests run with prefers-reduced-motion (see test/setup.js)
 describe('CountUp with prefers-reduced-motion', () => {

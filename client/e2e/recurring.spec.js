@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { register } from './helpers/account.js';
 import { dateField, pickDate } from './helpers/controls.js';
+import { openMenuIfNeeded } from './helpers/device.js';
 
 // Playwright runs in Node, and the app's date helpers now need the browser (they follow the chosen language).
 // So the few this test needs are written here: dates as the app shows them in English, in Vietnam time.
@@ -12,23 +14,6 @@ const fromDateInput = (day) => `${day}T12:00:00+07:00`;
 function shiftMonth(month, delta) {
   const [year, number] = month.split('-').map(Number);
   return new Date(Date.UTC(year, number - 1 + delta, 1)).toISOString().slice(0, 7);
-}
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Recurring Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 }
 
 // The label inside the page content (the menu also has a "Recurring" link). A table on desktop and a list
@@ -54,7 +39,7 @@ test('create a rule that started last month → its transactions appear with the
   await page.getByRole('button', { name: 'Add rule' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Add rule' });
   await dialog.getByLabel('Amount').fill('3500000');
-  await dialog.getByRole('button', { name: 'Bills' }).click();
+  await dialog.getByRole('button', { name: 'Home' }).click();
   await pickDate(dialog, 'Start date', `${lastMonth}-01`);
   await dialog.getByLabel('Note').fill('Rent');
   await dialog.getByRole('button', { name: 'Save rule' }).click();
@@ -63,7 +48,7 @@ test('create a rule that started last month → its transactions appear with the
 
   // 3. The list shows it; both due runs are done, so the next run is the 1st of next month
   const row = page.getByRole('listitem').filter({ hasText: 'Rent' });
-  await expect(row.getByText('Bills')).toBeVisible();
+  await expect(row.getByText('Home')).toBeVisible();
   await expect(row.getByText(/^−3,500,000\s₫$/)).toBeVisible();
   await expect(row.getByText('Monthly')).toBeVisible();
   await expect(row.getByText(nextRun)).toBeVisible();
@@ -141,6 +126,7 @@ test('turn a rule off and on, edit it, then delete it and keep its transactions'
   const deleteDialog = page.getByRole('dialog', { name: 'Delete this rule?' });
   await expect(deleteDialog.getByText('Transactions already created will be kept')).toBeVisible();
   await deleteDialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(deleteDialog).toBeHidden();
   await expect(row).toBeVisible();
 
   await page.getByRole('button', { name: 'Delete Freelance' }).click();
@@ -161,13 +147,13 @@ test('a category with a rule cannot be deleted', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Add rule' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Add rule' });
   await dialog.getByLabel('Amount').fill('100000');
-  await dialog.getByRole('button', { name: 'Shopping' }).click();
+  await dialog.getByRole('button', { name: 'Clothing' }).click();
   await pickDate(dialog, 'Start date', `${Number(currentMonth().slice(0, 4)) + 1}-01-15`);
   await dialog.getByRole('button', { name: 'Save rule' }).click();
   await expect(dialog).toBeHidden();
 
   await page.goto('/categories');
-  await page.getByRole('button', { name: /Delete.*Shopping/ }).click();
+  await page.getByRole('button', { name: /Delete.*Clothing/ }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(page.getByText('Category still has recurring rules')).toBeVisible();
+  await expect(page.getByText(/^This category still has recurring rules, so it can't be deleted yet\./)).toBeVisible();
 });

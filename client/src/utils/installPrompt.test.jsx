@@ -1,8 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import InstallSection from '../pages/settings/InstallSection.jsx';
-import { resetInstallPrompt } from './installPrompt.js';
+import InstallSection from '../pages/settings/InstallSection.tsx';
+import { resetInstallPrompt } from './installPrompt.ts';
 
 function offerInstall(outcome = 'accepted') {
   const event = new Event('beforeinstallprompt', { cancelable: true });

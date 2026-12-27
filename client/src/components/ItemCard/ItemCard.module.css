@@ -1,0 +1,85 @@
+/* The parts of a card that stands for one thing: a budget, a savings goal, a debt, a category. Only the components of this
+   folder use this file; each card keeps its own css for its colors and for what it has alone. */
+
+/* ---------- Top: the title or a label, and the icon buttons ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* The space around the icons belongs to the buttons: they reach into the padding of the card, and the row is only as high as
+   its title. */
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0;
+}
+
+/* Long names wrap instead of overflowing the card. */
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  /* anywhere, not break-word: one long word ("Gesundheitsvorsorgeleistungen") must break too, or it runs under the buttons */
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Amount and progress bar ---------- */
+.amounts {
+  margin: 0;
+}
+
+.amounts strong {
+  white-space: nowrap;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+/* "/ 3.000.000đ" goes to the next line as a whole */
+.amounts span {
+  display: inline-block;
+  margin-left: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.amounts span,
+.caption {
+  color: var(--color-text-secondary);
+}
+
+/* Closer to the amount than the other parts of the card are to each other */
+.caption {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+/* With large amounts the second text goes to a line of its own */
+.belowBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Buttons ---------- */
+/* At the bottom, so cards of different heights line up; on a very narrow card they wrap onto two lines. */
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.buttons > button {
+  flex: 1 1 auto;
+  padding: 0 var(--space-3);
+}

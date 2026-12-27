@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { isPhone } from './helpers/device.js';
+import { openDemo } from './helpers/account.js';
+import { showFilters } from './helpers/controls.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { waitUntilStill } from './helpers/still.js';
 
-// Phase 21: accessibility check with axe-core. Every page below must have no violation of impact "serious" or "critical"
+// Accessibility check with axe-core. Every page below must have no violation of impact "serious" or "critical"
 // (labels, color contrast, alt text, button names, heading order, ...). The signed-in pages use the demo account, which has data.
 
 const LEVELS = ['serious', 'critical'];
@@ -17,17 +20,12 @@ function describeViolations(violations) {
 async function expectNoSeriousViolations(page) {
   // Animations (count-up, reveal) change colors and opacity while they run, which would give false contrast results
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(500);
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  await waitUntilStill(page);
+  // Every rule runs. Only the list of all elements that are fine is left out, which takes a long time to write on a full page.
+  const axe = new AxeBuilder({ page }).options({ resultTypes: ['violations'] }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+  const { violations } = await axe.analyze();
   const serious = violations.filter((v) => LEVELS.includes(v.impact));
   expect(serious, describeViolations(serious)).toEqual([]);
-}
-
-async function signInAsDemo(page) {
-  await page.goto('/welcome');
-  await page.getByRole('button', { name: 'Try the demo' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 }
 
 test.describe('public pages', () => {
@@ -71,7 +69,8 @@ test.describe('signed-in pages (demo account)', () => {
     { name: 'Transactions', path: '/transactions', heading: 'Transactions' },
     { name: 'Budgets', path: '/budgets', heading: 'Budgets' },
     { name: 'Wallets', path: '/wallets', heading: 'Wallets' },
-    { name: 'Goals', path: '/goals', heading: 'Goals' },
+    { name: 'Savings', path: '/savings', heading: 'Savings' },
+    { name: 'Debts', path: '/debts', heading: 'Debts' },
     { name: 'Reports', path: '/reports', heading: 'Reports' },
     { name: 'Reports > Yearly', path: '/reports?tab=yearly', heading: 'Reports' },
     { name: 'Reports > Calendar', path: '/reports?tab=calendar', heading: 'Reports' },
@@ -87,16 +86,16 @@ test.describe('signed-in pages (demo account)', () => {
   ];
 
   for (const { name, path, heading } of pages) {
-    test(name, async ({ page }) => {
-      await signInAsDemo(page);
-      await page.goto(path);
-      await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
-      await expectNoSeriousViolations(page);
-
-      // The same page in Porcelain. Only this browser tab changes: the demo account is shared.
-      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-      await expectNoSeriousViolations(page);
-    });
+    for (const theme of ['dark', 'light']) {
+      test(`${name}, ${theme}`, async ({ page }) => {
+        await openDemo(page);
+        await page.goto(path);
+        await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+        // Only this browser tab changes: the demo account is shared
+        await page.evaluate((chosen) => document.documentElement.setAttribute('data-theme', chosen), theme);
+        await expectNoSeriousViolations(page);
+      });
+    }
   }
 });
 
@@ -126,14 +125,13 @@ test.describe('signed-in pages (admin account)', () => {
 
 test.describe('what opens over a page', () => {
   test('the sidebar folded, the user menu and the command palette', async ({ page }, testInfo) => {
-    await signInAsDemo(page);
+    await openDemo(page);
     if (!isPhone(testInfo)) {
       await page.getByTestId('sidebar-toggle').click();
       await expectNoSeriousViolations(page);
     }
 
-    const menuButton = page.getByRole('button', { name: 'Open menu' });
-    if (await menuButton.isVisible()) await menuButton.click();
+    await openMenuIfNeeded(page);
     await page.getByTestId('account').click();
     await expect(page.getByRole('menu')).toBeVisible();
     await expectNoSeriousViolations(page);
@@ -144,8 +142,21 @@ test.describe('what opens over a page', () => {
     await expectNoSeriousViolations(page);
   });
 
+  test('a list with more options than fit on the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 480 });
+    await openDemo(page);
+    await page.goto('/transactions');
+    await showFilters(page);
+    await page.getByRole('combobox', { name: 'Category' }).click();
+    const list = page.getByRole('listbox');
+    await expect(list).toBeVisible();
+    // The categories can come a moment after the list has opened
+    await expect.poll(() => list.evaluate((box) => box.scrollHeight > box.clientHeight)).toBe(true);
+    await expectNoSeriousViolations(page);
+  });
+
   test('a dialog and the drawer of a transaction, dark and light', async ({ page }, testInfo) => {
-    await signInAsDemo(page);
+    await openDemo(page);
     await page.goto('/transactions');
     await page.getByRole('button', { name: 'Add transaction' }).first().click();
     await expect(page.getByRole('dialog', { name: 'Add transaction' })).toBeVisible();
@@ -167,7 +178,7 @@ test.describe('what opens over a page', () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 
     test('the tour', async ({ page }) => {
-      await signInAsDemo(page);
+      await openDemo(page);
       await expect(page.getByTestId('tour')).toBeVisible();
       await expectNoSeriousViolations(page);
     });

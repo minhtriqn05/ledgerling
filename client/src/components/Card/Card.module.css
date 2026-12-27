@@ -10,7 +10,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* The soft light that follows the mouse (hooks/useSpotlight.js sets --spot-x and --spot-y). It never catches a click. */
+/* The soft light that follows the mouse (hooks/useSpotlight.ts sets --spot-x and --spot-y). It never catches a click. */
 .card::after {
   content: '';
   position: absolute;
@@ -28,8 +28,7 @@
 
 /* Rises a little on hover. Only for cards that stand for one thing (a category, a budget, a goal). */
 .lift {
-  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out);
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
 /* The card sits alone in a list item (Budgets, Categories, Goals), which does not move: while the mouse is in it, the card
@@ -46,30 +45,19 @@ li:hover > .lift {
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-3);
   margin-bottom: var(--space-5);
 }
 
-.heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
+/* A card that is only a header. Straight in the card: a card that folds keeps its header in a box of its own. */
+.card > .header:last-child {
+  margin-bottom: 0;
 }
 
-/* Icon on a soft tint of --tone, with a thin edge in the same tone */
-.tile {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--tone) 15%, var(--color-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent);
-  color: color-mix(in srgb, var(--tone) 70%, var(--color-text));
+.heading {
+  min-width: 0;
 }
 
 .title {

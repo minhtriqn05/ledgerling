@@ -1,0 +1,47 @@
+/* The buttons over the film. The first one is pearl, as light as nothing else in the night. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-full);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--accent-sky);
+  outline-offset: 3px;
+}
+
+.pearl {
+  background: var(--film-pearl);
+  color: var(--film-ink);
+}
+
+.glass {
+  background: var(--film-glass);
+  box-shadow: inset 0 0 0 1px var(--film-glass-edge);
+  color: var(--film-pearl);
+}
+
+.large {
+  min-height: 58px;
+  padding: 0 var(--space-6);
+  font-size: var(--font-size-lg);
+}

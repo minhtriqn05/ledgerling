@@ -1,0 +1,14 @@
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.box > button {
+  justify-self: center;
+}
+
+/* The first new row has the focus after "Show 50 more". It is no button, so it needs no ring. */
+.box [tabindex='-1']:focus {
+  outline: none;
+}

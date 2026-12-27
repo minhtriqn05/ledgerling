@@ -1,16 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { openMenuIfNeeded } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
 
-// Phase 19: the Admin page and who may open it.
-// The API started by playwright.config.js (in-memory database) already holds one admin account (server/src/e2e.js).
-const API_URL = 'http://localhost:4100/api';
+// The Admin page and who may open it.
+// The API started by playwright.config.js (in-memory database) already holds one admin account (server/src/e2e.ts).
 const ADMIN = { email: 'admin@e2e.test', password: 'secret123' };
 const PASSWORD = 'secret123';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
 
 async function logIn(page, { email, password }) {
   await page.goto('/login');
@@ -50,8 +45,8 @@ test('an admin sees the statistics, finds a user and disables and enables the ac
   await expect(totals.getByText('Users', { exact: true })).toBeVisible();
   await expect(totals.getByText('Active in the last 7 days')).toBeVisible();
   await expect(totals.getByText('Transactions', { exact: true })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Line chart: new users per day over the last 30 days' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Line chart: transactions per day over the last 30 days' })).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Line chart: new users per day over the last 30 days' })).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Line chart: transactions per day over the last 30 days' })).toBeVisible();
 
   // The table of accounts is one level below
   await page.getByRole('button', { name: 'Manage users' }).click();

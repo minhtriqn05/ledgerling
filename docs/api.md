@@ -8,20 +8,22 @@
 | Full reference | [api-plan.md](api-plan.md): every endpoint with its query, body, answers and errors |
 | Postman | [postman/ledgerling.postman_collection.json](postman/ledgerling.postman_collection.json) |
 
-The 71 endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
+The <!-- facts:endpoints.count -->80<!-- /facts --> endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
 
 ## Conventions
 
 - REST with plural nouns: `/transactions`, `/transactions/:id`, `/budgets/copy`.
 - JSON in and out. Updates use `PATCH` with only the fields that change; `PUT /recurring/:id` and `PUT /goals/:id`
   replace the whole item.
-- **Success**: `{ "success": true, "data": ... }` with 200, or 201 for a new item.
+- **Success**: `{ "success": true, "data": ... }` with 200, or 201 for a new item. Only `GET /transactions/export` answers
+  with a CSV file.
 - **Error**: `{ "success": false, "message": "...", "code": "..." }`. `message` is English for people; `code` is stable
   and the app translates it.
 - **Dates** are ISO 8601 and stored in UTC. A `month=YYYY-MM` filter covers Vietnam time (UTC+7): `2026-10` means
   `2026-09-30T17:00:00.000Z` ≤ date < `2026-10-31T17:00:00.000Z`.
 - **Money** is a JSON number of whole VND from 1 to 999,999,999,999. A string, a decimal or 13 digits is refused with
-  `AMOUNT_INVALID`.
+  `AMOUNT_INVALID`. An `amount` is below 0 only when money is taken back from a savings goal: in the contribution and in
+  its savings line among the transactions.
 - **Ownership**: the user always comes from the token, never from the body. Another user's item answers 404, exactly like
   an item that does not exist.
 
@@ -31,8 +33,8 @@ The 71 endpoints are listed in the [README](../README.md#api-overview). This pag
    `{ token, user }`. `POST /auth/demo` signs in to the shared demo account without a password.
 2. Send the token on every protected route: `Authorization: Bearer <token>`.
 3. The token is a JWT with the user id, an expiry (`JWT_EXPIRES_IN`, 7 days by default) and the user's `tokenVersion`.
-   On every request the server reads the user again: a new password, **log out of all devices**, a disabled or a deleted
-   account make every older token answer 401 `TOKEN_INVALID`.
+   The server compares it with the user in the database, so a new password, **log out of all devices**, a disabled or a deleted
+   account make every older token answer 401 `TOKEN_INVALID` at once.
 4. Admin routes (`/admin/*`) also need the `admin` role (else 403 `FORBIDDEN`). The demo account cannot change its
    password or avatar, log out everywhere or delete itself (403 `DEMO_READ_ONLY`).
 
@@ -73,7 +75,7 @@ Some common ones:
 | `RATE_LIMITED` | 429 | too many requests from this visitor |
 | `DEMO_UNAVAILABLE` | 503 | the demo account has not been seeded |
 
-The complete table (76 codes, grouped by status) is in
+The complete table, grouped by status, is in
 [api-plan.md → Error codes](api-plan.md#error-codes). A server test checks that the table, the code and the client
 translations list the same codes.
 
@@ -90,7 +92,8 @@ and add `meta`:
 }
 ```
 
-- `page` is a whole number from 1 to 100,000 (default 1); `limit` from 1 to 100 (default 20).
+- `page` is a whole number from 1 to 100,000 (default 1). `limit` goes from 1 to 100 (default 20) for transactions and
+  transfers, from 1 to 50 for notifications (default 20) and for the users of the Admin page (default 10).
 - `totalPages` is `Math.ceil(total / limit)`, 0 when nothing matches; a page after the last one answers `data: []`.
 - Sorting has a fixed tie-breaker, so two pages never show the same item.
 
@@ -98,13 +101,15 @@ and add `meta`:
 
 | What | Limit |
 |------|-------|
-| All of `/api` (except `/api/health`) | 300 requests per 15 minutes per visitor |
-| `POST /auth/login`, `/auth/register`, `/auth/demo` | 20 requests per 15 minutes per visitor, each its own counter |
+| All of `/api` (except `/api/health`) | 3,000 requests per 15 minutes per address |
+| `POST /auth/login` | 20 refused requests per 15 minutes per address; a login that succeeds does not count |
+| `POST /auth/register`, `POST /auth/demo` | 60 and 200 requests per 15 minutes per address |
 | JSON body | 100 kB; 300 kB for `POST /transactions/import`; 200 kB for `PATCH /users/me/avatar` |
 | CSV import | 500 rows |
 | Bulk actions | 1–200 ids |
 
-The answers carry the `RateLimit-*` headers. On Render the visitor is the `CF-Connecting-IP` address that Cloudflare
+Everybody on one Wi-Fi has the same address, so the numbers leave room for a whole class. The answers carry the
+`RateLimit-*` headers. On Render the visitor is the `CF-Connecting-IP` address that Cloudflare
 writes (a visitor cannot send it), else the address found with `trust proxy`. The counters live in memory and start
 again when the server restarts.
 

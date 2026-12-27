@@ -1,25 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import api from './axios.js';
-import * as admin from './admin.js';
-import * as auth from './auth.js';
-import * as budgets from './budgets.js';
-import * as categories from './categories.js';
-import * as goals from './goals.js';
-import * as health from './health.js';
-import * as notifications from './notifications.js';
-import * as recurring from './recurring.js';
-import * as reports from './reports.js';
-import * as stats from './stats.js';
-import * as tags from './tags.js';
-import * as templates from './templates.js';
-import * as transactions from './transactions.js';
-import * as users from './users.js';
-import * as wallets from './wallets.js';
+import api, { RequestError } from './client.ts';
+import * as admin from './admin.ts';
+import * as auth from './auth.ts';
+import * as budgets from './budgets.ts';
+import * as categories from './categories.ts';
+import * as debts from './debts.ts';
+import * as goals from './goals.ts';
+import * as health from './health.ts';
+import * as notifications from './notifications.ts';
+import * as recurring from './recurring.ts';
+import * as reports from './reports.ts';
+import * as stats from './stats.ts';
+import * as tags from './tags.ts';
+import * as templates from './templates.ts';
+import * as transactions from './transactions.ts';
+import * as users from './users.ts';
+import * as wallets from './wallets.ts';
 
 // The contract between the pages and the API (docs/api-plan.md): every function of src/api calls the right method
 // and address with the right body or query, and hands back the part of the answer the pages use.
 
-vi.mock('./axios.js', () => ({
+vi.mock('./client.ts', async (importOriginal) => ({
+  ...(await importOriginal()),
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
@@ -33,12 +35,11 @@ beforeEach(() => {
   }
 });
 
-// [function call, method, the arguments axios gets]
+// [function call, method, the arguments the client gets]
 const CALLS = [
-  [() => auth.register({ name: 'Tri', email: 'a@b.co', password: 'secret123' }), 'post', ['/auth/register', { name: 'Tri', email: 'a@b.co', password: 'secret123' }]],
-  [() => auth.login({ email: 'a@b.co', password: 'secret123' }), 'post', ['/auth/login', { email: 'a@b.co', password: 'secret123' }]],
+  [() => auth.register({ name: 'Tri', email: 'tri@example.com', password: 'secret123' }), 'post', ['/auth/register', { name: 'Tri', email: 'tri@example.com', password: 'secret123' }]],
+  [() => auth.login({ email: 'tri@example.com', password: 'secret123' }), 'post', ['/auth/login', { email: 'tri@example.com', password: 'secret123' }]],
   [() => auth.loginDemo(), 'post', ['/auth/demo']],
-  [() => auth.getMe(), 'get', ['/auth/me']],
   [() => categories.getCategories(), 'get', ['/categories']],
   [() => categories.createCategory({ name: 'Pets' }), 'post', ['/categories', { name: 'Pets' }]],
   [() => categories.updateCategory('c1', { name: 'Cats' }), 'patch', ['/categories/c1', { name: 'Cats' }]],
@@ -50,17 +51,18 @@ const CALLS = [
   [() => transactions.bulkDeleteTransactions(['t1', 't2']), 'post', ['/transactions/bulk-delete', { ids: ['t1', 't2'] }]],
   [() => transactions.bulkChangeCategory(['t1'], 'c2'), 'patch', ['/transactions/bulk-category', { ids: ['t1'], categoryId: 'c2' }]],
   [() => stats.getSummary('2026-10'), 'get', ['/stats/summary', { params: { month: '2026-10' } }]],
+  [() => stats.getDaily('2026-12'), 'get', ['/stats/daily', { params: { month: '2026-12' } }]],
   [() => budgets.getBudgets('2026-10'), 'get', ['/budgets', { params: { month: '2026-10' } }]],
   [() => budgets.getBudgets(), 'get', ['/budgets', { params: {} }]],
   [() => budgets.createBudget({ amount: 5 }), 'post', ['/budgets', { amount: 5 }]],
   [() => budgets.copyBudgets('2026-09', '2026-10'), 'post', ['/budgets/copy', { fromMonth: '2026-09', toMonth: '2026-10' }]],
-  [() => budgets.updateBudget('b1', 9), 'patch', ['/budgets/b1', { amount: 9 }]],
+  [() => budgets.updateBudget('b1', { amount: 9 }), 'patch', ['/budgets/b1', { amount: 9 }]],
   [() => budgets.deleteBudget('b1'), 'delete', ['/budgets/b1']],
   [() => tags.getTags(), 'get', ['/tags']],
   [() => recurring.getRecurringRules(), 'get', ['/recurring']],
   [() => recurring.createRecurringRule({ amount: 1 }), 'post', ['/recurring', { amount: 1 }]],
   [() => recurring.updateRecurringRule('r1', { amount: 2 }), 'put', ['/recurring/r1', { amount: 2 }]],
-  [() => recurring.toggleRecurringRule('r1'), 'patch', ['/recurring/r1/toggle']],
+  [() => recurring.toggleRecurringRule('r1', false), 'patch', ['/recurring/r1/toggle', { active: false }]],
   [() => recurring.deleteRecurringRule('r1'), 'delete', ['/recurring/r1']],
   [() => goals.getGoals(), 'get', ['/goals']],
   [() => goals.getGoal('g1'), 'get', ['/goals/g1']],
@@ -69,6 +71,12 @@ const CALLS = [
   [() => goals.deleteGoal('g1'), 'delete', ['/goals/g1']],
   [() => goals.addContribution('g1', { amount: 5 }), 'post', ['/goals/g1/contributions', { amount: 5 }]],
   [() => goals.deleteContribution('g1', 'k1'), 'delete', ['/goals/g1/contributions/k1']],
+  [() => debts.getDebts(), 'get', ['/debts']],
+  [() => debts.getDebt('d1'), 'get', ['/debts/d1']],
+  [() => debts.createDebt({ kind: 'borrow', person: 'Anh Nam', amount: 5 }), 'post', ['/debts', { kind: 'borrow', person: 'Anh Nam', amount: 5 }]],
+  // null takes the due date away, so it has to reach the server
+  [() => debts.updateDebt('d1', { dueDate: null }), 'patch', ['/debts/d1', { dueDate: null }]],
+  [() => debts.deleteDebt('d1'), 'delete', ['/debts/d1']],
   [() => reports.getMonthlyReport('2026-10'), 'get', ['/reports/monthly', { params: { month: '2026-10' } }]],
   [() => reports.getYearlyReport('2026'), 'get', ['/reports/yearly', { params: { year: '2026' } }]],
   [() => reports.getInsights('2026-10'), 'get', ['/insights', { params: { month: '2026-10' } }]],
@@ -106,6 +114,19 @@ describe('src/api', () => {
     }
   );
 
+  it('the answers about the session bring the number of unread notifications along', async () => {
+    const answer = { data: { success: true, data: DATA, meta: { unreadNotifications: 3, hasTransactions: true } } };
+    api.get.mockResolvedValueOnce(answer);
+    api.post.mockResolvedValueOnce(answer);
+    expect(await auth.getMe()).toEqual({ user: DATA, unread: 3 });
+    expect(api.get).toHaveBeenCalledWith('/auth/me');
+    expect(await auth.loginDemo()).toEqual({ ...DATA, unread: 3, hasTransactions: true });
+
+    // An API that is older than the app does not know it
+    api.get.mockResolvedValueOnce({ data: { success: true, data: DATA } });
+    expect(await auth.getMe()).toEqual({ user: DATA, unread: undefined });
+  });
+
   it('a paginated list gives its items and its meta', async () => {
     expect(await transactions.getTransactions({ month: '2026-10' })).toEqual({ items: DATA, meta: META });
     expect(api.get).toHaveBeenCalledWith('/transactions', { params: { month: '2026-10' } });
@@ -132,12 +153,11 @@ describe('src/api', () => {
     expect(api.delete).toHaveBeenCalledWith('/users/me', { data: { password: 'secret123' } });
   });
 
-  it('the health check is up only when the API says success', async () => {
-    const signal = new AbortController().signal;
-    expect(await health.checkHealth({ signal, timeout: 5000 })).toBe(true);
-    expect(api.get).toHaveBeenCalledWith('/health', { signal, timeout: 5000 });
-    api.get.mockResolvedValueOnce({ data: {} });
-    expect(await health.checkHealth({ signal, timeout: 5000 })).toBe(false);
+  it('wakes the server without a word when it does not answer', async () => {
+    await health.wakeServer();
+    expect(api.get).toHaveBeenCalledWith('/health');
+    api.get.mockRejectedValueOnce(new Error('asleep'));
+    await expect(health.wakeServer()).resolves.toBeUndefined();
   });
 
   describe('CSV export', () => {
@@ -155,16 +175,16 @@ describe('src/api', () => {
 
     it('turns an error that came as a file back into the usual { message, code }', async () => {
       const body = new Blob([JSON.stringify({ success: false, message: 'Month must be in YYYY-MM format', code: 'MONTH_INVALID' })]);
-      api.get.mockRejectedValueOnce({ response: { status: 400, data: body } });
+      api.get.mockRejectedValueOnce(new RequestError('refused', { response: { status: 400, data: body } }));
       await expect(transactions.exportTransactions({ month: 'x' })).rejects.toMatchObject({
         response: { data: { code: 'MONTH_INVALID' } },
       });
     });
 
-    it('keeps an error that is not JSON as it is', async () => {
+    it('leaves nothing to read of an error that is not JSON, so the usual message is shown', async () => {
       const body = new Blob(['<html>bad gateway</html>']);
-      api.get.mockRejectedValueOnce({ response: { status: 502, data: body } });
-      await expect(transactions.exportTransactions()).rejects.toMatchObject({ response: { data: body } });
+      api.get.mockRejectedValueOnce(new RequestError('failed', { response: { status: 502, data: body } }));
+      await expect(transactions.exportTransactions()).rejects.toMatchObject({ response: { status: 502, data: undefined } });
     });
   });
 });

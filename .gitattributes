@@ -1,0 +1,12 @@
+# LF everywhere, on Windows too: the CI, Vercel and Render run Linux, and a file must be the same for everybody
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
