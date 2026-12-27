@@ -93,7 +93,7 @@ Dashboard, 1440, idle, production build. Each row adds one CSS rule to the open 
    screen (steps of 1/61 s, the same curve), so a faster screen does not repaint it more often.
 4. Landing page: the mask is replaced by a layer of the page colour from transparent to solid over the bottom of the
    aurora. The page behind the hero is plain `--color-bg`, so it is the same picture, painted once.
-5. `hooks/usePauseOffscreen.js` (used by `Aurora` and `Logo`): out of the window the element gets `data-offscreen`
+5. `hooks/usePauseOffscreen.ts` (used by `Aurora` and `Logo`): out of the window the element gets `data-offscreen`
    and its CSS pauses the animation; it goes on from the same place when it comes back. A hidden tab already stops
    drawing in every browser.
 
@@ -182,7 +182,7 @@ light is blurred inside a box that only moves, that the slow moves go in steps, 
 out of the window); `@smoke` on Firefox + iPhone Safari: 52 passed. One full run had the WebKit browser fail to start
 for one test (before any page was opened); the test passed alone and the whole `@smoke` run passed again.
 
-## Full audit before the presentation (19 November 2026)
+## Full audit (19 November 2026)
 
 Measured on branch `fix/full-audit`, same laptop, with the fixes of [ui-audit.md](ui-audit.md). "Local" is the
 production build (`vite build` + `vite preview`) with the end-to-end API and its in-memory database; "live" is the
@@ -244,7 +244,7 @@ Firefox 19–38 %, WebKit 39–41 % of one core.
    landing page cost **15–25 %** of one core even after 8 s without input (Chromium 1536, Edge 1920), and the live
    check measured 47.9 % on the Dashboard in a headless Chromium. Since the lag fix above, the only work left was the
    endless decorations (the coin, its band of light, the lights of the hero, the caret of the landing page). Now
-   `utils/idleDecorations.js` sets `html[data-idle]` after 8 s without any input (mouse, touch, key, wheel, scroll,
+   `utils/idleDecorations.ts` sets `html[data-idle]` after 8 s without any input (mouse, touch, key, wheel, scroll,
    focus) and their CSS pauses them where they are; the next input lets them go on from the same place. After the pause:
    **0–2 %** in every browser, and 10.0 % in the same headless check (its 15 s start before the pause).
 2. **The first touch of a page with charts took one long frame** (57–64 ms at 4× CPU, every time). A fix of the audit
@@ -267,7 +267,7 @@ Lighthouse 12, first visit (empty cache, no service worker), 2 runs each; the Da
 | Dashboard, desktop | 93–94 | 95 | 87–93 (4 runs) |
 
 Accessibility and Best Practices are 100 everywhere. SEO is 100 everywhere except `/welcome` on the live site (92):
-the single `index.html` named the root of the site as the canonical page of every address. `hooks/useCanonicalLink.js`
+the single `index.html` named the root of the site as the canonical page of every address. `hooks/useCanonicalLink.ts`
 now points it at the open page; a build served at its own address gives 92 on `/welcome` and `/about` without it and
 100 on the six public pages with it. The local preview sends gzip over HTTP/1.1 and the live CDN brotli over
 HTTP/2, which is why the live phone numbers of the landing page are higher. The phone score stays the known limit: the

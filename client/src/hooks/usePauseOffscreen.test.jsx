@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { useRef } from 'react';
-import { usePauseOffscreen } from './usePauseOffscreen.js';
+import { usePauseOffscreen } from './usePauseOffscreen.ts';
 
 function Decoration() {
   const ref = useRef(null);

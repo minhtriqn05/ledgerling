@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import i18n from '../i18n/index.js';
-import { NOTIFICATION_STYLE, NOTIFICATION_SWITCHES, ageOf, formatAge, notificationText, styleOf } from './notifications.js';
+import i18n from '../i18n/index.ts';
+import { NOTIFICATION_STYLE, NOTIFICATION_SWITCHES, ageOf, formatAge, notificationText, styleOf } from './notifications.ts';
 
 const NOW = new Date('2026-10-31T10:00:00.000Z').getTime();
 const ago = (ms) => new Date(NOW - ms).toISOString();
@@ -81,7 +81,7 @@ describe('notificationText', () => {
 
   it('builds a reached goal', () => {
     const text = notificationText({ type: 'goal_completed', params: { goalName: 'Trip', targetAmount: 5000000 } }, t);
-    expect(text.title).toBe('Goal reached: Trip');
+    expect(text.title).toBe('Savings goal reached: Trip');
     expect(text.message).toBe('You saved 5,000,000 ₫ for "Trip". Well done!');
   });
 
@@ -107,7 +107,7 @@ describe('notificationText', () => {
   it('writes the text in the language of the user', async () => {
     await i18n.changeLanguage('vi');
     const text = notificationText({ type: 'goal_completed', params: { goalName: 'Du lịch', targetAmount: 5000000 } }, t);
-    expect(text.title).toBe('Đã đạt mục tiêu: Du lịch');
+    expect(text.title).toBe('Khoản tiết kiệm đã đủ: Du lịch');
   });
 
   it('shows the stored English text for a type or params it does not know', () => {

@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import express from "express";
 import request from "supertest";
 import vm from "node:vm";
-import app, { createApp } from "../src/app.js";
-import { errorHandler } from "../src/middlewares/errorHandler.js";
+import { createApp } from "../src/app.ts";
+import { log } from "../src/core/log.ts";
+import { errorHandler } from "../src/core/http/errorHandler.ts";
 import { api, auth, registerUser } from "./helpers.js";
 
 describe("security headers (helmet)", () => {
@@ -71,13 +72,14 @@ describe("rate limit", () => {
   };
 
   it("is off in the tests, so the other test files can send as many requests as they need", async () => {
+    const unlimited = createApp();
     for (let i = 0; i < 25; i += 1) {
-      const res = await login(app);
+      const res = await login(unlimited);
       expect(res.status).toBe(401);
     }
   });
 
-  it("refuses the 21st login or register in 15 minutes with 429 in the usual error format", async () => {
+  it("refuses a login after 20 wrong ones in 15 minutes with 429 in the usual error format", async () => {
     const limited = createApp({ rateLimit: true });
 
     for (let i = 0; i < 20; i += 1) {
@@ -93,6 +95,25 @@ describe("rate limit", () => {
     // register has its own counter
     const register = await request(limited).post("/api/auth/register").send({});
     expect(register.status).toBe(400);
+  });
+
+  it("does not count the logins that succeed: a class shares one address", async () => {
+    const limited = createApp({ rateLimit: true });
+    const { email, password } = await registerUser();
+    for (let i = 0; i < 25; i += 1) {
+      expect((await request(limited).post("/api/auth/login").send({ email, password })).status).toBe(200);
+    }
+    expect((await login(limited)).status).toBe(401);
+  });
+
+  it("refuses the 61st new account in 15 minutes", async () => {
+    const limited = createApp({ rateLimit: true });
+    for (let i = 0; i < 60; i += 1) {
+      expect((await request(limited).post("/api/auth/register").send({})).status).toBe(400);
+    }
+    const res = await request(limited).post("/api/auth/register").send({});
+    expect(res.status).toBe(429);
+    expect(res.body.code).toBe("RATE_LIMITED");
   });
 
   it("counts each IP address on its own, using the address the proxy forwards (trust proxy)", async () => {
@@ -143,20 +164,25 @@ describe("rate limit", () => {
     expect(spoofed.status).toBe(429);
   });
 
-  it("refuses the 301st request to /api in 15 minutes, but never the health check", async () => {
-    const limited = createApp({ rateLimit: true });
-
-    for (let i = 0; i < 300; i += 1) {
-      const res = await request(limited).get("/api/nothing-here");
-      expect(res.status).toBe(404);
+  it("refuses the 3,001st request to /api in 15 minutes, but never the health check", async () => {
+    // One server and open connections: supertest would start a server for each of the requests
+    const server = createApp({ rateLimit: true }).listen(0);
+    const get = (path) => fetch(`http://localhost:${server.address().port}/api${path}`);
+    const statuses = new Set();
+    for (let sent = 0; sent < 3000; sent += 50) {
+      const answers = await Promise.all(Array.from({ length: 50 }, () => get("/nothing-here")));
+      answers.forEach(({ status }) => statuses.add(status));
+      await Promise.all(answers.map((answer) => answer.arrayBuffer()));
     }
-    const blocked = await request(limited).get("/api/nothing-here");
-    const health = await request(limited).get("/api/health");
+    const blocked = await get("/nothing-here");
+    const health = await get("/health");
+    server.close();
 
+    expect([...statuses]).toEqual([404]);
     expect(blocked.status).toBe(429);
-    expect(blocked.body).toEqual({ success: false, message: expect.any(String), code: "RATE_LIMITED" });
+    expect(await blocked.json()).toEqual({ success: false, message: expect.any(String), code: "RATE_LIMITED" });
     expect(health.status).toBe(200);
-  });
+  }, 30000);
 });
 
 describe("NoSQL injection", () => {
@@ -246,7 +272,7 @@ describe("body size limit", () => {
   it("a JSON body over 100 kB is refused with 413 in the usual error format", async () => {
     const res = await api()
       .post("/api/auth/login")
-      .send({ email: "a@b.co", password: "x".repeat(150 * 1024) });
+      .send({ email: "a@example.com", password: "x".repeat(150 * 1024) });
 
     expect(res.status).toBe(413);
     expect(res.body).toEqual({ success: false, message: expect.any(String), code: "PAYLOAD_TOO_LARGE" });
@@ -255,7 +281,7 @@ describe("body size limit", () => {
   it("a body just under 100 kB is read normally", async () => {
     const res = await api()
       .post("/api/auth/login")
-      .send({ email: "a@b.co", password: "x".repeat(90 * 1024) });
+      .send({ email: "a@example.com", password: "x".repeat(90 * 1024) });
 
     // read and checked as a login: wrong password, not a size error
     expect(res.status).toBe(401);
@@ -286,7 +312,7 @@ describe("error handler in production", () => {
   it("answers an unexpected error with a fixed message and no stack trace", async () => {
     const previous = process.env.NODE_ENV;
     process.env.NODE_ENV = "production";
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const errorLog = vi.spyOn(log, "error").mockImplementation(() => {});
     try {
       const app = express();
       app.get("/boom", () => {
@@ -302,10 +328,10 @@ describe("error handler in production", () => {
       expect(res.text).not.toContain("stack");
       expect(res.text).not.toMatch(/\bat .*\.js/);
       // The real error is still written to the server log
-      expect(log).toHaveBeenCalled();
+      expect(errorLog).toHaveBeenCalled();
     } finally {
       process.env.NODE_ENV = previous;
-      log.mockRestore();
+      errorLog.mockRestore();
     }
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tooltipLeft } from './chartTooltip.js';
+import { tooltipLeft } from './chartTooltip.ts';
 
 describe('tooltipLeft', () => {
   it('centres the card on the column under the pointer', () => {

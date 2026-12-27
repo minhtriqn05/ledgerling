@@ -18,3 +18,9 @@
   outline-offset: -4px;
   transform: none;
 }
+
+@media print {
+  .skip {
+    display: none;
+  }
+}

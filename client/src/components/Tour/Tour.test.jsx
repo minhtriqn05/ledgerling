@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import Tour from './Tour.jsx';
+import Tour from './Tour.tsx';
 
 // Two elements of the tour where AppLayout would have them: the + button at the bottom right, Dashboard at the top left.
 // jsdom draws nothing, so each one says where it is (the window is 1024 x 768).
@@ -25,9 +25,6 @@ const sizes = { offsetWidth: 340, offsetHeight: 180 };
 const realSizes = Object.fromEntries(Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(HTMLElement.prototype, key)]));
 
 beforeEach(() => {
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
   for (const [key, size] of Object.entries(sizes)) {
     Object.defineProperty(HTMLElement.prototype, key, {
       configurable: true,

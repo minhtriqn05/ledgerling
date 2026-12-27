@@ -1,0 +1,53 @@
+.night {
+  --scene: 230vh;
+
+  view-timeline: --closing block;
+}
+
+.pinned {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  padding-bottom: var(--film-space-foot);
+  color: var(--film-pearl);
+  text-align: center;
+}
+
+.words {
+  position: relative;
+}
+
+.words::before {
+  content: '';
+  position: absolute;
+  inset: -16vh -50vw -20vh;
+  z-index: -1;
+  background: linear-gradient(transparent, var(--film-shade) 46%);
+}
+
+.words h2 {
+  margin-bottom: var(--space-5);
+}
+
+.words p {
+  margin: var(--space-3) 0 0;
+  color: color-mix(in srgb, var(--film-pearl) 82%, transparent);
+}
+
+/* The words come when the coin is whole. A browser without this timeline has them there from the start. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:not([data-still])) > main .words {
+      animation: words-come linear both;
+      animation-timeline: --closing;
+      animation-range: contain 45% contain 72%;
+    }
+  }
+}
+
+@keyframes words-come {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}

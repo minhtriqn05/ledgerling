@@ -1,33 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { isPhone } from './helpers/device.js';
+import { PASSWORD, openDemo, register } from './helpers/account.js';
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
+import { waitUntilStill } from './helpers/still.js';
 
 // The UX polish phase: Settings in sections, the way back, collapsing, the language picker, the user menu, the command
 // palette, the tour, the Session expired dialog and the small helpers. Every test runs on a desktop and on a phone screen.
-const API_URL = 'http://localhost:4100/api';
-const PASSWORD = 'secret123';
 const SECTIONS = ['Profile', 'Security', 'Appearance', 'Preferences', 'Notifications', 'App', 'Data', 'Danger zone'];
-
-async function register(page, testInfo, label) {
-  const email = `ux-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Polish Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-  return email;
-}
-
-async function tryTheDemo(page) {
-  await page.goto('/welcome');
-  await page.getByRole('button', { name: 'Try the demo' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
-
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
 
 const settingsMenu = (page) => page.getByRole('navigation', { name: 'Settings sections' });
 const sectionLink = (page, name) => settingsMenu(page).getByRole('link', { name: new RegExp(`^${name}\\b`) });
@@ -46,7 +25,7 @@ test.describe('Settings in sections', () => {
 
     // The menu is on the left of the section, each row with an icon, a name and one line of text
     for (const name of SECTIONS) await expect(sectionLink(page, name)).toBeVisible();
-    await expect(sectionLink(page, 'Security')).toContainText('Password and signed-in devices');
+    await expect(sectionLink(page, 'Security')).toContainText('Password and sessions');
     await expect(sectionLink(page, 'Security').locator('svg').first()).toBeVisible();
     const menuBox = await settingsMenu(page).boundingBox();
     const backBox = await page.getByRole('link', { name: 'Back' }).boundingBox();
@@ -173,7 +152,7 @@ test.describe('the way back', () => {
 
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByRole('link', { name: 'Log in' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Get started' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Create a free account' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Open app' }).first()).toBeVisible();
 
     await page.getByRole('link', { name: 'Open app' }).first().click();
@@ -185,7 +164,8 @@ test.describe('the way back', () => {
     const token = await page.evaluate(() => localStorage.getItem('token'));
     const headers = { Authorization: `Bearer ${token}` };
     const categories = (await (await page.request.get(`${API_URL}/categories`, { headers })).json()).data;
-    await page.request.post(`${API_URL}/transactions`, { headers, data: { categoryId: categories[0]._id, amount: 45000, note: 'Pho' } });
+    const food = categories.find((category) => category.name === 'Food');
+    await page.request.post(`${API_URL}/transactions`, { headers, data: { categoryId: food._id, amount: 45000, note: 'Pho' } });
 
     await page.goto('/transactions');
     await page.getByText('Pho').filter({ visible: true }).click();
@@ -251,6 +231,26 @@ test.describe('collapsing', () => {
     await expect.poll(widthOf).toBeLessThanOrEqual(72);
   });
 
+  test('a tablet starts with the sidebar folded and keeps its own choice', async ({ page }, testInfo) => {
+    test.skip(isPhone(testInfo), 'a phone has a top bar instead of a sidebar');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await openDemo(page);
+    const widthOf = async () => (await page.locator('aside').boundingBox()).width;
+    await expect.poll(widthOf).toBeLessThanOrEqual(72);
+
+    await page.getByTestId('sidebar-toggle').click();
+    await expect.poll(widthOf).toBeGreaterThan(200);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+    await expect.poll(widthOf).toBeGreaterThan(200);
+
+    // What was chosen on the tablet does not fold or open the sidebar of a wide screen
+    await page.getByTestId('sidebar-toggle').click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(widthOf).toBeGreaterThan(200);
+  });
+
   test('on a low laptop screen the account card stays on screen, open and folded, also with the Admin link', async ({ page }, testInfo) => {
     test.skip(isPhone(testInfo), 'a phone has a top bar instead of a sidebar');
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -264,23 +264,34 @@ test.describe('collapsing', () => {
     await expect(account).toBeInViewport({ ratio: 1 });
     await page.keyboard.press('[');
     await expect(page.locator('[data-sidebar="collapsed"]')).toBeVisible();
-    await page.waitForTimeout(400);
+    await waitUntilStill(page);
     await expect(account).toBeInViewport({ ratio: 1 });
     await expect(page.getByTestId('sidebar-toggle')).toBeInViewport({ ratio: 1 });
   });
 
-  test('the fold is smooth, and at once with prefers-reduced-motion', async ({ page }, testInfo) => {
+  // A width that moves would lay out the whole page again in every frame
+  test('the sidebar folds and opens at once: no frame shows it half open', async ({ page }, testInfo) => {
     test.skip(isPhone(testInfo), 'a phone has a top bar instead of a sidebar');
     await register(page, testInfo, 'motion');
-    const duration = () => page.locator('[data-sidebar]').evaluate((element) => getComputedStyle(element).transitionDuration);
+    const widthsAfterPress = () =>
+      page.evaluate(async () => {
+        const toggle = document.querySelector('[data-testid="sidebar-toggle"]');
+        const sidebar = document.querySelector('aside');
+        const seen = [];
+        toggle.click();
+        for (let frame = 0; frame < 30; frame += 1) {
+          await new Promise(requestAnimationFrame);
+          seen.push(Math.round(sidebar.getBoundingClientRect().width));
+        }
+        return [...new Set(seen)];
+      });
 
-    expect(await duration()).not.toBe('0s');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await duration()).toBe('0s');
+    expect(await widthsAfterPress()).toEqual([72]);
+    expect(await widthsAfterPress()).toEqual([264]);
   });
 
   test('a card on the Dashboard folds and keeps its state after F5, each card on its own', async ({ page }) => {
-    await tryTheDemo(page);
+    await openDemo(page);
     const card = page.locator('[data-card="dashboard.budgetAlerts"]');
     const other = page.locator('[data-card="dashboard.savingsGoals"]');
     await expect(card.getByText(/Over by/).first()).toBeVisible();
@@ -302,9 +313,9 @@ test.describe('collapsing', () => {
   });
 
   test('a chart inside a card is really drawn, also after folding and opening it', async ({ page }) => {
-    await tryTheDemo(page);
+    await openDemo(page);
     const card = page.locator('[data-card="dashboard.expenseByMonth"]');
-    const chart = card.locator('svg.recharts-surface').first();
+    const chart = card.getByRole('slider');
     const chartWidth = async () => (await chart.boundingBox())?.width ?? 0;
     await expect(chart).toBeVisible();
     await expect.poll(chartWidth).toBeGreaterThan(100);
@@ -317,7 +328,7 @@ test.describe('collapsing', () => {
   });
 
   test('a card on Reports folds and keeps its state, also on another tab and back', async ({ page }) => {
-    await tryTheDemo(page);
+    await openDemo(page);
     await page.goto('/reports');
     const card = page.locator('[data-card="reports.topCategories"]');
     await card.getByRole('button', { name: 'Collapse Top categories' }).click();
@@ -387,9 +398,11 @@ test.describe('the user menu', () => {
     };
 
     await openUserMenu();
-    for (const name of ['Profile', 'Settings', 'Keyboard shortcuts', 'Take the tour', 'Log out']) {
+    for (const name of ['Profile', 'Settings', 'Take the tour', 'Log out']) {
       await expect(page.getByRole('menuitem', { name })).toBeVisible();
     }
+    // A phone has no keys for them
+    await expect(page.getByRole('menuitem', { name: 'Keyboard shortcuts' })).toHaveCount(isPhone(testInfo) ? 0 : 1);
 
     // Theme: the page changes at once, and the menu stays open
     await page.getByRole('menuitemradio', { name: 'Dark' }).click();
@@ -398,18 +411,15 @@ test.describe('the user menu', () => {
     await page.getByRole('menuitemradio', { name: 'Light' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    await page.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click();
-    const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
-    await expect(shortcuts).toBeVisible();
-    await expect(shortcuts.getByText('Open the command palette')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(shortcuts).toBeHidden();
-
-    // After the dialog the phone menu may still be open
-    const closeButton = page.getByRole('button', { name: 'Close menu' });
-    if (await closeButton.isVisible()) await closeButton.click();
-
-    await openUserMenu();
+    if (!isPhone(testInfo)) {
+      await page.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click();
+      const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+      await expect(shortcuts).toBeVisible();
+      await expect(shortcuts.getByText('Open the search')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(shortcuts).toBeHidden();
+      await openUserMenu();
+    }
     await page.getByRole('menuitem', { name: 'Profile' }).click();
     await expect(page).toHaveURL(/\/settings\/profile$/);
 
@@ -473,7 +483,7 @@ test.describe('the command palette', () => {
     await expect(page.getByText('Zebra cake').filter({ visible: true })).toBeVisible();
   });
 
-  test('runs Add transaction, Toggle theme and Change language', async ({ page }, testInfo) => {
+  test('runs Quick add, Toggle theme and Change language', async ({ page }, testInfo) => {
     await register(page, testInfo, 'run');
 
     await page.keyboard.press('Control+k');
@@ -515,6 +525,14 @@ test.describe('the tour', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
   const tour = (page) => page.getByTestId('tour');
 
+  // The tour opens half a second after the page (hooks/useTour.ts): opens the page again and moves its clock past that
+  async function reloadPastTheStart(page) {
+    await page.clock.install();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+    await page.clock.fastForward(2000);
+  }
+
   test('opens on the first sign-in, goes through its steps and does not come back after Done', async ({ page }, testInfo) => {
     await register(page, testInfo, 'tour');
     await expect(tour(page)).toBeVisible();
@@ -530,9 +548,7 @@ test.describe('the tour', () => {
 
     await expect(tour(page)).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('ledgerling.tourSeen'))).toBe('1');
-    await page.reload();
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-    await page.waitForTimeout(800);
+    await reloadPastTheStart(page);
     await expect(tour(page)).toHaveCount(0);
   });
 
@@ -541,9 +557,7 @@ test.describe('the tour', () => {
     await tour(page).getByRole('button', { name: 'Skip' }).click();
     await expect(tour(page)).toHaveCount(0);
 
-    await page.reload();
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-    await page.waitForTimeout(800);
+    await reloadPastTheStart(page);
     await expect(tour(page)).toHaveCount(0);
 
     await openMenuIfNeeded(page);
@@ -567,7 +581,7 @@ test.describe('the tour', () => {
       const card = tour(page).locator('h2').locator('..');
       await expect(card).toBeVisible();
       // The card moves for a moment: read it once it stopped
-      await page.waitForTimeout(450);
+      await waitUntilStill(page);
       const box = await card.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.y).toBeGreaterThanOrEqual(0);
@@ -607,15 +621,9 @@ test.describe('the Session expired dialog', () => {
   });
 
   test('also from the Dashboard: the way leads to the login and back, not to the landing page', async ({ page }, testInfo) => {
-    // The Dashboard of a new account asks for budgets and goals (its Get started card) after its first numbers. The
-    // click below must make the first request with the old token, so these two have to be answered before.
-    // (waitForLoadState('networkidle') does not wait here: the app went from /register to / without a page load.)
-    const cardLoaded = Promise.all([
-      page.waitForResponse((response) => new URL(response.url()).pathname === '/api/budgets'),
-      page.waitForResponse((response) => new URL(response.url()).pathname === '/api/goals'),
-    ]);
     const email = await register(page, testInfo, 'expired-home');
-    await cardLoaded;
+    // The click below must make the first request with the old token: everything the page asks for is answered before
+    await waitUntilStill(page);
     await page.evaluate(() => localStorage.setItem('token', 'expired-token'));
 
     await page.getByRole('button', { name: /next month|previous month/i }).first().click();
@@ -652,8 +660,8 @@ test.describe('the small helpers', () => {
     const requestStarted = new Promise((resolve) => {
       reached = resolve;
     });
-    // Only the API: "**/api/goals*" would also catch the file src/api/goals.js of the dev server
-    await page.route((url) => url.pathname === '/api/goals', async (route) => {
+    // Something that the Dashboard has not brought along already
+    await page.route((url) => url.pathname === '/api/recurring', async (route) => {
       reached();
       await gate;
       await route.continue();
@@ -662,7 +670,7 @@ test.describe('the small helpers', () => {
     await page.goto('/budgets');
     await expect(page.getByRole('heading', { name: 'Budgets', level: 1 })).toBeVisible();
     await openMenuIfNeeded(page);
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Goals' }).click();
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Recurring' }).click();
 
     // The request is on its way and held back: the bar stays until it is let through
     await requestStarted;

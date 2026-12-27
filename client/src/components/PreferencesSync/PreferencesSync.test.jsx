@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
-import i18n from '../../i18n/index.js';
-import PreferencesSync from './PreferencesSync.jsx';
-import { updatePreferences } from '../../api/users.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import i18n from '../../i18n/index.ts';
+import PreferencesSync from './PreferencesSync.tsx';
+import { updatePreferences } from '../../api/users.ts';
+import { useAuth } from '../../context/AuthContext.tsx';
 
-vi.mock('../../api/users.js', () => ({ updatePreferences: vi.fn() }));
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../../api/users.ts', () => ({ updatePreferences: vi.fn() }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: vi.fn() }));
 const setTheme = vi.fn();
-vi.mock('../../context/ThemeContext.jsx', () => ({ useTheme: () => ({ setTheme }) }));
+vi.mock('../../context/ThemeContext.tsx', () => ({ useTheme: () => ({ setTheme }) }));
 
 const updateUser = vi.fn();
 
@@ -37,6 +37,40 @@ describe('PreferencesSync', () => {
     expect(updatePreferences).not.toHaveBeenCalled();
   });
 
+  // The app opens with what this device knows about the person; the API answers a moment later (checked)
+  describe('once the API has answered', () => {
+    async function answers(preferences) {
+      useAuth.mockReturnValue({ user: { _id: 'u1', preferences }, updateUser, checked: true });
+    }
+
+    it('applies what was chosen on another device since the last visit', async () => {
+      signedIn({ theme: 'dark', language: 'vi' });
+      const { rerender } = render(<PreferencesSync />);
+      await waitFor(() => expect(i18n.resolvedLanguage).toBe('vi'));
+
+      answers({ theme: 'light', language: 'de' });
+      rerender(<PreferencesSync />);
+      expect(setTheme).toHaveBeenLastCalledWith('light');
+      await waitFor(() => expect(i18n.resolvedLanguage).toBe('de'));
+      expect(updatePreferences).not.toHaveBeenCalled();
+    });
+
+    it('leaves what was chosen here in the meantime', async () => {
+      signedIn({ theme: 'dark', language: 'en' });
+      const { rerender } = render(<PreferencesSync />);
+      await i18n.changeLanguage('fr');
+      setTheme.mockClear();
+
+      // The API had worked this out before it heard of the change
+      answers({ theme: 'dark', language: 'en' });
+      rerender(<PreferencesSync />);
+      expect(setTheme).not.toHaveBeenCalled();
+      expect(i18n.resolvedLanguage).toBe('fr');
+      await i18n.changeLanguage('en');
+      expect(updatePreferences.mock.calls).toEqual([[{ language: 'fr' }], [{ language: 'en' }]]);
+    });
+  });
+
   it('keeps the language of this device when the account never chose one', () => {
     signedIn({ theme: 'system' });
     render(<PreferencesSync />);
@@ -52,6 +86,18 @@ describe('PreferencesSync', () => {
     await i18n.changeLanguage('de');
 
     expect(setTheme).not.toHaveBeenCalled();
+    expect(updatePreferences).not.toHaveBeenCalled();
+  });
+
+  it('leaves the theme and the language of this device in the demo, and saves no change there', async () => {
+    await i18n.changeLanguage('ko');
+    const user = { _id: 'demo', isDemo: true, preferences: { theme: 'light', language: 'vi' } };
+    useAuth.mockReturnValue({ user, updateUser, checked: true });
+    render(<PreferencesSync />);
+    expect(setTheme).not.toHaveBeenCalled();
+    expect(i18n.resolvedLanguage).toBe('ko');
+
+    await i18n.changeLanguage('fr');
     expect(updatePreferences).not.toHaveBeenCalled();
   });
 

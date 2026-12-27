@@ -2,7 +2,6 @@
   "common": {
     "actions": "Actions",
     "amount": "Amount",
-    "balance": "Balance",
     "cancel": "Cancel",
     "cannotUndo": "This can't be undone.",
     "category": "Category",
@@ -37,19 +36,27 @@
     "type": "Type",
     "viewAll": "View all",
     "back": "Back",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "debt": "Debt",
+    "notSaved": "Your change was not saved. {{reason}}",
+    "showMore": "Show {{count}} more",
+    "net": "Income minus expense",
+    "total": "Total",
+    "moreFor": "More actions for {{name}}",
+    "yesterday": "Yesterday",
+    "chartNumbers": "Show the numbers",
+    "history": "History",
+    "refreshing": "Refreshing…"
   },
   "nav": {
     "admin": "Admin",
     "budgets": "Budgets",
     "categories": "Categories",
-    "closeMenu": "Close menu",
     "dashboard": "Dashboard",
-    "goals": "Goals",
+    "goals": "Savings",
     "logout": "Log out",
     "main": "Main navigation",
     "notifications": "Notifications",
-    "openMenu": "Open menu",
     "recurring": "Recurring",
     "reports": "Reports",
     "settings": "Settings",
@@ -59,15 +66,21 @@
     "expandSidebar": "Expand sidebar",
     "wallets": "Wallets",
     "groups": {
-      "money": "Money",
-      "planning": "Planning",
-      "account": "Account"
-    }
+      "money": "My money",
+      "account": "Account",
+      "daily": "Every day",
+      "plans": "Plans",
+      "insight": "Understand"
+    },
+    "debts": "Debts",
+    "more": "More",
+    "quickAccess": "Quick access"
   },
   "breadcrumb": {
     "label": "Breadcrumb",
     "transactionDetails": "Transaction details",
-    "home": "Home"
+    "home": "Home",
+    "users": "Users"
   },
   "language": {
     "label": "Language"
@@ -75,7 +88,8 @@
   "apiStatus": {
     "checking": "Checking API…",
     "connected": "API connected",
-    "unreachable": "API unreachable"
+    "unreachable": "API unreachable",
+    "updating": "Updating…"
   },
   "picker": {
     "nextMonth": "Next month",
@@ -100,10 +114,11 @@
     "enterAmount": "Please enter an amount greater than 0.",
     "enterName": "Please enter a name.",
     "noCategories": {
-      "expense": "No expense categories yet. <link>Create one</link> first.",
-      "income": "No income categories yet. <link>Create one</link> first."
+      "expense": "No expense categories yet. <a>Create one</a> first.",
+      "income": "No income categories yet. <a>Create one</a> first."
     },
-    "pickDate": "Please pick a date."
+    "restored": "What you were typing is still here.",
+    "startAgain": "Start again"
   },
   "colors": {
     "apricot": "Apricot",
@@ -117,7 +132,6 @@
   },
   "icons": {
     "auto": "Auto",
-    "none": "None",
     "groups": {
       "bills": "Bills",
       "education": "Education",
@@ -130,7 +144,8 @@
       "shopping": "Shopping",
       "transport": "Transport",
       "travel": "Travel"
-    }
+    },
+    "nameInGroup": "{{group}}, icon {{number}}"
   },
   "tags": {
     "invalid": "A tag has 1-20 letters, digits or hyphens.",
@@ -147,12 +162,28 @@
     "search": "Search your transactions",
     "title": "Keyboard shortcuts",
     "sidebar": "Collapse or expand the sidebar",
-    "palette": "Open the command palette"
+    "palette": "Open the search",
+    "find": "Find a shortcut",
+    "none": "No shortcut for that.",
+    "then": "then",
+    "groups": {
+      "everywhere": "Everywhere",
+      "pages": "Go to a page",
+      "list": "In the list of transactions"
+    },
+    "move": "Next or previous transaction",
+    "open": "Open its details",
+    "edit": "Edit it",
+    "editNote": "Change the note in place",
+    "tick": "Select it (with Shift: everything in between)",
+    "remove": "Delete it (Undo brings it back)"
   },
   "errorPage": {
     "reload": "Reload",
     "text": "An unexpected error happened. Reloading the page usually fixes it.",
-    "title": "Something went wrong"
+    "title": "Something went wrong",
+    "card": "This card ran into a problem. The rest of the page still works.",
+    "notLoaded": "Ledgerling could not be loaded. Check your connection, then try again."
   },
   "notFound": {
     "goToDashboard": "Go to Dashboard",
@@ -174,48 +205,78 @@
     "loginSubtitle": "Log in to keep tracking your spending.",
     "newHere": "New to Ledgerling?",
     "password": "Password",
-    "passwordShort": "Password must be at least 6 characters.",
+    "passwordShort": "Password must be at least 8 characters.",
     "pitchHeadline": "Know where your money goes.",
-    "pitchLead": "Track income and expenses in a calm, simple way.",
     "registerSubtitle": "Start tracking your income and expenses.",
-    "savedThisMonth": "Saved this month",
     "showPassword": "Show password",
-    "thisWeek": "This week",
-    "welcomeBack": "Welcome back"
+    "welcomeBack": "Welcome back",
+    "passwordHint": "At least 8 characters",
+    "tryDemo": "Try the demo"
   },
   "dashboard": {
     "barLabel": "Expense of the last 6 months",
     "budgetAlerts": "Budget alerts",
     "budgetsFailed": "Budgets could not be loaded.",
-    "budgetsOnTrack": "All budgets on track",
     "createBudget": "Create a budget",
-    "createGoal": "Create a goal",
+    "createGoal": "Create a savings goal",
     "donutLabel": "Spending by category, total {{total}}",
     "dueFirst": "Due first",
     "emptyText": "Add your first income or expense and the dashboard will fill in.",
     "expenseByMonth": "Expense by month",
-    "goalsDone": "All goals completed",
-    "goalsFailed": "Goals could not be loaded.",
-    "goalsInvite": "Save up for something you want. Set a target, add money and follow the progress here.",
+    "goalsDone": "All savings goals completed",
+    "goalsFailed": "Savings could not be loaded.",
+    "goalsInvite": "Save up for something you want. Create a savings goal, set money aside and follow the progress here.",
     "last6Months": "Last 6 months",
     "loading": "Loading dashboard…",
     "manageBudgets": "Manage budgets",
-    "noBudgets": "No budgets in {{month}} yet. Set a monthly limit for a category and you will get a warning at 80% and 100%.",
+    "noBudgets": "No budgets in {{month}} yet. Set a monthly limit for a category and you will get a warning at 80% and again when you go over it.",
     "noDeadline": "No deadline",
     "noExpenses": "No expenses in {{month}}.",
-    "savingsGoals": "Savings goals",
-    "spent": "spent",
+    "savingsGoals": "Savings",
     "spendingByCategory": "Spending by category",
     "subtitle": "Here is how {{month}} is going.",
     "recent": "Recent transactions",
     "recentFailed": "Recent transactions could not be loaded.",
-    "savedShare": "Saved {{percent}} of income",
     "greeting": {
       "night": "Up late, {{name}}",
       "morning": "Good morning, {{name}}",
       "afternoon": "Good afternoon, {{name}}",
       "evening": "Good evening, {{name}}"
-    }
+    },
+    "notSpent": "Kept {{percent}} of the income, savings included",
+    "spentPart": "Actually spent",
+    "seeDebts": "See each debt",
+    "nothingPayable": "You owe nothing right now.",
+    "nothingReceivable": "Nobody owes you money right now.",
+    "openDebts": "Open Debts",
+    "chartView": "Show by",
+    "byDay": "By day",
+    "byMonth": "By month",
+    "dailyLabel": "Spending on each day of {{month}}",
+    "dayColumn": "{{day}}: {{total}} (spent {{actual}}, savings {{saving}})",
+    "dayNothing": "{{day}}: no spending",
+    "dayHint": "Choose a day to see its total and its transactions.",
+    "dayEmpty": "No expenses on this day.",
+    "dayLoading": "Loading the transactions of the day…",
+    "dayFailed": "The transactions of this day could not be loaded.",
+    "dailyLoading": "Loading the daily chart…",
+    "dailyFailed": "The daily chart could not be loaded.",
+    "closeDay": "Close {{day}}",
+    "budgetStatus": {
+      "ok": "Under control",
+      "over": "Over budget",
+      "warning": "Close to the limit"
+    },
+    "expenseByDay": "Expense by day",
+    "dayOthers": "Other transactions of the day (not in the total)",
+    "now": {
+      "available": "Available now",
+      "payable": "Still to pay now",
+      "receivable": "Still to collect now"
+    },
+    "manage": "Manage",
+    "attention": "Worth a look",
+    "dueSoon": "Due soon"
   },
   "transactions": {
     "add": "Add transaction",
@@ -237,7 +298,6 @@
     "clearSelection": "Clear selection",
     "count_one": "{{count}} transaction",
     "count_other": "{{count}} transactions",
-    "deleteQuestion": "Delete this transaction?",
     "deleteSelected": "Delete selected",
     "deleted": "Transaction deleted",
     "details": "Transaction details",
@@ -253,7 +313,6 @@
     "moveHint": "Moving to an income category turns an expense into income, and the other way round.",
     "moveTo_one": "Move the selected {{count}} transaction to:",
     "moveTo_other": "Move the selected {{count}} transactions to:",
-    "net": "Net",
     "noMatch": "No transactions match \"{{q}}\"",
     "noMatchFilters": "No transactions match these filters",
     "noMatchFiltersText": "Try another date range, category or tag, or add one now.",
@@ -287,7 +346,61 @@
     "totalsNote": "Totals for all of {{month}} in VND, whatever the search or category below.",
     "undo": "Undo",
     "untilDate": "Until {{date}}",
-    "updated": "Transaction updated"
+    "updated": "Transaction updated",
+    "debt": {
+      "choose": "Please choose the debt this payment is for.",
+      "interest": {
+        "repay": "Interest is a transaction of its own: add it in Expense › Bank.",
+        "collect": "Interest is a transaction of its own: add it in Income › Interest."
+      },
+      "label": {
+        "repay": "Debt to pay back",
+        "collect": "Loan to collect"
+      },
+      "left": "At most {{amount}}: what is left of this debt.",
+      "loadFailed": "Your debts could not be loaded.",
+      "loading": "Loading your debts…",
+      "newDebt": "Borrowing or lending money? <a>Create the debt in Debts.</a>",
+      "none": {
+        "repay": "You have no debt to pay back. Borrowed money? <a>Record it in Debts</a> first.",
+        "collect": "Nobody owes you money right now. Lent money? <a>Record it in Debts</a> first."
+      },
+      "of": "Debt",
+      "openingOf": "This transaction opened the debt with {{person}}.",
+      "option": "{{person}} · {{amount}} left",
+      "paymentOf": "A payment of the debt with {{person}}.",
+      "placeholder": "Choose a debt",
+      "tooEarly": "A payment cannot be before the day of the debt ({{date}}).",
+      "tooMuch": "The amount is more than what is left ({{amount}})."
+    },
+    "label": {
+      "debt": "Debt",
+      "saving": "Savings"
+    },
+    "savingOf": "Savings goal",
+    "savingLocked": {
+      "deposit": "A savings line cannot be edited: delete it and add it again. Once this one is deleted, its money is available again in the wallet.",
+      "withdrawal": "A savings line cannot be edited: delete it and add it again. Once this withdrawal is deleted, its money is back in the savings goal."
+    },
+    "savingNote": "The expense includes {{amount}} set aside for savings.",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "filters": "Filters",
+    "activeFilters_one": "{{count}} filter in use",
+    "activeFilters_other": "{{count}} filters in use",
+    "noteOf": "Note of {{name}}",
+    "amountOf": "Amount of {{name}}",
+    "selectDone": "Done",
+    "menu": {
+      "open": "See the details",
+      "note": "Change the note",
+      "amount": "Change the amount",
+      "category": "Change the category",
+      "select": "Select"
+    },
+    "files": "Import and export",
+    "noMatchInMonth": "Only {{month}} was searched. Try another word, or look in every month.",
+    "searchAllMonths": "Search every month"
   },
   "import": {
     "action_one": "Import {{count}} row",
@@ -321,13 +434,15 @@
     "title": "Import CSV",
     "tooBig": "This file is too big. Choose a CSV file exported from Ledgerling.",
     "tooManyRows": "The file has {{count}} rows. You can import at most {{max}} rows at a time.",
-    "unreadable": "The file could not be read."
+    "unreadable": "The file could not be read.",
+    "actionWithoutFile": "Import",
+    "chooseFile": "Choose a CSV file"
   },
   "quickAdd": {
     "deleteTemplate": "Delete template {{name}}",
     "filled": "Filled in below. Change anything before you save.",
     "noAmount": "No amount found in the text. Type one below.",
-    "noCategories": "No categories yet. <link>Create one</link> first.",
+    "noCategories": "No categories yet. <a>Create one</a> first.",
     "placeholder": "coffee 35k #work · salary 15tr yesterday",
     "templateDeleted": "Template \"{{name}}\" deleted",
     "templateUsed": "Added \"{{name}}\"",
@@ -335,20 +450,25 @@
     "templatesHint": "Templates · one click saves",
     "text": "Quick text",
     "title": "Quick add",
-    "tooltip": "Quick add (N)"
+    "tooltip": "Quick add (N)",
+    "deleteQuestion": "Delete this template?",
+    "deleteText": "The transactions that were added with it stay.",
+    "demoShared": "This is the shared demo: everybody can see and change what is entered here. Create your own account for your real money."
   },
   "categories": {
     "added": "Category added",
     "create": "Create category",
-    "deleteQuestion": "Delete \"{{name}}\"?",
+    "deleteQuestion": "Delete this category?",
     "deleted": "Category deleted",
     "edit": "Edit category",
     "editSubtitle": "Change the name, color or icon",
     "empty": {
+      "debt": "No debt categories yet",
       "expense": "No expense categories yet",
       "income": "No income categories yet"
     },
     "emptyText": {
+      "debt": "The four debt categories come with every account. Add your own when you need more.",
       "expense": "Create one to start grouping your spending.",
       "income": "Create one to see where your money comes from."
     },
@@ -359,14 +479,35 @@
     "newSubtitle": "Name, type, color and icon",
     "subtitle": "Group your money the way you think about it.",
     "typeLabel": "Category type",
-    "typeLocked": "Type can't be changed after a category is created.",
+    "typeLocked": "The type can't be changed after a category is created, nor the kind of a debt category.",
     "updated": "Category updated",
-    "yours": "Your categories"
+    "yours": "Your categories",
+    "kindLabel": "Works as",
+    "chooseKindOption": "Choose a kind",
+    "chooseKind": "Please choose how this debt category works.",
+    "kindIntro": "A debt category works like one of the four debt kinds, so its money moves the same way.",
+    "kind": {
+      "borrow": "Borrow",
+      "collect": "Collect debt",
+      "lend": "Lend",
+      "repay": "Repay debt"
+    },
+    "kindHint": {
+      "borrow": "Money comes into the wallet and the amount still to pay goes up. Used in Debts.",
+      "collect": "Money comes back into the wallet and the amount still to collect goes down. Used in Income.",
+      "lend": "Money leaves the wallet and the amount still to collect goes up. Used in Debts.",
+      "repay": "Money leaves the wallet and the amount still to pay goes down. Used in Expense."
+    },
+    "worksAs": "Works as: {{kind}}",
+    "system": "Default",
+    "systemHint": "Needed for the debt rules: it can be renamed but not deleted.",
+    "loadFailed": "Categories could not be loaded.",
+    "deleteText": "Only a category without transactions can be deleted. Its budgets and templates go with it. This can't be undone."
   },
   "budgets": {
     "add": "Add budget",
     "added": "Budget added",
-    "allHaveBudget": "Every expense category already has a budget in {{month}}. <link>Create a new category</link> to add another.",
+    "allHaveBudget": "Every expense category already has a budget in {{month}}. <a>Create a new category</a> to add another.",
     "copied_one": "{{count}} budget copied",
     "copied_other": "{{count}} budgets copied",
     "copyFromLast": "Copy from last month",
@@ -374,14 +515,13 @@
     "count_one": "{{count}} budget",
     "count_other": "{{count}} budgets",
     "deleteName": "Delete the {{name}} budget",
-    "deleteQuestion": "Delete the \"{{name}}\" budget?",
+    "deleteQuestion": "Delete this budget?",
     "deleteText": "Your transactions are not affected. This can't be undone.",
     "deleted": "Budget deleted",
     "edit": "Edit budget",
     "editName": "Edit the {{name}} budget",
     "emptyText": "Set a monthly limit for an expense category to keep your spending in check.",
     "left": "{{amount}} left",
-    "limitReached": "Limit reached",
     "loading": "Loading budgets…",
     "monthlyLimit": "Monthly limit",
     "noneInMonth": "No budgets in {{month}}",
@@ -392,7 +532,8 @@
     "updated": "Budget updated",
     "totalLimit": "Total budget",
     "totalSpent": "Spent",
-    "totalLeft": "Left to spend"
+    "totalLeft": "Left to spend",
+    "forMonth": "Budget for {{month}}"
   },
   "recurring": {
     "active": "Active: {{name}}",
@@ -416,7 +557,6 @@
     "monthly": "Monthly",
     "nextRun": "Next run",
     "paused": "Paused",
-    "pickStart": "Please pick a start date.",
     "save": "Save rule",
     "startDate": "Start date",
     "turnedOff": "Rule turned off",
@@ -426,13 +566,13 @@
   },
   "goals": {
     "addMoney": "Add money",
-    "addTo": "Add to goal",
-    "added": "Goal added",
+    "addTo": "Add to savings",
+    "added": "Savings goal added",
     "completed": "Completed",
     "completedCount_one": "{{count}} completed",
     "completedCount_other": "{{count}} completed",
-    "count_one": "{{count}} goal",
-    "count_other": "{{count}} goals",
+    "count_one": "{{count}} savings goal",
+    "count_other": "{{count}} savings goals",
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left",
     "daysOverdue_one": "{{count}} day overdue",
@@ -440,26 +580,26 @@
     "deadline": "Deadline (optional)",
     "deadlineFuture": "The deadline must be after today.",
     "deleteDeposit": "Delete deposit of {{amount}}",
-    "deleteQuestion": "Delete this goal?",
-    "deleteText": "The goal and its history of added and withdrawn money will be deleted. This can't be undone.",
+    "deleteQuestion": "Delete this savings goal?",
+    "deleteText": "The savings goal and its history will be deleted. The money set aside can be used again in its wallets, and its savings lines leave your expenses. This can't be undone.",
     "deleteWithdrawal": "Delete withdrawal of {{amount}}",
-    "deleted": "Goal deleted",
+    "deleted": "Savings goal deleted",
     "deposit": "Deposit",
     "due": "Due {{date}}",
     "dueToday": "Due today",
-    "edit": "Edit goal",
+    "edit": "Edit savings goal",
     "editHint": "The saved amount is not changed here. Use Add money or Withdraw.",
-    "emptyText": "Set a target for something you are saving for, then add money to it and watch the progress grow.",
+    "emptyText": "Set a target for something you are saving for, then set money aside for it and watch the progress grow.",
     "emptyTitle": "No savings goals yet",
     "enterTarget": "Please enter a target amount greater than 0.",
     "entryDeleted": "Entry deleted",
     "historyOf": "History of {{name}}",
     "historyTitle": "History · {{name}}",
-    "loading": "Loading goals…",
+    "loading": "Loading savings…",
     "loadingHistory": "Loading history…",
     "moneyAdded": "Money added",
     "namePlaceholder": "e.g. New laptop",
-    "new": "New goal",
+    "new": "New savings goal",
     "noHistory": "No money added yet. Use Add money to start saving.",
     "percentSaved": "{{percent}}% saved",
     "perMonth": "Save {{amount}} per month to reach it",
@@ -468,28 +608,45 @@
     "savedOf": "{{saved}} saved of {{target}}",
     "target": "Target amount",
     "toGo": "{{amount}} to go",
-    "updated": "Goal updated",
+    "updated": "Savings goal updated",
     "withdraw": "Withdraw",
-    "withdrawFrom": "Withdraw from goal",
-    "withdrawMax": "You can withdraw at most {{amount}}, the amount saved in this goal.",
+    "withdrawFrom": "Withdraw from savings",
+    "withdrawMax": "You can withdraw at most {{amount}}, what this savings goal has set aside in the wallet.",
     "withdrawMoney": "Withdraw money",
     "withdrawal": "Withdrawal",
     "withdrawn": "Money withdrawn",
     "totalSaved": "Saved so far",
-    "totalTarget": "All targets together"
+    "totalTarget": "All targets together",
+    "addMoneyAny": "Set money aside",
+    "chooseGoal": "Please choose the savings goal that gets the money.",
+    "chooseGoalOption": "Choose a savings goal",
+    "receivingGoal": "Savings goal that gets the money",
+    "fromWallet": "From the wallet",
+    "backToWallet": "Back to the wallet",
+    "walletAvailable": "{{name}} · {{amount}} available",
+    "walletHeld": "{{name}} · {{amount}} set aside",
+    "noWallet": "There is no wallet to take money from. Add one on the Wallets page first.",
+    "nothingToWithdraw": "No money is set aside here yet.",
+    "depositUpTo": "Up to {{amount}} can be set aside.",
+    "withdrawUpTo": "Up to {{amount}} can be taken back.",
+    "depositMax": "You can set aside at most {{amount}}, the money available in this wallet.",
+    "depositHint": "The money stays in the wallet but is no longer available there. It is also added to your expenses as a savings line.",
+    "inWallets": "Set aside in: {{list}}",
+    "deleteEntryQuestion": "Delete this entry?",
+    "deleteEntryText": "The saved amount and the expenses are counted again without it. This can't be undone.",
+    "depositNothing": "There is no money in this wallet yet, so nothing can be set aside. <a>Enter what you have in Wallets</a> first.",
+    "depositNothingShort": "This wallet has nothing to set aside yet."
   },
   "reports": {
-    "averagePerDay": "Average per day",
-    "calendarHint": "Click a day to see its transactions.",
+    "averagePerDay": "Average per day, savings included",
     "calendarOf": "Calendar of {{month}}",
     "calendarTitle": "Spending calendar",
+    "change": "Change",
     "dailyChartLabel": "Expense of each day of {{month}}",
     "dailyExpense": "Daily expense",
     "dayNoSpending": "{{day}}: no spending",
     "daySpent": "{{day}}: spent {{amount}}",
-    "daysWithoutExpense_one": "day without an expense",
-    "daysWithoutExpense_other": "days without an expense",
-    "downFromLastMonth": "Down {{size}} from last month",
+    "downFromLastMonth": "Down {{size}} from the same period last month",
     "emptyText": "Add your first income or expense and this report will fill in.",
     "expenseByTag": "Expense by tag",
     "highestMonth": "Highest-spending month:",
@@ -501,19 +658,22 @@
     "month": "Month",
     "monthByMonth": "Month by month",
     "more": "More",
-    "noChange": "No change from last month",
-    "noDataLastMonth": "No data last month",
-    "noExpensesThisMonth": "No expenses this month",
+    "newThisMonth": "New",
+    "noChange": "No change from the same period last month",
+    "noDataLastMonth": "Nothing in the same period last month",
+    "noExpensesThisMonth": "No expenses",
+    "noneInMonth": "No income or expenses in {{month}}",
+    "noneInYear": "No income or expenses in {{year}}",
     "noSpendDays": "No-spend days",
     "noTags": "No tags used on expenses in {{month}}.",
     "print": "Print",
     "quickFacts": "Quick facts",
     "share": "Share",
     "spent": "Spent",
-    "spentThisMonth": "Spent this month:",
+    "spentThisMonth": "Total expense of the month:",
     "subtitle": {
       "calendar": "See which days you spent the most. Click a day to open its transactions.",
-      "monthly": "How {{month}} compares with last month.",
+      "monthly": "How {{month}} compares with the same period last month.",
       "yearly": "Income and expense of every month of {{year}}."
     },
     "tabs": {
@@ -524,24 +684,29 @@
     "topCategories": "Top categories",
     "topTags": "Top tags",
     "type": "Report type",
-    "upFromLastMonth": "Up {{size}} from last month",
-    "vsLastMonth": "vs last month",
+    "upFromLastMonth": "Up {{size}} from the same period last month",
+    "vsLastMonth": "vs the same period last month",
     "whereMoneyWent": "Where the money went",
-    "yearlyChartLabel": "Income and expense of each month of {{year}}"
+    "yearlyChartLabel": "Income and expense of each month of {{year}}",
+    "expenseOf": "Expense in {{year}}",
+    "showEmptyMonths_one": "Show {{count}} month without entries",
+    "showEmptyMonths_other": "Show {{count}} months without entries",
+    "hideEmptyMonths_one": "Hide {{count}} month without entries",
+    "hideEmptyMonths_other": "Hide {{count}} months without entries"
   },
   "insights": {
     "codes": {
       "BUDGET_FORECAST": "At this pace you will spend about {{projected}} on {{category}} by the end of the month, over your {{budget}} budget.",
       "BUDGET_OVER": "You are already over your {{category}} budget ({{spent}} of {{budget}}).",
-      "CATEGORY_DOWN": "Nice! You spent {{amount}} ({{percent}}%) less on {{category}} than last month.",
-      "CATEGORY_UP": "You spent {{amount}} ({{percent}}%) more on {{category}} than last month.",
+      "CATEGORY_DOWN": "Nice! You spent {{amount}} ({{percent}}%) less on {{category}} than in the same period last month.",
+      "CATEGORY_UP": "You spent {{amount}} ({{percent}}%) more on {{category}} than in the same period last month.",
       "LARGEST_EXPENSE": "Your largest expense was {{amount}} on {{category}} ({{day}}).",
       "NO_SPEND_DAYS_one": "You had {{count}} no-spend day in {{month}}.",
       "NO_SPEND_DAYS_other": "You had {{count}} no-spend days in {{month}}.",
       "NO_SPEND_NONE": "You spent money every day so far in {{month}}. Try a no-spend day.",
-      "SAVINGS_GOOD": "Great! You saved {{rate}}% of your income in {{month}}.",
-      "SAVINGS_LOW": "You saved {{rate}}% of your income in {{month}}. Aim for {{target}}% or more.",
-      "SAVINGS_NEGATIVE": "You spent {{amount}} more than you earned in {{month}} (savings rate {{rate}}%).",
+      "SAVINGS_GOOD": "Great! In {{month}} you kept {{rate}}% of your income, savings included.",
+      "SAVINGS_LOW": "In {{month}} you kept {{rate}}% of your income, savings included. Aim for {{target}}% or more.",
+      "SAVINGS_NEGATIVE": "You spent {{amount}} more than you earned in {{month}}.",
       "SAVINGS_NO_INCOME": "You spent {{amount}} but recorded no income in {{month}}."
     },
     "empty": "No insights for {{month}} yet. Add some transactions and tips will show up here.",
@@ -559,7 +724,7 @@
     "count_other": "{{count}} notifications",
     "delete": "Delete notification: {{title}}",
     "deleted": "Notification deleted",
-    "emptyText": "Budget warnings, reached goals, recurring transactions and your weekly summary appear here.",
+    "emptyText": "Budget warnings, completed savings, recurring transactions and your weekly summary appear here.",
     "emptyTitle": "You're all caught up",
     "emptyUnreadText": "Everything has been read.",
     "emptyUnreadTitle": "No unread notifications",
@@ -570,9 +735,9 @@
     "markAllRead": "Mark all as read",
     "settings": {
       "budget": "Budgets",
-      "budgetHint": "A warning at 80% of a budget and an alert at 100%",
-      "goals": "Savings goals",
-      "goalsHint": "When you reach a goal",
+      "budgetHint": "A warning at 80% of a budget and an alert when you go over it",
+      "goals": "Savings",
+      "goalsHint": "When a savings goal is reached",
       "recurring": "Recurring transactions",
       "recurringHint": "When recurring transactions are added",
       "weekly": "Weekly summary",
@@ -600,7 +765,7 @@
       },
       "goal_completed": {
         "message": "You saved {{target}} for \"{{goal}}\". Well done!",
-        "title": "Goal reached: {{goal}}"
+        "title": "Savings goal reached: {{goal}}"
       },
       "recurring_created": {
         "message_one": "{{count}} recurring transaction was added.",
@@ -672,7 +837,7 @@
     },
     "data": {
       "title": "Your data",
-      "text": "Download everything you have in Ledgerling as one JSON file: profile, categories, transactions, budgets, recurring rules, goals and templates. Your password is never included.",
+      "text": "Download everything you have in Ledgerling as one JSON file: profile, wallets, transfers, categories, transactions, budgets, recurring rules, debts, savings goals and templates. Your password is never included.",
       "download": "Download my data",
       "working": "Preparing…",
       "done": "Your data was downloaded."
@@ -701,7 +866,7 @@
       },
       "security": {
         "label": "Security",
-        "description": "Password and signed-in devices"
+        "description": "Password and sessions"
       },
       "appearance": {
         "label": "Appearance",
@@ -851,93 +1016,125 @@
     }
   },
   "welcome": {
-    "documentTitle": "Personal expense tracker",
-    "eyebrow": "Personal expense tracker",
-    "lead": "Ledgerling is a calm, simple way to track income and expenses, plan monthly budgets and save for the things you want.",
-    "getStarted": "Get started",
-    "tryDemo": "Try the demo",
-    "demoHint": "No sign-up needed. Explore a ready-made account with three months of data.",
+    "documentTitle": "Where did the money go?",
+    "demoHint": "No sign-up needed. A ready-made account that everybody shares, with four months of data: please enter nothing real.",
     "demoStarting": "Starting the server, this can take up to a minute…",
-    "featuresTitle": "Everything you need to stay on top of your money",
-    "features": {
-      "transactions": {
-        "title": "Track every transaction",
-        "text": "Add income and expenses in seconds, with categories, tags and a quick-add line like “coffee 35k #work”."
-      },
-      "budgets": {
-        "title": "Budgets that warn you",
-        "text": "Set a monthly limit for each category and get a heads-up at 80% and 100%."
-      },
-      "recurring": {
-        "title": "Recurring transactions",
-        "text": "Rent and salary add themselves on the right day, every week or every month."
-      },
-      "goals": {
-        "title": "Savings goals",
-        "text": "Save for a trip or an emergency fund and watch the progress grow."
-      },
-      "reports": {
-        "title": "Reports and insights",
-        "text": "Monthly, yearly and calendar reports, plus plain-language insights about your spending."
-      },
-      "devices": {
-        "title": "Made for every device",
-        "text": "Install it as an app, use it in 8 languages and pick a light or dark theme."
-      }
-    },
-    "shotsTitle": "See it in action",
-    "shots": {
-      "dashboard": {
-        "alt": "The Ledgerling dashboard with the monthly totals, budget alerts, savings goals and spending charts",
-        "caption": "Dashboard"
-      },
-      "transactions": {
-        "alt": "The transactions list with search, filters and category icons",
-        "caption": "Transactions"
-      },
-      "budgets": {
-        "alt": "The budgets page with progress bars, one budget over its limit",
-        "caption": "Budgets"
-      },
-      "goals": {
-        "alt": "The savings goals page with the progress of each goal",
-        "caption": "Savings goals"
-      }
-    },
-    "howTitle": "How it works",
-    "steps": {
-      "signUp": {
-        "title": "Create an account",
-        "text": "Sign up in under a minute, or try the demo first."
-      },
-      "addMoney": {
-        "title": "Add your money",
-        "text": "Record what you earn and spend, then set budgets and goals when you are ready."
-      },
-      "seePicture": {
-        "title": "See the big picture",
-        "text": "The dashboard and reports show where your money goes every month."
-      }
-    },
-    "footerNote": "UIT · CSBU109.R11.KHBC",
+    "footerNote": "An individual final project by Nguyễn Minh Trí",
     "github": "View on GitHub",
     "opensInNewTab": "(opens in a new tab)",
     "openApp": "Open app",
-    "trust": {
-      "label": "What comes with it",
-      "languages": "8 languages",
-      "install": "Install it as an app",
-      "sync": "Live sync across devices",
-      "themes": "Noir and Porcelain themes"
-    },
     "closing": {
-      "title": "Your money, finally in one calm place.",
-      "text": "Make an account in under a minute and add your first transaction today."
+      "title": "Tonight you know where it went",
+      "text": "An account takes less than a minute.",
+      "button": "Create a free account"
+    },
+    "day": "One day",
+    "chart": "The chart",
+    "tryIt": "Try it",
+    "sections": "Parts of this page",
+    "night": {
+      "title": "Where did all the money go?",
+      "text": "You spent <amount>{{amount}}</amount> today. Scroll down and see where it went.",
+      "seeDay": "See one day",
+      "through": "Step through. It is light outside."
+    },
+    "mist": {
+      "title": "When the mist lifts, you see it all",
+      "text": "Every small amount has a name, a place and a day. None of them just disappears."
+    },
+    "cards": {
+      "label": "Examples of cards in the app",
+      "line": "One line and it is saved",
+      "coffee": "coffee 35k",
+      "foodToday": "Food, today",
+      "budget": "Food budget this month",
+      "used": "{{percent}} used",
+      "left": "{{amount}} left",
+      "owes": "Nam still owes you",
+      "due": "Due on {{date}}"
+    },
+    "thought": "Coffee, 35. Lunch, 45. Fuel, 60. Milk tea, 45. Nothing big, and still the wallet is empty by the end of the month. Ledgerling does not tell you to spend less. It only makes every đồng visible, and you decide.",
+    "oneDay": {
+      "title": "A day in the life of your money",
+      "moments": "The moments of the day",
+      "examples": "The amounts and names on this page are examples.",
+      "coffee": {
+        "name": "Coffee",
+        "text": "Type one line while you wait for it. Category and day fill themselves in.",
+        "line": "milk coffee 35k",
+        "when": "07:02, on the way to class"
+      },
+      "lunch": {
+        "name": "Lunch",
+        "text": "Paid in cash. Each wallet says what is really left to spend, savings not counted.",
+        "wallet": "Cash wallet",
+        "saved": "Set aside for the trip home"
+      },
+      "fuel": {
+        "name": "Fuel",
+        "text": "When a budget runs low you hear it early, not after it is gone.",
+        "budget": "Getting around",
+        "added": "{{amount}} for fuel was just added"
+      },
+      "tea": {
+        "name": "Milk tea",
+        "text": "Nam pays back half of what he borrowed. The debt shrinks by itself and does not count as income.",
+        "paid": "Nam paid back"
+      },
+      "evening": {
+        "name": "Looking back",
+        "text": "Four small amounts, one clear number.",
+        "today": "Today",
+        "available": "Available to spend"
+      }
+    },
+    "fields": {
+      "title": "The terraces become a chart",
+      "text": "One month, laid out in layers by category. Point at it, touch it or use the arrow keys to see each day.",
+      "label": "Spending added up through December in six categories, {{total}} in all",
+      "upTo": "Up to {{day}}: {{amount}}",
+      "shopping": "Shopping",
+      "study": "Study"
+    },
+    "write": {
+      "title": "Write it like a message",
+      "text": "Try a line of your own. It is read right here on your device and sent nowhere.",
+      "label": "Your line",
+      "example1": "milk tea 45k yesterday",
+      "example2": "rent 1.5tr",
+      "example3": "wedding gift 500k",
+      "example4": "lunch 45,000 #work",
+      "noAmount": "Add an amount, for example 35k",
+      "noCategory": "Not sure, you choose",
+      "noNote": "None"
+    },
+    "ours": {
+      "title": "Made for the way we really spend",
+      "gifts": {
+        "title": "Weddings and funerals",
+        "text": "They have their own category from the first day, because the season never asks first."
+      },
+      "debts": {
+        "title": "Who owes whom",
+        "text": "Lent, borrowed, paid back bit by bit. Never mixed up with what you earn or spend."
+      },
+      "languages": {
+        "title": "Eight languages",
+        "text": "Vietnamese, English, Japanese, Korean, Chinese, French, German and Spanish."
+      },
+      "offline": {
+        "title": "Opens without a network",
+        "text": "Install it like an app. Your last numbers are there, also in a basement."
+      },
+      "free": {
+        "title": "Free",
+        "text": "No ads, and the code is open for everybody to read."
+      }
     }
   },
   "onboarding": {
     "title": "Get started with Ledgerling",
-    "subtitle": "Three quick steps and your dashboard comes alive.",
+    "subtitle": "A few quick steps and your dashboard comes alive.",
     "progress": "{{done}} of {{total}} done",
     "done": "Done",
     "todo": "To do",
@@ -953,6 +1150,10 @@
       "goal": {
         "title": "Create a savings goal",
         "text": "Save up for something you want."
+      },
+      "wallet": {
+        "title": "How much money do you have now?",
+        "text": "Open Edit on your wallet and enter it as the starting balance, so the app can say what is left."
       }
     }
   },
@@ -965,12 +1166,11 @@
     "CANNOT_DISABLE_ADMIN": "You cannot disable another admin",
     "CANNOT_DISABLE_SELF": "You cannot disable your own account",
     "CATEGORY_EXISTS": "Category already exists",
-    "CATEGORY_HAS_RULES": "Category still has recurring rules",
-    "CATEGORY_IN_USE": "Category still has transactions",
+    "CATEGORY_HAS_RULES": "This category still has recurring rules, so it can't be deleted yet. Change or delete them first.",
+    "CATEGORY_IN_USE": "This category still has transactions, so it can't be deleted yet. Move them to another category first.",
     "CATEGORY_NOT_FOUND": "Category not found",
     "CATEGORY_REQUIRED": "Category is required",
     "COLOR_INVALID": "Please choose a valid color",
-    "CONFLICT": "This conflicts with something you already have",
     "CONTRIBUTION_NOT_FOUND": "Entry not found",
     "CURRENCY_INVALID": "Currency must be a 3-letter ISO code",
     "CURRENT_PASSWORD_REQUIRED": "Current password is required",
@@ -984,7 +1184,7 @@
     "EMAIL_TAKEN": "Email is already registered",
     "END_BEFORE_START": "End date must be after the start date",
     "FORBIDDEN": "You do not have permission to do this",
-    "GOAL_NOT_FOUND": "Goal not found",
+    "GOAL_NOT_FOUND": "Savings goal not found",
     "ICON_INVALID": "Please choose an icon from the list",
     "IMPORT_CATEGORY_NOT_FOUND": "Category \"{{name}}\" ({{type}}) not found",
     "IMPORT_TOO_MANY_ROWS": "Too many rows to import at a time",
@@ -1001,10 +1201,9 @@
     "NEW_PASSWORD_TOO_SHORT": "New password must be at least 8 characters",
     "NOTE_TOO_LONG": "Note must be at most 200 characters",
     "NOTIFICATION_NOT_FOUND": "Notification not found",
-    "NOT_FOUND": "Not found",
     "PASSWORD_REQUIRED": "Password is required",
     "PASSWORD_TOO_LONG": "Password must be at most 72 characters",
-    "PASSWORD_TOO_SHORT": "Password must be at least 6 characters",
+    "PASSWORD_TOO_SHORT": "Password must be at least 8 characters",
     "PASSWORD_UNCHANGED": "New password must be different from the current one",
     "PAYLOAD_TOO_LARGE": "The data you sent is too large.",
     "RATE_LIMITED": "Too many requests. Please wait a few minutes and try again.",
@@ -1018,13 +1217,12 @@
     "TOKEN_MISSING": "Please log in to continue.",
     "TOO_MANY_TAGS": "A transaction can have at most 5 tags",
     "TRANSACTION_NOT_FOUND": "Transaction not found",
-    "TYPE_INVALID": "Type must be income or expense",
+    "TYPE_INVALID": "The type must be income, expense or debt",
     "TYPE_LOCKED": "Type cannot be changed",
-    "UNAUTHORIZED": "Please log in to continue.",
     "UNKNOWN": "Something went wrong. Please try again.",
     "USER_NOT_FOUND": "User not found",
     "VALIDATION_ERROR": "Please check the values you entered.",
-    "WITHDRAW_TOO_MUCH": "You cannot withdraw more than the saved amount",
+    "WITHDRAW_TOO_MUCH": "You cannot take out more than this savings goal holds in this wallet",
     "WRONG_PASSWORD": "The password is incorrect",
     "WALLET_NOT_FOUND": "Wallet not found",
     "WALLET_EXISTS": "You already have a wallet with this name",
@@ -1035,7 +1233,27 @@
     "WALLET_BALANCE_INVALID": "The starting balance must be a whole number of VND, 0 or more",
     "TRANSFER_NOT_FOUND": "Transfer not found",
     "TRANSFER_SAME_WALLET": "Choose two different wallets",
-    "REQUEST_ERROR": "The request could not be processed. Please try again."
+    "REQUEST_ERROR": "The request could not be processed. Please try again.",
+    "CATEGORY_LOCKED": "This category is needed for the debt rules: it can be renamed but not deleted",
+    "CATEGORY_NOT_ALLOWED": "This category cannot be used here",
+    "DEBT_BELOW_PAID": "The amount cannot be less than what was already paid back",
+    "DEBT_HAS_PAYMENTS": "This debt still has payments: delete them first, or delete the whole debt in Debts",
+    "DEBT_KIND_INVALID": "Choose how this debt works: lend, borrow, collect or repay",
+    "DEBT_KIND_MISMATCH": "This category cannot pay back this debt",
+    "DEBT_NOT_FOUND": "Debt not found",
+    "DEBT_REQUIRED": "Choose the debt this payment is for",
+    "DUE_BEFORE_DATE": "The due date cannot be before the day of the debt",
+    "PAYMENT_TOO_MUCH": "The amount is more than what is left of this debt",
+    "SAVING_TOO_MUCH": "You cannot set aside more than the money available in this wallet",
+    "TRANSACTION_LOCKED": "A savings line cannot be edited. Delete it and add it again",
+    "IMPORT_TYPE_INVALID": "Type must be income or expense",
+    "SAVINGS_IN_SELECTION": "The selection has savings lines. Untick them: they are deleted one at a time",
+    "LOCKED_IN_SELECTION": "Debt transactions and savings lines keep their category. Untick them first",
+    "PAYMENT_BEFORE_DEBT": "A payment cannot be before the day of its debt",
+    "DATABASE_UNAVAILABLE": "The server cannot reach its data right now. Please try again in a moment.",
+    "IDEMPOTENCY_KEY_INVALID": "The app sent this in a wrong way. Please reload the page and try again.",
+    "IDEMPOTENCY_KEY_REUSED": "This was saved before with other details. Please reload the page and check it.",
+    "VERSION_CONFLICT": "This was changed on another device in the meantime. Check the newest version, then save again."
   },
   "live": {
     "live": "Live",
@@ -1045,8 +1263,11 @@
   },
   "offline": {
     "banner": "You're offline – showing saved data",
-    "note": "Adding, editing and deleting are turned off until you're back online.",
-    "locked": "Not available while you're offline"
+    "note": "You can still add, edit and delete transactions. They are sent when you are back online.",
+    "locked": "Not available while you're offline",
+    "debtWhy": "A debt payment needs a connection: what is left of the debt may have changed on another device.",
+    "transferWhy": "A transfer needs a connection: what is in the two wallets may have changed on another device.",
+    "asleep": "Available as soon as the server is awake"
   },
   "card": {
     "collapse": "Collapse {{title}}",
@@ -1071,7 +1292,7 @@
     "steps": {
       "quickAdd": {
         "title": "Quick add",
-        "text": "Add a transaction from any page with this button or the N key. Try “coffee 35k #work”."
+        "text": "Add a transaction from any page with this button. Try “coffee 35k #work”."
       },
       "dashboard": {
         "title": "Dashboard",
@@ -1079,7 +1300,7 @@
       },
       "budgets": {
         "title": "Budgets",
-        "text": "Set a limit per category. You get a warning at 80% and at 100%."
+        "text": "Set a limit per category. You get a warning at 80% and when you go over it."
       },
       "reports": {
         "title": "Reports",
@@ -1091,14 +1312,14 @@
       },
       "account": {
         "title": "Your account",
-        "text": "Open this menu to change the theme, see the shortcuts, log out or take this tour again."
+        "text": "Open this menu to change the theme, log out or take this tour again."
       }
     }
   },
   "commandPalette": {
     "open": "Search…",
-    "title": "Jump to",
-    "placeholder": "Type a page, a command or a transaction note",
+    "title": "Search",
+    "placeholder": "Search or type “coffee 35k”",
     "searchLanguage": "Type a language",
     "results": "Results",
     "toggleTheme": "Toggle theme",
@@ -1110,8 +1331,16 @@
       "pages": "Pages",
       "actions": "Commands",
       "transactions": "Transactions",
-      "languages": "Languages"
-    }
+      "languages": "Languages",
+      "sum": "Result",
+      "add": "New transaction",
+      "categories": "Categories",
+      "wallets": "Wallets",
+      "people": "People"
+    },
+    "addLine": "Add “{{note}}”",
+    "useSum": "Add a transaction",
+    "askCategory": "then the category"
   },
   "session": {
     "title": "Session expired",
@@ -1127,15 +1356,15 @@
       "lead": "Ledgerling is a calm, simple personal expense tracker.",
       "what": {
         "title": "What it does",
-        "text": "You record income and expenses, set budgets per category, save towards goals and read reports of a month or a year. It works in eight languages and on a phone too."
+        "text": "You record income and expenses, set budgets per category, save towards savings goals, keep track of debts and read reports of a month or a year. It works in eight languages and on a phone too."
       },
       "who": {
         "title": "Who made it",
-        "text": "It is the final project of one student for the course Web application and database development, class CSBU109.R11.KHBC, at UIT."
+        "text": "Ledgerling is an individual final project by Nguyễn Minh Trí."
       },
       "built": {
         "title": "How it is built",
-        "text": "React on the client, Node.js with Express for the API and MongoDB for the data. The source code is on GitHub."
+        "text": "React on the client, Node.js with Express for the API and MongoDB for the data. The source code is on <a>GitHub</a>."
       }
     },
     "privacy": {
@@ -1143,11 +1372,11 @@
       "lead": "What Ledgerling keeps about you, in plain words.",
       "collect": {
         "title": "What is stored",
-        "text": "Your name, your email, your avatar, a scrambled copy of your password (bcrypt, never the password itself) and everything you enter: transactions, categories, budgets, rules and goals. There are no ads and no analytics."
+        "text": "Your name, your email, your avatar, a scrambled copy of your password (bcrypt, never the password itself) and everything you enter: wallets, transfers, transactions, categories, budgets, rules, templates, debts and savings goals. There are no ads and no analytics."
       },
       "where": {
         "title": "Where it is",
-        "text": "The data is in a MongoDB Atlas database; the site runs on Vercel and Render. The font comes from Google Fonts. Your browser keeps your sign-in token and your choices such as the theme and the language."
+        "text": "The data is in a MongoDB Atlas database; the site runs on Vercel and Render. Your browser keeps your sign-in token, your choices such as the theme and the language, and a copy of what you last saw, so the app opens at once. Anything in that copy that is older than 7 days is never shown and is deleted the next time the app opens; logging out deletes the whole copy at once."
       },
       "control": {
         "title": "What you can do",
@@ -1156,14 +1385,14 @@
     },
     "terms": {
       "title": "Terms",
-      "lead": "Ledgerling is a course project, so these terms are short.",
+      "lead": "Ledgerling is an individual project, so these terms are short.",
       "use": {
         "title": "Using it",
         "text": "Use Ledgerling for your own money records. Keep your password to yourself, and do not try to reach the data of other people or to overload the service."
       },
       "data": {
         "title": "Your data",
-        "text": "What you enter stays yours. An admin can disable an account that breaks these terms. Keep a copy of what matters: the service may stop or be reset when the course ends."
+        "text": "What you enter stays yours. An admin can disable an account that breaks these terms. Keep a copy of what matters: the service may stop or be reset one day."
       },
       "warranty": {
         "title": "No guarantee",
@@ -1175,7 +1404,7 @@
     "wallet": "Wallet",
     "all": "All wallets",
     "yours": "Your wallets",
-    "subtitle": "Where your money is right now.",
+    "subtitle": "Where your money is right now",
     "totalAll": "All wallets together",
     "count_one": "{{count}} wallet",
     "count_other": "{{count}} wallets",
@@ -1208,7 +1437,6 @@
     "moneyOut": "Out",
     "startedWith": "Started with {{amount}}",
     "deleteQuestion": "Delete this wallet?",
-    "deleteText": "This can't be undone. A wallet with transactions or transfers cannot be deleted: archive it instead.",
     "transfer": {
       "open": "Transfer money",
       "title": "Transfer money",
@@ -1230,6 +1458,171 @@
       "deleteQuestion": "Delete this transfer?",
       "deleteText": "The money goes back to {{from}}.",
       "deleted": "Transfer deleted"
-    }
+    },
+    "available": "Available",
+    "actual": "Actual balance",
+    "saved": "Set aside",
+    "availableAll": "Available in all wallets",
+    "over": {
+      "saved": "This is {{over}} more than what is available in {{wallet}} ({{available}}), so it uses money you set aside. You can still save it.",
+      "empty": "This is {{over}} more than what is available in {{wallet}} ({{available}}), so its balance drops below zero. You can still save it.",
+      "after": "What is available in {{wallet}} is now below zero: {{available}}.",
+      "unset": "{{wallet}} has no money entered yet, so its balance will be {{after}}. You can enter what you have in Wallets, now or later."
+    },
+    "others": "Other wallets",
+    "goesToDefault": "Transactions go to the default wallet: {{wallet}}.",
+    "actualByWallet": "Actual balance by wallet",
+    "archive": "Archive wallet",
+    "archiving": "Archiving…",
+    "inUseTitle": "This wallet can't be deleted",
+    "inUseText": "It already has transactions or transfers. You can archive it: it keeps its balance and takes nothing new.",
+    "inUseArchived": "It has transactions or transfers, so it stays in the archive.",
+    "restore": "Bring back wallet"
+  },
+  "debts": {
+    "added": "Debt added",
+    "borrowedOn": "Borrowed on",
+    "collect": "Collect",
+    "collected": "Collected {{amount}}",
+    "collectedDone": "Money collected",
+    "collectedShare": "{{percent}}% collected",
+    "deleted": "Debt deleted",
+    "deleteQuestion": "Delete this debt?",
+    "deleteText_one": "The debt and its {{count}} transaction will be deleted, and the wallet balances are worked out again without it. This can't be undone.",
+    "deleteText_other": "The debt and its {{count}} transactions will be deleted, and the wallet balances are worked out again without them. This can't be undone.",
+    "dueDate": "Due",
+    "emptyText": "Write down the money you lend or borrow and every payment, and see what is left.",
+    "emptyTitle": "No debts yet",
+    "filter": {
+      "all": "All",
+      "label": "Show",
+      "none": {
+        "all": "No debts yet.",
+        "open": "No open debts: everything is paid back.",
+        "settled": "No settled debts yet."
+      },
+      "open": "Open",
+      "settled": "Settled"
+    },
+    "form": {
+      "amount": "Principal",
+      "belowPaid": "The amount can't be less than what was already paid back ({{amount}}).",
+      "borrower": "Borrower",
+      "dueDate": "Due date (optional)",
+      "edit": "Edit debt",
+      "enterPerson": {
+        "borrow": "Please enter the lender.",
+        "lend": "Please enter the borrower."
+      },
+      "kind": "Kind",
+      "kindHint": {
+        "borrow": "The money comes into the wallet and what you still have to pay goes up.",
+        "lend": "The money leaves the wallet and what you still have to collect goes up."
+      },
+      "kindLocked": "The kind of a debt can't be changed.",
+      "lender": "Lender",
+      "newBorrow": "Borrow money",
+      "newLend": "Lend money",
+      "personPlaceholder": "e.g. Anh Nam",
+      "save": "Save debt",
+      "walletIn": "Into the wallet",
+      "walletOut": "From the wallet"
+    },
+    "history": {
+      "deleted": "Payment deleted",
+      "deletePayment": "Delete the payment of {{amount}}",
+      "deleteQuestion": "Delete this payment?",
+      "deleteText": "What is left of the debt and the balance of the wallet are counted again without it. This can't be undone.",
+      "loading": "Loading history…",
+      "summaryBorrow": "{{paid}} paid back of {{principal}}",
+      "summaryLend": "{{paid}} collected of {{principal}}",
+      "title": "History · {{name}}"
+    },
+    "historyOf": "History of {{name}}",
+    "kind": {
+      "borrow": "Borrowed",
+      "lend": "Lent"
+    },
+    "leftToCollect": "still to collect",
+    "leftToPay": "still to pay back",
+    "lentOn": "Lent on",
+    "loading": "Loading debts…",
+    "newBorrow": "Borrow",
+    "newLend": "Lend",
+    "paid": "Paid back {{amount}}",
+    "paidShare": "{{percent}}% paid back",
+    "payable": "Still to pay",
+    "payBack": "Pay back",
+    "payment": {
+      "all": "All of it ({{amount}})",
+      "amountCollect": "Amount collected",
+      "amountRepay": "Amount paid back",
+      "chooseInterestCategory": "Please choose a category for the interest.",
+      "interestCategory": "Category of the interest",
+      "interestFailed": "The payment was saved, but the interest was not: {{reason}}",
+      "interestPaid": "Interest paid (optional)",
+      "interestPaidHint": "Saved as an expense of its own, not as part of the debt.",
+      "interestPaidNote": "Interest paid to {{person}}",
+      "interestReceived": "Interest received (optional)",
+      "interestReceivedHint": "Saved as an income of its own, not as part of the debt.",
+      "interestReceivedNote": "Interest from {{person}}",
+      "titleCollect": "Collect from {{person}}",
+      "titleRepay": "Pay back {{person}}"
+    },
+    "receivable": "Still to collect",
+    "repaid": "Payment saved",
+    "status": {
+      "open": "Open",
+      "settled": "Settled"
+    },
+    "subtitle": "Money you borrowed and lent, and what is still to pay back or to collect.",
+    "updated": "Debt updated",
+    "wallet": "Wallet"
+  },
+  "amount": {
+    "result": "That makes {{amount}}. Press Enter to use it.",
+    "keys": "Keys for a sum",
+    "plus": "Plus",
+    "minus": "Minus",
+    "times": "Times",
+    "divided": "Divided by",
+    "thousand": "Thousand"
+  },
+  "waking": {
+    "text": "The server was asleep and is waking up. That usually takes about {{seconds}} seconds."
+  },
+  "outbox": {
+    "waiting": "Waiting to sync",
+    "kept": "Saved on this device. It is sent as soon as the server answers.",
+    "waitingOffline_one": "{{count}} change is safe on this device and goes out when you are back online.",
+    "waitingOffline_other": "{{count}} changes are safe on this device and go out when you are back online.",
+    "waitingOnline_one": "{{count}} change saved here, waiting for the server",
+    "waitingOnline_other": "{{count}} changes saved here, waiting for the server",
+    "needsYou_one": "{{count}} change needs your decision",
+    "needsYou_other": "{{count}} changes need your decision",
+    "logoutText_one": "{{count}} change has not reached the server yet. Keep it on this device and it is sent the next time you log in here.",
+    "logoutText_other": "{{count}} changes have not reached the server yet. Keep them on this device and they are sent the next time you log in here.",
+    "needsYouText": "The server did not take them as they are. Nothing was written over.",
+    "decide": "Review",
+    "conflictText": "It was also changed on another device. Which version do you want to keep?",
+    "mine": "On this device",
+    "theirs": "On the server",
+    "deleted": "Deleted",
+    "keepMine": "Keep mine",
+    "takeTheirs": "Take the server's",
+    "notAdded": "Not added: {{reason}}",
+    "notChanged": "Not changed: {{reason}}",
+    "notDeleted": "Not deleted: {{reason}}",
+    "discard": "Discard",
+    "allDecided": "Everything is settled.",
+    "logoutTitle": "Log out now?",
+    "logoutSent": "Everything has reached the server by now.",
+    "logoutKeep": "Log out, keep them here",
+    "logoutDiscard": "Log out and discard them",
+    "stay": "Stay"
+  },
+  "update": {
+    "ready": "A new version is ready",
+    "now": "Update"
   }
 }

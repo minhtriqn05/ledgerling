@@ -2,8 +2,8 @@
 
 Every picture comes from the demo account of the end-to-end API (an in-memory database filled with the same sample data
 as `npm run seed`), with reduced motion so the charts are in their final state. No real account or e-mail appears:
-the demo user is `demo@example.com` and the admin is a test account. The light pictures and the German and Japanese
-ones are made again with `npm run screenshots:docs` in `client/`.
+the demo user is `demo@example.com` and the admin is a test account. `npm run screenshots:docs` in `client/` makes all
+of them again.
 
 Naming: `<page>-<width>.jpg` for the light theme, `<page>-dark-<width>.jpg` for the dark theme; 1440 is a laptop
 (1440 × 900), 390 a phone (390 × 844 at 2× pixels).
@@ -18,7 +18,8 @@ Naming: `<page>-<width>.jpg` for the light theme, `<page>-dark-<width>.jpg` for 
 | Wallets | [1440](wallets-1440.jpg) | [1440 dark](wallets-dark-1440.jpg) | [390](wallets-390.jpg) | – |
 | Budgets | [1440](budgets-1440.jpg) | [1440 dark](budgets-dark-1440.jpg) | [390](budgets-390.jpg) | [390 dark](budgets-dark-390.jpg) |
 | Recurring | [1440](recurring-1440.jpg) | – | [390](recurring-390.jpg) | – |
-| Goals | [1440](goals-1440.jpg) | [1440 dark](goals-dark-1440.jpg) | [390](goals-390.jpg) | – |
+| Savings (files named `goals`) | [1440](goals-1440.jpg) | [1440 dark](goals-dark-1440.jpg) | [390](goals-390.jpg) | – |
+| Debts | [1440](debts-1440.jpg) | [1440 dark](debts-dark-1440.jpg) | [390](debts-390.jpg) | – |
 | Monthly report | [1440](reports-monthly-1440.jpg) | [1440 dark](reports-monthly-dark-1440.jpg) | [390](reports-monthly-390.jpg) | [390 dark](reports-monthly-dark-390.jpg) |
 | Yearly report | [1440](reports-yearly-1440.jpg) | – | [390](reports-yearly-390.jpg) | – |
 | Spending calendar | [1440](reports-calendar-1440.jpg) | [1440 dark](reports-calendar-dark-1440.jpg) | [390](reports-calendar-390.jpg) | – |

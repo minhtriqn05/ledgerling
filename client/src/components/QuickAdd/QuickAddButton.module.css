@@ -1,77 +1,76 @@
-/* Floats over the page in the bottom-right corner: the same pearl (or ink) as the primary button. */
-.fab {
-  position: fixed;
-  right: var(--space-5);
-  bottom: var(--space-5);
-  z-index: 20;
+/* In the top bar: quieter than the main button of the page below it */
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.pill > svg {
+  color: var(--color-primary-text);
+}
+
+/* In the bar of a phone: the same pearl as the main button */
+.round {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  justify-self: center;
+  width: 48px;
+  height: 48px;
   border: none;
   border-radius: var(--radius-full);
   background: var(--gradient-button);
   color: var(--color-on-primary);
-  box-shadow: var(--shadow-primary), var(--shadow-md);
+  box-shadow: var(--shadow-primary);
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
-.fab:disabled {
+.pill:disabled,
+.round:disabled {
   opacity: 0.5;
   box-shadow: none;
-  transform: none;
   cursor: not-allowed;
 }
 
-.fab:active {
+.round:active:enabled {
   transform: scale(0.95);
 }
 
-/* Only with a mouse: a finger leaves a phone's button "hovered" after the tap, turned and raised */
+/* Only with a mouse: a finger leaves a button "hovered" after the tap */
 @media (hover: hover) {
-  .fab:hover {
-    transform: translateY(-2px) rotate(90deg);
+  .pill:hover:enabled {
+    background: var(--color-surface-muted);
+  }
+
+  .round:hover:enabled {
     background: var(--gradient-button-hover);
-    box-shadow: var(--shadow-primary), var(--shadow-lg);
   }
 }
 
-/* It rises by 2px on hover; this strip under it keeps the mouse on it meanwhile, so a mouse resting on its bottom edge
-   does not make it bounce */
-.fab::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  height: 2px;
-}
-
-.fab:focus-visible {
+.round:focus-visible {
   outline: none;
   box-shadow: var(--shadow-primary), 0 0 0 4px var(--color-focus-ring);
 }
 
-@media (max-width: 767px) {
-  .fab {
-    right: var(--space-4);
-    bottom: var(--space-4);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fab {
-    transition: none;
+/* A tablet: the search box and the breadcrumb need the room */
+@media (max-width: 1099px) {
+  .pill {
+    justify-content: center;
+    width: var(--control-height);
+    padding: 0;
   }
 
-  .fab:hover {
-    transform: none;
-  }
-}
-
-@media print {
-  .fab {
+  .name {
     display: none;
   }
 }

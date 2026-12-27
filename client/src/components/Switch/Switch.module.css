@@ -1,0 +1,39 @@
+/* A pill with a white knob, green when on */
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  cursor: pointer;
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.switch[aria-checked='true'] {
+  background: var(--color-income);
+}
+
+.switch:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-hero-text);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--glass-shade) 40%, transparent);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.switch[aria-checked='true'] .knob {
+  transform: translateX(20px);
+}

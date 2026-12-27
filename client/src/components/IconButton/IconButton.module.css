@@ -1,9 +1,11 @@
+/* --icon-button: a smaller size, set by the part the button stands in */
 .button {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: var(--icon-button, 36px);
+  height: var(--icon-button, 36px);
+  padding: 0;
   border: none;
   border-radius: var(--radius-full);
   background: transparent;
@@ -25,11 +27,6 @@
 .danger:hover {
   background: var(--color-danger-soft);
   color: var(--color-danger-text);
-}
-
-.button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .button:disabled {

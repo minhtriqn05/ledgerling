@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import Avatar from './Avatar.jsx';
-import { presetAvatarUrl } from '../../utils/avatarAssets.js';
+import Avatar from './Avatar.tsx';
+import { presetAvatarUrl } from '../../utils/avatarAssets.ts';
 
 // A 1x1 WebP is enough: the Avatar only checks that the text looks like a data URL of a photo
 const PHOTO = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';

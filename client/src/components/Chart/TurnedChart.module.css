@@ -1,0 +1,33 @@
+.box {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.header {
+  display: none;
+}
+
+/* On the whole screen of a phone that lies on its side, clear of its camera and of the bar at the bottom */
+.box:popover-open {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: var(--space-3) calc(var(--space-4) + env(safe-area-inset-right)) calc(var(--space-2) + env(safe-area-inset-bottom)) calc(var(--space-4) + env(safe-area-inset-left));
+  border: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.box:popover-open > :last-child {
+  min-height: 0;
+}
+
+.box:popover-open .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}

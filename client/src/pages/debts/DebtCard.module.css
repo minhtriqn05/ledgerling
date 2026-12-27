@@ -1,0 +1,94 @@
+/* A borrowed debt (money the user owes) is drawn in the expense color, a loan (money owed to the user) in the income
+   color; a settled one goes quiet. The words "Còn nợ" / "Đã tất toán" say the same without color. */
+.card {
+  gap: var(--space-3);
+}
+
+.borrow {
+  --tone: var(--color-expense);
+  --tone-text: var(--color-expense-text);
+  --tone-soft: var(--color-expense-soft);
+}
+
+.lend {
+  --tone: var(--color-income);
+  --tone-text: var(--color-income-text);
+  --tone-soft: var(--color-income-soft);
+}
+
+.settled {
+  --tone: var(--color-border-strong);
+}
+
+/* "Đi vay" / "Cho vay" */
+.kind {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The two texts below the bar: the pill on the right is a little higher than the text beside it */
+.paid,
+.status {
+  align-self: center;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.statusOpen {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+}
+
+.statusSettled {
+  background: var(--color-income-soft);
+  color: var(--color-income-text);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.facts dt {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* The due date has passed: red text, and the word "overdue" says the same without color */
+.late dd {
+  color: var(--color-expense-text);
+  font-weight: var(--font-weight-medium);
+}
+
+/* At the bottom, so the buttons of cards of different heights line up */
+.payButton {
+  margin-top: auto;
+}

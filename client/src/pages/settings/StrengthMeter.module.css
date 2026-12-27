@@ -10,8 +10,8 @@
 }
 
 .medium {
-  --level: var(--accent-sun);
-  --level-text: color-mix(in srgb, var(--accent-sun) 45%, var(--color-text));
+  --level: var(--color-warning);
+  --level-text: var(--color-warning-text);
 }
 
 .strong {

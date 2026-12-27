@@ -1,0 +1,103 @@
+/* Only words over the night, a white pill once it is light. It never blurs what is behind it: the film moves there. */
+.header {
+  position: fixed;
+  top: max(var(--space-3), env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  box-sizing: border-box;
+  /* The logo stands over the first letter of the headline: its own padding goes off the edge */
+  width: calc(100% - 2 * max(var(--space-2), var(--film-edge) - var(--space-4)));
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  translate: -50% 0;
+}
+
+.header[data-pill] {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.brand {
+  display: inline-flex;
+  min-width: 0; /* the name of the logo can shrink, the buttons on the right keep their size */
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+.parts {
+  display: flex;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+.parts a {
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.parts a:hover {
+  color: var(--color-primary-text);
+}
+
+.headerActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The hairline of a card is too dark over the sky */
+.header:not([data-pill]) .headerActions [role='combobox'] {
+  border-color: var(--film-glass-edge);
+}
+
+.header:not([data-pill]) .headerActions [role='combobox'] svg {
+  color: inherit;
+}
+
+.headerLink {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand:focus-visible,
+.parts a:focus-visible,
+.headerLink:focus-visible {
+  outline: 2px solid var(--color-primary-text);
+  outline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .parts {
+    display: none;
+  }
+
+  .headerActions {
+    margin-left: auto;
+  }
+}
+
+@media print {
+  .header {
+    position: static;
+    translate: none;
+  }
+}

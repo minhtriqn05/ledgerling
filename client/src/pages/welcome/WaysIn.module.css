@@ -1,0 +1,18 @@
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* One line in both cases, so nothing moves when the server has to wake up */
+.status:empty {
+  display: none;
+}
+
+.status,
+.hint {
+  margin: var(--space-3) 0 0;
+  color: color-mix(in srgb, var(--film-pearl) 78%, transparent);
+  font-size: var(--font-size-sm);
+}

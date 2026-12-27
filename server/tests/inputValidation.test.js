@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import User from "../src/models/User.js";
-import { currentMonth } from "../src/utils/month.js";
+import User from "../src/modules/users/User.ts";
+import { currentMonth } from "../src/core/time/month.ts";
 import { api, auth, findCategory, registerUser } from "./helpers.js";
 
 // Input that the database would accept but the app must not: money that is not whole VND, days that do not exist,

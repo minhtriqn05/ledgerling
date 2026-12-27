@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import i18n from '../../i18n/index.js';
-import { LANGUAGE_STORAGE_KEY, LANGUAGES } from '../../i18n/languages.js';
-import LanguageSwitcher from './LanguageSwitcher.jsx';
+import i18n from '../../i18n/index.ts';
+import { LANGUAGE_STORAGE_KEY, LANGUAGES } from '../../i18n/languages.ts';
+import LanguageSwitcher from './LanguageSwitcher.tsx';
 
 describe('LanguageSwitcher', () => {
   afterEach(() => i18n.changeLanguage('en'));

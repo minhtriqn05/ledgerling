@@ -24,14 +24,14 @@ An old Vietnamese coin, round outside and square inside, made of four glass L.
 - **Rejected on the way:** a solid coin (reads as a stop button), a coin with corner brackets (reads as a QR scan icon),
   a coin with ruled lines (reads as a chip), a brilliant cut (a mosaic tile once it was exactly symmetric), a compass rose (too fine when small).
 
-## The motion (`client/src/components/Logo/Logo.module.css`)
+## The motion (the css files of `client/src/components/Logo/`)
 
 | When | What happens | What it says |
 |---|---|---|
-| Always | One turn in 16 seconds, a band of light crosses the glass every 6 seconds | The money keeps moving |
-| Opening a page | It turns in from small | |
+| On the public pages, all the time | One turn in 16 seconds, a band of light crosses the glass every 6 seconds | The money keeps moving |
+| Opening a public page | It turns in from small | |
 | Mouse on the logo, or keyboard focus on its link | One flip around the upright axis, a tilt, the four L slide apart, a light comes on in the hole, a fast turn on top of the slow one | The coin opens and shows what it is made of |
-| Mouse leaves | Everything goes back, the slow turn goes on from the same angle | |
+| Mouse leaves | Everything goes back; on a public page the slow turn goes on from the same angle, in the app the coin stands still again | |
 | Press or tap | A toss: up with three turns around the level axis, down, one small bounce, a ring at once and another ring with eight small square chips at the landing | The toss of a coin |
 | Reduced motion (`global.css`) | The coin stands still and a press does nothing. The mouse still opens it. | |
 
@@ -43,12 +43,12 @@ An old Vietnamese coin, round outside and square inside, made of four glass L.
   (0.75° each), so it changes the screen 30 times a second whatever the refresh rate. The band of light is part of the
   SVG, which the browser moves on the main thread: it moves at the pace of a 60 Hz screen and it is the largest part of
   what an idle page still costs (Chromium with the GPU, 1440 px: about 10% of one processor core). Out of the window
-  the coin waits (`hooks/usePauseOffscreen.js`). Measurements: `docs/review/performance.md`.
+  the coin waits (`hooks/usePauseOffscreen.ts`). Measurements: `docs/review/performance.md`.
 
 ## Where it is used
 
 - `client/public/favicon.svg`: the coin, standing still, source of every PWA icon (`npm run generate-pwa-assets` in `/client`).
-- `client/src/components/Logo/Logo.jsx`: the coin + wordmark, in the sidebar, the landing page, the static pages and on
+- `client/src/components/Logo/Logo.tsx`: the coin + wordmark, in the sidebar, the landing page, the static pages and on
   Login / Register; large in the hero of the Dashboard.
 
 ## The earlier concepts
@@ -60,4 +60,10 @@ An old Vietnamese coin, round outside and square inside, made of four glass L.
 | C | **Little ledger** | A tiny notebook with a face | `concept-c-*.svg` |
 
 Every concept has a mark (`-mark.svg`), a mark + wordmark (`-full.svg`) and a version for dark backgrounds
-(`-full-on-dark.svg`). `preview.html` is the comparison sheet.
+(`-full-on-dark.svg`). `preview.html` is the comparison sheet:
+
+![The three concepts side by side, each at four sizes and with the wordmark, on a light and on a dark background](comparison.png)
+
+At the size of a favicon, 16 px, enlarged here:
+
+![The three marks at 16 px, enlarged: the lines of A and the face of C blur, the L of B stays readable](comparison-16px.png)

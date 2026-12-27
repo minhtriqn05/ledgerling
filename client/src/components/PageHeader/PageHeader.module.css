@@ -34,12 +34,6 @@
   min-width: 0;
 }
 
-/* The logo or the tile keeps its size: a long title on a narrow phone used to squeeze the logo, whose picture then ran
-   under the first letters of the title */
-.heading > :first-child:not(.titles) {
-  flex-shrink: 0;
-}
-
 /* A piece of frosted glass: lit from above, with a thin bright edge */
 .tile {
   display: grid;
@@ -48,9 +42,14 @@
   width: 60px;
   height: 60px;
   border: 1px solid color-mix(in srgb, var(--glass-light) 16%, transparent);
-  border-radius: 20px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--glass-light) 20%, transparent) 0%, color-mix(in srgb, var(--glass-light) 4%, transparent) 100%);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 28%, transparent), 0 14px 28px -14px color-mix(in srgb, var(--glass-shade) 70%, transparent);
+  border-radius: var(--radius-tile);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--glass-light) 20%, transparent) 0%,
+    color-mix(in srgb, var(--glass-light) 4%, transparent) 100%
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 28%, transparent),
+    0 14px 28px -14px color-mix(in srgb, var(--glass-shade) 70%, transparent);
   color: var(--color-hero-text);
 }
 
@@ -71,7 +70,7 @@
   font-size: var(--font-size-sm);
 }
 
-/* Holds the place of the count while it loads (PageHeader.jsx, subtitleReserve) */
+/* Holds the place of the count while it loads (PageHeader.tsx, subtitleReserve) */
 .reserve {
   visibility: hidden;
 }
@@ -81,6 +80,29 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+}
+
+/* On the picture the number leads, and the title is a quiet line above it. All of it is white: a softer white is hard to read
+   on a bright morning. */
+.scenic {
+  overflow: hidden;
+  justify-content: space-between;
+  min-height: 316px;
+}
+
+/* The picture can be as light as the words, so what is pressed on it stands on dark glass */
+.scenic .actions > * {
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--glass-ink) 62%, transparent);
+}
+
+.scenic h1 {
+  font-size: var(--font-size-lg);
+}
+
+.scenic .eyebrow,
+.scenic .subtitle {
+  color: var(--color-hero-text);
 }
 
 @media (max-width: 767px) {
@@ -93,11 +115,15 @@
   .tile {
     width: 48px;
     height: 48px;
-    border-radius: 16px;
+    border-radius: var(--radius-tile);
   }
 
   .actions {
     width: 100%;
+  }
+
+  .scenic {
+    min-height: 340px;
   }
 }
 
@@ -117,5 +143,22 @@
   .subtitle,
   .eyebrow {
     color: var(--color-text-secondary);
+  }
+}
+
+/* On paper the name of the app stands over the title, and a line parts them from the report */
+@media print {
+  .header {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border-strong);
+    border-radius: 0;
+  }
+
+  .header::before {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    content: 'Ledgerling';
   }
 }

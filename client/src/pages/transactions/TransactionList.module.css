@@ -1,352 +1,42 @@
-/* --tone (the category color) is set inline from the API data. */
-
-/* Both layouts sit in this box. Its own width (not the window's) decides which one shows, because the sidebar
-   takes part of the window: see "Responsive" below. */
+/* The rows look at the room of the list, not of the window: a filter pane or the details can stand beside it */
 .list {
-  container-type: inline-size;
+  container: ledger / inline-size;
 }
 
-/* ---------- Table ---------- */
-/* position: relative keeps the hidden "Actions" label inside the scroll area. */
-.tableWrap {
-  position: relative;
-  overflow-x: auto;
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 0 var(--space-3);
 }
 
-/* "separate" (not "collapse") so a row can have rounded ends and a gap below it. */
-.table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 var(--space-2);
-}
-
-.table th {
-  padding: 0 var(--space-4);
-  color: var(--color-text-muted);
-  font-size: 0.6875rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-label);
-  text-align: left;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.table td {
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-surface-muted);
-  white-space: nowrap;
-  vertical-align: middle;
-  transition: background var(--duration-fast) var(--ease-out);
-}
-
-.table td:first-child {
-  border-radius: 18px 0 0 18px;
-}
-
-.table td:last-child {
-  border-radius: 0 18px 18px 0;
-}
-
-/* A click anywhere on a row opens its details. */
-.row {
-  cursor: pointer;
-}
-
-.table tbody tr:hover td {
-  background: var(--color-surface-hover);
-}
-
-.noteCell {
+.selectAll {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-width: 0;
-}
-
-/* The note is a button, so the details also open from the keyboard. It looks like plain text, the first thing to read in the row. */
-.noteButton {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  padding: var(--space-1) 0;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font-weight: var(--font-weight-semibold);
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
   cursor: pointer;
 }
 
-.noteButton:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
-.table .alignRight {
-  text-align: right;
-}
-
-/* The note is the only free text, so it is the cell that gets cut short on narrow tables.
-   A table ignores a normal max-width on a cell: width 100% gives the note the space the other columns
-   leave, and max-width 0 lets it shrink below its text, so the table never gets wider than the card. */
-.note {
-  width: 100%;
-  max-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.muted {
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.rowActions {
-  display: inline-flex;
-  gap: var(--space-1);
-  transition: opacity var(--duration-fast) var(--ease-out);
-}
-
-/* With a mouse the edit and delete buttons wait for the row, so the list stays quiet. The keyboard finds them too. */
-@media (hover: hover) {
-  .rowActions {
-    opacity: 0.25;
-  }
-
-  .table tbody tr:hover .rowActions,
-  .rowActions:focus-within {
-    opacity: 1;
-  }
-}
-
-/* ---------- Category: a dot in its color and the name ---------- */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 3px var(--space-3) 3px var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--tone) 10%, transparent);
-  color: var(--color-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-}
-
-.chipDot {
-  flex-shrink: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: var(--radius-full);
-  background: var(--tone);
-}
-
-/* ---------- Money: always carries + / − too, so color is never the only signal ---------- */
-/* A list is mostly expenses: they stay in the text color, so income stands out and the page is never a wall of red. */
-.amount {
-  font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.income {
-  color: var(--color-income-text);
-}
-
-.expense {
-  color: var(--color-text);
-}
-
-/* ---------- Phone list (replaces the table on small screens) ---------- */
-.mobileList {
+.tools .selectButton {
   display: none;
 }
 
-.mobileItems {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* A finger: the boxes are there while somebody selects */
+@media (hover: none) {
+  .tools {
+    min-height: var(--touch-size);
+    padding: 0;
+  }
 
-.mobileItems > li {
-  padding: 0 var(--space-3);
-  border-radius: 18px;
-  background: var(--color-surface-muted);
-}
+  .tools .selectButton {
+    display: inline-flex;
+    margin-left: auto;
+  }
 
-/* Checkbox + the row button side by side. */
-.mobileItem {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.mobileItem .mobileRow {
-  flex: 1;
-  min-width: 0;
-}
-
-.mobileSelectAll {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3) var(--space-3);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-/* ---------- Selection (bulk actions) ---------- */
-.check {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  cursor: pointer;
-}
-
-.check:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
-/* Narrow first column of the table that holds the checkboxes. */
-.table th.checkCell,
-.table td.checkCell {
-  width: 1%;
-  padding-right: 0;
-}
-
-/* A selected row is tinted, so it is clear which ones the bulk action will change. */
-.table tbody tr.selectedRow td {
-  background: var(--color-primary-soft);
-}
-
-.mobileItems > li.selectedRow {
-  background: var(--color-primary-soft);
-}
-
-/* The whole row is a button: tapping it opens the edit dialog. */
-.mobileRow {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-3) 0;
-  border: none;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.mobileRow:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-  border-radius: var(--radius-md);
-}
-
-.mobileText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.mobileText strong {
-  overflow: hidden;
-  font-weight: var(--font-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mobileText span {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-/* ---------- Responsive ---------- */
-/* With less room than this the other columns squeeze the note (the text people read first) down to its icon,
-   so the cards show instead: on a phone, and on a tablet or a small laptop next to the sidebar. */
-@container (max-width: 860px) {
-  .tableWrap {
+  .list:not([data-selecting]) .selectAll {
     display: none;
   }
-
-  .mobileList {
-    display: block;
-  }
-}
-
-/* ---------- "Recurring" label: created by a recurring rule ---------- */
-/* The double class wins over ".mobileText span", which would make the text muted on phones. */
-.recurring.recurring {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin-left: var(--space-2);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-income-soft);
-  color: var(--color-income-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  vertical-align: middle;
-}
-
-/* ---------- Tags: small pills, a click filters the list ---------- */
-.tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.tag {
-  padding: 2px var(--space-3);
-  border: 1px solid transparent;
-  border-radius: var(--radius-full);
-  background: var(--color-primary-soft);
-  color: var(--color-primary-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-}
-
-.tag:hover {
-  border-color: var(--color-primary-text);
-}
-
-.tag:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
-}
-
-/* On the phone list the tags sit under the row, in line with the text (mark 42px + gap) */
-.mobileTags {
-  display: flex;
-  padding: 0 0 var(--space-3) calc(42px + var(--space-3));
-}
-
-/* ... plus the checkbox (18px) and its gap */
-.mobileTagsSelectable {
-  padding-left: calc(18px + var(--space-3) + 42px + var(--space-3));
 }

@@ -21,12 +21,30 @@ test('the API answers its health check with the deployed version, and serves its
   expect(await docs.text()).toContain('swagger-ui');
 });
 
+test('the front page of the API leads to its health, its docs and the app', async ({ request }) => {
+  const front = await request.get(LIVE_API_URL);
+  expect(front.status()).toBe(200);
+  const { data } = await front.json();
+  expect(data.app).toBe(LIVE_APP_URL);
+  for (const address of [data.health, data.docs, data.app]) {
+    expect((await request.get(address)).status(), address).toBe(200);
+  }
+});
+
 test('the frontend answers 200 on every address, also one typed by hand', async ({ request }) => {
-  for (const path of ['/', '/welcome', '/login', '/transactions', '/settings/profile']) {
+  for (const path of ['/', '/welcome', '/about', '/privacy', '/terms', '/login', '/register', '/transactions', '/settings/profile']) {
     const response = await request.get(`${LIVE_APP_URL}${path}`);
     expect(response.status(), path).toBe(200);
     expect(await response.text(), path).toContain('<div id="root">');
   }
+});
+
+test('a shared link has its picture', async ({ request }) => {
+  const page = await (await request.get(`${LIVE_APP_URL}/welcome`)).text();
+  const address = page.match(/<meta property="og:image" content="([^"]+)"/)[1];
+  const picture = await request.get(address);
+  expect(picture.status(), address).toBe(200);
+  expect(picture.headers()['content-type']).toBe('image/png');
 });
 
 test('the frontend sends the security headers of vercel.json', async ({ request }) => {
@@ -43,8 +61,8 @@ test('the demo account is ready', async ({ request }) => {
 });
 
 test('the rate limit counts the requests of one visitor one by one, whatever X-Forwarded-For says', async ({ playwright }) => {
-  // The server finds the visitor behind Cloudflare and Render (CF-Connecting-IP in server/src/middlewares/rateLimit.js,
-  // "trust proxy" in server/src/app.js). Each request opens its own connection, which can reach Render through other
+  // The server finds the visitor behind Cloudflare and Render (CF-Connecting-IP in server/src/core/http/limits.ts,
+  // "trust proxy" in server/src/app.ts). Each request opens its own connection, which can reach Render through other
   // Cloudflare and Render addresses: with a wrong setting the counter would follow those addresses and jump (F-001,
   // F-040), or follow an address the visitor writes and start again. (A computer that switches between IPv4 and IPv6
   // is two visitors; the GitHub runners of the live-smoke workflow only have IPv4.)

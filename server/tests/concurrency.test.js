@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import Notification from "../src/models/Notification.js";
-import Transaction from "../src/models/Transaction.js";
-import { currentMonth } from "../src/utils/month.js";
+import Notification from "../src/modules/notifications/Notification.ts";
+import Transaction from "../src/modules/transactions/Transaction.ts";
+import { currentMonth } from "../src/core/time/month.ts";
 import { api, auth, findCategory, registerUser } from "./helpers.js";
 
 // Requests that arrive at the same moment (two devices, a double click). Each case must end in a correct state,

@@ -8,8 +8,8 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
 |----|----------|-------|--------|
 | F-001 | High | `server/src/app.js` (trust proxy) | Fixed |
 | F-002 | High | `client/vite.config.js` (site address) | Fixed |
-| F-003 | Medium | `server/src/services/transactionService.js` (bulk) | Fixed |
-| F-004 | Medium | `server/src/services/transactionService.js` (category filter) | Fixed |
+| F-003 | Medium | `server/src/services/transactionBulkService.js` | Fixed |
+| F-004 | Medium | `server/src/services/transactionListService.js` (category filter) | Fixed |
 | F-005 | Medium | `server/src/middlewares/validate*.js` (money) | Fixed |
 | F-006 | Medium | `server/src/middlewares/validateTransaction.js`, `validateWallet.js` (dates) | Fixed |
 | F-007 | Low | `server/src/middlewares/validate*.js` (years) | Fixed |
@@ -26,28 +26,28 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
 | F-018 | Medium | `client/playwright.config.js`, `client/e2e/*` (flaky e2e) | Fixed |
 | F-019 | Low | `server/tests/errorCodes.test.js` (weak assertions) | Fixed |
 | F-020 | Low | `client/src` (dead code, temporary page) | Fixed |
-| F-021 | Low | `client/src/context/AuthContext.jsx`, `ApiStatus.jsx` (API layer) | Fixed |
+| F-021 | Low | `client/src/context/AuthContext.tsx`, `ApiStatus.tsx` (API layer) | Fixed |
 | F-022 | Low | `server/src/controllers/*` (logic in controllers, duplicates) | Fixed |
 | F-023 | Low | server + client (no ESLint; what it found) | Fixed |
-| F-024 | Medium | `client/src/components/AppLayout`, `Aurora`, `pages/TransactionsPage.jsx` (layout shift) | Fixed |
+| F-024 | Medium | `client/src/components/AppLayout`, `Aurora`, `pages/TransactionsPage.tsx` (layout shift) | Fixed |
 | F-025 | Low | `client/src` (skip link target) | Fixed |
 | F-026 | Medium | `client/src/components/Modal`, `Drawer`, `Tour` (focus after closing) | Fixed |
-| F-027 | Medium | `client/src/pages/reports/CalendarTab.jsx` (label in name, axe serious) | Fixed |
+| F-027 | Medium | `client/src/pages/reports/CalendarTab.tsx` (label in name, axe serious) | Fixed |
 | F-028 | Low | `client/src/components/FullPageMessage` (404 without h1) | Fixed |
 | F-029 | Medium | `client/src/pages/transactions`, `reports`, `recurring`, `wallets` (layouts next to the sidebar) | Fixed |
 | F-030 | Low | `client/src/pages/WelcomePage.module.css`, `Logo` (phone header without web fonts) | Fixed |
 | F-031 | Low | 20 CSS modules + `DashboardCharts.jsx` (colors outside tokens.css) | Fixed |
 | F-032 | Medium | `client/src/i18n`, `index.html`, `vite.config.js` (first load on a phone) | Fixed |
-| F-033 | Low | `client/src/hooks/useTopProgress.js` (progress bar blink) | Fixed |
-| F-034 | Medium | `client/src/hooks/useOnline.js` (offline banner stays) | Fixed |
+| F-033 | Low | `client/src/hooks/useTopProgress.ts` (progress bar blink) | Fixed |
+| F-034 | Medium | `client/src/hooks/useOnline.ts` (offline banner stays) | Fixed |
 | F-035 | Low | `server/src/config/db.js` (index build fails silently) | Fixed |
 | F-036 | Low | Swagger comments, `config/swagger.js`, `docs/api-plan.md`, `docs/erd.md` (docs vs code) | Fixed |
 | F-037 | Low | `client/playwright.config.js`, `client/e2e/*` (Firefox / WebKit runs) | Fixed |
-| F-038 | Medium | `client/src/pages/CategoriesPage.jsx`, `BudgetsPage.jsx`, `GoalsPage.jsx`, `RecurringPage.jsx` (old list answer) | Fixed |
+| F-038 | Medium | `client/src/pages/CategoriesPage.tsx`, `BudgetsPage.tsx`, `GoalsPage.tsx`, `RecurringPage.tsx` (old list answer) | Fixed |
 | F-039 | Low | `client/e2e/ux-polish.spec.js` (Session expired test raced the Dashboard) | Fixed |
 | F-040 | High | `server/src/middlewares/rateLimit.js`, `server/src/app.js` (visitor address, F-001 again) | Fixed (live check after the deploy) |
 | F-041 | Medium | `client/playwright.config.js` (WebKit admin test ran out of time on the CI) | Fixed |
-| F-042 | Low | `client/src/components/Tour/Tour.jsx` (card drawn at the last step's place for a frame) | Fixed |
+| F-042 | Low | `client/src/components/Tour/Tour.tsx` (card drawn at the last step's place for a frame) | Fixed |
 | F-043 | Low | `.github/workflows/*.yml` (actions on Node 20, moving `ubuntu-latest`) | Fixed |
 
 ---
@@ -81,7 +81,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   be set on Vercel.
 
 ### F-003 – Medium – Bulk actions accepted another user's ids
-- **Where**: `server/src/services/transactionService.js` (`bulkDeleteTransactions`, `bulkChangeCategory`).
+- **Where**: `server/src/services/transactionBulkService.js` (`bulkDeleteTransactions`, `bulkChangeCategory`).
 - **What**: ids of other users were skipped with `200 { deleted: 0 }`, and a list mixing the caller's ids with someone
   else's still deleted / moved the caller's rows. The rule of the project is 404 for any id of another user.
 - **Reproduce**: `tests/ownership.test.js` ("bulk-delete B's transaction", "bulk-delete mine and B's together",
@@ -92,7 +92,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   also check that the caller's own rows were not touched (stricter, not weaker). Swagger and `docs/api-plan.md` updated.
 
 ### F-004 – Medium – Filtering by another user's category answered 200
-- **Where**: `server/src/services/transactionService.js` (`buildFilter`), used by `GET /transactions` and `GET /transactions/export`.
+- **Where**: `server/src/services/transactionListService.js` (`buildFilter`), used by `GET /transactions` and `GET /transactions/export`.
 - **What**: `?categoryId=<id of another user>` gave an empty list / empty file with 200, while `?walletId=` of another
   user already gave 404. Fixed to 404 `CATEGORY_NOT_FOUND`, like every other reference to someone else's data.
 - **Reproduce**: `tests/ownership.test.js` ("filter my list by B's category", "export with B's category").
@@ -208,16 +208,16 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
 
 ### F-020 – Low – Dead code and a temporary page
 - **What**: `components/EmojiPicker` (replaced by `IconPicker`, only its own test imported it), `pages/HomePage.jsx`
-  + CSS (no route), `pages/transactions/DeleteTransactionDialog.jsx` (replaced by Undo; its CSS is shared by five
-  other dialogs and moved to `components/Modal/ConfirmDelete.module.css`), `ProtectedRoute.module.css` (never
-  imported), the dev-only `/style-guide` page with `pages/styleGuide/*`, three tokens only that page used, and six
-  `.gitkeep` files in folders that have code. Found with an import-graph script from `main.jsx`; `npx depcheck`
+  + CSS (no route), `pages/transactions/DeleteTransactionDialog.jsx` (replaced by Undo; the look it
+  shared with the other questions before a delete is in `components/ConfirmDialog` now), `ProtectedRoute.module.css`
+  (never imported), the dev-only `/style-guide` page with `pages/styleGuide/*`, three tokens only that page used, and six
+  `.gitkeep` files in folders that have code. Found with an import-graph script from `main.tsx`; `npx depcheck`
   found no unused package in either folder. The EmojiPicker test went with the component it tested.
-  `docs/brand` stays: it is the logo's design note (`Logo.jsx` points to it); the app has no `/brand` route.
+  `docs/brand` stays: it is the logo's design note (`Logo.tsx` points to it); the app has no `/brand` route.
 
 ### F-021 – Low – Two places called the API without `src/api`
-- **What**: `AuthContext.jsx` (login, register, demo, me) and `ApiStatus.jsx` (health) used the axios instance
-  directly. They now use `src/api/auth.js` and `src/api/health.js`; nothing outside `src/api` imports the instance.
+- **What**: `AuthContext.tsx` (login, register, demo, me) and `ApiStatus.tsx` (health) used the axios instance
+  directly. They now use `src/api/auth.ts` and `src/api/health.ts`; nothing outside `src/api` imports the instance.
 
 ### F-022 – Low – Business logic in controllers, duplicated helpers
 - **What**: "create the recurring transactions that are due before reading" was written in six controllers. It now
@@ -234,7 +234,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
 
 ### F-024 – Medium – Pages jumped while their data arrived (layout shift)
 - **Where**: `client/src/components/AppLayout/AppLayout.module.css`, `components/Aurora/Aurora.module.css`,
-  `pages/TransactionsPage.jsx`.
+  `pages/TransactionsPage.tsx`.
 - **What**: Lighthouse measured a Cumulative Layout Shift of **0.526** on the Dashboard on a phone ("poor" is above 0.25).
   Four causes, found by recording the layout-shift entries while the API was slow: (1) on a phone the layout grid had
   two `auto` rows and `min-height: 100vh`, so while a page was short (still loading) the grid stretched the top bar to
@@ -251,13 +251,13 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   has its Cash wallet). After: under 0.01 on every signed-in page, desktop and phone; Lighthouse CLS 0.019.
 
 ### F-025 – Low – "Skip to content" pointed to an element that does not exist
-- **Where**: `components/SkipLink/SkipLink.jsx` links to `#main`; only the landing page had `id="main"`.
+- **Where**: `components/SkipLink/SkipLink.tsx` links to `#main`; only the landing page had `id="main"`.
 - **What**: the link still worked through its click handler, but without a target it is not a real skip link (Lighthouse
   accessibility 98 on the Dashboard: "Skip links are not focusable"). Every `<main>` (app layout, sign-in pages, static
   pages, full-page messages) now has `id="main"`.
 
 ### F-026 – Medium – Closing a dialog lost the keyboard focus
-- **Where**: `components/Modal/Modal.jsx`, `components/Drawer/Drawer.jsx`, `components/Tour/Tour.jsx` (and the command
+- **Where**: `components/Modal/Modal.tsx`, `components/Drawer/Drawer.tsx`, `components/Tour/Tour.tsx` (and the command
   palette, which is a Modal).
 - **What**: React removes the `<dialog>` without calling `close()`, so the browser does not give the focus back: after
   Escape a keyboard user was on `<body>` and had to Tab again from the top of the page (WCAG 2.4.3 Focus Order).
@@ -267,7 +267,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   dialog is gone (skipped if that element no longer exists). Unit test `useRestoreFocus.test.jsx`.
 
 ### F-027 – Medium – The calendar days broke "label in name" (axe: serious)
-- **Where**: `pages/reports/CalendarTab.jsx`.
+- **Where**: `pages/reports/CalendarTab.tsx`.
 - **What**: a day shows "10" and "1M" but its `aria-label` was "10 October 2026: spent 1,000,000 ₫", which does not
   contain "1M": a voice-control user cannot say what is on screen (WCAG 2.5.3). axe reports it as serious on desktop
   (on a phone the short amount is hidden). The baseline sweep did not catch it because the demo month then had only one day.
@@ -309,12 +309,12 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   `rgba(255, 255, 255, 0.1)`, so nothing looks different. The SVG fill is a CSS class. No color is left outside the tokens.
 
 ### F-032 – Medium – The first visit downloaded all 8 languages and waited for Google Fonts
-- **Where**: `client/src/i18n/index.js`, `client/index.html`, `client/vite.config.js`, `pages/WelcomePage.jsx`.
+- **Where**: `client/src/i18n/index.ts`, `client/index.html`, `client/vite.config.js`, `pages/WelcomePage.tsx`.
 - **What**: the 8 translation files (~430 kB of JSON) were in the first JavaScript files every visitor downloads, the
   Google Fonts stylesheet and `registerSW.js` blocked the first paint, and the image of the landing page had no priority.
   Lighthouse (mobile) on /welcome: Performance 77, LCP 5.3 s.
 - **Fix**: English stays in the main file (first language and fallback); every other language is its own file loaded
-  by a small i18next backend when `changeLanguage` needs it (`main.jsx` waits for a saved language, so there is no flash
+  by a small i18next backend when `changeLanguage` needs it (`main.tsx` waits for a saved language, so there is no flash
   of English; the service worker precaches them all for offline use); the fonts stylesheet loads without blocking
   (`media="print"` + `onload`, `<noscript>` fallback); `registerSW.js` is deferred (with `skipWaiting` / `clientsClaim`
   written explicitly, because the plugin only adds them in its default mode); the hero image has `fetchPriority="high"`.
@@ -325,7 +325,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   Test: `src/i18n/i18n.test.js`.
 
 ### F-033 – Low – The progress bar at the top blinked between a page and its data
-- **Where**: `client/src/hooks/useTopProgress.js`.
+- **Where**: `client/src/hooks/useTopProgress.ts`.
 - **What**: the bar went away the moment nothing was pending. A page that took a while to open (its code file) and
   then asked the API for its data left a short gap between the two, so the bar disappeared and came back. An
   end-to-end step that waited for the bar to go could also pass inside that gap.
@@ -333,7 +333,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   on screen. Test: `src/hooks/useTopProgress.test.jsx`.
 
 ### F-034 – Medium – The offline banner could stay after the network came back
-- **Where**: `client/src/hooks/useOnline.js`.
+- **Where**: `client/src/hooks/useOnline.ts`.
 - **What**: the banner "You're offline – showing saved data" and the lock on every button that writes to the API
   followed only the `online` / `offline` events. A browser can change `navigator.onLine` without firing the event:
   Playwright's Firefox does it for a page that was loaded while offline (measured: `navigator.onLine` is true again,
@@ -385,7 +385,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   52 / 52. No timeout was raised and no test was skipped.
 
 ### F-038 – Medium – A saved category, budget or goal could vanish, a deleted rule or budget come back
-- **Where**: `client/src/pages/CategoriesPage.jsx`, `BudgetsPage.jsx`, `GoalsPage.jsx`, `RecurringPage.jsx`.
+- **Where**: `client/src/pages/CategoriesPage.tsx`, `BudgetsPage.tsx`, `GoalsPage.tsx`, `RecurringPage.tsx`.
 - **What**: these pages load their list in an effect and, after a save or a delete, change the list on screen
   themselves. A load that started before the change (the first load, or a live refresh after a change on another
   device) could answer after it, and its old list replaced the screen: the new item disappeared, a deleted one came
@@ -443,7 +443,7 @@ Severity: **Critical** (data loss / account takeover), **High** (security or a p
   3 processors; the final proof is the CI run of the branch.
 
 ### F-042 – Low – The tour card showed the new step at the place of the last one for a frame
-- **Where**: `client/src/components/Tour/Tour.jsx` (the card was placed in a `requestAnimationFrame`).
+- **Where**: `client/src/components/Tour/Tour.tsx` (the card was placed in a `requestAnimationFrame`).
 - **What**: after Next, the card already showed step 2 (with its Back button) but still stood where step 1 had put it,
   until the next frame. On a busy CI machine that frame came late: `e2e/ux-polish.spec.js` "Skip closes it for
   good..." clicked Back at (1028, 662), where the card of step 1 had been, and the click went to the page behind

@@ -7,7 +7,7 @@ import {
   resolveTheme,
   storeTheme,
   systemPrefersDark,
-} from './theme.js';
+} from './theme.ts';
 
 afterEach(() => {
   localStorage.clear();

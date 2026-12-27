@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntil, formatDaysLeft, monthlySaving } from './goals.js';
+import { daysUntil, formatDaysLeft, monthlySaving } from './goals.ts';
 
 // A deadline as the API returns it: noon Vietnam time of the day
 const deadline = (day) => `${day}T05:00:00.000Z`;

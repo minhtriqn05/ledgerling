@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Select, { findByText, flattenOptions } from './Select.jsx';
+import Select, { findByText, flattenOptions } from './Select.tsx';
 
 const options = [
   { value: 'all', label: 'All categories' },
@@ -55,6 +55,14 @@ describe('Select', () => {
 
     expect(onChange).toHaveBeenCalledWith('c2');
     expect(picker).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('reads the keys after a click in Safari too, which does not focus the button that is clicked', () => {
+    const { picker } = renderSelect();
+    fireEvent.click(picker); // without the focus that userEvent gives, like the other browsers
+    expect(picker).toHaveFocus();
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
   it('closes on a click outside without a change', async () => {

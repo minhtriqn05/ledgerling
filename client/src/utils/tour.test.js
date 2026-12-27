@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import i18n from '../i18n/index.js';
-import { placeTourCard, TOUR_STEPS } from './tour.js';
+import i18n from '../i18n/index.ts';
+import { placeTourCard, TOUR_STEPS } from './tour.ts';
 
 const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
 const CARD = { width: 300, height: 200 };

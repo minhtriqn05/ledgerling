@@ -1,7 +1,7 @@
 {
   "name": "ledgerling",
   "version": "1.0.0",
-  "description": "Ledgerling, a personal expense tracker (React + Express + MongoDB). Solo course project, CSBU109.R11.KHBC, UIT.",
+  "description": "Ledgerling, a personal expense tracker (React + Express + MongoDB). An individual final project by Nguyễn Minh Trí.",
   "keywords": [
     "expense-tracker",
     "personal-finance",
@@ -16,8 +16,7 @@
     "socket-io",
     "i18n",
     "jwt",
-    "rest-api",
-    "course-project"
+    "rest-api"
   ],
   "homepage": "https://ledgerling-ten.vercel.app",
   "bugs": {
@@ -33,7 +32,27 @@
   },
   "license": "MIT",
   "private": true,
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "demo": "node scripts/demo.mjs",
+    "ci:local": "node scripts/ci-local.mjs",
+    "docs:sync": "node scripts/docs-sync.mjs",
+    "docs:check": "node scripts/docs-check.mjs",
+    "docs:links": "node scripts/docs-links.mjs",
+    "repo:check": "node scripts/repo-check.mjs",
+    "perf": "node scripts/perf.mjs",
+    "perf:api": "node scripts/perf-api.mjs",
+    "lint": "eslint scripts --max-warnings=0",
+    "quality": "node scripts/quality.mjs",
+    "test:scripts": "node --test \"scripts/tests/*.test.mjs\""
+  },
   "engines": {
     "node": "24.x"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "jscpd": "^5.4.4",
+    "knip": "^6.58.0"
   }
 }

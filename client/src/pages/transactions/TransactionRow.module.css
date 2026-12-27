@@ -1,0 +1,206 @@
+/* The row is the content; what a finger pulls out from behind it stands in the item */
+.item {
+  position: relative;
+  /* J and K never leave a row under the name of its day or under the bar of a phone */
+  scroll-margin: calc(var(--topbar-height) + var(--frame-gap) + 48px) 0 calc(var(--bottom-bar-height) + var(--space-3));
+}
+
+.item + .item {
+  border-top: 1px solid var(--color-border);
+}
+
+.row {
+  display: grid;
+  grid-template-areas:
+    'check mark note amount'
+    'check mark about about'
+    'check . tags tags';
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-3) 0;
+  background: var(--color-surface);
+  cursor: pointer;
+  touch-action: pan-y;
+  transform: translateX(var(--pulled, 0));
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+/* It follows the finger, and only comes back by itself */
+.row[data-swiping] {
+  transition: none;
+}
+
+.check {
+  grid-area: check;
+  display: flex;
+}
+
+.row > [data-testid='category-mark'] {
+  grid-area: mark;
+}
+
+.selected,
+.selected:hover {
+  background: var(--color-primary-soft);
+}
+
+.row[data-open]:not(.selected) {
+  background: var(--color-surface-muted);
+}
+
+/* ---------- The note: a button, so the details also open from the keyboard ---------- */
+.note {
+  grid-area: note;
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.row > form {
+  grid-area: note;
+}
+
+/* ---------- The amount ---------- */
+.amount,
+.amountEdit {
+  grid-area: amount;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.amountEdit {
+  width: 160px;
+}
+
+/* ---------- The rest ---------- */
+.about {
+  grid-area: about;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.category {
+  overflow-wrap: anywhere;
+}
+
+.row .tags {
+  grid-area: tags;
+  display: flex;
+  flex-wrap: wrap;
+  padding-top: var(--space-1);
+}
+
+.buttons {
+  grid-area: buttons;
+  display: none;
+}
+
+/* ---------- Room for one line ---------- */
+@container ledger (min-width: 620px) {
+  .row {
+    grid-template-areas: 'check mark note about tags amount buttons';
+    /* Every row is a grid of its own: a column that is as wide as its content would stand somewhere else in each */
+    grid-template-columns: auto auto minmax(120px, 1.5fr) minmax(110px, 1fr) minmax(0, 0.8fr) minmax(120px, auto) auto;
+    min-height: 56px;
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .note {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .about {
+    font-size: var(--font-size-sm);
+  }
+
+  .row .tags {
+    max-width: 180px;
+    padding-top: 0;
+  }
+
+  .buttons {
+    display: inline-flex;
+    gap: var(--space-1);
+  }
+}
+
+/* A finger: the boxes are there while somebody selects (TransactionList.module.css) */
+@media (hover: none) {
+  [data-testid='transaction-row'] .check {
+    display: none;
+  }
+
+  /* Without a column for them the rows stand under the name of their day */
+  @container ledger (max-width: 619px) {
+    .item:not([data-selecting] *) .row {
+      grid-template-areas:
+        'mark note amount'
+        'mark about about'
+        '. tags tags';
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+  }
+
+  [data-selecting] [data-testid='transaction-row'] .check {
+    display: flex;
+  }
+}
+
+/* With a mouse the box and the buttons wait for the row, so the list stays quiet. The keyboard finds them too. */
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-surface-hover);
+  }
+
+  .selected:hover {
+    background: var(--color-primary-soft);
+  }
+
+  .check,
+  .buttons {
+    opacity: 0.75; /* 3:1 on every surface */
+  }
+
+  .row:hover .check,
+  .row:focus-within .check,
+  .row:hover .buttons,
+  .row:focus-within .buttons,
+  [data-selecting] .check {
+    opacity: 1;
+  }
+}
+
+.item:has(.note:focus-visible) .row {
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.note:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

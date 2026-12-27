@@ -1,18 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import NotificationBell from './NotificationBell.jsx';
-import { NotificationsProvider } from '../../context/NotificationsContext.jsx';
-import { getNotifications, getUnreadCount, markAllRead, markRead } from '../../api/notifications.js';
+import NotificationBell from './NotificationBell.tsx';
+import { getNotifications, getUnreadCount, markAllRead, markRead } from '../../api/notifications.ts';
+import { markChanged } from '../../data/changes.ts';
 
 // The real API client sends HTTP requests; here each test decides what the API answers.
-vi.mock('../../api/notifications.js', () => ({
+vi.mock('../../api/notifications.ts', () => ({
   getNotifications: vi.fn(),
   getUnreadCount: vi.fn(),
   markRead: vi.fn(),
   markAllRead: vi.fn(),
 }));
+const toastError = vi.fn();
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ error: toastError }) }));
 
 function makeNotification(id, overrides = {}) {
   return {
@@ -31,14 +33,12 @@ function makeNotification(id, overrides = {}) {
 function renderBell() {
   return render(
     <MemoryRouter initialEntries={['/']}>
-      <NotificationsProvider>
-        <NotificationBell />
-        <Routes>
-          <Route path="/" element={<p>Home</p>} />
-          <Route path="/budgets" element={<p>Budgets page</p>} />
-          <Route path="/notifications" element={<p>Notifications page</p>} />
-        </Routes>
-      </NotificationsProvider>
+      <NotificationBell />
+      <Routes>
+        <Route path="/" element={<p>Home</p>} />
+        <Route path="/budgets" element={<p>Budgets page</p>} />
+        <Route path="/notifications" element={<p>Notifications page</p>} />
+      </Routes>
     </MemoryRouter>
   );
 }
@@ -127,6 +127,21 @@ describe('NotificationBell', () => {
     expect(screen.getByRole('button', { name: 'Mark all as read' })).toBeDisabled();
   });
 
+  it('keeps the list when marking everything as read fails, and says so in a message', async () => {
+    getUnreadCount.mockResolvedValue(1);
+    getNotifications.mockResolvedValue({ items: [makeNotification('a')], meta: {} });
+    markAllRead.mockRejectedValue({});
+    renderBell();
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Notifications, 1 unread/ }));
+    await screen.findByText('Budget warning: Food');
+    await userEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringContaining('Cannot reach the server')));
+    expect(screen.getByText('Budget warning: Food')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument();
+  });
+
   it('shows a friendly text when there are no notifications', async () => {
     getUnreadCount.mockResolvedValue(0);
     getNotifications.mockResolvedValue({ items: [], meta: {} });
@@ -160,7 +175,8 @@ describe('NotificationBell', () => {
     renderBell();
     await screen.findByRole('button', { name: 'Notifications' });
 
-    window.dispatchEvent(new Event('ledgerling:data-changed'));
+    // Without the live connection nobody says that a budget is used up now
+    act(() => void markChanged(['transactions']));
     expect(await screen.findByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument();
   });
 });

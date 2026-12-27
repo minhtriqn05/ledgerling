@@ -1,15 +1,16 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useThemeChoice } from './useThemeChoice.js';
-import { updatePreferences } from '../api/users.js';
-import { ThemeProvider } from '../context/ThemeContext.jsx';
+import { useThemeChoice } from './useThemeChoice.ts';
+import { updatePreferences } from '../api/users.ts';
+import { ThemeProvider } from '../context/ThemeContext.tsx';
 
-vi.mock('../api/users.js', () => ({ updatePreferences: vi.fn() }));
-vi.mock('../api/axios.js', () => ({ getErrorMessage: () => 'Cannot reach the server.' }));
+vi.mock('../api/users.ts', () => ({ updatePreferences: vi.fn() }));
+vi.mock('../api/client.ts', () => ({ getErrorMessage: () => 'Cannot reach the server.' }));
 const updateUser = vi.fn();
-vi.mock('../context/AuthContext.jsx', () => ({ useAuth: () => ({ updateUser }) }));
+let user;
+vi.mock('../context/AuthContext.tsx', () => ({ useAuth: () => ({ user, updateUser }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const setup = () => renderHook(() => useThemeChoice(), { wrapper: ThemeProvider });
 
@@ -18,6 +19,7 @@ beforeEach(() => {
   localStorage.clear();
   localStorage.setItem('ledgerling.theme', 'system');
   document.documentElement.removeAttribute('data-theme');
+  user = { name: 'Tri' };
   updatePreferences.mockReset();
   updateUser.mockReset();
   toast.error.mockReset();
@@ -34,6 +36,14 @@ describe('useThemeChoice', () => {
     expect(localStorage.getItem('ledgerling.theme')).toBe('dark');
     expect(updatePreferences).toHaveBeenCalledWith({ theme: 'dark' });
     expect(updateUser).toHaveBeenCalledWith({ name: 'Tri' });
+  });
+
+  it('stays on this device in the demo: the account belongs to all its visitors', async () => {
+    user = { name: 'Demo', isDemo: true };
+    const { result } = setup();
+    await act(() => result.current.choose('dark'));
+    expect(result.current.theme).toBe('dark');
+    expect(updatePreferences).not.toHaveBeenCalled();
   });
 
   it('asks nothing when the same theme is chosen again', async () => {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { useSpotlight } from './useSpotlight.js';
+import { useSpotlight } from './useSpotlight.ts';
 
 function Page() {
   useSpotlight();

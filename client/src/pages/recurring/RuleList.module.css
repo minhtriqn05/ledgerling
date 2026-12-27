@@ -1,0 +1,21 @@
+/* The rows read the width of this list, not of the window, to choose their layout (RuleRow.module.css) */
+.list {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* While the rules load: rows as high as a rule, which has two lines on a phone (RuleRow.module.css) */
+.waiting {
+  --row-height: 80px;
+}
+
+@media (max-width: 767px) {
+  .waiting {
+    --row-height: 128px;
+  }
+}

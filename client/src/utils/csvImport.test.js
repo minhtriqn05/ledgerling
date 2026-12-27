@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_IMPORT_ROWS, parseCsvText, parseTags, undoFormulaGuard, validateImportRow } from './csvImport.js';
+import { MAX_IMPORT_ROWS, parseCsvText, parseTags, undoFormulaGuard, validateImportRow } from './csvImport.ts';
 
 const categories = [
   { name: 'Food', type: 'expense' },
@@ -72,6 +72,23 @@ describe('parseCsvText', () => {
     const { rows } = parseCsvText(csv);
     expect(rows).toHaveLength(2);
     expect(rows[1]).toMatchObject({ amount: 2000, category: 'Salary', type: 'income', date: '', tags: [] });
+  });
+
+  // A list made by hand writes amounts as the app shows them: 35.000 is not 35
+  it.each([
+    ['35.000', 35000],
+    ['"35,000"', 35000],
+    ['1.500.000', 1500000],
+    ['"1,500,000"', 1500000],
+    ['45000', 45000],
+    ['45000.00', 45000],
+  ])('reads the amount %s as %i', (cell, amount) => {
+    expect(parseCsvText(`${header}\n2026-10-27,expense,Food,${cell},,,\n`).rows[0].amount).toBe(amount);
+  });
+
+  it.each(['35.5', '0.500', '"1.500,000"', '1234.567'])('does not guess what %s means: the row is marked as an error', (cell) => {
+    const [row] = parseCsvText(`${header}\n2026-10-27,expense,Food,${cell},,,\n`).rows;
+    expect(validateImportRow(row, [{ name: 'Food', type: 'expense' }])).toMatch(/^The amount must be a whole number of VND/);
   });
 
   it('keeps an amount that is not a number as text, so the row is marked as an error', () => {

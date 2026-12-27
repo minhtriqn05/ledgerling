@@ -1,0 +1,78 @@
+/* --scrolled (from 0 to 1) and --ripe come from useRipening.ts */
+.fields {
+  --scene: 300vh;
+
+  margin-top: var(--film-space-part);
+}
+
+.pinned {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  max-width: none;
+  padding-block: var(--film-space-part) var(--space-5);
+}
+
+/* The valley the bands come out of. It fades into the paper at the top, where the words stand. */
+.valley {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: calc(1 - (var(--scrolled, 1) - 0.12) / 0.3);
+  mask-image: linear-gradient(transparent 12%, black 46%);
+}
+
+.words {
+  position: relative;
+}
+
+.words p {
+  max-width: 34em;
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--film-text);
+}
+
+.plot {
+  min-height: 0;
+}
+
+.bands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bands path {
+  fill: color-mix(in srgb, var(--data) calc(var(--ripe, 1) * 100%), var(--field));
+  opacity: calc((var(--scrolled, 1) - 0.02) / 0.18);
+}
+
+.cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-text);
+  pointer-events: none;
+}
+
+.legend {
+  position: relative;
+  min-height: 1.5em;
+}
+
+/* The axis, its names and the colors come once the bands are data */
+.plot > :not(:has(svg)),
+.legend {
+  opacity: calc((var(--scrolled, 1) - 0.68) / 0.14);
+}
+
+@media (max-width: 767px) {
+  .pinned {
+    grid-template-rows: auto minmax(0, 0.8fr) auto;
+  }
+}

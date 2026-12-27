@@ -1,30 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-// The API started by playwright.config.js (in-memory database)
-const API_URL = 'http://localhost:4100/api';
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Notification Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
-
-// Calls the API as the signed-in user, for the setup that is not what the test is about
-async function apiCall(page, method, path, data) {
-  const token = await page.evaluate(() => localStorage.getItem('token'));
-  const response = await page.request.fetch(`${API_URL}${path}`, {
-    method,
-    data,
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(response.ok()).toBe(true);
-  return (await response.json()).data;
-}
+import { apiCall, register } from './helpers/account.js';
 
 // Adds an expense in the Food category (today, so it falls in the month the budget is in).
 async function addFoodExpense(page, amount) {
@@ -135,7 +110,7 @@ test('a switch that is off creates no notification of that kind', async ({ page 
   await expect(page.getByRole('heading', { name: "You're all caught up" })).toBeVisible();
   await page.getByRole('button', { name: 'Notification settings' }).click();
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
-  const budgetSwitch = page.getByRole('checkbox', { name: /^Budgets/ });
+  const budgetSwitch = page.getByRole('switch', { name: /^Budgets/ });
   await expect(budgetSwitch).toBeChecked();
 
   // 2. Turn Budgets off
@@ -175,7 +150,9 @@ test('the Notifications page: pages of 10, unread filter, open, delete, mark all
   test.setTimeout(120000);
   await register(page, testInfo, 'page');
 
-  // 12 goals that are reached right away make 12 notifications
+  // 12 savings goals that are reached right away make 12 notifications. The money for them comes from the Cash wallet.
+  const [cash] = await apiCall(page, 'GET', '/wallets');
+  await apiCall(page, 'PATCH', `/wallets/${cash._id}`, { initialBalance: 12000 });
   for (let n = 1; n <= 12; n += 1) {
     const goal = await apiCall(page, 'POST', '/goals', { name: `Goal ${n}`, targetAmount: 1000, color: '#4A9FE3' });
     await apiCall(page, 'POST', `/goals/${goal._id}/contributions`, { amount: 1000 });
@@ -185,25 +162,25 @@ test('the Notifications page: pages of 10, unread filter, open, delete, mark all
   await page.goto('/notifications');
   await expect(page.getByText('12 notifications')).toBeVisible();
   await expect(page.getByText('Page 1 of 2')).toBeVisible();
-  await expect(page.getByText(/^Goal reached: Goal \d+$/)).toHaveCount(10);
-  await expect(page.getByText('Goal reached: Goal 12')).toBeVisible();
+  await expect(page.getByText(/^Savings goal reached: Goal \d+$/)).toHaveCount(10);
+  await expect(page.getByText('Savings goal reached: Goal 12')).toBeVisible();
   await expect(page.getByText('12 unread')).toBeVisible();
   await expect(bell(page, 12)).toBeVisible();
 
   // 2. The second page has the 2 oldest
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Page 2 of 2')).toBeVisible();
-  await expect(page.getByText(/^Goal reached: Goal \d+$/)).toHaveCount(2);
-  await expect(page.getByText('Goal reached: Goal 1', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Savings goal reached: Goal \d+$/)).toHaveCount(2);
+  await expect(page.getByText('Savings goal reached: Goal 1', { exact: true })).toBeVisible();
 
   // 3. Open one: it goes to its link and counts down
-  await page.getByRole('button', { name: /Goal reached: Goal 1 / }).click();
-  await expect(page).toHaveURL(/\/goals$/);
+  await page.getByRole('button', { name: /Savings goal reached: Goal 1 / }).click();
+  await expect(page).toHaveURL(/\/savings$/);
   await expect(bell(page, 11)).toBeVisible();
 
   // 4. Delete one (an unread one) with the trash button
   await page.goto('/notifications');
-  await page.getByRole('button', { name: 'Delete notification: Goal reached: Goal 12' }).click();
+  await page.getByRole('button', { name: 'Delete notification: Savings goal reached: Goal 12' }).click();
   await expect(page.getByText('Notification deleted')).toBeVisible();
   await expect(page.getByText('11 notifications')).toBeVisible();
   await expect(bell(page, 10)).toBeVisible();

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useMediaQuery } from './useMediaQuery.js';
+import { useMediaQuery } from './useMediaQuery.ts';
 
 const original = window.matchMedia;
 afterEach(() => {
@@ -13,7 +13,11 @@ function fakeMedia(matches) {
     matches,
     addEventListener: (_type, handler) => listeners.add(handler),
     removeEventListener: (_type, handler) => listeners.delete(handler),
-    fire: (next) => listeners.forEach((handler) => handler({ matches: next })),
+    // Like in a browser: the list has its new answer first, then everybody who listens hears of it
+    fire(next) {
+      list.matches = next;
+      listeners.forEach((handler) => handler({ matches: next }));
+    },
     listeners,
   };
   window.matchMedia = vi.fn(() => list);

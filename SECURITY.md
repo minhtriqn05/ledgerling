@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Ledgerling is a student course project with one live deployment. Only the latest release, built from `main`, gets
+Ledgerling is an individual project with one live deployment. Only the latest release, built from `main`, gets
 security fixes.
 
 | Version | Supported |

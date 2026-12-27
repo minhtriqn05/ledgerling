@@ -1,21 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { register } from './helpers/account.js';
 import { dateField } from './helpers/controls.js';
-import { isPhone } from './helpers/device.js';
-
-// The API Playwright starts (see playwright.config.js). Used to put data in quickly, so each test only
-// clicks through the part it is about.
-const API_URL = 'http://localhost:4100/api';
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `e2e-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Quick Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
+import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
 
 const authHeaders = async (page) => ({ Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('token'))}` });
 
@@ -49,20 +36,14 @@ async function transactionCount(page) {
   return (await res.json()).meta.total;
 }
 
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
-
-// Only the notes of the rows that are on screen (a table on desktop, a list on phones: one of them is hidden)
+// Only the notes that are on screen: a dialog that has just closed can still have one
 const visibleNotes = (page, pattern) => page.getByText(pattern).filter({ visible: true });
 
-// The rows of the list that are on screen: the table on desktop, the list on phones
-const rows = (page) => page.locator('table, ul').filter({ visible: true });
+// The lists of rows on the page, one for each day
+const rows = (page) => page.locator('ul').filter({ visible: true });
 
-// Deletes one row with its own delete control: the trash button in the table, or (on a phone, where a tap opens
-// the details drawer) the Delete button of the drawer.
+// Deletes one row with its own delete control: the trash button of the row, or (on a phone, where a tap opens the details
+// drawer) the Delete button of the drawer.
 async function deleteRow(page, testInfo, note) {
   if (isPhone(testInfo)) {
     await visibleNotes(page, note).click();
@@ -134,7 +115,7 @@ test('Quick add: the default categories show their icons, and a field edited by 
   const dialog = page.getByRole('dialog', { name: 'Quick add' });
 
   await expect(dialog.getByRole('button', { name: 'Food' }).getByTestId('category-mark').locator('svg')).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Transport' }).getByTestId('category-mark').locator('svg')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Health' }).getByTestId('category-mark').locator('svg')).toBeVisible();
 
   await dialog.getByLabel('Quick text').fill('coffee 35k');
   await dialog.getByLabel('Amount').fill('50000');
@@ -160,7 +141,7 @@ test('a template chip saves a transaction in one click; "Save as template" makes
   await page.getByRole('button', { name: 'Add transaction' }).first().click();
   const form = page.getByRole('dialog', { name: 'Add transaction' });
   await form.getByLabel('Amount').fill('60000');
-  await form.getByRole('button', { name: 'Transport' }).click();
+  await form.getByRole('button', { name: 'Health' }).click();
   await form.getByLabel('Note').fill('Grab to work');
   await form.getByLabel('Save as template').check();
   await form.getByLabel('Template name').fill('Commute');
@@ -180,6 +161,10 @@ test('a template chip saves a transaction in one click; "Save as template" makes
   await page.getByRole('button', { name: 'Quick add' }).click();
   const third = page.getByRole('dialog', { name: 'Quick add' });
   await third.getByRole('button', { name: 'Delete template Commute' }).click();
+  const question = page.getByRole('dialog', { name: 'Delete this template?' });
+  await expect(question).toContainText('Commute');
+  await question.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(question).toBeHidden();
   await expect(third.getByRole('button', { name: /^Commute/ })).toHaveCount(0);
   await expect(third.getByRole('button', { name: /^Morning coffee/ })).toBeVisible();
 });
@@ -189,8 +174,10 @@ test('a category icon picked in the form shows on its card and in the lists', as
   await page.goto('/categories');
 
   await page.getByLabel('Name').fill('Gym');
-  await page.getByRole('button', { name: 'dumbbell' }).click();
-  await expect(page.getByRole('button', { name: 'dumbbell' })).toHaveAttribute('aria-pressed', 'true');
+  // The dumbbell
+  const icon = page.getByRole('button', { name: 'Health, icon 3' });
+  await icon.click();
+  await expect(icon).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Create category' }).click();
   await expect(page.getByRole('heading', { name: 'Gym', level: 2 })).toBeVisible();
   await expect(
@@ -203,13 +190,17 @@ test('a category icon picked in the form shows on its card and in the lists', as
   await expect(dialog.getByRole('button', { name: 'Gym' }).getByTestId('category-mark').locator('svg')).toBeVisible();
 });
 
+async function showBoxes(page, testInfo) {
+  if (isPhone(testInfo)) await page.getByRole('button', { name: 'Select', exact: true }).click();
+}
+
 test('tick rows, change their category, then delete the ticked ones after confirming', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await register(page, testInfo, 'bulk');
   await seed(page, [
     { category: 'Food', amount: 10000, note: 'Lunch' },
     { category: 'Food', amount: 20000, note: 'Dinner' },
     { category: 'Food', amount: 30000, note: 'Snack' },
-    { category: 'Bills', amount: 40000, note: 'Water' },
+    { category: 'Home', amount: 40000, note: 'Water' },
   ]);
   await page.goto('/transactions');
   await expect(page.getByText('4 transactions', { exact: true })).toBeVisible();
@@ -217,20 +208,21 @@ test('tick rows, change their category, then delete the ticked ones after confir
   // 1. Nothing ticked: no bulk bar
   await expect(page.getByRole('region', { name: 'Bulk actions' })).toHaveCount(0);
 
-  // 2. Tick two rows: the bar counts them
+  // 2. Tick two rows: the bar counts them. On a phone the boxes come with a button.
+  await showBoxes(page, testInfo);
   await page.getByRole('checkbox', { name: 'Select Lunch' }).check();
   await page.getByRole('checkbox', { name: 'Select Dinner' }).check();
   const bar = page.getByRole('region', { name: 'Bulk actions' });
   await expect(bar.getByText('2 selected')).toBeVisible();
 
-  // 3. Change category: the two rows move to Transport, the others stay
+  // 3. Change category: the two rows move to Health, the others stay
   await bar.getByRole('button', { name: 'Change category' }).click();
   const categoryDialog = page.getByRole('dialog', { name: 'Change category' });
-  await categoryDialog.getByRole('button', { name: 'Transport' }).click();
+  await categoryDialog.getByRole('button', { name: 'Health' }).click();
   await categoryDialog.getByRole('button', { name: 'Change category' }).click();
-  await expect(page.getByText('Moved 2 transactions to Transport')).toBeVisible();
+  await expect(page.getByText('Moved 2 transactions to Health')).toBeVisible();
   await expect(categoryDialog).toBeHidden();
-  await page.goto(`/transactions?category=${await categoryIdOf(page, 'Transport')}`);
+  await page.goto(`/transactions?category=${await categoryIdOf(page, 'Health')}`);
   await expect(page.getByText('2 transactions', { exact: true })).toBeVisible();
   await expect(visibleNotes(page, 'Lunch')).toBeVisible();
   await expect(visibleNotes(page, 'Dinner')).toBeVisible();
@@ -239,6 +231,7 @@ test('tick rows, change their category, then delete the ticked ones after confir
   await page.goto('/transactions');
   await expect(page.getByText('4 transactions', { exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Bulk actions' })).toHaveCount(0);
+  await showBoxes(page, testInfo);
   await page.getByRole('checkbox', { name: 'Select all on this page' }).check();
   await expect(page.getByRole('region', { name: 'Bulk actions' }).getByText('4 selected')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Select Water' }).uncheck();
@@ -273,6 +266,8 @@ test('delete a row, then Undo brings it back and it is never deleted', { tag: '@
     { category: 'Food', amount: 10000, note: 'Lunch' },
     { category: 'Food', amount: 20000, note: 'Dinner' },
   ]);
+  // The clock of the page runs as usual, but the test can move it forward
+  await page.clock.install();
   await page.goto('/transactions');
   await expect(page.getByText('2 transactions', { exact: true })).toBeVisible();
 
@@ -289,14 +284,17 @@ test('delete a row, then Undo brings it back and it is never deleted', { tag: '@
   await expect(visibleNotes(page, 'Lunch')).toBeVisible();
   await expect(page.getByText('2 transactions', { exact: true })).toBeVisible();
 
-  // 3. Wait longer than the 5 seconds: it was never deleted
-  await page.waitForTimeout(6000);
+  // 3. The 5 seconds are over: nothing asks the server to delete it
+  const deletes = [];
+  page.on('request', (request) => request.method() === 'DELETE' && deletes.push(request.url()));
+  await page.clock.fastForward(6000);
   expect(await transactionCount(page)).toBe(2);
+  expect(deletes).toEqual([]);
   await page.reload();
   await expect(visibleNotes(page, 'Lunch')).toBeVisible();
 });
 
-test('a deleted row is really deleted after 5 seconds, and at once when the page is left', async ({ page }, testInfo) => {
+test('a deleted row is really deleted after 5 seconds, also when the page was left', async ({ page }, testInfo) => {
   test.setTimeout(60000);
   await register(page, testInfo, 'undo2');
   await seed(page, [
@@ -313,7 +311,7 @@ test('a deleted row is really deleted after 5 seconds, and at once when the page
   expect(await transactionCount(page)).toBe(3);
   await expect.poll(() => transactionCount(page), { timeout: 15000 }).toBe(2);
 
-  // 2. Leaving the page deletes what is still waiting, without the 5 seconds
+  // 2. The time goes on when the page is left: Undo is still on the screen, and without it the row is deleted all the same
   await expect(page.getByText('2 transactions', { exact: true })).toBeVisible();
   await deleteRow(page, testInfo, 'Dinner');
   await expect(visibleNotes(page, 'Dinner')).toHaveCount(0);
@@ -321,7 +319,9 @@ test('a deleted row is really deleted after 5 seconds, and at once when the page
   // The menu link (the breadcrumb of the page has a link with the same name)
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-  await expect.poll(() => transactionCount(page), { timeout: 3000 }).toBe(1);
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  expect(await transactionCount(page)).toBe(2);
+  await expect.poll(() => transactionCount(page), { timeout: 15000 }).toBe(1);
 });
 
 test('keyboard shortcuts: ? lists them, / jumps to the search box, N is ignored while typing', async ({ page }, testInfo) => {

@@ -1,7 +1,7 @@
 {
   "name": "ledgerling-server",
   "version": "1.0.0",
-  "description": "Ledgerling REST API: Node.js + Express 5 + MongoDB (Mongoose), JWT auth, Socket.IO, Swagger. Course project, Phát triển ứng dụng web và cơ sở dữ liệu (CSBU109.R11.KHBC), UIT",
+  "description": "Ledgerling REST API: Node.js + Express 5 + MongoDB (Mongoose), JWT auth, Socket.IO, Swagger. An individual final project by Nguyễn Minh Trí.",
   "keywords": [
     "expense-tracker",
     "rest-api",
@@ -27,16 +27,20 @@
     "url": "https://github.com/minhtriqn05"
   },
   "license": "MIT",
-  "main": "src/server.js",
+  "main": "src/server.ts",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "start:e2e": "node src/e2e.js",
-    "make-admin": "node src/scripts/make-admin.js",
-    "seed": "node src/seed.js",
+    "start": "node --max-old-space-size=240 --max-semi-space-size=8 src/server.ts",
+    "dev": "node --watch src/server.ts",
+    "start:e2e": "node src/e2e.ts",
+    "make-admin": "node src/scripts/make-admin.ts",
+    "migrate": "node src/scripts/migrate.ts",
+    "seed": "node src/seed.ts",
+    "demo:pack": "node src/packDemo.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint . --max-warnings=0"
+    "test:dates": "node ../scripts/test-dates.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": "24.x"
@@ -52,18 +56,27 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.11.4",
+    "pino": "^10.4.0",
     "socket.io": "^4.8.4",
-    "swagger-jsdoc": "^6.3.0",
-    "swagger-ui-express": "^5.0.1"
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/compression": "^1.8.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.19.5",
+    "@types/swagger-ui-express": "^4.1.8",
     "@vitest/coverage-v8": "^5.0.5",
     "eslint": "^10.14.0",
+    "fast-check": "^5.0.1",
     "mongodb-memory-server": "^11.3.0",
-    "nodemon": "^3.1.14",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.3.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.0.5"
   }
 }

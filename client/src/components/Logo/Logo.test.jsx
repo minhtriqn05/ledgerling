@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useReducedMotion } from 'motion/react';
-import Logo from './Logo.jsx';
+import Logo from './Logo.tsx';
 
 // Unit tests run with reduced motion (src/test/setup.js). The toss needs both settings, so this file chooses for itself.
 vi.mock('motion/react', () => ({ useReducedMotion: vi.fn() }));
@@ -49,6 +49,15 @@ describe('Logo', () => {
     const ids = [...container.querySelectorAll('linearGradient, radialGradient, clipPath')].map((node) => node.id);
     expect(ids).toHaveLength(12);
     expect(new Set(ids).size).toBe(12);
+  });
+
+  it('turns by itself only where the page asks for it', () => {
+    const { rerender } = render(<Logo />);
+    const logo = screen.getByRole('img', { name: 'Ledgerling' });
+    expect(logo).not.toHaveAttribute('data-turning');
+
+    rerender(<Logo turning />);
+    expect(logo).toHaveAttribute('data-turning');
   });
 
   it('a press tosses the coin once, and the toss ends with its animation', () => {

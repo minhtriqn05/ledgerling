@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passwordStrength } from './passwordStrength.js';
+import { passwordStrength } from './passwordStrength.ts';
 
 describe('passwordStrength', () => {
   it('has no level for an empty password', () => {

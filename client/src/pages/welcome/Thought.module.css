@@ -1,0 +1,35 @@
+.thought {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--film-space) var(--film-edge) 0;
+}
+
+.words {
+  margin: 0;
+  font-size: var(--font-size-thought);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+/* Each word gets its ink a little after the one before it. The pale words can be read too (3:1, enough for letters this large),
+   and a browser without this timeline shows the last state from the start. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .words {
+      view-timeline: --thought block;
+    }
+
+    .words span {
+      animation: ink linear both;
+      animation-timeline: --thought;
+      animation-range: entry calc(55% + var(--at) * 60%) entry calc(75% + var(--at) * 60%);
+    }
+  }
+}
+
+@keyframes ink {
+  from {
+    opacity: 0.48;
+  }
+}

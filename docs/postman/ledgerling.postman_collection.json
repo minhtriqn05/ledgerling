@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Ledgerling API",
-    "description": "Auth, Categories, Transactions, Stats, Budgets, Tags, CSV import, Recurring, Goals, Reports and Quick entry (icons, templates, bulk actions) requests for the Ledgerling API. Run Register (or Login) first: its test script saves the token into {{token}}, and every other request sends it as a Bearer token.",
+    "description": "Auth, Categories, Transactions, Stats, Dashboard, Budgets, Tags, CSV import, Recurring, Goals (savings), Reports, Quick entry (icons, templates, bulk actions), Notifications, Wallets and Debts requests for the Ledgerling API. Run Register (or Login) first: its test script saves the token into {{token}}, and every other request sends it as a Bearer token.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -282,6 +282,38 @@
     {
       "key": "transferId",
       "value": ""
+    },
+    {
+      "key": "debtSystemCategoryId",
+      "value": ""
+    },
+    {
+      "key": "debtCategoryId",
+      "value": ""
+    },
+    {
+      "key": "repayCategoryId",
+      "value": ""
+    },
+    {
+      "key": "collectCategoryId",
+      "value": ""
+    },
+    {
+      "key": "debtId",
+      "value": ""
+    },
+    {
+      "key": "debtPaymentId",
+      "value": ""
+    },
+    {
+      "key": "debtNow",
+      "value": ""
+    },
+    {
+      "key": "clientId",
+      "value": ""
     }
   ],
   "item": [
@@ -471,6 +503,42 @@
             },
             "description": "Same endpoint without a token: expect 401."
           }
+        },
+        {
+          "name": "Sign in to the demo account",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/demo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "demo"
+              ]
+            },
+            "description": "One click for the \"Try the demo\" button. Returns a token for the shared demo account (demo@example.com, full of sample data made by `npm run seed`). No body is needed. The demo account cannot change its password, log out of all devices or be deleted (403 DEMO_READ_ONLY). Each visitor keeps the theme and the language of their own device."
+          }
+        },
+        {
+          "name": "Log out of all devices",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout-all"
+              ]
+            },
+            "description": "Raises the token version, so every token made before (on every device, this one included) stops working. The answer holds a new token for the device that asked, which stays signed in. The app uses it for \"Log out of all other devices\"."
+          }
         }
       ]
     },
@@ -610,7 +678,7 @@
                 "categories"
               ]
             },
-            "description": "My categories, sorted by type then name. A new account starts with 7 default categories."
+            "description": "My categories, sorted by type then name. A new account starts with 19 default categories: 9 of expense, 6 of income and 4 of debt."
           }
         },
         {
@@ -665,8 +733,8 @@
                   "  pm.response.to.have.status(400);",
                   "});",
                   "",
-                  "pm.test('Message is \"Type must be income or expense\"', function () {",
-                  "  pm.expect(pm.response.json().message).to.eql('Type must be income or expense');",
+                  "pm.test('Message is \"Type must be income, expense or debt\"', function () {",
+                  "  pm.expect(pm.response.json().message).to.eql('Type must be income, expense or debt');",
                   "});"
                 ]
               }
@@ -955,8 +1023,8 @@
                   "  pm.response.to.have.status(400);",
                   "});",
                   "",
-                  "pm.test('Message is \"Type must be income or expense\"', function () {",
-                  "  pm.expect(pm.response.json().message).to.eql('Type must be income or expense');",
+                  "pm.test('Message is \"Type must be income, expense or debt\"', function () {",
+                  "  pm.expect(pm.response.json().message).to.eql('Type must be income, expense or debt');",
                   "});"
                 ]
               }
@@ -1623,6 +1691,205 @@
             },
             "description": "The category is gone: expect 404."
           }
+        },
+        {
+          "name": "List debt categories (the 4 default ones are there)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const answer = pm.response.json().data;",
+                  "pm.test('Lend, borrow, collect and repay, which the app needs', function () {",
+                  "  pm.expect(answer.filter((c) => c.system).map((c) => c.debtKind)).to.have.members(['lend', 'borrow', 'collect', 'repay']);",
+                  "});",
+                  "pm.collectionVariables.set('debtSystemCategoryId', answer.find((c) => c.system)._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories?type=debt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "debt"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete a default debt category (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('CATEGORY_LOCKED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{debtSystemCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{debtSystemCategoryId}}"
+              ]
+            },
+            "description": "The 4 default debt categories can be renamed but not deleted."
+          }
+        },
+        {
+          "name": "Create debt category without a kind (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('DEBT_KIND_INVALID');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bank loan {{$randomInt}}\",\n  \"type\": \"debt\",\n  \"color\": \"#4A9FE3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create debt category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('debtCategoryId', answer._id);",
+                  "pm.test('Works as a borrow category', function () {",
+                  "  pm.expect(answer.debtKind).to.eql('borrow');",
+                  "  pm.expect(answer.system).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bank loan {{$randomInt}}\",\n  \"type\": \"debt\",\n  \"debtKind\": \"borrow\",\n  \"color\": \"#4A9FE3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cleanup - Delete my debt category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{debtCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{debtCategoryId}}"
+              ]
+            }
+          }
         }
       ]
     },
@@ -1919,6 +2186,16 @@
           "name": "Create transaction (type and userId in body are ignored)",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The name the app gives a transaction before it is sent",
+                  "pm.collectionVariables.set('clientId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1952,7 +2229,55 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"type\": \"income\",\n  \"userId\": \"000000000000000000000000\",\n  \"amount\": 5000.5,\n  \"currency\": \"usd\",\n  \"note\": \"  trimmed  \",\n  \"date\": \"2026-10-15T08:00:00Z\"\n}",
+              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"type\": \"income\",\n  \"userId\": \"000000000000000000000000\",\n  \"amount\": 5000,\n  \"currency\": \"usd\",\n  \"note\": \"  trimmed  \",\n  \"date\": \"2026-10-15T08:00:00Z\",\n  \"clientId\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            },
+            "description": "type and userId are not accepted from the body: type comes from the category (expense), the owner from the token. currency is upper-cased, note is trimmed. Saves the id into {{transactionId}}."
+          }
+        },
+        {
+          "name": "Create transaction (sent again: the same one, nothing is saved twice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('The answer is the transaction that is there already', function () {",
+                  "  pm.expect(pm.response.json().data._id).to.eql(pm.collectionVariables.get('transactionId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"type\": \"income\",\n  \"userId\": \"000000000000000000000000\",\n  \"amount\": 5000,\n  \"currency\": \"usd\",\n  \"note\": \"  trimmed  \",\n  \"date\": \"2026-10-15T08:00:00Z\",\n  \"clientId\": \"{{clientId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2021,6 +2346,93 @@
               ]
             },
             "description": "October 2026 in Vietnam time. Must contain the 23:30 month-end one and the Oct 1st 00:00 one, but not the Nov 1st 00:30 one. limit=100 so the Oct 1st one is not pushed to page 2 when the account has more than 20 October transactions."
+          }
+        },
+        {
+          "name": "List transactions (month=2026-10, with totals)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('The totals of the month come along', function () {",
+                  "  const { totals } = pm.response.json().meta;",
+                  "  pm.expect(totals.totalIncome).to.be.a('number');",
+                  "  pm.expect(totals.totalExpense).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions?month=2026-10&totals=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-10"
+                },
+                {
+                  "key": "totals",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "totals=true adds the totals of the whole month to meta, whatever the page and the other filters are."
+          }
+        },
+        {
+          "name": "List transactions (totals with a date range)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions?from=2026-10-01&totals=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-10-01"
+                },
+                {
+                  "key": "totals",
+                  "value": "true"
+                }
+              ]
+            }
           }
         },
         {
@@ -2338,8 +2750,8 @@
                   "  pm.response.to.have.status(400);",
                   "});",
                   "",
-                  "pm.test('Message is \"Type must be income or expense\"', function () {",
-                  "  pm.expect(pm.response.json().message).to.eql(\"Type must be income or expense\");",
+                  "pm.test('Message is \"Type must be income, expense or debt\"', function () {",
+                  "  pm.expect(pm.response.json().message).to.eql(\"Type must be income, expense or debt\");",
                   "});"
                 ]
               }
@@ -3067,7 +3479,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Use either month or from/to, not both\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Use either month or from/to, not both' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Use either month or from/to, not both' });",
                   "});"
                 ]
               }
@@ -3111,7 +3523,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be before or equal to to\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be before or equal to to' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be before or equal to to' });",
                   "});"
                 ]
               }
@@ -3155,7 +3567,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -3195,7 +3607,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"To must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -3235,7 +3647,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Search must be a string\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Search must be a string' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Search must be a string' });",
                   "});"
                 ]
               }
@@ -3279,7 +3691,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Sort must be one of date, -date, amount, -amount\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Sort must be one of date, -date, amount, -amount' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Sort must be one of date, -date, amount, -amount' });",
                   "});"
                 ]
               }
@@ -3319,7 +3731,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Page must be a whole number from 1\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Page must be a whole number from 1' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Page must be a whole number from 1' });",
                   "});"
                 ]
               }
@@ -3359,7 +3771,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3399,7 +3811,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3612,7 +4024,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3656,7 +4068,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3696,7 +4108,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Limit must be a whole number from 1 to 100\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Limit must be a whole number from 1 to 100' });",
                   "});"
                 ]
               }
@@ -3736,7 +4148,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"Page must be a whole number from 1\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'Page must be a whole number from 1' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'Page must be a whole number from 1' });",
                   "});"
                 ]
               }
@@ -3776,7 +4188,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -3816,7 +4228,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -3856,7 +4268,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -3896,7 +4308,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -3936,7 +4348,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"From must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'From must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -3976,7 +4388,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"To must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -4016,7 +4428,7 @@
                   "});",
                   "",
                   "pm.test('Message is \"To must be a date in YYYY-MM-DD format\"', function () {",
-                  "  pm.expect(pm.response.json()).to.eql({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
+                  "  pm.expect(pm.response.json()).to.include({ success: false, message: 'To must be a date in YYYY-MM-DD format' });",
                   "});"
                 ]
               }
@@ -4598,8 +5010,8 @@
                   "});",
                   "",
                   "pm.test('Starts with the BOM and the header row', function () {",
-                  "  pm.expect(pm.response.text().charCodeAt(0)).to.eql(0xFEFF);",
-                  "  pm.expect(pm.response.text().slice(1).split('\\r\\n')[0]).to.eql('Date,Type,Category,Amount,Currency,Note,Tags');",
+                  "  pm.expect([...pm.response.stream.slice(0, 3)]).to.eql([0xEF, 0xBB, 0xBF]);",
+                  "  pm.expect(pm.response.text().replace(/^\\uFEFF/, '').split('\\r\\n')[0]).to.eql('Date,Type,Category,Amount,Currency,Note,Tags');",
                   "});"
                 ]
               }
@@ -5069,6 +5481,54 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"amount\": 5000,\n  \"date\": \"yesterday\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Create transaction (clientId is not a UUID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Message is \"clientId must be a UUID\"', function () {",
+                  "  pm.expect(pm.response.json().message).to.eql(\"clientId must be a UUID\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{txCategoryId}}\",\n  \"amount\": 5000,\n  \"clientId\": \"coffee\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6295,6 +6755,8 @@
                   "    categoryId: pm.collectionVariables.get('statsCategoryId'),",
                   "    name: pm.collectionVariables.get('statsCategoryName'),",
                   "    color: '#FF7043',",
+                  "    icon: null,",
+                  "    type: 'expense',",
                   "    total: 200000,",
                   "  }]);",
                   "});",
@@ -6347,8 +6809,8 @@
                   "pm.test('Apr 1st 00:30 Vietnam time counts in April, not March', function () {",
                   "  pm.expect(summary.totalExpense).to.eql(70000);",
                   "  pm.expect(summary.byMonth.slice(-2)).to.eql([",
-                  "    { month: '2020-03', income: 1000000, expense: 200000 },",
-                  "    { month: '2020-04', income: 0, expense: 70000 },",
+                  "    { month: '2020-03', income: 1000000, expense: 200000, saving: 0 },",
+                  "    { month: '2020-04', income: 0, expense: 70000, saving: 0 },",
                   "  ]);",
                   "});"
                 ]
@@ -6464,6 +6926,121 @@
               ]
             },
             "description": "Without month the current month in Vietnam time is used, without currency VND."
+          }
+        },
+        {
+          "name": "Daily expense (month=2020-03)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const answer = pm.response.json().data;",
+                  "pm.test('One entry per day of March, a day without expenses at 0', function () {",
+                  "  pm.expect(answer.days.length).to.eql(31);",
+                  "  pm.expect(answer.days[0]).to.eql({ date: '2020-03-01', actual: 200000, saving: 0 });",
+                  "  pm.expect(answer.days[1]).to.eql({ date: '2020-03-02', actual: 0, saving: 0 });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/daily?month=2020-03",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "daily"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2020-03"
+                }
+              ]
+            },
+            "description": "What was spent on each day of the month (Vietnam time), and the money set aside for savings goals."
+          }
+        },
+        {
+          "name": "Daily expense (month invalid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('MONTH_INVALID');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/daily?month=2020-13",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "daily"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2020-13"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daily expense (no token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/daily",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "daily"
+              ]
+            }
           }
         },
         {
@@ -6824,6 +7401,242 @@
               ]
             },
             "description": "No transactions use it any more: expect 200."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Dashboard (current month)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const answer = pm.response.json().data;",
+                  "pm.test('Has every part of the page', function () {",
+                  "  pm.expect(answer).to.have.all.keys('month', 'summary', 'daily', 'insights', 'budgets', 'recent', 'wallets', 'goals', 'debts');",
+                  "});",
+                  "pm.test('The parts are about the same month', function () {",
+                  "  pm.expect(answer.summary.month).to.eql(answer.month);",
+                  "  pm.expect(answer.daily.month).to.eql(answer.month);",
+                  "});",
+                  "pm.test('At most 5 of the newest transactions', function () {",
+                  "  pm.expect(answer.recent.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            },
+            "description": "Everything the Dashboard shows of a month in one request. Each part is the data of its own route: GET /stats/summary, /stats/daily, /insights, /budgets, /transactions (the 5 newest), /wallets, /goals and /debts."
+          }
+        },
+        {
+          "name": "Dashboard (month invalid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('MONTH_INVALID');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard?month=2026-13",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-13"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dashboard (no token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lookups (categories and wallets)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const answer = pm.response.json().data;",
+                  "pm.test('Only the two lists that were asked for', function () {",
+                  "  pm.expect(answer).to.have.all.keys('categories', 'wallets');",
+                  "});",
+                  "pm.test('Every account has a wallet and categories', function () {",
+                  "  pm.expect(answer.categories.length).to.be.above(0);",
+                  "  pm.expect(answer.wallets.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lookups?lists=categories,wallets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lookups"
+              ],
+              "query": [
+                {
+                  "key": "lists",
+                  "value": "categories,wallets"
+                }
+              ]
+            },
+            "description": "The lists that forms and filters choose from: one or more of categories, wallets, templates and tags, with a comma between them. Each list is the data of its own route."
+          }
+        },
+        {
+          "name": "Lookups (a list that does not exist)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lookups?lists=wallets,users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lookups"
+              ],
+              "query": [
+                {
+                  "key": "lists",
+                  "value": "wallets,users"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lookups (no token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lookups?lists=wallets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lookups"
+              ],
+              "query": [
+                {
+                  "key": "lists",
+                  "value": "wallets"
+                }
+              ]
+            }
           }
         }
       ]
@@ -7419,12 +8232,12 @@
                   "});",
                   "",
                   "const b = pm.response.json().data;",
-                  "pm.test('Exactly 100% is already over, with nothing remaining', function () {",
+                  "pm.test('Exactly 100% is not over yet, with nothing remaining', function () {",
                   "  pm.expect(b.amount).to.eql(853000);",
                   "  pm.expect(b.spent).to.eql(853000);",
                   "  pm.expect(b.remaining).to.eql(0);",
                   "  pm.expect(b.percent).to.eql(100);",
-                  "  pm.expect(b.status).to.eql('over');",
+                  "  pm.expect(b.status).to.eql('warning');",
                   "});"
                 ]
               }
@@ -7457,7 +8270,7 @@
                 "{{budgetId}}"
               ]
             },
-            "description": "Boundary: spent equals the amount -> percent 100, remaining 0, status over."
+            "description": "Boundary: spent equals the amount -> percent 100, remaining 0, status warning (over starts above 100%)."
           }
         },
         {
@@ -8798,6 +9611,38 @@
             },
             "description": "No transactions use it any more: expect 200."
           }
+        },
+        {
+          "name": "Copy my budgets from one month to another",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/budgets/copy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "budgets",
+                "copy"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromMonth\": \"2026-09\",\n  \"toMonth\": \"2026-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creates, in toMonth, a budget with the same category and amount for every budget of fromMonth. A category that already has a budget in toMonth is skipped. copied is 0 when there was nothing to copy."
+          }
         }
       ]
     },
@@ -9471,7 +10316,7 @@
                   "});",
                   "",
                   "pm.test('Header and a row with the tags joined by ;', function () {",
-                  "  const lines = pm.response.text().slice(1).split('\\r\\n');",
+                  "  const lines = pm.response.text().replace(/^\\uFEFF/, '').split('\\r\\n');",
                   "  pm.expect(lines[0]).to.eql('Date,Type,Category,Amount,Currency,Note,Tags');",
                   "  pm.expect(pm.response.text()).to.include('postman;replaced');",
                   "});"
@@ -10136,12 +10981,12 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('recurringRuleId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('recurringRuleId', answer._id);",
                   "pm.test('Active, not ended, first run is the start date', function () {",
-                  "  pm.expect(data.active).to.eql(true);",
-                  "  pm.expect(data.ended).to.eql(false);",
-                  "  pm.expect(data.nextRunDate).to.eql(data.startDate);",
+                  "  pm.expect(answer.active).to.eql(true);",
+                  "  pm.expect(answer.ended).to.eql(false);",
+                  "  pm.expect(answer.nextRunDate).to.eql(answer.startDate);",
                   "});"
                 ]
               }
@@ -10352,6 +11197,50 @@
           }
         },
         {
+          "name": "Create rule - a wallet that is not there (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Message', function () { pm.expect(pm.response.json().message).to.eql('Wallet not found'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{recurringCategoryId}}\",\n  \"amount\": 3500000,\n  \"note\": \"Rent\",\n  \"frequency\": \"monthly\",\n  \"startDate\": \"{{recurringStart}}\",\n  \"walletId\": \"000000000000000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/recurring",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "recurring"
+              ]
+            }
+          }
+        },
+        {
           "name": "Create rule - no token (401)",
           "event": [
             {
@@ -10408,14 +11297,14 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Exactly one transaction, marked with the rule', function () {",
-                  "  pm.expect(data.length).to.eql(1);",
-                  "  pm.expect(data[0].recurringRuleId).to.eql(pm.collectionVariables.get('recurringRuleId'));",
-                  "  pm.expect(data[0].note).to.eql('Rent');",
-                  "  pm.expect(data[0].type).to.eql('expense');",
+                  "  pm.expect(answer.length).to.eql(1);",
+                  "  pm.expect(answer[0].recurringRuleId).to.eql(pm.collectionVariables.get('recurringRuleId'));",
+                  "  pm.expect(answer[0].note).to.eql('Rent');",
+                  "  pm.expect(answer[0].type).to.eql('expense');",
                   "});",
-                  "pm.collectionVariables.set('recurringTransactionId', data[0]._id);"
+                  "pm.collectionVariables.set('recurringTransactionId', answer[0]._id);"
                 ]
               }
             }
@@ -10879,6 +11768,81 @@
       "name": "Goals",
       "item": [
         {
+          "name": "Setup - Find my default wallet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.collectionVariables.set('walletCashId', pm.response.json().data.find((wallet) => wallet.isDefault)._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wallets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Setup - Put money in it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"initialBalance\": 5000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/wallets/{{walletCashId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wallets",
+                "{{walletCashId}}"
+              ]
+            },
+            "description": "Money can only be set aside from a wallet that has it available."
+          }
+        },
+        {
           "name": "Create goal",
           "event": [
             {
@@ -10900,11 +11864,11 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('goalId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('goalId', answer._id);",
                   "pm.test('Starts empty', function () {",
-                  "  pm.expect(data.savedAmount).to.eql(0);",
-                  "  pm.expect(data.completed).to.eql(false);",
+                  "  pm.expect(answer.savedAmount).to.eql(0);",
+                  "  pm.expect(answer.completed).to.eql(false);",
                   "});"
                 ]
               }
@@ -11165,11 +12129,11 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('goalContributionId', data.contributions[0]._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('goalContributionId', answer.contributions[0]._id);",
                   "pm.test('Progress is 40', function () {",
-                  "  pm.expect(data.savedAmount).to.eql(400000);",
-                  "  pm.expect(data.progress).to.eql(40);",
+                  "  pm.expect(answer.savedAmount).to.eql(400000);",
+                  "  pm.expect(answer.progress).to.eql(40);",
                   "});"
                 ]
               }
@@ -11201,6 +12165,89 @@
                 "goals",
                 "{{goalId}}",
                 "contributions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Set aside more than the wallet has available (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('SAVING_TOO_MUCH');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 900000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/goals/{{goalId}}/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "goals",
+                "{{goalId}}",
+                "contributions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "The wallet: same balance, less available",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('The money set aside is still in the wallet', function () {",
+                  "  const wallet = pm.response.json().data;",
+                  "  pm.expect(wallet.saved).to.eql(400000);",
+                  "  pm.expect(wallet.available).to.eql(wallet.balance - wallet.saved);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wallets/{{walletCashId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wallets",
+                "{{walletCashId}}"
               ]
             }
           }
@@ -11849,12 +12896,12 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Has the totals and 31 or fewer days', function () {",
-                  "  pm.expect(data.totals).to.have.keys([\"income\", \"expense\", \"balance\"]);",
-                  "  pm.expect(data.dailyExpense.length).to.be.within(28, 31);",
-                  "  pm.expect(data.topCategories.length).to.be.at.most(5);",
-                  "  pm.expect(data.topTags.length).to.be.at.most(5);",
+                  "  pm.expect(answer.totals).to.have.keys([\"income\", \"expense\", \"balance\"]);",
+                  "  pm.expect(answer.dailyExpense.length).to.be.within(28, 31);",
+                  "  pm.expect(answer.topCategories.length).to.be.at.most(5);",
+                  "  pm.expect(answer.topTags.length).to.be.at.most(5);",
                   "});"
                 ]
               }
@@ -11887,13 +12934,13 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Everything is 0 or empty', function () {",
-                  "  pm.expect(data.totals).to.eql({ income: 0, expense: 0, balance: 0 });",
-                  "  pm.expect(data.changes).to.eql({ income: null, expense: null, balance: null });",
-                  "  pm.expect(data.dailyExpense.length).to.eql(28);",
-                  "  pm.expect(data.topCategories).to.eql([]);",
-                  "  pm.expect(data.largestExpense).to.eql(null);",
+                  "  pm.expect(answer.totals).to.eql({ income: 0, expense: 0, balance: 0 });",
+                  "  pm.expect(answer.changes).to.eql({ income: null, expense: null, balance: null });",
+                  "  pm.expect(answer.dailyExpense.length).to.eql(28);",
+                  "  pm.expect(answer.topCategories).to.eql([]);",
+                  "  pm.expect(answer.largestExpense).to.eql(null);",
                   "});"
                 ]
               }
@@ -12012,15 +13059,15 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('12 months, January first', function () {",
-                  "  pm.expect(data.months.length).to.eql(12);",
-                  "  pm.expect(data.months[0].month).to.eql('2026-01');",
-                  "  pm.expect(data.months[11].month).to.eql('2026-12');",
+                  "  pm.expect(answer.months.length).to.eql(12);",
+                  "  pm.expect(answer.months[0].month).to.eql('2026-01');",
+                  "  pm.expect(answer.months[11].month).to.eql('2026-12');",
                   "});",
                   "pm.test('The totals are the sum of the months', function () {",
-                  "  const expense = data.months.reduce((sum, m) => sum + m.expense, 0);",
-                  "  pm.expect(data.totals.expense).to.eql(expense);",
+                  "  const expense = answer.months.reduce((sum, m) => sum + m.expense, 0);",
+                  "  pm.expect(answer.totals.expense).to.eql(expense);",
                   "});"
                 ]
               }
@@ -12059,10 +13106,10 @@
                   "pm.test('Status is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json().data;",
+                  "const answer = pm.response.json().data;",
                   "pm.test('Zeros and no top month', function () {",
-                  "  pm.expect(data.totals).to.eql({ income: 0, expense: 0, balance: 0 });",
-                  "  pm.expect(data.topExpenseMonth).to.eql(null);",
+                  "  pm.expect(answer.totals).to.eql({ income: 0, expense: 0, balance: 0 });",
+                  "  pm.expect(answer.topExpenseMonth).to.eql(null);",
                   "});"
                 ]
               }
@@ -12139,10 +13186,10 @@
                   "  pm.response.to.have.status(200);",
                   "});",
                   "const insights = pm.response.json().data.insights;",
-                  "pm.test('At most 6, each with type, severity, message and link', function () {",
+                  "pm.test('At most 6, each with type, severity, code, params, message and link', function () {",
                   "  pm.expect(insights.length).to.be.at.most(6);",
                   "  insights.forEach((i) => {",
-                  "    pm.expect(i).to.have.keys(['type', 'severity', 'message', 'link']);",
+                  "    pm.expect(i).to.have.all.keys('type', 'severity', 'code', 'params', 'message', 'link');",
                   "    pm.expect(['info', 'warning', 'success']).to.include(i.severity);",
                   "  });",
                   "});"
@@ -12254,10 +13301,10 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('quickIconCategoryId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('quickIconCategoryId', answer._id);",
                   "pm.test('Has the icon', function () {",
-                  "  pm.expect(data.icon).to.eql('🏋️');",
+                  "  pm.expect(answer.icon).to.eql('🏋️');",
                   "});"
                 ]
               }
@@ -12303,7 +13350,7 @@
                   "  pm.response.to.have.status(400);",
                   "});",
                   "pm.test('Says why', function () {",
-                  "  pm.expect(pm.response.json().message).to.eql('Icon must be a single emoji');",
+                  "  pm.expect(pm.response.json().message).to.eql('Icon must be an icon name or a single emoji');",
                   "});"
                 ]
               }
@@ -12395,11 +13442,11 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('templateId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('templateId', answer._id);",
                   "pm.test('Has the category with its icon', function () {",
-                  "  pm.expect(data.category._id).to.eql(pm.collectionVariables.get('quickCategoryId'));",
-                  "  pm.expect(data.category).to.have.property('icon');",
+                  "  pm.expect(answer.category._id).to.eql(pm.collectionVariables.get('quickCategoryId'));",
+                  "  pm.expect(answer.category).to.have.property('icon');",
                   "});"
                 ]
               }
@@ -12877,6 +13924,81 @@
       "name": "Notifications",
       "item": [
         {
+          "name": "Setup - Find my default wallet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.collectionVariables.set('walletCashId', pm.response.json().data.find((wallet) => wallet.isDefault)._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wallets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Setup - Put money in it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"initialBalance\": 5000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/wallets/{{walletCashId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wallets",
+                "{{walletCashId}}"
+              ]
+            },
+            "description": "Money can only be set aside from a wallet that has it available."
+          }
+        },
+        {
           "name": "Turn the budget notifications off",
           "event": [
             {
@@ -13168,10 +14290,10 @@
                   "pm.test('The goal notification is there, unread, with its params', function () {",
                   "  pm.expect(goal).to.not.eql(undefined);",
                   "  pm.expect(goal.read).to.eql(false);",
-                  "  pm.expect(goal.link).to.eql('/goals');",
+                  "  pm.expect(goal.link).to.eql('/savings');",
                   "});",
                   "pm.test('Has meta', function () {",
-                  "  pm.expect(body.meta).to.have.keys('page', 'limit', 'total', 'totalPages');",
+                  "  pm.expect(body.meta).to.have.keys('page', 'limit', 'total', 'totalPages', 'unreadNotifications');",
                   "});",
                   "pm.collectionVariables.set('notificationId', goal._id);"
                 ]
@@ -13585,10 +14707,10 @@
                   "pm.test('Status is 201', function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "const data = pm.response.json().data;",
-                  "pm.collectionVariables.set('walletBankId', data._id);",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('walletBankId', answer._id);",
                   "pm.test('The balance starts at the starting balance', function () {",
-                  "  pm.expect(data.balance).to.eql(1000000);",
+                  "  pm.expect(answer.balance).to.eql(1000000);",
                   "});"
                 ]
               }
@@ -14114,6 +15236,1290 @@
                 "000000000000000000000000"
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Debts",
+      "item": [
+        {
+          "name": "Setup - Find the categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('repayCategoryId', answer.find((c) => c.system && c.debtKind === 'repay')._id);",
+                  "pm.collectionVariables.set('collectCategoryId', answer.find((c) => c.system && c.debtKind === 'collect')._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Borrow money",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('debtId', answer._id);",
+                  "pm.test('Nothing is paid back yet', function () {",
+                  "  pm.expect(answer.principal).to.eql(5000000);",
+                  "  pm.expect(answer.remaining).to.eql(5000000);",
+                  "  pm.expect(answer.status).to.eql('open');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"borrow\",\n  \"person\": \"Anh Nam\",\n  \"amount\": 5000000,\n  \"note\": \"Motorbike repair\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/debts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Borrow money - no name (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('NAME_REQUIRED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"borrow\",\n  \"amount\": 5000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/debts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Borrow money - kind invalid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('DEBT_KIND_INVALID');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"repay\",\n  \"person\": \"Anh Nam\",\n  \"amount\": 5000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/debts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Borrow money - no token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"borrow\",\n  \"person\": \"Anh Nam\",\n  \"amount\": 5000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/debts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pay back a part",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('debtNow', new Date().toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const answer = pm.response.json().data;",
+                  "pm.collectionVariables.set('debtPaymentId', answer._id);",
+                  "pm.test('A debt transaction, in no income or expense total', function () {",
+                  "  pm.expect(answer.type).to.eql('debt');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{repayCategoryId}}\",\n  \"debtId\": \"{{debtId}}\",\n  \"amount\": 2000000,\n  \"date\": \"{{debtNow}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pay back more than what is left (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('PAYMENT_TOO_MUCH');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{repayCategoryId}}\",\n  \"debtId\": \"{{debtId}}\",\n  \"amount\": 3000001,\n  \"date\": \"{{debtNow}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Collect on money I borrowed (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{collectCategoryId}}\",\n  \"debtId\": \"{{debtId}}\",\n  \"amount\": 1000,\n  \"date\": \"{{debtNow}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            },
+            "description": "Thu nợ only works on a debt I lent, Trả nợ on one I borrowed."
+          }
+        },
+        {
+          "name": "Get debt with history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('2,000,000 paid, 3,000,000 left, two transactions', function () {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.expect(data.paid).to.eql(2000000);",
+                  "  pm.expect(data.remaining).to.eql(3000000);",
+                  "  pm.expect(data.history.length).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/debts/{{debtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts",
+                "{{debtId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update debt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('The new name', function () {",
+                  "  pm.expect(pm.response.json().data.person).to.eql('Anh Nam (work)');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"person\": \"Anh Nam (work)\",\n  \"note\": \"Motorbike\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/debts/{{debtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts",
+                "{{debtId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update debt - less than already paid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('DEBT_BELOW_PAID');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/debts/{{debtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts",
+                "{{debtId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pay back the rest (settled)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{repayCategoryId}}\",\n  \"debtId\": \"{{debtId}}\",\n  \"amount\": 3000000,\n  \"date\": \"{{debtNow}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List settled debts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('The debt settled itself at 0', function () {",
+                  "  const debt = pm.response.json().data.find((d) => d._id === pm.collectionVariables.get('debtId'));",
+                  "  pm.expect(debt.remaining).to.eql(0);",
+                  "  pm.expect(debt.status).to.eql('settled');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/debts?status=settled&kind=borrow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "settled"
+                },
+                {
+                  "key": "kind",
+                  "value": "borrow"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List debts - status invalid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('STATUS_INVALID');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/debts?status=late",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "late"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Other user: get debt (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('DEBT_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/debts/{{debtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts",
+                "{{debtId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Other user: update debt (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('DEBT_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"person\": \"Not yours\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/debts/{{debtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts",
+                "{{debtId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Other user: delete debt (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('DEBT_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/debts/{{debtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts",
+                "{{debtId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete a payment (the debt is open again)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{debtPaymentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "{{debtPaymentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get debt after deleting the payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('2,000,000 is owed again', function () {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.expect(data.remaining).to.eql(2000000);",
+                  "  pm.expect(data.status).to.eql('open');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/debts/{{debtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts",
+                "{{debtId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete debt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Its two transactions go with it', function () {",
+                  "  pm.expect(pm.response.json().data.deletedTransactions).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/debts/{{debtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts",
+                "{{debtId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete debt again (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Says why', function () {",
+                  "  pm.expect(pm.response.json().code).to.eql('DEBT_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/debts/{{debtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "debts",
+                "{{debtId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Check that the API is running, and which build answers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "`version` is the Git commit Render deployed (`RENDER_GIT_COMMIT`), or the time this server started when it runs outside Render. Never rate-limited."
+          }
+        },
+        {
+          "name": "Check that the database answers too",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "description": "503 while the server runs but cannot reach its database."
+          }
+        },
+        {
+          "name": "The front page of the API, with links to the docs, the health check and the code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "description": "What a browser shows at the base URL. No token needed. `version` is the same as in `/health`; `app` is the first address of `CLIENT_URL`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Change my name",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Minh Tri\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete my account and everything in it",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"secret123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Deletes the user and every category, transaction, budget, recurring rule, goal, template and notification that belongs to the user. It cannot be undone. The password is sent again to confirm; a wrong password is a 400 (not a 401, because the client logs out on every 401)."
+          }
+        },
+        {
+          "name": "Change my password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"secret123\",\n  \"newPassword\": \"a-better-secret\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Every other device is logged out (the token version goes up) and this device gets a new token in the answer, so it stays signed in. A wrong current password is a 400 (not a 401, because the client logs out on every 401)."
+          }
+        },
+        {
+          "name": "Choose my avatar (a ready-made one or my own photo)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "avatar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"preset\",\n  \"value\": \"panda\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Either { type: \"preset\", value: \"<id>\" } with one of the 32 ready-made avatar ids, or { type: \"upload\", value: \"<data URL>\" } with a JPEG, PNG or WebP photo (the app sends a 256x256 WebP of about 100 kB). The photo is checked by its first bytes, not only by its data URL, and may be at most 120 kB. This route accepts a JSON body of up to 200 kB (every other route 100 kB). It always changes the avatar of the signed-in user."
+          }
+        },
+        {
+          "name": "Remove my avatar",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "avatar"
+              ]
+            },
+            "description": "The app shows the first letter of the name on a color again. Removing an avatar that is not there is not an error."
+          }
+        },
+        {
+          "name": "Download all my data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "export"
+              ]
+            },
+            "description": "One JSON document with the profile (never the password hash) and everything the user owns. The app saves `data` as a .json file."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Numbers for the Admin page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "stats"
+              ]
+            },
+            "description": "Totals and the last 30 days (Vietnam time, today included, one entry per day). It holds counts only, never data of a user. An \"active\" user added at least one transaction in the last 7 days."
+          }
+        },
+        {
+          "name": "List the accounts, newest first",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "tri",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Name, email, role, status, creation date and how many transactions each user has. It never returns a password hash or the content of a transaction."
+          }
+        },
+        {
+          "name": "Disable or enable an account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "6720b1b2c3d4e5f601234568"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"disabled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Disabling raises the token version of the user, so every token the user already has stops working (401), and the user cannot log in (403 \"Account disabled\") until the account is enabled again. You cannot disable yourself or another admin."
           }
         }
       ]

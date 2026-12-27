@@ -1,13 +1,15 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { answered } from '../../test/answers.js';
 import { pickDate } from '../../test/pickDate.js';
-import RuleFormDialog from './RuleFormDialog.jsx';
-import { createRecurringRule, updateRecurringRule } from '../../api/recurring.js';
 
-vi.mock('../../api/recurring.js', () => ({ createRecurringRule: vi.fn(), updateRecurringRule: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
+import RuleFormDialog from './RuleFormDialog.tsx';
+import { createRecurringRule, updateRecurringRule } from '../../api/recurring.ts';
+
+vi.mock('../../api/recurring.ts', () => ({ createRecurringRule: vi.fn(), updateRecurringRule: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 
 const categories = [
   { _id: 'c1', name: 'Bills', type: 'expense', color: '#F19A52' },
@@ -27,25 +29,25 @@ const savedRule = {
   ended: false,
 };
 
-function renderDialog(rule = null) {
+function renderDialog(rule = null, props = {}) {
   const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
   render(
     <MemoryRouter>
-      <RuleFormDialog rule={rule} categories={categories} {...handlers} />
+      <RuleFormDialog rule={rule} categories={answered(categories)} {...handlers} {...props} />
     </MemoryRouter>
   );
   return handlers;
 }
 
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
-
 beforeEach(() => {
   vi.clearAllMocks();
+  // Today is 29 October 2026, so the calendar opens near the days the tests pick: with the real date they would be further away, and the
+  // tests slower, every month. Only the clock is frozen: the calendar still needs real timers.
+  vi.useFakeTimers({ now: new Date('2026-10-29T05:00:00.000Z'), toFake: ['Date'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('RuleFormDialog', () => {
@@ -70,6 +72,25 @@ describe('RuleFormDialog', () => {
     expect(onSaved).toHaveBeenCalledWith(savedRule);
   });
 
+  it('starts in the default wallet, offers those in use and sends the chosen one', async () => {
+    createRecurringRule.mockResolvedValue(savedRule);
+    const wallets = [
+      { _id: 'w1', name: 'Cash', isDefault: true, archived: false },
+      { _id: 'w2', name: 'Bank', archived: false },
+      { _id: 'w3', name: 'Old', archived: true },
+    ];
+    renderDialog(null, { wallets });
+    expect(screen.getByLabelText('Wallet')).toHaveTextContent('Cash');
+
+    await userEvent.type(screen.getByLabelText('Amount'), '1000');
+    await userEvent.click(screen.getByRole('button', { name: 'Bills' }));
+    await userEvent.click(screen.getByLabelText('Wallet'));
+    expect(screen.queryByRole('option', { name: 'Old' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('option', { name: 'Bank' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save rule' }));
+    expect(createRecurringRule).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'w2' }));
+  });
+
   it('only offers the categories of the chosen type', async () => {
     renderDialog();
     expect(screen.queryByRole('button', { name: 'Salary' })).not.toBeInTheDocument();
@@ -77,6 +98,21 @@ describe('RuleFormDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Income' }));
     expect(screen.getByRole('button', { name: 'Salary' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Bills' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the chosen category after a click on the type that is already chosen', async () => {
+    renderDialog();
+    await userEvent.click(screen.getByRole('button', { name: 'Bills' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Expense' }));
+    expect(screen.getByRole('button', { name: 'Bills' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('links to Categories when the type has none yet', async () => {
+    renderDialog(null, { categories: answered(categories.filter((category) => category.type === 'expense')) });
+    await userEvent.click(screen.getByRole('button', { name: 'Income' }));
+
+    expect(screen.getByText(/^No income categories yet\./)).toHaveTextContent('No income categories yet. Create one first.');
+    expect(screen.getByRole('link', { name: 'Create one' })).toHaveAttribute('href', '/categories');
   });
 
   it('refuses a missing amount, a missing category and an end date that is not after the start', async () => {

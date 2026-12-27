@@ -1,59 +1,53 @@
-/* The <dialog> fills the screen and is the dimmed area; the panel is centered in it. */
 .overlay {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: var(--space-4);
-  border: none;
-  background: var(--color-overlay);
-  -webkit-backdrop-filter: blur(10px) saturate(120%);
-  backdrop-filter: blur(10px) saturate(120%);
-  color: var(--color-text);
-  overflow-y: auto;
-}
-
-/* [open]: a closed dialog stays hidden (display: grid would otherwise override the browser's display: none). */
-.overlay[open] {
   display: grid;
+  /* As wide as the screen, never as its content: a long name in a select would push the panel out of a phone. The same for the
+     height: a panel that is too high for the window scrolls inside. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + var(--keyboard, 0px));
 }
 
 .panel {
-  display: flex;
-  flex-direction: column;
+  --panel-side: var(--space-6);
   gap: var(--space-4);
   width: 100%;
   max-width: 520px;
-  padding: var(--space-5) var(--space-6) var(--space-6);
-  background: var(--sheen-card), var(--color-surface-raised);
+  max-height: 100%;
+  padding: var(--space-5) var(--panel-side) var(--space-6);
+  overflow-y: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
 }
 
 .panel.wide {
   max-width: 820px;
 }
 
-.header {
+/* It reaches the edges of the panel: there the scrollbar stands, and the rings around the focused fields are not cut off */
+.body {
+  margin: -3px calc(-1 * var(--panel-side));
+  padding: 3px var(--panel-side);
+}
+
+.content {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
-.title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-}
-
+/* A sheet at the bottom of a phone. The page still shows above it, so it is clear what is behind. */
 @media (max-width: 560px) {
-  .panel {
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
+  .overlay {
+    place-items: end center;
+    padding: var(--space-6) 0 var(--keyboard, 0px);
+  }
+
+  .panel,
+  .panel.wide {
+    --panel-side: var(--space-4);
+    max-width: none;
+    padding-block: var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 }

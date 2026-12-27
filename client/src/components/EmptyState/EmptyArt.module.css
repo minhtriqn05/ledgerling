@@ -1,0 +1,27 @@
+.art {
+  width: min(240px, 100%);
+  height: auto;
+  margin-bottom: var(--space-2);
+}
+
+.light {
+  fill: color-mix(in srgb, var(--logo-gold-tip) 12%, transparent);
+}
+
+/* Each field lies in front of the one behind it, and has a line of water along its edge */
+.field {
+  fill: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  stroke: color-mix(in srgb, var(--color-primary) 40%, var(--color-surface));
+  stroke-width: 1.25;
+}
+
+.field:last-child {
+  fill: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
+}
+
+/* It lies over the coin, which is still seen through it */
+.mist {
+  stroke: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  stroke-width: 9;
+  stroke-linecap: round;
+}

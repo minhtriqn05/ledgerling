@@ -1,55 +1,83 @@
 import { expect, test } from '@playwright/test';
+import { openDemo } from './helpers/account.js';
+import { openMenuIfNeeded } from './helpers/device.js';
+import { API_URL } from './helpers/servers.js';
 
-// Phase 21: the public landing page, the one-click demo account and the "Get started" card.
-// The API (playwright.config.js, in-memory database) seeds the demo account when it starts (server/src/e2e.js).
-const API_URL = 'http://localhost:4100/api';
-
-// On a phone the menu is hidden behind a button; on a desktop the sidebar is always visible.
-async function openMenuIfNeeded(page) {
-  const menuButton = page.getByRole('button', { name: 'Open menu' });
-  if (await menuButton.isVisible()) await menuButton.click();
-}
-
-async function tryTheDemo(page) {
-  await page.goto('/welcome');
-  await page.getByRole('button', { name: 'Try the demo' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
+// The public landing page, the one-click demo account and the "Get started" card.
+// The API (playwright.config.js, in-memory database) seeds the demo account when it starts (server/src/e2e.ts).
 
 test('a visitor who opens the site sees the landing page', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveURL(/\/welcome$/);
-  await expect(page.getByRole('heading', { name: 'Know where your money goes.', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Where did all the money go?', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ledgerling' }).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Get started' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try the demo' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'See one day' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Log in' }).first()).toBeVisible();
   await expect(page).toHaveTitle(/Ledgerling/);
 });
 
-test('the landing page has six features, screenshots with alt text, three steps and a GitHub link', async ({ page }) => {
+test('the scenes follow each other: a day, a chart, a line to try and what is special', async ({ page }) => {
   await page.goto('/welcome');
 
-  const features = page.getByRole('region', { name: 'Everything you need to stay on top of your money' });
-  await expect(features.getByRole('listitem')).toHaveCount(6);
+  // The evening adds up the four amounts of the day
+  const day = page.getByRole('region', { name: 'A day in the life of your money' });
+  await day.getByRole('tab', { name: /23:00/ }).click();
+  await expect(day.getByRole('tabpanel')).toContainText('185,000');
 
-  const shots = page.getByRole('region', { name: 'See it in action' }).getByRole('img');
-  await expect(shots).toHaveCount(4);
-  for (let i = 0; i < 4; i += 1) {
-    await shots.nth(i).scrollIntoViewIfNeeded();
-    // The picture really loaded (not a broken image)
-    await expect.poll(() => shots.nth(i).evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
-    await expect(shots.nth(i)).toHaveAttribute('alt', /.{10,}/);
-  }
+  // The chart is there once the scene has been scrolled, and the arrow keys read it
+  const chart = page.getByRole('slider', { name: /Spending added up through December/ });
+  await chart.focus();
+  await page.keyboard.press('End');
+  await expect(chart).toHaveAttribute('aria-valuetext', /5,420,000/);
 
-  await expect(page.getByRole('region', { name: 'How it works' }).locator('ol > li')).toHaveCount(3);
+  const line = page.getByRole('textbox', { name: 'Your line' });
+  await line.fill('lunch 45k yesterday');
+  await expect(page.getByRole('region', { name: 'Write it like a message' })).toContainText('45,000');
+
+  const ours = page.getByRole('region', { name: 'Made for the way we really spend' });
+  await expect(ours.getByRole('listitem')).toHaveCount(5);
   await expect(page.getByRole('link', { name: /View on GitHub/ })).toHaveAttribute('href', /github\.com\/minhtriqn05\/ledgerling/);
 });
 
-test('Get started and Log in lead to the register and login pages', async ({ page }) => {
+test('trying a line sends nothing to the server', async ({ page }) => {
   await page.goto('/welcome');
-  await page.getByRole('link', { name: 'Get started' }).click();
+  const line = page.getByRole('textbox', { name: 'Your line' });
+  await line.scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
+  const sent = [];
+  page.on('request', (request) => request.url().startsWith(API_URL) && sent.push(request.url()));
+  await line.press('End');
+  await line.pressSequentially(' tea 20k');
+  await expect(line).toHaveValue(/tea 20k$/);
+  expect(sent).toEqual([]);
+});
+
+test('without motion every scene stands over its picture, and nothing is as high as three windows', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/welcome');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
+
+  const { innerHeight, highest } = await page.evaluate(() => ({
+    innerHeight: window.innerHeight,
+    highest: Math.max(...['night', 'mist', 'closing'].map((name) => document.querySelector(`[data-scene="${name}"]`).clientHeight)),
+  }));
+  expect(highest).toBeLessThan(innerHeight * 1.6);
+});
+
+test('the page never scrolls sideways', async ({ page }) => {
+  await page.goto('/welcome');
+  for (const part of ['#one-day', '#chart', '#try']) {
+    await page.locator(part).scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});
+
+test('Create a free account and Log in lead to the register and login pages', async ({ page }) => {
+  await page.goto('/welcome');
+  await page.getByRole('link', { name: 'Create a free account' }).click();
   await expect(page).toHaveURL(/\/register$/);
 
   await page.goto('/welcome');
@@ -87,9 +115,31 @@ test('Try the demo says the server is starting, then opens the Dashboard with da
   // The Food budget is over its limit, the Entertainment one is close
   await expect(page.getByText('Budget alerts')).toBeVisible();
   await expect(page.getByText(/Over by/)).toBeVisible();
-  await expect(page.getByText('Savings goals').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Savings', exact: true })).toBeVisible();
   await openMenuIfNeeded(page);
   await expect(page.getByTestId('account-name')).toHaveText('Demo User');
+});
+
+test('a press on a button counts, also before the code of the page has arrived', { tag: '@smoke' }, async ({ page }) => {
+  let arrived;
+  let letGo;
+  const hold = () => (arrived = new Promise((resolve) => (letGo = resolve)));
+  hold();
+  await page.route(/\/assets\/.*\.js$/, async (route) => {
+    await arrived;
+    await route.continue();
+  });
+  await page.goto('/welcome', { waitUntil: 'commit' });
+  // The list of languages opens as soon as it can; then the demo, on a page that waits again
+  await page.getByTestId('language-select').click();
+  letGo();
+  await expect(page.getByRole('option', { name: 'Tiếng Việt' })).toBeVisible();
+
+  hold();
+  await page.reload({ waitUntil: 'commit' });
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  letGo();
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 });
 
 test('Try the demo explains it when the demo account is not on the server (503), and works again later', async ({ page }) => {
@@ -118,30 +168,30 @@ test('Try the demo explains it when the demo account is not on the server (503),
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 });
 
-test('the footer names the course class', async ({ page }) => {
+test('the footer says whose project this is', async ({ page }) => {
   await page.goto('/welcome');
-  await expect(page.getByRole('contentinfo')).toContainText('UIT · CSBU109.R11.KHBC');
+  await expect(page.getByRole('contentinfo')).toContainText('An individual final project by Nguyễn Minh Trí');
 });
 
 test('the demo account has 4 months of transactions up to today and four recurring rules', async ({ page }) => {
-  await tryTheDemo(page);
+  await openDemo(page);
   const token = await page.evaluate(() => localStorage.getItem('token'));
   const headers = { Authorization: `Bearer ${token}` };
 
   const all = await (await page.request.get(`${API_URL}/transactions?from=2000-01-01&limit=100`, { headers })).json();
   expect(all.meta.total).toBeGreaterThanOrEqual(78);
   const rules = await (await page.request.get(`${API_URL}/recurring`, { headers })).json();
-  expect(rules.data.map((rule) => rule.category.name).sort()).toEqual(['Entertainment', 'Rent', 'Salary', 'Tutoring']);
+  expect(rules.data.map((rule) => rule.category.name).sort()).toEqual(['Dạy thêm', 'Hưởng thụ', 'Lương', 'Nhà cửa']);
 });
 
-test('a signed-in user who opens /welcome stays there and sees Open app instead of Log in and Get started', async ({ page }) => {
-  await tryTheDemo(page);
+test('a signed-in user who opens /welcome stays there and sees Open app instead of Log in and a new account', async ({ page }) => {
+  await openDemo(page);
 
   await page.goto('/welcome');
   await expect(page).toHaveURL(/\/welcome$/);
-  await expect(page.getByRole('heading', { name: 'Know where your money goes.', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Where did all the money go?', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Log in' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Get started' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Create a free account' })).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Open app' }).last().click();
   await expect(page).toHaveURL(/\/$/);
@@ -149,7 +199,7 @@ test('a signed-in user who opens /welcome stays there and sees Open app instead 
 });
 
 test('Settings has no Security and Danger zone for the demo account, also when the address is typed', async ({ page }) => {
-  await tryTheDemo(page);
+  await openDemo(page);
   await page.goto('/settings/profile');
 
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
@@ -170,7 +220,7 @@ test('Settings has no Security and Danger zone for the demo account, also when t
 });
 
 test('the API refuses the demo account to change the password, log out everywhere or delete itself', async ({ page }) => {
-  await tryTheDemo(page);
+  await openDemo(page);
   const token = await page.evaluate(() => localStorage.getItem('token'));
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -203,7 +253,8 @@ test('an empty Dashboard shows the Get started card, and ticks a step once it is
   await expect(card.getByRole('link', { name: 'Add your first transaction' })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Set a budget' })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Create a savings goal' })).toBeVisible();
-  await expect(card.getByText('0 of 3 done')).toBeVisible();
+  await expect(card.getByRole('link', { name: 'How much money do you have now?' })).toBeVisible();
+  await expect(card.getByText('0 of 4 done')).toBeVisible();
 
   // Create a goal (setup through the API), then the step has its tick after a reload
   const token = await page.evaluate(() => localStorage.getItem('token'));
@@ -213,7 +264,7 @@ test('an empty Dashboard shows the Get started card, and ticks a step once it is
   });
   expect(created.status()).toBe(201);
   await page.reload();
-  await expect(card.getByText('1 of 3 done')).toBeVisible();
+  await expect(card.getByText('1 of 4 done')).toBeVisible();
   await expect(card.locator('li[data-done="true"]')).toHaveCount(1);
   await expect(card.locator('li[data-done="true"]')).toContainText('Create a savings goal');
 

@@ -2,18 +2,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import DangerSection from './DangerSection.jsx';
-import { deleteAccount } from '../../api/users.js';
+import DangerSection from './DangerSection.tsx';
+import { deleteAccount } from '../../api/users.ts';
 
-vi.mock('../../api/users.js', () => ({ deleteAccount: vi.fn() }));
-vi.mock('../../api/axios.js', () => ({
+vi.mock('../../api/users.ts', () => ({ deleteAccount: vi.fn() }));
+vi.mock('../../api/client.ts', async (importOriginal) => ({
+  ...(await importOriginal()),
   getErrorMessage: (error) => error.response?.data?.message ?? 'Cannot reach the server.',
 }));
 const logout = vi.fn();
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: () => ({ logout }) }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: () => ({ logout }) }));
 // The real toasts need the popover API of a browser, which jsdom does not have
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 function renderSection() {
   return render(

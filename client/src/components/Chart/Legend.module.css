@@ -1,0 +1,63 @@
+/* --legend-text and --legend-value: the colors of the words and of the values, for a legend on the hero of a page */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  color: var(--legend-text, var(--color-text-secondary));
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend i {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
+}
+
+.columns i {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-xs);
+}
+
+/* As high as it can get before the names are known, so nothing moves when they come */
+.compact {
+  flex-wrap: nowrap;
+  min-height: 1lh;
+}
+
+.compact li {
+  min-width: 0;
+}
+
+.compact span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The room is that of the box around the legend (container-type), not of the window: the sidebar takes its part of it */
+@container (max-width: 560px) {
+  .compact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    min-height: calc(2lh + var(--space-1));
+  }
+}
+
+.legend b {
+  color: var(--legend-value, var(--color-text));
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}

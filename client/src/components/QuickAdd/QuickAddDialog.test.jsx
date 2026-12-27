@@ -1,23 +1,28 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import QuickAddDialog from './QuickAddDialog.jsx';
-import { getCategories } from '../../api/categories.js';
-import { getTags } from '../../api/tags.js';
-import { deleteTemplate, getTemplates } from '../../api/templates.js';
-import { getWallets } from '../../api/wallets.js';
-import { createTransaction } from '../../api/transactions.js';
-import { fromDateInput, todayInput } from '../../utils/vnDate.js';
+import QuickAddDialog from './QuickAddDialog.tsx';
+import { getCategories } from '../../api/categories.ts';
+import { getTags } from '../../api/tags.ts';
+import { deleteTemplate, getTemplates } from '../../api/templates.ts';
+import { getWallets } from '../../api/wallets.ts';
+import { createTransaction } from '../../api/transactions.ts';
+import { queryClient } from '../../data/queryClient.ts';
+import { waitingEntries } from '../../outbox/outbox.ts';
+import { withWaiting } from '../../outbox/overlay.ts';
+import i18n from '../../i18n/index.ts';
+import { asNew, KEPT, signIn, signOut } from '../../test/signedIn.js';
+import { fromDateInput, todayInput } from '../../utils/vnDate.ts';
 
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
 
-vi.mock('../../api/categories.js', () => ({ getCategories: vi.fn() }));
-vi.mock('../../api/tags.js', () => ({ getTags: vi.fn() }));
-vi.mock('../../api/templates.js', () => ({ getTemplates: vi.fn(), deleteTemplate: vi.fn() }));
-vi.mock('../../api/wallets.js', () => ({ getWallets: vi.fn() }));
-vi.mock('../../api/transactions.js', () => ({ createTransaction: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../api/categories.ts', () => ({ getCategories: vi.fn() }));
+vi.mock('../../api/tags.ts', () => ({ getTags: vi.fn() }));
+vi.mock('../../api/templates.ts', () => ({ getTemplates: vi.fn(), deleteTemplate: vi.fn() }));
+vi.mock('../../api/wallets.ts', () => ({ getWallets: vi.fn() }));
+vi.mock('../../api/transactions.ts', () => ({ createTransaction: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const categories = [
   { _id: 'food', name: 'Food', type: 'expense', color: '#F07D62', icon: '🍜' },
@@ -34,7 +39,7 @@ const template = {
 };
 
 function renderDialog() {
-  const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
+  const handlers = { onClose: vi.fn() };
   render(
     <MemoryRouter>
       <QuickAddDialog {...handlers} />
@@ -50,24 +55,28 @@ async function renderReady() {
   return handlers;
 }
 
+// The page behind the dialog: the newest transactions, as an answer it keeps (recentOf in data/queries.ts)
+const RECENT = ['transactions', { month: todayInput().slice(0, 7), limit: 5 }];
+const openPage = () => queryClient.setQueryData(RECENT, { items: [], meta: { total: 0 } });
+const onPage = () => withWaiting(RECENT, queryClient.getQueryData(RECENT), queryClient.getQueryState(RECENT).dataUpdatedAt, waitingEntries()).items;
+// How the API answers: the transaction as it is saved
+const SAVED = { _id: 'new', type: 'expense', category: categories[0], amount: 35000, note: 'coffee', tags: [], date: fromDateInput(todayInput()), version: 1 };
+
+const REFUSED = { response: { status: 404, data: { message: 'Category not found' } } };
+
 const amountBox = () => screen.getByLabelText('Amount');
 const quickText = () => screen.getByLabelText('Quick text');
 const chip = (name) => screen.getByRole('button', { name });
 
-beforeAll(() => {
-  // jsdom has no <dialog> behaviour yet; the Modal only needs showModal to exist
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
-});
-
+afterEach(signOut);
 beforeEach(() => {
+  signIn();
   vi.clearAllMocks();
   getCategories.mockResolvedValue(categories);
   getTemplates.mockResolvedValue([]);
   getTags.mockResolvedValue([]);
   getWallets.mockResolvedValue([]);
-  createTransaction.mockResolvedValue({ _id: 'new' });
+  createTransaction.mockResolvedValue(SAVED);
 });
 
 describe('QuickAddDialog: the text line', () => {
@@ -84,20 +93,61 @@ describe('QuickAddDialog: the text line', () => {
   });
 
   it('saves what the preview shows, dated today by default', async () => {
-    const { onSaved, onClose } = await renderReady();
+    openPage();
+    const { onClose } = await renderReady();
     await userEvent.type(quickText(), 'coffee 35k #work');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith({
+    expect(createTransaction).toHaveBeenCalledWith(asNew({
       categoryId: 'food',
       amount: 35000,
       note: 'coffee',
       tags: ['work'],
       date: fromDateInput(todayInput()),
-    });
-    expect(onSaved).toHaveBeenCalledTimes(1);
+    }), KEPT);
+    expect(onPage()).toEqual([SAVED]);
     expect(toast.success).toHaveBeenCalledWith('Transaction added');
+  });
+
+  it('puts the transaction on the page behind before the API has answered, and takes it back when that refuses', async () => {
+    let refuse;
+    createTransaction.mockReturnValue(new Promise((_resolve, reject) => (refuse = reject)));
+    openPage();
+    const { onClose } = await renderReady();
+    await userEvent.type(quickText(), 'coffee 35k');
+    await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
+
+    expect(onPage()).toEqual([expect.objectContaining({ category: categories[0], amount: 35000, note: 'coffee', saving: true })]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await act(async () => refuse(REFUSED));
+    expect(toast.error).toHaveBeenCalledWith('Category not found');
+    expect(onPage()).toEqual([]);
+    expect(onClose).not.toHaveBeenCalled();
+    // Everything that was typed is still there
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(quickText()).toHaveValue('coffee 35k');
+    expect(screen.getByRole('button', { name: 'Save transaction' })).toBeEnabled();
+  });
+
+  it('has its own fields when it is opened again while the first transaction is still being saved', async () => {
+    let answer;
+    createTransaction.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    openPage();
+    await renderReady();
+    await userEvent.type(quickText(), 'coffee 35k');
+    await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
+    // The first one is still there, out of sight
+    renderDialog();
+    const second = screen.getByRole('dialog');
+    await userEvent.type(within(second).getByLabelText('Quick text'), 'taxi 80k');
+
+    expect(within(second).getByLabelText('Amount')).toHaveValue('80,000');
+    const fields = screen.getAllByLabelText('Amount');
+    expect(fields.map(({ value }) => value)).toEqual(['35,000', '80,000']);
+    expect(new Set(fields.map(({ id }) => id)).size).toBe(2);
+    await act(async () => answer(SAVED));
   });
 
   it('Enter in the text line saves too', async () => {
@@ -106,9 +156,7 @@ describe('QuickAddDialog: the text line', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     // "salary" is in the income category of the same name
-    expect(createTransaction).toHaveBeenCalledWith(
-      expect.objectContaining({ categoryId: 'salary', amount: 15000000, note: 'salary' })
-    );
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'salary', amount: 15000000, note: 'salary' }), KEPT);
   });
 
   it('reads "yesterday" into the date field', async () => {
@@ -163,13 +211,13 @@ describe('QuickAddDialog: the fields', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith({
+    expect(createTransaction).toHaveBeenCalledWith(asNew({
       categoryId: 'transport',
       amount: 120000,
       note: 'Bus pass',
       tags: [],
       date: fromDateInput(todayInput()),
-    });
+    }), KEPT);
   });
 
   it('asks for an amount before calling the API', async () => {
@@ -191,14 +239,14 @@ describe('QuickAddDialog: the fields', () => {
   });
 
   it('keeps the dialog open and shows the error when the API fails', async () => {
-    createTransaction.mockRejectedValue({ response: { data: { message: 'Category not found' } } });
-    const { onClose, onSaved } = await renderReady();
+    createTransaction.mockRejectedValue(REFUSED);
+    const { onClose } = await renderReady();
     await userEvent.type(quickText(), 'coffee 35k');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Category not found'));
     expect(onClose).not.toHaveBeenCalled();
-    expect(onSaved).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Save transaction' })).toBeEnabled();
   });
 
@@ -212,23 +260,93 @@ describe('QuickAddDialog: the fields', () => {
   });
 });
 
+// A debt needs a person, and a payment needs the debt it pays back: this short form asks for neither, so the debt
+// categories of the account are left out
+describe('QuickAddDialog: the debt categories', () => {
+  const debtCategories = [
+    { _id: 'collect', name: 'Collect debt', type: 'debt', debtKind: 'collect', system: true, color: '#3DB383', icon: 'coins' },
+    { _id: 'lend', name: 'Lend', type: 'debt', debtKind: 'lend', system: true, color: '#F19A52', icon: 'hand-coins' },
+  ];
+
+  it('are not among the chips', async () => {
+    getCategories.mockResolvedValue([...debtCategories, ...categories]);
+    await renderReady();
+
+    expect(screen.queryByRole('button', { name: 'Lend' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Collect debt' })).not.toBeInTheDocument();
+    expect(chip('Salary')).toBeInTheDocument();
+  });
+
+  it('are not guessed from the text, even when it holds their name: the user has to choose', async () => {
+    getCategories.mockResolvedValue([...debtCategories, ...categories]);
+    await renderReady();
+    await userEvent.type(quickText(), 'lend 500k');
+
+    expect(amountBox()).toHaveValue('500,000');
+    expect(screen.getByLabelText('Note')).toHaveValue('lend');
+    expect(screen.queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
+    expect(screen.getByText('Please choose a category.')).toBeInTheDocument();
+    expect(createTransaction).not.toHaveBeenCalled();
+  });
+
+  it('do not count when the account has no other category: the dialog asks to create one', async () => {
+    getCategories.mockResolvedValue(debtCategories);
+    const { onClose } = renderDialog();
+
+    expect(await screen.findByText(/^No categories yet\./)).toHaveTextContent('No categories yet. Create one first.');
+    expect(screen.queryByRole('button', { name: 'Lend' })).not.toBeInTheDocument();
+
+    // The dialog is over every page, so it closes when the link opens another one
+    const link = screen.getByRole('link', { name: 'Create one' });
+    expect(link).toHaveAttribute('href', '/categories');
+    await userEvent.click(link);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('QuickAddDialog: in Vietnamese', () => {
+  beforeEach(() => i18n.changeLanguage('vi'));
+  afterEach(() => i18n.changeLanguage('en'));
+
+  it('guesses the category named in Vietnamese when an older account also has the English one', async () => {
+    getCategories.mockResolvedValue([...categories, { _id: 'an-uong', name: 'Ăn uống', type: 'expense', color: '#F07D62', icon: 'utensils' }]);
+    await renderReady();
+    await userEvent.type(screen.getByLabelText('Nhập nhanh'), 'cà phê 35k');
+
+    expect(chip('Ăn uống')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('Food')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows the amount with dots and the letter đ after it', async () => {
+    await renderReady();
+    await userEvent.type(screen.getByLabelText('Nhập nhanh'), 'cà phê 35k');
+
+    expect(screen.getByLabelText('Số tiền')).toHaveValue('35.000');
+    expect(screen.getByText('đ')).toBeInTheDocument();
+    expect(screen.queryByText('₫')).not.toBeInTheDocument();
+  });
+});
+
 describe('QuickAddDialog: templates', () => {
   beforeEach(() => {
     getTemplates.mockResolvedValue([template]);
   });
 
   it('a click on a template chip saves it as a transaction dated today', async () => {
-    const { onSaved, onClose } = renderDialog();
+    openPage();
+    const { onClose } = renderDialog();
     await userEvent.click(await screen.findByRole('button', { name: /^Morning coffee/ }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith({
+    expect(createTransaction).toHaveBeenCalledWith(asNew({
       categoryId: 'food',
       amount: 35000,
       note: 'Coffee',
       date: fromDateInput(todayInput()),
-    });
-    expect(onSaved).toHaveBeenCalledTimes(1);
+    }), KEPT);
+    expect(onPage()).toEqual([SAVED]);
     expect(toast.success).toHaveBeenCalledWith('Added "Morning coffee"');
   });
 
@@ -250,23 +368,104 @@ describe('QuickAddDialog: templates', () => {
     expect(chip('Food')).toBeInTheDocument();
   });
 
+  // The x stands next to a button that saves with one press, so it asks first
+  async function askToDelete() {
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete template Morning coffee' }));
+    return within(screen.getByRole('dialog', { name: 'Delete this template?' }));
+  }
+
+  it('asks before it deletes a template, and Cancel keeps it', async () => {
+    renderDialog();
+    const asked = await askToDelete();
+    expect(asked.getByText('Morning coffee')).toBeInTheDocument();
+    await userEvent.click(asked.getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Delete this template?' })).not.toBeInTheDocument());
+    expect(deleteTemplate).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /^Morning coffee/ })).toBeInTheDocument();
+  });
+
   it('deletes a template with its x button', async () => {
     deleteTemplate.mockResolvedValue({ _id: 't1' });
     renderDialog();
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete template Morning coffee' }));
+    await userEvent.click((await askToDelete()).getByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(screen.queryByRole('button', { name: /^Morning coffee/ })).not.toBeInTheDocument());
     expect(deleteTemplate).toHaveBeenCalledWith('t1');
     expect(createTransaction).not.toHaveBeenCalled();
   });
 
+  it('cannot delete a template twice while the first request is on its way', async () => {
+    deleteTemplate.mockReturnValue(new Promise(() => {}));
+    renderDialog();
+    await userEvent.dblClick((await askToDelete()).getByRole('button', { name: 'Delete' }));
+    expect(deleteTemplate).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the message of the form after a click on a template that fails', async () => {
+    createTransaction.mockRejectedValue(REFUSED);
+    renderDialog();
+    const template = await screen.findByRole('button', { name: /^Morning coffee/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
+    await userEvent.click(template);
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(screen.getByText('Please enter an amount greater than 0.')).toBeInTheDocument();
+  });
+
   it('keeps the chip when deleting the template fails', async () => {
     deleteTemplate.mockRejectedValue({ response: { data: { message: 'Template not found' } } });
     renderDialog();
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete template Morning coffee' }));
+    await userEvent.click((await askToDelete()).getByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Template not found'));
     expect(screen.getByRole('button', { name: /^Morning coffee/ })).toBeInTheDocument();
+  });
+});
+
+describe('QuickAddDialog: more than what is available', () => {
+  const warning = () => screen.queryByText(/more than what is available/);
+
+  beforeEach(() => {
+    getWallets.mockResolvedValue([
+      { _id: 'cash', name: 'Cash', isDefault: true, archived: false, balance: 100000, saved: 80000, available: 20000 },
+    ]);
+  });
+
+  it('warns once the text line or a click says that it is an expense', async () => {
+    await renderReady();
+    await screen.findByLabelText('Wallet');
+    await userEvent.type(amountBox(), '35000');
+    // Nobody knows yet whether the money comes in or goes out
+    expect(warning()).not.toBeInTheDocument();
+
+    await userEvent.click(chip('Food'));
+    expect(warning()).toHaveTextContent('This is 15,000 ₫ more than what is available in Cash (20,000 ₫)');
+    await userEvent.click(chip('Salary'));
+    expect(warning()).not.toBeInTheDocument();
+  });
+
+  it('says it after a template was saved with one click', async () => {
+    getTemplates.mockResolvedValue([template]);
+    await renderReady();
+    await screen.findByLabelText('Wallet');
+    await userEvent.click(screen.getByRole('button', { name: /^Morning coffee/ }));
+
+    await waitFor(() => expect(toast.warning).toHaveBeenCalled());
+    expect(toast.success).toHaveBeenCalledTimes(1);
+    // The no-break space of the amount, as the app writes it
+    expect(toast.warning.mock.calls[0][0].replace(/\s/g, ' ')).toBe('What is available in Cash is now below zero: −15,000 ₫.');
+  });
+
+  it.each([
+    ['the wallet can pay', { amount: 20000 }],
+    ['brings money in', { category: categories[2] }],
+  ])('says nothing after a template that %s', async (_what, change) => {
+    getTemplates.mockResolvedValue([{ ...template, ...change }]);
+    const { onClose } = await renderReady();
+    await screen.findByLabelText('Wallet');
+    await userEvent.click(screen.getByRole('button', { name: /^Morning coffee/ }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(toast.warning).not.toHaveBeenCalled();
   });
 });
 
@@ -284,7 +483,9 @@ describe('QuickAddDialog: the wallet', () => {
     await userEvent.type(quickText(), 'coffee 35k');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction.mock.calls[0][0]).not.toHaveProperty('walletId');
+    // What goes to the API is JSON, which leaves out what is undefined
+    const sent = JSON.parse(JSON.stringify(createTransaction.mock.calls[0][0]));
+    expect(sent).not.toHaveProperty('walletId');
   });
 
   it('starts on the default wallet, and an archived wallet is not offered', async () => {
@@ -301,7 +502,7 @@ describe('QuickAddDialog: the wallet', () => {
     await userEvent.type(quickText(), 'coffee 35k');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'cash' }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'cash' }), KEPT);
   });
 
   it('saves in the wallet that was chosen', async () => {
@@ -313,7 +514,7 @@ describe('QuickAddDialog: the wallet', () => {
     await userEvent.type(quickText(), 'coffee 35k');
     await userEvent.click(screen.getByRole('button', { name: 'Save transaction' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'bank' }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'bank' }), KEPT);
   });
 
   it('a template goes to the chosen wallet too', async () => {
@@ -325,7 +526,7 @@ describe('QuickAddDialog: the wallet', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /^Morning coffee/ }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', walletId: 'bank' }));
+    expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', walletId: 'bank' }), KEPT);
   });
 
   it('still works when the wallets cannot be loaded', async () => {

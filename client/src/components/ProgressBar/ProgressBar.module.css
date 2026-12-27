@@ -1,0 +1,18 @@
+.track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--pattern-track);
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
+}
+
+.slim {
+  height: 8px;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--tone);
+}

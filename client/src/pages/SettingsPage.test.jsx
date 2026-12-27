@@ -2,21 +2,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
-import SettingsPage from './SettingsPage.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
+import SettingsPage from './SettingsPage.tsx';
+import { useAuth } from '../context/AuthContext.tsx';
 
-vi.mock('../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../context/AuthContext.tsx', () => ({ useAuth: vi.fn() }));
 // Each card has its own tests and talks to the API: here only the page decides which cards it shows
 const stub = vi.hoisted(() => (name) => ({ default: () => <section>{name} card</section> }));
-vi.mock('./settings/ProfileSection.jsx', () => stub('Profile'));
-vi.mock('./settings/PasswordSection.jsx', () => stub('Password'));
-vi.mock('./settings/SessionsSection.jsx', () => stub('Sessions'));
-vi.mock('./settings/AppearanceSection.jsx', () => stub('Appearance'));
-vi.mock('./settings/PreferencesSection.jsx', () => stub('Preferences'));
-vi.mock('./notifications/NotificationSettings.jsx', () => stub('Notifications'));
-vi.mock('./settings/DataSection.jsx', () => stub('Data'));
-vi.mock('./settings/InstallSection.jsx', () => stub('Install'));
-vi.mock('./settings/DangerSection.jsx', () => stub('Danger zone'));
+vi.mock('./settings/ProfileSection.tsx', () => stub('Profile'));
+vi.mock('./settings/PasswordSection.tsx', () => stub('Password'));
+vi.mock('./settings/SessionsSection.tsx', () => stub('Sessions'));
+vi.mock('./settings/AppearanceSection.tsx', () => stub('Appearance'));
+vi.mock('./settings/PreferencesSection.tsx', () => stub('Preferences'));
+vi.mock('./notifications/NotificationSettings.tsx', () => stub('Notifications'));
+vi.mock('./settings/DataSection.tsx', () => stub('Data'));
+vi.mock('./settings/InstallSection.tsx', () => stub('Install'));
+vi.mock('./settings/DangerSection.tsx', () => stub('Danger zone'));
 
 const original = window.matchMedia;
 afterEach(() => {
@@ -80,7 +80,7 @@ describe('SettingsPage on a wide screen', () => {
     );
     const security = within(menu()).getByRole('link', { name: /Security/ });
     expect(security).toHaveAttribute('aria-current', 'page');
-    expect(security).toHaveTextContent('Password and signed-in devices');
+    expect(security).toHaveTextContent('Password and sessions');
     expect(security.querySelector('svg')).toBeInTheDocument();
   });
 

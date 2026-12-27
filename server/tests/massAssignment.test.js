@@ -1,15 +1,15 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
-import User from "../src/models/User.js";
-import Category from "../src/models/Category.js";
-import Transaction from "../src/models/Transaction.js";
-import Budget from "../src/models/Budget.js";
-import RecurringRule from "../src/models/RecurringRule.js";
-import Goal from "../src/models/Goal.js";
-import TransactionTemplate from "../src/models/TransactionTemplate.js";
-import Wallet from "../src/models/Wallet.js";
-import Transfer from "../src/models/Transfer.js";
-import { currentMonth } from "../src/utils/month.js";
+import User from "../src/modules/users/User.ts";
+import Category from "../src/modules/categories/Category.ts";
+import Transaction from "../src/modules/transactions/Transaction.ts";
+import Budget from "../src/modules/budgets/Budget.ts";
+import RecurringRule from "../src/modules/recurring/RecurringRule.ts";
+import Goal from "../src/modules/savings/Goal.ts";
+import TransactionTemplate from "../src/modules/transactions/TransactionTemplate.ts";
+import Wallet from "../src/modules/wallets/Wallet.ts";
+import Transfer from "../src/modules/wallets/Transfer.ts";
+import { currentMonth } from "../src/core/time/month.ts";
 import { api, auth, findCategory, registerUser } from "./helpers.js";
 
 // Every route keeps only the fields it expects. Fields a client must never set (the owner, the role, the token

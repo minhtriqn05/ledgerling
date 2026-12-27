@@ -1,8 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import Button from '../components/Button/Button.jsx';
-import IconButton from '../components/IconButton/IconButton.jsx';
-import OfflineBanner from '../components/OfflineBanner/OfflineBanner.jsx';
+import Button from '../components/Button/Button.tsx';
+import IconButton from '../components/IconButton/IconButton.tsx';
 
 // navigator.onLine is read-only in the browser, so the test replaces the getter
 function goOffline() {
@@ -19,35 +18,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const BANNER = "You're offline – showing saved data";
 const NOTE = "Not available while you're offline";
-
-describe('OfflineBanner', () => {
-  it('shows only while offline, and goes away again', () => {
-    render(<OfflineBanner />);
-    expect(screen.queryByText(BANNER)).not.toBeInTheDocument();
-    goOffline();
-    expect(screen.getByText(BANNER)).toBeInTheDocument();
-    goOnline();
-    expect(screen.queryByText(BANNER)).not.toBeInTheDocument();
-  });
-
-  it('goes away when the network is back even if the browser fires no online event', () => {
-    vi.useFakeTimers();
-    try {
-      render(<OfflineBanner />);
-      goOffline();
-      expect(screen.getByText(BANNER)).toBeInTheDocument();
-
-      // navigator.onLine is true again, but no event arrives (Firefox can do this for a page loaded while offline)
-      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
-      act(() => vi.advanceTimersByTime(2000));
-      expect(screen.queryByText(BANNER)).not.toBeInTheDocument();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-});
 
 describe('needsNetwork', () => {
   it('locks a Button while offline, with the note, and frees it afterwards', () => {

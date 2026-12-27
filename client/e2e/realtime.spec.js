@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { API_URL } from './helpers/servers.js';
 
-// Phase 22: two browsers (two devices), one account. No reload anywhere in this file: every change has to arrive by itself.
+// Two browsers (two devices), one account. No reload anywhere in this file: every change has to arrive by itself.
 
-const API_URL = 'http://localhost:4100/api';
 const PASSWORD = 'secret123';
 
 // A new account, made through the API

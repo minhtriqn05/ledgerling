@@ -1,0 +1,5 @@
+/* As large as the place wants it, or as large as fits. A character is about 0.58em wide. */
+.amount {
+  font-size: min(1em, 100cqi / (var(--length) * 0.58));
+  white-space: nowrap;
+}

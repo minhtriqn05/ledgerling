@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import NotificationSettings from './NotificationSettings.jsx';
-import { updateNotificationSettings } from '../../api/notifications.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import NotificationSettings from './NotificationSettings.tsx';
+import { updateNotificationSettings } from '../../api/notifications.ts';
+import { useAuth } from '../../context/AuthContext.tsx';
 
-vi.mock('../../api/notifications.js', () => ({ updateNotificationSettings: vi.fn() }));
-vi.mock('../../context/AuthContext.jsx', () => ({ useAuth: vi.fn() }));
+vi.mock('../../api/notifications.ts', () => ({ updateNotificationSettings: vi.fn() }));
+vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: vi.fn() }));
 // The real toasts need the popover API of a browser, which jsdom does not have
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('../../context/ToastContext.jsx', () => ({ useToast: () => toast }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const updateUser = vi.fn();
 
@@ -28,16 +28,16 @@ beforeEach(() => {
 describe('NotificationSettings', () => {
   it('shows one switch per kind, all on for an account without the field', () => {
     renderSettings(undefined);
-    const switches = screen.getAllByRole('checkbox');
+    const switches = screen.getAllByRole('switch');
     expect(switches).toHaveLength(4);
     switches.forEach((box) => expect(box).toBeChecked());
   });
 
   it('shows the saved choices', () => {
     renderSettings({ budget: false, goals: true, recurring: true, weekly: false });
-    expect(screen.getByRole('checkbox', { name: /^Budgets/ })).not.toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /^Savings goals/ })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /^Weekly summary/ })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: /^Budgets/ })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: /^Savings/ })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /^Weekly summary/ })).not.toBeChecked();
   });
 
   it('sends only the switch that was clicked, moves it at once and puts the new user in place', async () => {
@@ -47,9 +47,9 @@ describe('NotificationSettings', () => {
     updateNotificationSettings.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     renderSettings({ budget: true, goals: true, recurring: true, weekly: true });
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /^Budgets/ }));
+    await userEvent.click(screen.getByRole('switch', { name: /^Budgets/ }));
 
-    expect(screen.getByRole('checkbox', { name: /^Budgets/ })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: /^Budgets/ })).not.toBeChecked();
     expect(updateNotificationSettings).toHaveBeenCalledWith({ budget: false });
     answer(saved);
     await waitFor(() => expect(updateUser).toHaveBeenCalledWith(saved));
@@ -60,10 +60,10 @@ describe('NotificationSettings', () => {
     updateNotificationSettings.mockRejectedValue({});
     renderSettings({ budget: true, goals: true, recurring: true, weekly: true });
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /^Budgets/ }));
+    await userEvent.click(screen.getByRole('switch', { name: /^Budgets/ }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Cannot reach the server. Please try again.'));
-    await waitFor(() => expect(screen.getByRole('checkbox', { name: /^Budgets/ })).toBeChecked());
+    await waitFor(() => expect(screen.getByRole('switch', { name: /^Budgets/ })).toBeChecked());
     expect(updateUser).not.toHaveBeenCalled();
   });
 });

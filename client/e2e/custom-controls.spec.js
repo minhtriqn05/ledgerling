@@ -1,28 +1,20 @@
 import { expect, test } from '@playwright/test';
-import { chooseOption, dateField, pickDate } from './helpers/controls.js';
+import { register } from './helpers/account.js';
+import { chooseFileAction, chooseOption, dateField, pickDate, showFilters } from './helpers/controls.js';
+import { isPhone } from './helpers/device.js';
 
 // The form controls Ledgerling draws itself: the Select lists, the calendar of the DatePicker,
 // the CSV drop zone and the checkboxes. None of them is a browser default any more.
-
-// A new account for every test and every project (desktop / mobile). Ends on the Dashboard.
-async function register(page, testInfo, label) {
-  const email = `controls-${label}-${testInfo.project.name}-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.getByLabel('Name').fill('Controls Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('secret123');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-}
 
 // Today in Vietnam, "YYYY-MM-DD"
 function today() {
   return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-test('the transaction filters use the custom list and calendar', async ({ page }, testInfo) => {
+test('the transaction filters use the custom list and calendar', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await register(page, testInfo, 'filters');
   await page.goto('/transactions');
+  await showFilters(page);
 
   // The category list is grouped by type and closes after a choice
   const category = page.getByLabel('Category', { exact: true });
@@ -50,6 +42,19 @@ test('the transaction filters use the custom list and calendar', async ({ page }
   await expect(dateField(page, 'From')).toHaveText('Pick a date');
 });
 
+test('a long list opens at its chosen option, also in a window that is too short for the list', async ({ page }, testInfo) => {
+  await register(page, testInfo, 'long-list');
+  await page.goto('/transactions');
+  await showFilters(page);
+  const category = page.getByLabel('Category', { exact: true });
+  await chooseOption(category, 'Repay debt'); // the last one
+
+  await page.setViewportSize({ ...page.viewportSize(), height: 460 });
+  await category.scrollIntoViewIfNeeded();
+  await category.click();
+  await expect(page.getByRole('listbox').getByRole('option', { name: 'Repay debt' })).toBeInViewport({ ratio: 0.9 });
+});
+
 test('Escape closes the calendar inside a dialog, and not the dialog', async ({ page }, testInfo) => {
   await register(page, testInfo, 'escape');
   await page.goto('/transactions');
@@ -68,10 +73,11 @@ test('Escape closes the calendar inside a dialog, and not the dialog', async ({ 
 test('the CSV drop zone shows the chosen file', async ({ page }, testInfo) => {
   await register(page, testInfo, 'drop');
   await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Import CSV' }).click();
+  await chooseFileAction(page, 'Import CSV');
   const dialog = page.getByRole('dialog', { name: 'Import CSV' });
 
-  await expect(dialog.getByText('Drag your CSV file here')).toBeVisible();
+  // Nobody drags a file with a finger
+  await expect(dialog.getByText(isPhone(testInfo) ? 'Choose a CSV file' : 'Drag your CSV file here')).toBeVisible();
   const csv = `Date,Type,Category,Amount,Currency,Note,Tags\r\n${today()} 12:00,expense,Food,45000,VND,Lunch,`;
   await dialog.getByLabel('CSV file').setInputFiles({ name: 'october.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
 
