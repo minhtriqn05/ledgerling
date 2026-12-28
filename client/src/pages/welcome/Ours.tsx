@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import Scene from '../../components/Scene/Scene.tsx';
+import DayScene from './DayScene.tsx';
 import scenes from './Scenes.module.css';
 import styles from './Ours.module.css';
 
@@ -24,7 +24,7 @@ export default function Ours() {
       <ul className={styles.points} tabIndex={0} aria-labelledby="welcome-ours">
         {POINTS.map(({ name, light }) => (
           <li key={name} data-point={name}>
-            <Scene panel lazy light={light} />
+            <DayScene light={light} />
             <h3>{t(`welcome.ours.${name}.title`)}</h3>
             <p>{t(`welcome.ours.${name}.text`)}</p>
           </li>

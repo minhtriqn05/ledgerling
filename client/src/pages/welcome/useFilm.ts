@@ -7,19 +7,17 @@ type Film = 'waiting' | 'playing' | 'still';
 
 // Somebody who saves data gets the pictures only: the film is another half a megabyte
 const savesData = () => Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
-const FIRST_MOVES = ['scroll', 'pointerdown', 'keydown'];
 
-// A computer starts the film as soon as the page has nothing else to do. A phone waits for the first touch or scroll, so what it
-// pays for the film never holds back the first screen. Returns a function that takes it back.
-function whenWanted(start: () => void) {
-  if (!window.matchMedia?.('(pointer: coarse)').matches) return whenIdle(start);
-  const waiting = new AbortController();
-  const begin = () => {
-    waiting.abort();
-    start();
-  };
-  for (const move of FIRST_MOVES) window.addEventListener(move, begin, { passive: true, signal: waiting.signal });
-  return () => waiting.abort();
+// The film gets ready when the page is loaded and has nothing else to do, so it never holds back the first screen, and is there before
+// the first scroll. Returns a function that takes it back.
+function whenQuiet(start: () => void) {
+  if (document.readyState === 'complete') return whenIdle(start);
+  let takeBack = () => window.removeEventListener('load', waitForIdle);
+  function waitForIdle() {
+    takeBack = whenIdle(start);
+  }
+  window.addEventListener('load', waitForIdle, { once: true });
+  return () => takeBack();
 }
 
 // Outside the component: the React Compiler does not take a part of the app that comes later
@@ -28,7 +26,7 @@ const sceneIn = (page: Element, name: string) => page.querySelector(`[data-scene
 
 // Plays the film behind the landing page (film/film.ts). 'still': this person or this device is better off without it, and every
 // scene stands over a picture. isThere: false while the page is not drawn yet. isLeaving: the app is about to open. A film that does
-// not play yet then stays away: getting it ready takes the time the app needs, and on a phone the touch on the button would start it.
+// not play yet then stays away: getting it ready takes the time the app needs.
 export function useFilm(page: RefObject<HTMLElement | null>, isThere: boolean, isLeaving: boolean): Film {
   // Not the hook of the motion library: that one reads the setting once and misses a change while the page is open
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -55,7 +53,7 @@ export function useFilm(page: RefObject<HTMLElement | null>, isThere: boolean, i
       return undefined;
     }
 
-    const takeBack = whenWanted(() => void start().catch(() => setFilm('still')));
+    const takeBack = whenQuiet(() => void start().catch(() => setFilm('still')));
     return () => {
       left = true;
       takeBack();

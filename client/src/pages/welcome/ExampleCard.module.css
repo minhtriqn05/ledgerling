@@ -64,3 +64,17 @@
   background: var(--color-income);
   vertical-align: -0.15em;
 }
+
+.track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-hover);
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
+}
+
+.track > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+}

@@ -10,7 +10,7 @@ function Coffee() {
   return (
     <ExampleCard title={t('welcome.oneDay.coffee.when')}>
       <Typed>{t('welcome.oneDay.coffee.line')}</Typed>
-      <Line mark={<CategoryMark category={FOOD} size="md" />} end={formatSignedVnd(DAY.coffee, 'expense')}>
+      <Line mark={<CategoryMark category={FOOD} size={34} />} end={formatSignedVnd(DAY.coffee, 'expense')}>
         {defaultName('Food', i18n.language)}
       </Line>
     </ExampleCard>
@@ -52,7 +52,7 @@ function Tea() {
       <Amount>{formatVnd(LOAN.lent - LOAN.paid)}</Amount>
       <Used percent={(LOAN.paid / LOAN.lent) * 100} label={t('welcome.oneDay.tea.paid')} color="var(--color-income)" />
       <Line end={`${formatVnd(LOAN.paid)} / ${formatVnd(LOAN.lent)}`}>{t('welcome.oneDay.tea.paid')}</Line>
-      <Line mark={<CategoryMark category={FOOD} size="md" />} end={formatSignedVnd(DAY.tea, 'expense')}>
+      <Line mark={<CategoryMark category={FOOD} size={34} />} end={formatSignedVnd(DAY.tea, 'expense')}>
         {t('welcome.oneDay.tea.name')}
       </Line>
     </ExampleCard>

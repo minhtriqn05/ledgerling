@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { makeQuality } from './quality.ts';
 
 // Shows a number of frames that take the same time, and returns what was said about them
-const frames = (quality, ms, count) => Array.from({ length: count }, () => quality.frameTook(ms)).filter(Boolean);
+const frames = (quality, ms, count, isScrolling) => Array.from({ length: count }, () => quality.frameTook(ms, isScrolling)).filter(Boolean);
 const widthOf = (quality) => quality.sizeFor(1000, 1000)[0];
 
 describe('makeQuality', () => {
@@ -15,6 +15,19 @@ describe('makeQuality', () => {
   it('draws fewer pixels when the frames are slow', () => {
     const quality = makeQuality();
     expect(frames(quality, 40, 70)).toEqual(['changed']);
+    expect(widthOf(quality)).toBe(800);
+  });
+
+  it('aims at 60 frames a second: 45 are not enough', () => {
+    expect(frames(makeQuality(), 22, 70)).toEqual(['changed']);
+    expect(frames(makeQuality(), 17.5, 1000)).toEqual([]);
+  });
+
+  it('keeps the size while somebody scrolls, and changes it when the page rests', () => {
+    const quality = makeQuality();
+    expect(frames(quality, 40, 500, true)).toEqual([]);
+    expect(widthOf(quality)).toBe(1000);
+    expect(frames(quality, 40, 1)).toEqual(['changed']);
     expect(widthOf(quality)).toBe(800);
   });
 
