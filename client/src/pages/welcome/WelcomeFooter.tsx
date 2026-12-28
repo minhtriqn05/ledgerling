@@ -11,7 +11,7 @@ export default function WelcomeFooter() {
 
   return (
     <footer className={styles.footer}>
-      <Logo size={26} turning />
+      <Logo size={26} />
       <p>{t('welcome.footerNote')}</p>
       <LegalLinks className={styles.legalLinks} linkClassName={styles.footerLink} />
       <a href={REPO_URL} className={styles.footerLink} target="_blank" rel="noopener noreferrer">

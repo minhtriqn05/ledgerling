@@ -45,6 +45,18 @@ describe('useFilm', () => {
     expect(result.current).toBe('playing');
   });
 
+  it('waits until the page is loaded, on a phone as well, and for no touch', async () => {
+    vi.stubGlobal('matchMedia', (query) => ({ matches: query.includes('coarse'), media: query, addEventListener() {}, removeEventListener() {} }));
+    const loading = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    film();
+    expect(later()).toBe(false);
+
+    act(() => window.dispatchEvent(new Event('load')));
+    expect(later()).toBe(true);
+    await plays();
+    loading.mockRestore();
+  });
+
   it('stays away while the app is about to open, and comes when that failed', async () => {
     const { rerender } = film();
     rerender({ isLeaving: true });

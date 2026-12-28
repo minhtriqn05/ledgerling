@@ -38,7 +38,7 @@ export default function WelcomeHeader() {
   return (
     <header className={styles.header} data-tone={bright ? 'porcelain' : 'noir'} data-pill={bright || undefined}>
       <Link to="/welcome" className={styles.brand}>
-        <Logo size={32} turning />
+        <Logo size={32} />
       </Link>
       <nav aria-label={t('welcome.sections')} className={styles.parts}>
         <a href="#one-day">{t('welcome.day')}</a>

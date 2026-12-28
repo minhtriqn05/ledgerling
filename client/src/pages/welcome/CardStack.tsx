@@ -15,7 +15,7 @@ function QuickLineCard() {
   return (
     <ExampleCard title={t('welcome.cards.line')}>
       <Typed>{t('welcome.cards.coffee')}</Typed>
-      <Line mark={<CategoryMark category={FOOD} size="md" />} end={formatSignedVnd(DAY.coffee, 'expense')}>
+      <Line mark={<CategoryMark category={FOOD} size={34} />} end={formatSignedVnd(DAY.coffee, 'expense')}>
         {t('welcome.cards.foodToday')}
       </Line>
     </ExampleCard>

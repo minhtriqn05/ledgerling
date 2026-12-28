@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getAppReady } from '../config/pages.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
-import { pressAgain } from '../utils/earlyPress.ts';
+import { useEarlyPress } from '../hooks/useEarlyPress.ts';
 import LoadingState from '../components/LoadingState/LoadingState.tsx';
 import Backdrop from './welcome/Backdrop.tsx';
 import Fields from './welcome/Fields.tsx';
@@ -21,7 +21,7 @@ import styles from './WelcomePage.module.css';
 
 // The public landing page (/welcome): one day of money, from a night of "where did it all go?" through the morning mist to a quiet
 // night. The further somebody scrolls, the lighter it gets. A visitor who opens the site lands here (ProtectedRoute sends "/" to
-// it); a signed-in user can open it too (the logo in the sidebar and the breadcrumb lead here) and sees "Open app" instead of
+// it); a signed-in user can open it too (Settings leads here) and sees "Open app" instead of
 // Log in and the buttons to start.
 // The night is Noir and the sheet in the middle Porcelain, in both themes (data-tone). Behind the scenes stands one canvas
 // (film/). Until it plays (data-playing), and where it never does because somebody asked for less motion or the device is too slow
@@ -35,17 +35,13 @@ export default function WelcomePage() {
   const film = useFilm(page, !loading, leaving);
   useDocumentTitle(t('welcome.documentTitle'));
   useEffect(getAppReady, []);
-  // A moment later, when everything around the page is there too
-  useEffect(() => {
-    const timer = setTimeout(pressAgain);
-    return () => clearTimeout(timer);
-  }, []);
+  const onPress = useEarlyPress();
 
   // A stored token is still being checked: do not show the wrong buttons for a moment
   if (loading) return <LoadingState fullScreen />;
 
   return (
-    <div ref={page} className={styles.page} data-tone="noir" data-still={film === 'still' || undefined} data-playing={film === 'playing' || undefined}>
+    <div ref={page} className={styles.page} onClickCapture={onPress} data-tone="noir" data-still={film === 'still' || undefined} data-playing={film === 'playing' || undefined}>
       <Backdrop />
       <WelcomeHeader />
       <main id="main" className={styles.scenes}>
