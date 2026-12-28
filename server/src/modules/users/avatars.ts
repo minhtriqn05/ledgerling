@@ -1,10 +1,18 @@
-// The ready-made avatars a user can pick. They are SVG files drawn for the app (client/src/assets/avatars/<id>.svg); only the
-// id is stored. The client keeps the same groups in client/src/utils/avatarCatalog.ts; a test checks that both stay the same.
+// The ready-made avatars a user can pick; only the id is stored. scenes: a landscape of the savings goals, objects: a glass thing,
+// drawings: an SVG drawn for the app, letters: the first letter of the name on one of eight colors.
+// The client keeps the same groups in client/src/utils/avatarCatalog.ts; a test checks that both stay the same.
 export const AVATAR_GROUPS = {
-  animals: ["cat", "dog", "panda", "rabbit", "fox", "penguin", "bear", "tiger"],
-  food: ["cupcake", "milk", "strawberry", "avocado", "donut", "pancake", "boba", "onigiri"],
-  nature: ["cloud", "tree", "mushroom", "sun", "flower", "moon", "cactus", "rainbow"],
-  fun: ["robot", "astronaut", "dino", "ghost", "rocket", "alien", "blob", "gamepad"],
+  scenes: ["beach", "bay", "blossom", "tea", "snow", "lavender", "city", "autumn", "aurora", "pines", "balloons", "terraces", "hillside", "farmhouse"],
+  objects: [
+    "coin", "piggy", "wallet", "compass", "shield", "bell", "rings", "tiles", "coffee", "plane", "sprout", "star", "motorbike", "car", "bike", "gamepad-2",
+    "music", "clapperboard", "book-open", "graduation-cap", "dumbbell", "paw-print", "luggage", "house", "coins", "apple", "pizza", "utensils", "beer",
+    "train-front", "sofa", "zap",
+  ],
+  drawings: [
+    "cat", "dog", "fox", "bear", "panda", "tiger", "rabbit", "penguin", "dino", "alien", "astronaut", "robot", "rocket", "ghost", "gamepad", "boba", "milk",
+    "onigiri", "pancake", "donut", "cupcake", "avocado", "strawberry", "mushroom", "cactus", "flower", "tree", "cloud", "rainbow", "sun", "moon", "blob",
+  ],
+  letters: ["letter-1", "letter-2", "letter-3", "letter-4", "letter-5", "letter-6", "letter-7", "letter-8"],
 } as const;
 
 export const PRESET_AVATAR_IDS = Object.values(AVATAR_GROUPS).flat();

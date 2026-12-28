@@ -9,6 +9,8 @@ export interface Account {
   status: "active" | "disabled";
   tokenVersion: number;
   dataVersion: number;
+  // The day in Vietnam on which this account was used last
+  seenOn?: string;
   preferences?: { language?: Language | null } | null;
 }
 

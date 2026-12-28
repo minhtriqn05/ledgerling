@@ -12,7 +12,7 @@ import { api, auth, findCategory, fundCash, registerUser } from "./helpers.js";
 // Mongoose's version key, the dedupe key of a notification, or a stack trace.
 
 const MONTH = currentMonth();
-const SECRETS = [/passwordHash/, /tokenVersion/, /\$2[aby]\$\d\d\$/, /"userId"/, /"__v"/, /dedupeKey/, /\bat .*\.js:\d+/];
+const SECRETS = [/passwordHash/, /recoveryHash/, /tokenHash/, /adminBy/, /adminId/, /tokenVersion/, /\$2[aby]\$\d\d\$/, /"userId"/, /"__v"/, /dedupeKey/, /\bat .*\.js:\d+/];
 
 let user;
 let admin;
@@ -82,6 +82,7 @@ describe("no answer leaks internal data", () => {
       await api().post("/api/auth/login").send({ email: user.email, password: user.password }),
       await api().patch("/api/users/me").set(auth(user.token)).send({ name: "Renamed" }),
       await api().patch("/api/users/me/preferences").set(auth(user.token)).send({ theme: "light" }),
+      await api().post("/api/users/me/recovery-code").set(auth(user.token)).send({ password: user.password }),
     ];
     for (const res of answers) {
       expect(res.status).toBe(200);
@@ -90,7 +91,7 @@ describe("no answer leaks internal data", () => {
   });
 
   it("the admin pages show other users without anything private", async () => {
-    for (const path of ["/api/admin/stats", "/api/admin/users"]) {
+    for (const path of ["/api/admin/stats", "/api/admin/users", "/api/admin/site", "/api/admin/log"]) {
       const res = await api().get(path).set(auth(admin.token));
       expect(res.status, path).toBe(200);
       expectNoSecrets(path, res.text);

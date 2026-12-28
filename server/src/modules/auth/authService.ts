@@ -2,10 +2,12 @@ import mongoose from "mongoose";
 import type { z } from "zod";
 import { accounts } from "../../core/auth/accounts.ts";
 import { UNKNOWN_USER_HASH, hashPassword, isPassword } from "../../core/auth/passwords.ts";
+import { hashCode, newRecoveryCode } from "../../core/auth/recoveryCode.ts";
 import { signToken } from "../../core/auth/tokens.ts";
 import { change } from "../../core/db/change.ts";
 import { fail } from "../../core/errors.ts";
 import { DEFAULT_LANGUAGE } from "../../core/languages.ts";
+import { letIn } from "../admin/siteService.ts";
 import { createDefaultCategories } from "../categories/categoryService.ts";
 import { DEMO_EMAIL } from "../demo/demoAccount.ts";
 import { openBooks } from "../ledger/books.ts";
@@ -24,17 +26,19 @@ const sessionOf = (user: UserDocument) => ({ token: signToken(user), user });
 export async function register({ name, email, password, language = DEFAULT_LANGUAGE }: NewAccount) {
   // Friendly message first; the unique index on email is the safety net if two requests race
   if (await User.exists({ email })) throw fail("EMAIL_TAKEN", "Email is already registered");
+  await letIn();
 
-  const passwordHash = await hashPassword(password);
+  const recoveryCode = newRecoveryCode();
+  const [passwordHash, recoveryHash] = await Promise.all([hashPassword(password), hashCode(recoveryCode)]);
   const _id = new mongoose.Types.ObjectId();
   const userId = String(_id);
   return change(userId, async () => {
     // A new account is up to date: it never needs the upgrade of older accounts (users/upgradeService.ts)
-    const user = await User.create({ _id, name, email, passwordHash, avatar: randomPresetAvatar(), dataVersion: DATA_VERSION });
+    const user = await User.create({ _id, name, email, passwordHash, recoveryHash, avatar: randomPresetAvatar(), dataVersion: DATA_VERSION });
     // Every new account starts with a ready-made set of categories and one wallet
     await createDefaultCategories(userId, language);
     await ensureDefaultWallet(userId, language);
-    return sessionOf(user);
+    return { ...sessionOf(user), recoveryCode };
   });
 }
 
