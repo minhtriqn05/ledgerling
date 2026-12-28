@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PASSWORD, openDemo } from './helpers/account.js';
+import { PASSWORD, keepTheCode, openDemo } from './helpers/account.js';
 import { forgetKept } from './helpers/kept.js';
 import { PAGES } from './helpers/pages.js';
 import { waitUntilStill } from './helpers/still.js';
@@ -53,17 +53,24 @@ test('the Dashboard of somebody who has just signed up does not jump either', as
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await answerSlowly(page);
   await page.getByRole('button', { name: 'Create account' }).click();
+  await keepTheCode(page);
 
   // The first steps are there before the first number is
   const firstSteps = page.getByTestId('get-started');
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-  const top = (await firstSteps.boundingBox()).y;
+  // Where it belongs, whatever the page still does to come in
+  const place = () =>
+    firstSteps.evaluate((element) => {
+      let top = 0;
+      for (let at = element; at; at = at.offsetParent) top += at.offsetTop;
+      return top;
+    });
+  const top = await place();
   await page.evaluate(() => {
     window.__layoutShift = 0;
   });
   await waitUntilStill(page);
-  // Less than half a pixel is the page still coming to rest
-  expect((await firstSteps.boundingBox()).y).toBeCloseTo(top, 0);
+  expect(await place()).toBe(top);
   expect(await layoutShift(page)).toBeLessThan(LARGEST_SHIFT);
 });
 
@@ -75,6 +82,7 @@ const brokenNumbers = (page) =>
   });
 
 test('a large balance that counts up to a new number keeps its line', async ({ page }) => {
+  test.slow(); // the Dashboard is opened four times
   await openDemo(page);
   const show = (available) =>
     page.route('**/api/dashboard*', async (route) => {

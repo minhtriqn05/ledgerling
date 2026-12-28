@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PASSWORD, register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
-import { closeMenuIfNeeded, isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { goTo, logOut, openMore } from './helpers/device.js';
 import { API_URL } from './helpers/servers.js';
+import { settingsLine, themeButton } from './helpers/settings.js';
 
 // What another device would do: sign in with the API and get its own token
 async function otherDeviceToken(page, email, password = PASSWORD) {
@@ -26,99 +27,103 @@ async function myPreferences(page) {
 
 test('a new name shows in the menu at once, and after a reload', { tag: '@smoke' }, async ({ page }, testInfo) => {
   await register(page, testInfo, 'name', 'Old Name');
-  await openMenuIfNeeded(page);
-  await expect(page.getByTestId('account-name')).toHaveText('Old Name');
-  await expect(page.getByTestId('account')).toContainText('O'); // the avatar letter
+  await goTo(page, 'Settings');
 
-  // Settings is in the menu
-  await page.getByRole('link', { name: 'Settings' }).click();
-  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
-  // A wide screen opens Profile; a phone first shows the list of sections
-  if (isPhone(testInfo)) await page.getByRole('link', { name: /^Profile/ }).click();
+  // The name in the sheet of the menu, and closes it again
+  const expectName = async (name) => {
+    const more = await openMore(page);
+    await expect(page.getByTestId('account-name')).toHaveText(name);
+    await page.keyboard.press('Escape');
+    await expect(more).toBeHidden();
+  };
+  await expectName('Old Name');
 
-  // The save button is off until the name changes
-  const save = page.getByRole('button', { name: 'Save changes' });
-  await expect(save).toBeDisabled();
-  await page.getByLabel('Name', { exact: true }).fill('Brand New Name');
-  await expect(save).toBeEnabled();
-  await save.click();
-  await expect(page.getByText('Name updated')).toBeVisible();
-
-  // Menu and avatar changed without a reload
-  await openMenuIfNeeded(page);
-  await expect(page.getByTestId('account-name')).toHaveText('Brand New Name');
-  await expect(page.getByTestId('account')).toContainText('B');
-  await closeMenuIfNeeded(page);
+  // The save button comes with the first change
+  const name = page.getByLabel('Name shown');
+  const save = page.getByRole('main').getByRole('button', { name: 'Save', exact: true });
+  await expect(name).toHaveValue('Old Name');
+  await expect(save).toHaveCount(0);
 
   // An empty name is refused
-  await page.getByLabel('Name', { exact: true }).fill('   ');
+  await name.fill('   ');
   await save.click();
   await expect(page.getByRole('alert').filter({ hasText: 'Please enter your name.' })).toBeVisible();
 
+  await name.fill('Brand New Name');
+  await save.click();
+  await expect(page.getByText('Name updated')).toBeVisible();
+  await expect(save).toHaveCount(0);
+
+  // The menu changed without a reload
+  await expectName('Brand New Name');
+
   await page.reload();
-  await openMenuIfNeeded(page);
-  await expect(page.getByTestId('account-name')).toHaveText('Brand New Name');
+  await expect(name).toHaveValue('Brand New Name');
+  await expectName('Brand New Name');
 });
 
-test('a new account is dark; another theme is applied at once, kept after F5, and follows the account to another device', async ({ page }, testInfo) => {
+test('a new account follows the device; another theme is applied at once, kept after F5, and follows the account to another device', async ({ page }, testInfo) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   const email = await register(page, testInfo, 'theme');
   const html = page.locator('html');
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await page.goto('/settings/appearance');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(themeButton(page, 'System')).toHaveAttribute('aria-pressed', 'true');
+
+  // Dark: the page changes colors at once
+  const lightBackground = await background();
+  await themeButton(page, 'Dark').click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByRole('radio', { name: 'Dark' })).toHaveAttribute('aria-checked', 'true');
+  await expect(themeButton(page, 'Dark')).toHaveAttribute('aria-pressed', 'true');
+  const darkBackground = await background();
+  expect(darkBackground).not.toBe(lightBackground);
+  expect(await page.evaluate(() => localStorage.getItem('ledgerling.theme'))).toBe('dark');
+  await expect.poll(async () => (await myPreferences(page)).theme).toBe('dark');
 
-  // Light: the page changes colors at once
-  const darkBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  await page.getByRole('radio', { name: 'Light' }).click();
-  await expect(html).toHaveAttribute('data-theme', 'light');
-  await expect(page.getByRole('radio', { name: 'Light' })).toHaveAttribute('aria-checked', 'true');
-  const lightBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(lightBackground).not.toBe(darkBackground);
-  expect(await page.evaluate(() => localStorage.getItem('ledgerling.theme'))).toBe('light');
-  await expect.poll(async () => (await myPreferences(page)).theme).toBe('light');
-
-  // F5: still light, and the Light option is still the chosen one
+  // F5: still dark, and Dark is still the chosen one
   await page.reload();
-  await expect(html).toHaveAttribute('data-theme', 'light');
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(lightBackground);
-  await expect(page.getByRole('radio', { name: 'Light' })).toHaveAttribute('aria-checked', 'true');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(themeButton(page, 'Dark')).toHaveAttribute('aria-pressed', 'true');
+  expect(await background()).toBe(darkBackground);
 
-  // The charts are read in the light theme too: the Reports page opens without an error
+  // The charts are read in this theme too: the Reports page opens without an error
   await page.goto('/reports?tab=yearly');
-  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('heading', { name: 'Reports', level: 1 })).toBeVisible();
 
   // Another device has no theme in localStorage: after signing in it gets the one saved on the account
-  await openMenuIfNeeded(page);
-  await page.getByTestId('account').click();
-  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await logOut(page);
+  await expect(page).toHaveURL(/\/login$/);
   await page.evaluate(() => localStorage.removeItem('ledgerling.theme'));
   await page.reload();
-  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(html).toHaveAttribute('data-theme', 'light');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
   // The login sends the person back to the page they were on (Reports)
   await expect(page.getByRole('heading', { name: 'Reports', level: 1 })).toBeVisible();
-  await expect(html).toHaveAttribute('data-theme', 'light');
-
-  // Back to dark
-  await page.goto('/settings/appearance');
-  await page.getByRole('radio', { name: 'Dark' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
+
+  // Back to light
+  await page.goto('/settings/appearance');
+  await themeButton(page, 'Light').click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
 });
 
-test('the two small buttons in the top bar change the theme and save it on the account', async ({ page }, testInfo) => {
+test('the buttons in the sheet of the menu change the theme and save it on the account', async ({ page }, testInfo) => {
   await register(page, testInfo, 'toggle');
   const html = page.locator('html');
-  await openMenuIfNeeded(page);
+  await openMore(page);
+  await expect(themeButton(page, 'System')).toHaveAttribute('aria-pressed', 'true');
 
-  const theme = page.getByRole('group', { name: 'Theme' }).filter({ has: page.getByRole('button', { name: 'Light' }) });
-  await expect(theme.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true');
+  await themeButton(page, 'Dark').click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(themeButton(page, 'Dark')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await myPreferences(page)).theme).toBe('dark');
 
-  await theme.getByRole('button', { name: 'Light' }).click();
+  await themeButton(page, 'Light').click();
   await expect(html).toHaveAttribute('data-theme', 'light');
-  await expect(theme.getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(async () => (await myPreferences(page)).theme).toBe('light');
 });
 
@@ -126,8 +131,10 @@ test('system theme follows the device', async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await register(page, testInfo, 'system');
   await page.goto('/settings/appearance');
-  await page.getByRole('radio', { name: 'System' }).click();
-  await expect(page.getByRole('radio', { name: 'System' })).toHaveAttribute('aria-checked', 'true');
+  await themeButton(page, 'Light').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await themeButton(page, 'System').click();
+  await expect(themeButton(page, 'System')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await page.emulateMedia({ colorScheme: 'light' });
@@ -140,9 +147,12 @@ test('change the password, then log in with the new one (the old token stops wor
   expect(await statusOf(page, oldToken)).toBe(200);
 
   await page.goto('/settings/security');
-  const current = page.getByLabel('Current password');
-  const next = page.getByLabel('New password', { exact: true });
-  const repeat = page.getByLabel('Repeat new password');
+  await page.getByRole('button', { name: 'Change password' }).click();
+  const form = page.getByRole('dialog', { name: 'Change password' });
+  const submit = form.getByRole('button', { name: 'Change password' });
+  const current = form.getByLabel('Current password');
+  const next = form.getByLabel('New password', { exact: true });
+  const repeat = form.getByLabel('Repeat new password');
 
   // The strength bar follows the typing
   await next.fill('abc');
@@ -155,21 +165,21 @@ test('change the password, then log in with the new one (the old token stops wor
   // A wrong current password is refused and this device stays signed in
   await current.fill('not-my-password');
   await repeat.fill('Correct-Horse-42');
-  await page.getByRole('button', { name: 'Change password' }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'The password is incorrect' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await submit.click();
+  await expect(form.getByRole('alert').filter({ hasText: 'The password is incorrect' })).toBeVisible();
+  await expect(page).toHaveURL(/\/settings\/security$/);
 
   // Two different new passwords are refused before the server is asked
   await current.fill(PASSWORD);
   await repeat.fill('Correct-Horse-43');
-  await page.getByRole('button', { name: 'Change password' }).click();
-  await expect(page.getByRole('alert').filter({ hasText: "The two new passwords don't match." })).toBeVisible();
+  await submit.click();
+  await expect(form.getByRole('alert').filter({ hasText: "The two new passwords don't match." })).toBeVisible();
 
   // Now the right ones
   await repeat.fill('Correct-Horse-42');
-  await page.getByRole('button', { name: 'Change password' }).click();
+  await submit.click();
   await expect(page.getByText('Password changed. Other devices were logged out.')).toBeVisible();
-  await expect(current).toHaveValue('');
+  await expect(form).toBeHidden();
 
   // This device got a new token: it is still signed in after a reload. The other device's token is dead.
   await page.reload();
@@ -177,9 +187,7 @@ test('change the password, then log in with the new one (the old token stops wor
   expect(await statusOf(page, oldToken)).toBe(401);
 
   // Log out, the old password no longer works, the new one does
-  await openMenuIfNeeded(page);
-  await page.getByTestId('account').click();
-  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await logOut(page);
   await expect(page).toHaveURL(/\/login$/);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
@@ -211,14 +219,15 @@ test('log out of all other devices keeps this one signed in', async ({ page }, t
 
 test('the week can start on Sunday, and the calendar in Reports follows', async ({ page }, testInfo) => {
   await register(page, testInfo, 'week');
-  const weekdays = page.getByRole('group', { name: /^Calendar of / }).locator('span[aria-hidden="true"]').filter({ hasText: /^[A-Z][a-z]{2}$/ });
+  const weekdays = page.getByRole('main').locator('span[aria-hidden="true"]').filter({ hasText: /^[A-Z][a-z]{2}$/ });
+  const firstDay = (name) => settingsLine(page, 'Week starts on').getByRole('button', { name, exact: true });
 
   await page.goto('/reports?tab=calendar');
   await expect(weekdays.first()).toHaveText('Mon');
 
   await page.goto('/settings/preferences');
-  await page.getByRole('button', { name: 'Sunday' }).click();
-  await expect(page.getByText('Preference saved')).toBeVisible();
+  await firstDay('Sunday').click();
+  await expect(firstDay('Sunday')).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(async () => (await myPreferences(page)).weekStartsOn).toBe('sunday');
 
   await page.goto('/reports?tab=calendar');
@@ -227,20 +236,20 @@ test('the week can start on Sunday, and the calendar in Reports follows', async 
 
   // Back to Monday
   await page.goto('/settings/preferences');
-  await page.getByRole('button', { name: 'Monday' }).click();
+  await firstDay('Monday').click();
   await expect.poll(async () => (await myPreferences(page)).weekStartsOn).toBe('monday');
 });
 
-test('the language chosen in the menu is saved on the account and comes back on another device', async ({ page }, testInfo) => {
+test('the language chosen in Settings is saved on the account and comes back on another device', async ({ page }, testInfo) => {
   await register(page, testInfo, 'language');
-  await openMenuIfNeeded(page);
-  await chooseOption(page.getByTestId('language-select'), 'Deutsch');
-  await expect(page.getByRole('heading', { name: 'Übersicht', level: 1 })).toBeVisible();
+  await page.goto('/settings');
+  await chooseOption(page.getByTestId('language-select').filter({ visible: true }), 'Deutsch');
+  await expect(page.getByRole('heading', { name: 'Einstellungen', level: 1 })).toBeVisible();
   await expect.poll(async () => (await myPreferences(page)).language).toBe('de');
 
   // Another device: no language in localStorage. The account's language is applied once the user is known.
   await page.evaluate(() => localStorage.removeItem('ledgerling.language'));
-  await page.reload();
+  await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Übersicht', level: 1 })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 });
@@ -250,9 +259,7 @@ test('download my data: a JSON file with the profile and the data, never the pas
   await page.goto('/settings/data');
 
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download my data' }).click();
-  // The message hides itself after 3 seconds, and saving and reading the file can take longer than that
-  await expect(page.getByText('Your data was downloaded.')).toBeVisible();
+  await page.getByRole('button', { name: 'Download a copy' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^ledgerling-data-\d{4}-\d{2}-\d{2}\.json$/);
 
@@ -269,10 +276,12 @@ test('download my data: a JSON file with the profile and the data, never the pas
 test('delete the account: the button needs DELETE and the password, then everything is gone', { tag: '@smoke' }, async ({ page }, testInfo) => {
   const email = await register(page, testInfo, 'delete');
   await page.goto('/settings/danger');
+  await settingsLine(page, 'Danger zone').getByRole('button', { name: 'Delete' }).click();
 
-  const confirmWord = page.getByLabel('Type DELETE to confirm');
-  const password = page.getByLabel('Your password');
-  const button = page.getByRole('button', { name: 'Delete my account' });
+  const dialog = page.getByRole('dialog', { name: 'Danger zone' });
+  const confirmWord = dialog.getByLabel('Type DELETE to confirm');
+  const password = dialog.getByLabel('Your password');
+  const button = dialog.getByRole('button', { name: 'Delete my account' });
 
   await expect(button).toBeDisabled();
   await confirmWord.fill('delete');
@@ -284,8 +293,8 @@ test('delete the account: the button needs DELETE and the password, then everyth
   // A wrong password is refused, and the person stays signed in
   await password.fill('wrong-password');
   await button.click();
-  await expect(page.getByRole('alert').filter({ hasText: 'The password is incorrect' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(dialog.getByRole('alert').filter({ hasText: 'The password is incorrect' })).toBeVisible();
+  await expect(page).toHaveURL(/\/settings\/danger$/);
 
   // The right one deletes the account and logs out
   await password.fill(PASSWORD);

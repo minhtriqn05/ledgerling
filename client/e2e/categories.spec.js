@@ -1,15 +1,27 @@
 import { expect, test } from '@playwright/test';
 import { register } from './helpers/account.js';
-import { chooseOption } from './helpers/controls.js';
 import { API_URL } from './helpers/servers.js';
 
 // Categories: create one, rename it, see that a category with transactions cannot be deleted, then delete one.
 
-// A category card shows its name as a heading; its delete button asks in a dialog
-const card = (page, name) => page.getByRole('heading', { name, level: 2, exact: true });
+// A category is a tile: a press opens it, and the sheet can delete it, after a question
+const card = (page, name) => page.getByTestId('category-tile').filter({ has: page.locator('b').getByText(name, { exact: true }) });
+const sheet = (page, title) => page.getByRole('dialog', { name: title, exact: true });
 const question = (page) => page.getByRole('dialog', { name: 'Delete this category?' });
+const add = (page, type) => page.getByRole('button', { name: `New ${type} category` }).click();
+
+async function rename(page, from, to) {
+  await card(page, from).click();
+  const dialog = sheet(page, 'Edit category');
+  await dialog.getByLabel('Name', { exact: true }).fill(to);
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Category updated')).toBeVisible();
+  await expect(dialog).toBeHidden();
+}
+
 async function deleteCategory(page, name) {
-  await page.getByRole('button', { name: `Delete ${name}`, exact: true }).click();
+  await card(page, name).click();
+  await sheet(page, 'Edit category').getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(question(page).getByText(name, { exact: true })).toBeVisible();
   await question(page).getByRole('button', { name: 'Delete', exact: true }).click();
 }
@@ -22,17 +34,14 @@ test('create, rename and delete a category; one with transactions cannot be dele
   await expect(card(page, 'Food')).toBeVisible();
 
   // 1. Create "Pets" (expense)
-  await page.getByRole('button', { name: 'New category' }).first().click();
-  await page.getByLabel('Name', { exact: true }).fill('Pets');
-  await page.getByRole('button', { name: 'Create category' }).click();
+  await add(page, 'expense');
+  await sheet(page, 'New expense category').getByLabel('Name', { exact: true }).fill('Pets');
+  await sheet(page, 'New expense category').getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Category added')).toBeVisible();
   await expect(card(page, 'Pets')).toBeVisible();
 
   // 2. Rename it
-  await page.getByRole('button', { name: 'Edit Pets' }).click();
-  await page.getByLabel('Name', { exact: true }).fill('Pet care');
-  await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByText('Category updated')).toBeVisible();
+  await rename(page, 'Pets', 'Pet care');
   await expect(card(page, 'Pet care')).toBeVisible();
   await expect(card(page, 'Pets')).toHaveCount(0);
 
@@ -49,6 +58,8 @@ test('create, rename and delete a category; one with transactions cannot be dele
   await expect(page.getByText(/^This category still has transactions, so it can't be deleted yet\./)).toBeVisible();
   await question(page).getByRole('button', { name: 'Cancel' }).click();
   await expect(question(page)).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(card(page, 'Food')).toBeVisible();
 
   // 4. "Pet care" has none: it goes
@@ -57,30 +68,29 @@ test('create, rename and delete a category; one with transactions cannot be dele
   await expect(card(page, 'Pet care')).toHaveCount(0);
 });
 
-test('the debt group: a default one can be renamed but not deleted, and a new one says how it works', async ({ page }, testInfo) => {
+test('the debt group: a default one can be renamed but not deleted, and a new one works like one of them', async ({ page }, testInfo) => {
   await register(page, testInfo, 'categories');
   await page.goto('/categories');
-  await page.getByRole('button', { name: /^Debt/ }).first().click();
   for (const name of ['Lend', 'Borrow', 'Collect debt', 'Repay debt']) await expect(card(page, name)).toBeVisible();
 
-  // 1. The debts need these four: no delete button, but the name can change
-  await expect(page.getByRole('button', { name: 'Edit Lend' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Delete Lend' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Edit Lend' }).click();
-  await page.getByLabel('Name', { exact: true }).fill('Money I lent');
-  await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByText('Category updated')).toBeVisible();
+  // 1. The debts need these four: they cannot be deleted, but the name can change
+  await card(page, 'Lend').click();
+  const lend = sheet(page, 'Edit category');
+  await expect(lend.getByText('The debt rules need this one, so it can only be renamed.')).toBeVisible();
+  await expect(lend.getByRole('button', { name: 'Delete' })).toHaveCount(0);
+  await lend.getByRole('button', { name: 'Close' }).click();
+  await expect(lend).toBeHidden();
+  await rename(page, 'Lend', 'Money I lent');
   await expect(card(page, 'Money I lent')).toBeVisible();
 
-  // 2. A new debt category is refused until it says which of the four it works as
-  await page.getByRole('button', { name: 'New category' }).first().click();
-  await page.getByLabel('Name', { exact: true }).fill('Repay the bank');
-  await page.getByRole('button', { name: 'Create category' }).click();
-  await expect(page.getByText('Please choose how this debt category works.')).toBeVisible();
-  await chooseOption(page.getByLabel('Works as'), 'Repay debt');
-  await page.getByRole('button', { name: 'Create category' }).click();
+  // 2. A new debt category works like one of the four, and its tile says which one
+  await add(page, 'debt');
+  const form = sheet(page, 'New debt category');
+  await form.getByLabel('Name', { exact: true }).fill('Repay the bank');
+  await form.getByRole('button', { name: 'Repay debt', exact: true }).click();
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Category added')).toBeVisible();
-  await expect(card(page, 'Repay the bank')).toBeVisible();
+  await expect(card(page, 'Repay the bank')).toContainText('Like Repay debt');
 
   // 3. The user's own one can be deleted
   await deleteCategory(page, 'Repay the bank');

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openEntry } from './helpers/entry.js';
 import { setMorning } from './helpers/morning.js';
 import { API_URL } from './helpers/servers.js';
 import { waitUntilStill } from './helpers/still.js';
@@ -19,17 +20,16 @@ const SIZES = [
   { name: '390', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 ];
 
-// A table on a wide screen has an "Open details" button per row; a phone shows cards that are buttons themselves
-async function openFirstTransaction(page, size) {
-  const row =
-    size.name === '390'
-      ? page.getByRole('listitem').getByRole('button').filter({ visible: true }).first()
-      : page.getByRole('button', { name: /^Open details of/ }).first();
-  await row.click();
-  await expect(page.getByRole('dialog').filter({ hasText: 'Transaction details' })).toBeVisible();
+async function openFirstTransaction(page) {
+  await page.getByRole('button', { name: /^Open details of/ }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
 }
 
-async function openCommandPalette(page) {
+async function openNewEntry(page) {
+  await openEntry(page);
+}
+
+async function openSearch(page) {
   await page.keyboard.press('Control+k');
   await expect(page.getByTestId('command-input')).toBeFocused();
 }
@@ -37,7 +37,8 @@ async function openCommandPalette(page) {
 const PAGES = [
   { file: 'dashboard', path: '/', heading: 'Dashboard' },
   { file: 'transactions', path: '/transactions', heading: 'Transactions' },
-  { file: 'transaction-drawer', path: '/transactions', heading: 'Transactions', then: openFirstTransaction },
+  { file: 'new-entry', path: '/', heading: 'Dashboard', then: openNewEntry },
+  { file: 'transaction-details', path: '/transactions', heading: 'Transactions', then: openFirstTransaction },
   { file: 'categories', path: '/categories', heading: 'Categories' },
   { file: 'budgets', path: '/budgets', heading: 'Budgets' },
   { file: 'recurring', path: '/recurring', heading: 'Recurring' },
@@ -49,7 +50,7 @@ const PAGES = [
   { file: 'reports-calendar', path: '/reports?tab=calendar', heading: 'Reports' },
   { file: 'notifications', path: '/notifications', heading: 'Notifications' },
   { file: 'settings', path: '/settings', heading: 'Settings' },
-  { file: 'command-palette', path: '/', heading: 'Dashboard', then: openCommandPalette },
+  { file: 'search', path: '/', heading: 'Dashboard', then: openSearch },
 ];
 
 // The pages that also have a picture in the dark theme, by size
@@ -97,7 +98,7 @@ async function shootDemoPages(browser, request, { size, theme, pages }) {
   for (const shot of pages) {
     await page.goto(shot.path);
     await expect(page.getByRole('heading', { name: shot.heading, level: 1 })).toBeVisible();
-    if (shot.then) await shot.then(page, size);
+    if (shot.then) await shot.then(page);
     await shoot(page, theme === 'dark' ? `${shot.file}-dark-${size.name}` : `${shot.file}-${size.name}`);
   }
   await demo.close();

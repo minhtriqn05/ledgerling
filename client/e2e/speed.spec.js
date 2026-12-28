@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { apiCall, openDemo, register } from './helpers/account.js';
-import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { goTo } from './helpers/device.js';
+import { deleteRow, entrySheet, lineIn, rowsWith } from './helpers/entry.js';
 import { keptAnswers } from './helpers/kept.js';
 import { PAGES } from './helpers/pages.js';
 import { waitUntilStill } from './helpers/still.js';
@@ -20,12 +21,6 @@ function countQuestions(page) {
     questions = [];
     return taken;
   };
-}
-
-async function openFromMenu(page, link) {
-  await openMenuIfNeeded(page);
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: link }).click();
-  await expect(page.getByRole('heading', { name: link, level: 1 })).toBeVisible();
 }
 
 async function categoryId(page, type) {
@@ -62,12 +57,12 @@ test('a page that was seen before asks nothing when it opens again', async ({ pa
   await register(page, testInfo, 'again');
   await expect(page.getByTestId('live-status')).toHaveAttribute('data-status', 'live');
   for (const { link } of PAGES) {
-    await openFromMenu(page, link);
+    await goTo(page, link);
     await waitUntilStill(page);
   }
 
   const questions = countQuestions(page);
-  for (const { link } of PAGES) await openFromMenu(page, link);
+  for (const { link } of PAGES) await goTo(page, link);
   await waitUntilStill(page);
   expect(questions()).toEqual([]);
 });
@@ -76,7 +71,7 @@ test('while the server is asleep the app opens with the numbers of last time, an
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no number that runs to its new value
   await register(page, testInfo, 'asleep');
   const salary = { type: 'income', categoryId: await categoryId(page, 'income'), note: 'Salary' };
-  const income = page.locator('article', { hasText: 'Total income' }).first();
+  const income = page.getByTestId('stat-income');
   await apiCall(page, 'POST', '/transactions', { ...salary, amount: 5000000 });
   await expect(income).toContainText('5,000,000');
   await expect.poll(() => keptAnswers(page)).toEqual(expect.arrayContaining(['me', 'summary', 'wallets']));
@@ -92,11 +87,11 @@ test('while the server is asleep the app opens with the numbers of last time, an
   await apiCall(page, 'POST', '/transactions', { ...salary, amount: 1000000 });
   await page.reload();
   await expect(income).toContainText('5,000,000');
-  await expect(page.getByText('Updating')).toBeVisible();
+  await expect(page.getByText(/^The server is waking up\. Numbers from \d/)).toBeVisible();
 
   wake();
   await expect(income).toContainText('6,000,000');
-  await expect(page.getByText('Updating')).toBeHidden();
+  await expect(page.getByText(/^The server is waking up\. Numbers from \d/)).toBeHidden();
 });
 
 test('a new transaction is in the list before the server has answered', async ({ page }, testInfo) => {
@@ -113,13 +108,13 @@ test('a new transaction is in the list before the server has answered', async ({
     await route.continue();
   });
   await page.keyboard.press('n');
-  const dialog = page.getByRole('dialog', { name: 'Quick add' });
-  await dialog.getByLabel('Quick text').fill('coffee 35k');
-  await dialog.getByRole('button', { name: 'Save transaction' }).click();
+  const sheet = entrySheet(page);
+  await lineIn(sheet).fill('coffee 35k');
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
 
-  const row = page.getByText('coffee', { exact: true }).filter({ visible: true });
+  const row = rowsWith(page, 'coffee');
   await expect(row).toBeVisible();
-  await expect(dialog).toBeHidden();
+  await expect(sheet).toBeHidden();
   answer();
   await expect(page.getByText('1 transaction', { exact: true })).toBeVisible();
   await expect(row).toBeVisible();
@@ -128,35 +123,29 @@ test('a new transaction is in the list before the server has answered', async ({
 test('Undo still works after the list was left', async ({ page }, testInfo) => {
   await register(page, testInfo, 'undo-later');
   await apiCall(page, 'POST', '/transactions', { type: 'expense', categoryId: await categoryId(page, 'expense'), amount: 20000, note: 'Lunch' });
-  await openFromMenu(page, 'Transactions');
-  const row = page.getByText('Lunch').filter({ visible: true });
+  await goTo(page, 'Transactions');
+  const row = rowsWith(page, 'Lunch');
 
-  if (isPhone(testInfo)) {
-    await row.click();
-    await page.getByRole('dialog', { name: 'Transaction details' }).getByRole('button', { name: 'Delete', exact: true }).click();
-  } else {
-    await page.getByRole('button', { name: 'Delete Lunch' }).click();
-  }
+  await deleteRow(page, testInfo, 'Lunch');
   await expect(row).toHaveCount(0);
 
-  await openFromMenu(page, 'Budgets');
+  await goTo(page, 'Budgets');
   await page.getByRole('button', { name: 'Undo' }).click();
-  await openFromMenu(page, 'Transactions');
+  await goTo(page, 'Transactions');
   await expect(row).toBeVisible();
 });
 
-test('the page scrolls again after the command palette has opened Quick add', async ({ page }, testInfo) => {
+test('the page scrolls again after the search has opened the entry sheet', async ({ page }, testInfo) => {
   // A low window: the Dashboard of a new account fits on a usual one, and there would be nothing to scroll
   const { width } = page.viewportSize();
   await page.setViewportSize({ width, height: 420 });
   await register(page, testInfo, 'scroll');
   await page.keyboard.press('Control+k');
-  await page.getByTestId('command-input').fill('add transaction');
+  await page.getByTestId('command-input').fill('write an expense');
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Quick add' });
-  await expect(dialog).toBeVisible();
+  await expect(entrySheet(page)).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
+  await expect(entrySheet(page)).toBeHidden();
 
   await page.mouse.move(width * 0.6, 200);
   await page.mouse.wheel(0, 300);
