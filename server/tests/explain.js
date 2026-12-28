@@ -13,6 +13,8 @@ const NOT_THE_QUESTION = new Set(["lsid", "$db", "$clusterTime", "txnNumber", "a
 
 // Only an admin asks this, a page at a time, and it is about all accounts
 const ON_PURPOSE = new Set([
+  'aggregate adminlogs [{"$match":{}},{"$group":{"_id":"?","n":{"$sum":"?"}}}]',
+  'aggregate users [{"$match":{"seenOn":"?"}},{"$group":{"_id":"?","n":{"$sum":"?"}}}]',
   'aggregate users [{"$match":{}},{"$group":{"_id":"?","n":{"$sum":"?"}}}]',
   'aggregate users [{"$match":{"$or":[{"name":"?"},{"email":"?"}]}},{"$group":{"_id":"?","n":{"$sum":"?"}}}]',
 ]);
@@ -49,7 +51,8 @@ export async function explain(question) {
   // Each update and delete of a list is a question of its own, and MongoDB explains one at a time
   const [list] = ["updates", "deletes"].filter((name) => question[name]);
   const single = list ? { ...question, [list]: question[list].slice(0, 1) } : question;
-  return stagesOf(await mongoose.connection.db.command({ explain: single, verbosity: "queryPlanner" }));
+  // A plan cuts long patterns short, also in the middle of a letter: no reason to refuse the answer
+  return stagesOf(await mongoose.connection.db.command({ explain: single, verbosity: "queryPlanner" }, { enableUtf8Validation: false }));
 }
 
 export async function scans() {

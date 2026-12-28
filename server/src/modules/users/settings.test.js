@@ -3,8 +3,10 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import User from "./User.ts";
 import Notification from "../notifications/Notification.ts";
+import PushDevice from "../push/PushDevice.ts";
 import { API, API_INFO } from "../../api.ts";
 import { describeApi } from "../../core/http/openapi.ts";
+import { makeResetLink } from "../auth/recoveryService.ts";
 import AccountState from "../../core/db/AccountState.ts";
 import { currentMonth } from "../../core/time/month.ts";
 import { api, auth, findCategory, fundCash, registerUser } from "../../../tests/helpers.js";
@@ -44,6 +46,10 @@ async function newUserWithData() {
   expect(debt.status).toBe(201);
   // Whether a notification exists by now depends on the date, so one is stored directly
   await Notification.create({ userId: user.user._id, type: "weekly_summary", title: "T", message: "M", dedupeKey: "settings-test" });
+
+  await makeResetLink(user.user._id);
+  const address = `https://fcm.googleapis.com/fcm/send/${user.user._id}`;
+  await PushDevice.create({ userId: user.user._id, endpoint: address, keys: { p256dh: "p", auth: "a" }, language: "en", session: 0 });
 
   return { ...user, food, bills };
 }
@@ -206,11 +212,12 @@ describe("POST /api/auth/logout-all", () => {
   });
 });
 
-describe("PATCH /api/users/me/preferences: theme, week start, language", () => {
-  it("starts with the dark theme and week on Monday, and no language", async () => {
+describe("PATCH /api/users/me/preferences: theme, daylight, week start, language", () => {
+  it("starts with the theme of the device, the light of the hour and week on Monday, and no language", async () => {
     const user = await registerUser();
     const preferences = (await me(user.token)).body.data.preferences;
-    expect(preferences.theme).toBe("dark");
+    expect(preferences.theme).toBe("system");
+    expect(preferences.daylight).toBe("hour");
     expect(preferences.weekStartsOn).toBe("monday");
     expect(preferences.language).toBeUndefined();
   });
@@ -221,12 +228,13 @@ describe("PATCH /api/users/me/preferences: theme, week start, language", () => {
     expect(res.status).toBe(200);
     expect(res.body.data.preferences).toMatchObject({ theme: "dark", weekStartsOn: "monday" });
 
-    res = await patchPreferences(user.token, { weekStartsOn: "sunday", language: "vi" });
-    expect(res.body.data.preferences).toMatchObject({ theme: "dark", weekStartsOn: "sunday", language: "vi" });
+    res = await patchPreferences(user.token, { weekStartsOn: "sunday", daylight: "dusk", language: "vi" });
+    expect(res.body.data.preferences).toMatchObject({ theme: "dark", daylight: "dusk", weekStartsOn: "sunday", language: "vi" });
 
     res = await patchPreferences(user.token, { notifications: { budget: false }, theme: "light" });
     expect(res.body.data.preferences).toMatchObject({
       theme: "light",
+      daylight: "dusk",
       weekStartsOn: "sunday",
       language: "vi",
       notifications: { budget: false, goals: true, recurring: true, weekly: true },
@@ -247,11 +255,12 @@ describe("PATCH /api/users/me/preferences: theme, week start, language", () => {
     const bad = [
       [{ theme: "blue" }, "Theme must be one of light, dark, system"],
       [{ theme: 1 }, "Theme must be one of light, dark, system"],
+      [{ daylight: "night" }, "Daylight must be one of hour, dawn, noon, dusk"],
       [{ weekStartsOn: "friday" }, "weekStartsOn must be one of monday, sunday"],
       [{ language: "xx" }, "Language must be one of en, vi, fr, de, es, zh-CN, ja, ko"],
       [{ language: "" }, "Language must be one of en, vi, fr, de, es, zh-CN, ja, ko"],
       [{ theme: "dark", language: "klingon" }, "Language must be one of en, vi, fr, de, es, zh-CN, ja, ko"],
-      [{ colour: "red" }, "Only notifications, theme, weekStartsOn, language can be changed"],
+      [{ colour: "red" }, "Only notifications, theme, daylight, weekStartsOn, language can be changed"],
       [{}, "Nothing to update"],
     ];
     for (const [body, message] of bad) {
@@ -260,7 +269,7 @@ describe("PATCH /api/users/me/preferences: theme, week start, language", () => {
       expect(res.body.message).toBe(message);
     }
     const preferences = (await me(user.token)).body.data.preferences;
-    expect(preferences).toMatchObject({ theme: "dark", weekStartsOn: "monday" });
+    expect(preferences).toMatchObject({ theme: "system", daylight: "hour", weekStartsOn: "monday" });
     expect(preferences.language).toBeUndefined();
   });
 });
@@ -273,7 +282,7 @@ describe("GET /api/users/me/export", () => {
     expect(res.status).toBe(200);
     const data = res.body.data;
     expect(Object.keys(data).sort()).toEqual(
-      ["budgets", "categories", "debts", "exportedAt", "goals", "profile", "recurringRules", "templates", "transactions", "transfers", "wallets"].sort()
+      ["budgets", "categories", "debts", "exportedAt", "goals", "profile", "recurringRules", "templates", "transactions", "transfers", "version", "wallets"].sort()
     );
     expect(data.profile).toMatchObject({ _id: user.user._id, name: "Test User", email: user.email });
     expect(data.categories.length).toBeGreaterThan(5);
@@ -288,6 +297,7 @@ describe("GET /api/users/me/export", () => {
     // No secret anywhere in the file, and no userId (the file is the user's own)
     const text = JSON.stringify(res.body);
     expect(text).not.toContain("passwordHash");
+    expect(text).not.toContain("recoveryHash");
     expect(text).not.toContain("tokenVersion");
     expect(text).not.toContain("userId");
     expect(text).not.toContain(user.password);
@@ -340,7 +350,7 @@ describe("DELETE /api/users/me", () => {
     // Every model that has a userId, found by looking at the schemas, so a model added later is checked too
     const owned = Object.values(mongoose.models).filter((model) => model.schema.path("userId"));
     expect(owned.map((model) => model.modelName).sort()).toEqual(
-      ["Budget", "Category", "Debt", "Event", "Goal", "KeptAnswer", "LedgerMonth", "Notification", "RecurringRule", "Transaction", "TransactionTemplate", "Transfer", "Wallet"]
+      ["Budget", "Category", "Debt", "Event", "Goal", "KeptAnswer", "LedgerMonth", "Notification", "PushDevice", "RecurringRule", "ResetLink", "Transaction", "TransactionTemplate", "Transfer", "Wallet"]
     );
     for (const model of owned) {
       expect(await model.countDocuments({ userId: user.user._id }), model.modelName).toBe(0);

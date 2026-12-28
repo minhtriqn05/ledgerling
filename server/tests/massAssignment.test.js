@@ -170,6 +170,6 @@ describe("mass assignment: extra fields in a body are ignored", () => {
     expect(res.status).toBe(400);
     const saved = await User.findById(user.user._id).lean();
     expect(saved.role).toBe("user");
-    expect(saved.preferences.theme).toBe("dark");
+    expect(saved.preferences.theme).toBe("system");
   });
 });

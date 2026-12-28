@@ -57,7 +57,7 @@ describe("one month, the same numbers everywhere", () => {
     expect(summary.byMonth.find((m) => m.month === MONTH)).toEqual({ month: MONTH, income, expense, saving: 0 });
 
     // Yearly: the October column is the same month
-    expect(yearly.months[9]).toEqual({ month: MONTH, income, expense, balance: income - expense, previousExpense: 0 });
+    expect(yearly.months[9]).toEqual({ month: MONTH, income, expense, saving: 0, balance: income - expense, previousExpense: 0 });
 
     // Calendar: the days add up to the month
     expect(report.dailyExpense.reduce((sum, day) => sum + day.total, 0)).toBe(expense);

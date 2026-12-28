@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import User from "../users/User.ts";
 import Transaction from "../transactions/Transaction.ts";
+import { todayInVietnam } from "../../core/time/month.ts";
 import { api, auth, findCategory, registerUser } from "../../../tests/helpers.js";
 
 // Roles, the Admin API and disabled accounts.
@@ -140,7 +141,7 @@ describe("GET /api/admin/stats", () => {
   it("holds numbers only, nothing about a user", async () => {
     const res = await api().get("/api/admin/stats").set(auth(admin.token));
     expect(Object.keys(res.body.data).sort()).toEqual(
-      ["activeUsers7d", "newUsersPerDay", "totalTransactions", "totalUsers", "transactionsPerDay"]
+      ["activeUsers7d", "newUsersPerDay", "seenToday", "totalTransactions", "totalUsers", "transactionsPerDay"]
     );
     expect(JSON.stringify(res.body)).not.toContain(normal.email);
   });
@@ -169,7 +170,10 @@ describe("GET /api/admin/users", () => {
       // The Admin list shows the avatar next to the name
       avatar: user.user.avatar,
       role: "user",
+      isOwner: false,
+      isDemo: false,
       status: "active",
+      seenOn: todayInVietnam(),
       createdAt: expect.any(String),
       transactionCount: 2,
     });
@@ -178,9 +182,9 @@ describe("GET /api/admin/users", () => {
   it("never returns a password hash, a token version or a transaction", async () => {
     const res = await listUsers(admin.token, "?limit=50");
     const text = JSON.stringify(res.body);
-    expect(text).not.toMatch(/passwordHash|tokenVersion|preferences|\$2[aby]\$/);
+    expect(text).not.toMatch(/passwordHash|recoveryHash|adminBy|tokenVersion|preferences|\$2[aby]\$/);
     for (const row of res.body.data) {
-      expect(Object.keys(row).sort()).toEqual(["_id", "avatar", "createdAt", "email", "name", "role", "status", "transactionCount"]);
+      expect(Object.keys(row).sort()).toEqual(["_id", "avatar", "createdAt", "email", "isDemo", "isOwner", "name", "role", "seenOn", "status", "transactionCount"].filter((key) => key !== "seenOn" || row.seenOn));
     }
   });
 

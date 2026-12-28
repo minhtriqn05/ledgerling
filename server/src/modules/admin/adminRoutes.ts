@@ -1,15 +1,17 @@
 import { z } from "zod";
-import { disconnectUser } from "../../core/events/realtime.ts";
-import { afterAnswer } from "../../core/http/afterAnswer.ts";
 import { paged } from "../../core/http/answers.ts";
-import { get, patch, reply, type RouteGroup } from "../../core/http/route.ts";
-import { AdminStats, AdminUser, newStatus, userList, userParams } from "./adminSchema.ts";
+import { get, reply, type RouteGroup } from "../../core/http/route.ts";
+import { AdminLogEntry, AdminStats, AdminUser, adminLogList, userList } from "./adminSchema.ts";
 import * as admin from "./adminService.ts";
+import { readLog } from "./adminLogService.ts";
+import { accountRoutes } from "./accountRoutes.ts";
+import { siteRoutes } from "./siteRoutes.ts";
 
 export const adminRoutes: RouteGroup = {
   path: "/admin",
   tag: "Admin",
-  description: "Numbers and accounts for the Admin page. Only for accounts with the role admin, which no route can give (npm run make-admin).",
+  description:
+    "Numbers, accounts and settings for the Admin page. Only for accounts with the role admin. The owner got it with npm run make-admin and can give it to others; no admin can do anything to the owner. What an admin does is written into a log.",
   access: "admin",
   routes: [
     get(
@@ -27,7 +29,7 @@ export const adminRoutes: RouteGroup = {
       {
         summary: "List the accounts, newest first",
         description:
-          "Name, email, role, status, creation date and how many transactions each user has. It never returns a password hash or the content of a transaction.",
+          "Name, email, role, status, creation date, the last day it was used and how many transactions each user has. It never returns a password hash or the content of a transaction.",
         query: userList,
         answer: z.array(AdminUser),
         meta: paged,
@@ -37,23 +39,15 @@ export const adminRoutes: RouteGroup = {
         return reply(items, meta);
       }
     ),
-    patch(
-      "/users/:id/status",
-      {
-        summary: "Disable or enable an account",
-        description:
-          'Disabling raises the token version of the user, so every token the user already has stops working (401), and the user cannot log in (403 "Account disabled") until the account is enabled again. You cannot disable yourself or another admin.',
-        params: userParams,
-        body: newStatus,
-        answer: AdminUser,
-        errors: ["STATUS_INVALID", "USER_NOT_FOUND", "CANNOT_DISABLE_SELF", "CANNOT_DISABLE_ADMIN"],
-        whose: ({ params }) => params.id,
-      },
-      async ({ userId, params: { id }, body: { status }, res }) => {
-        const user = await admin.setUserStatus(userId, id, status);
-        if (status === "disabled") afterAnswer(res, () => disconnectUser(id));
-        return user;
+    get(
+      "/log",
+      { summary: "What the admins did, newest first", query: adminLogList, answer: z.array(AdminLogEntry), meta: paged },
+      async ({ query }) => {
+        const { items, meta } = await readLog(query);
+        return reply(items, meta);
       }
     ),
+    ...accountRoutes,
+    ...siteRoutes,
   ],
 };
