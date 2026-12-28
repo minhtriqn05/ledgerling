@@ -98,7 +98,9 @@ export function unusedPictures({ files, read }) {
     const { base, name } = posix.parse(picture);
     if (texts.some(({ text }) => text.includes(base))) return true;
     // import.meta.glob loads a whole folder, so somebody still has to ask for the picture by its name
-    const isAskedFor = () => texts.some(({ text }) => text.includes(`'${name}'`));
+    // or by the parts its name is put together from: aurora-full is 'aurora' and 'full', coin-shadow is 'coin' and "-shadow."
+    const isInCode = (word) => texts.some(({ path, text }) => /^client\/(src|scripts)\//.test(path) && (text.includes(`'${word}'`) || text.includes(`-${word}.`)));
+    const isAskedFor = () => texts.some(({ text }) => text.includes(`'${name}'`)) || (name.includes('-') && name.split('-').every(isInCode));
     return groups.some(({ pattern, inCode }) => pattern.test(picture) && (!inCode || isAskedFor()));
   };
   return pictures.filter((path) => !isUsed(path)).map((path) => `${path}: no file uses this picture`);
