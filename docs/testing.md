@@ -19,7 +19,7 @@ Run nothing heavy at the same time: a browser that has to wait for the processor
 
 ## Latest results
 
-Measured on <!-- facts:measured.date -->26 December 2026<!-- /facts --> on Windows 11 with Node <!-- facts:measured.node -->24.22.3<!-- /facts --> by `npm run ci:local` (the CI runs the same
+Measured on <!-- facts:measured.date -->28 December 2026<!-- /facts --> on Windows 11 with Node <!-- facts:measured.node -->24.22.3<!-- /facts --> by `npm run ci:local` (the CI runs the same
 commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](measured.json).
 
 | Check | Command | Result |
@@ -27,23 +27,23 @@ commands on Ubuntu 24.04). A green run writes its numbers into [measured.json](m
 | Documents and repository | `npm run docs:check`, `npm run repo:check`, `npm run test:scripts` | no problem found |
 | Clean code | `npm run lint`, `npm run quality` | no problem found |
 | Server lint | `cd server && npm run lint` | 0 warnings |
-| Server tests | `cd server && npm test` | <!-- facts:server.files -->62<!-- /facts --> files, **<!-- facts:server.tests -->1,044<!-- /facts --> passed** |
-| Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->93.9%<!-- /facts --> lines**, <!-- facts:server.branches -->91.2%<!-- /facts --> branches (fails below 80% lines or branches) |
+| Server tests | `cd server && npm test` | <!-- facts:server.files -->73<!-- /facts --> files, **<!-- facts:server.tests -->1,197<!-- /facts --> passed** |
+| Server coverage | `cd server && npm run test:coverage` | **<!-- facts:server.lines -->94.7%<!-- /facts --> lines**, <!-- facts:server.branches -->91.3%<!-- /facts --> branches (fails below 80% lines or branches) |
 | Types | `npm run typecheck` in `server/` and `client/` | no error |
 | Client lint | `cd client && npm run lint` | 0 warnings, and every color, font, corner and space is a token (`client/scripts/design-check.js`) |
-| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->223<!-- /facts --> files, **<!-- facts:client.tests -->2,304<!-- /facts --> passed** |
-| Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->88%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.4%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
-| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,306<!-- /facts --> keys each, and no page uses a text it does not load |
-| Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->214<!-- /facts --> entries |
-| Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->190 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
+| Client unit tests | `cd client && npm test` | <!-- facts:client.files -->228<!-- /facts --> files, **<!-- facts:client.tests -->2,245<!-- /facts --> passed** |
+| Client coverage | `cd client && npm run test:coverage` | **<!-- facts:client.lines -->89.8%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->94.5%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->98.1%<!-- /facts --> (fails below 60%, or 80% in utils and hooks) |
+| i18n | `cd client && npm run i18n:check` | <!-- facts:languages -->8<!-- /facts --> languages, <!-- facts:keys -->1,515<!-- /facts --> keys each, and no page uses a text it does not load |
+| Build | `cd client && npm run build` | OK, PWA precache of <!-- facts:build.precache -->258<!-- /facts --> entries |
+| Size of the first load | `cd client && npm run size` | <!-- facts:build.firstLoad -->200 kB<!-- /facts --> of gzip JavaScript (fails above its budget) |
 | Special days | `npm run test:dates` in both folders, in two time zones | every unit test green on 5 difficult days |
-| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **<!-- facts:chrome.passed -->559<!-- /facts --> passed**, <!-- facts:chrome.skipped -->33<!-- /facts --> skipped (tests written for a phone only or a wide screen only) |
-| End-to-end, Firefox + WebKit | `cd client && npm run test:e2e:smoke` | **<!-- facts:smoke.passed -->75<!-- /facts --> passed**, <!-- facts:smoke.skipped -->1<!-- /facts --> skipped (<!-- facts:smoke.flows -->38<!-- /facts --> `@smoke` flows × 2 browsers) |
+| End-to-end, Chrome | `cd client && npm run test:e2e:chromium` | **<!-- facts:chrome.passed -->570<!-- /facts --> passed**, <!-- facts:chrome.skipped -->36<!-- /facts --> skipped (tests written for a phone only or a wide screen only) |
+| End-to-end, Firefox + WebKit | `cd client && npm run test:e2e:smoke` | **<!-- facts:smoke.passed -->79<!-- /facts --> passed**, <!-- facts:smoke.skipped -->1<!-- /facts --> skipped (<!-- facts:smoke.flows -->40<!-- /facts --> `@smoke` flows × 2 browsers) |
 
 ## Server: Vitest + Supertest
 
 The tests of a feature stand beside its code (`server/src/modules/budgets/budgets.test.js`), those of the whole API in
-`server/tests/`: <!-- facts:server.files -->62<!-- /facts --> files. One MongoDB in memory, a replica set because every write is a transaction, is started for the
+`server/tests/`: <!-- facts:server.files -->73<!-- /facts --> files. One MongoDB in memory, a replica set because every write is a transaction, is started for the
 whole run (`tests/globalSetup.js`); `tests/setup.js` gives every file its own empty database in it and builds the unique indexes
 first, so duplicates are refused from the first test. Supertest sends real HTTP requests to the Express app, so everything a
 request goes through runs, and every answer is compared with its documentation.
@@ -79,7 +79,7 @@ Run one file: `npx vitest run src/modules/budgets` (in `server/`). `npm run type
 
 ## Client: Vitest + React Testing Library
 
-The <!-- facts:client.files -->223<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.tsx`). jsdom stands in for the browser;
+The <!-- facts:client.files -->228<!-- /facts --> test files sit next to the code they test (`DatePicker.test.jsx` beside `DatePicker.tsx`). jsdom stands in for the browser;
 `src/test/setup.js` adds the `jest-dom` matchers. The code goes through the React Compiler first, like the one of the build
 (`scripts/reactPlugins.js`). The helpers in `src/utils` (formatting, Vietnam dates, CSV, the
 quick-add parser) and the hooks in `src/hooks` have the strictest threshold, because they hold the logic.
@@ -140,7 +140,7 @@ in-memory database (`npm run start:e2e` in `server/`) and runs `client/e2e/*.spe
 - **Every test** on Chrome with a desktop viewport and with a Pixel 7 phone viewport.
 - **The main flow of each feature**, tagged `@smoke`, also on desktop Firefox and on an iPhone 14 (WebKit).
 - `a11y.spec.js` runs axe-core (WCAG 2.1 A and AA rules) on every page, on the signed-in ones in both themes, and on the
-  user menu, the command palette, the form of a transaction, its drawer and the guided tour: no serious or critical issue
+  search, the entry sheet, the details of a transaction and the guided tour: no serious or critical issue
   is allowed.
 - `debts.spec.js` plays the scenario of `scenario.test.js` through the screens and reads every number of the Dashboard after
   each step; `daily-chart.spec.js` checks the chart by day, its two colors and the list of the day that was clicked.
@@ -185,8 +185,8 @@ download (`npm run size`), the requests and the elements of a page, its layout s
 
 ## Accessibility and performance audits
 
-- **Lighthouse** (first visit, production build, <!-- facts:lighthouse.date -->26 December 2026<!-- /facts -->): desktop performance <!-- facts:lighthouse.welcome.desktop -->99<!-- /facts --> on `/welcome`
-  and <!-- facts:lighthouse.dashboard.desktop -->91<!-- /facts --> on the Dashboard; on a throttled phone <!-- facts:lighthouse.welcome.phone -->92–98<!-- /facts --> and <!-- facts:lighthouse.dashboard.phone -->61–81<!-- /facts -->; Accessibility, Best Practices and SEO 100 on both
+- **Lighthouse** (first visit, production build, <!-- facts:lighthouse.date -->28 December 2026<!-- /facts -->): desktop performance <!-- facts:lighthouse.welcome.desktop -->100<!-- /facts --> on `/welcome`
+  and <!-- facts:lighthouse.dashboard.desktop -->98<!-- /facts --> on the Dashboard; on a throttled phone <!-- facts:lighthouse.welcome.phone -->98–99<!-- /facts --> and <!-- facts:lighthouse.dashboard.phone -->69–75<!-- /facts -->; Accessibility, Best Practices and SEO 100 on both
   pages. The numbers of 2 November are in [review/final-review.md](review/final-review.md).
 - **axe**: 0 violations of any impact on 28 pages × 2 themes in a one-off sweep on 1 November
   ([review/baseline.md](review/baseline.md)).

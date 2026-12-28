@@ -1,6 +1,6 @@
 # Database
 
-MongoDB Atlas with Mongoose 9. <!-- facts:collections -->17<!-- /facts --> collections; every document except a user carries the `userId` of its owner, and
+MongoDB Atlas with Mongoose 9. <!-- facts:collections -->22<!-- /facts --> collections; every document except a user carries the `userId` of its owner, and
 every query of the API filters by the `userId` taken from the token. The complete ER diagram with every field is
 [erd.md](erd.md) (a test compares it with the schemas); this page explains the model and the choices behind it.
 
@@ -46,7 +46,7 @@ Every model has `_id`, `createdAt` and `updatedAt` (Mongoose `timestamps`). Amou
 | `status` | `"active"` \| `"disabled"` | default `active`; a disabled user cannot log in |
 | `tokenVersion` | Number | default 0; copied into each JWT as `tv`, raising it logs out every device |
 | `dataVersion` | Number | default 0; how far the account was brought up to date, a new account starts at the current version; never sent to the client |
-| `preferences` | Object | `theme` (`light` \| `dark` \| `system`), `weekStartsOn` (`monday` \| `sunday`), `language` (one of <!-- facts:languages -->8<!-- /facts -->), `notifications { budget, goals, recurring, weekly }` |
+| `preferences` | Object | `theme` (`light` \| `dark` \| `system`), `daylight` (`hour` \| `dawn` \| `noon` \| `dusk`), `weekStartsOn` (`monday` \| `sunday`), `language` (one of <!-- facts:languages -->8<!-- /facts -->), `notifications { entries, recurring, debts, budget, goals, weekly, monthly, quiet, entryHour }` |
 | `avatar` | Object, optional | `{ type: "preset", value: <id of 32 drawings> }` or `{ type: "upload", value: <256×256 WebP data URL, ≤ 120 kB> }` |
 
 ### Category (`categories`)
@@ -170,7 +170,7 @@ no `type`: a transaction made from it takes the type of the category.
 | Field | Type | Rules |
 |-------|------|-------|
 | `userId` | ObjectId → User | required |
-| `type` | String | `budget_warning`, `budget_over`, `goal_completed`, `recurring_created`, `weekly_summary` |
+| `type` | String | `budget_warning`, `budget_over`, `goal_completed`, `recurring_created`, `weekly_summary`, `entry_reminder`, `recurring_due`, `debt_due`, `monthly_summary`, `password_reset`, `announcement` |
 | `title`, `message` | String | English text (up to 100 / 300 characters) |
 | `link` | String | a path inside the app |
 | `params` | Object | the numbers and names the text was built from, so the client can write it in the user's language |
@@ -187,6 +187,11 @@ No route shows these documents.
 | `ledgermonths` | user, month and currency | the sums of the month: totals, wallets, categories, days and tags. Made from the transactions, and made again by every write that touches the month |
 | `events` | thing a write did | `seq`, `type`, `data`, and whether it is `done`; deleted after two weeks |
 | `keptanswers` | `Idempotency-Key` of a user | the answer the request got; deleted after a day |
+| `pushdevices` | device of a user | where its messages are handed in, its keys, name and language, the `tokenVersion` it signed in with; at most 10 for each user |
+| `pushkeys` | database | the pair of keys of the push messages, the private one sealed with a key made from `JWT_SECRET` |
+| `resetlinks` | user | the hash of a link for a new password, made by an admin; works once, for 30 minutes |
+| `adminlogs` | thing an admin did | who, what, to whom, when; deleted after a year |
+| `sites` | site | one document: whether new people can register |
 | `jobs` | piece of work | `state`, `runAt`, `tries`, `error`; deleted a week after it is done |
 | `migrations` | migration | when it was applied to this database, and what it said |
 
@@ -213,10 +218,13 @@ name and the server keeps running.
 | budgets | `(userId, categoryId, month)` unique | one budget per category and month |
 | budgets | `(userId, month)` | the budgets of a month |
 | recurringrules | `(userId, active, nextRunDate)` | the rules that are due |
+| recurringrules | `(active, nextRunDate)` | the reminders: the rules of everybody that are due tomorrow |
 | recurringrules | `(userId, categoryId)` | the check before a category is deleted |
 | goals | `userId` | the list |
 | transactiontemplates | `(userId, createdAt)` | the list, deleting with a category |
 | debts | `(userId, createdAt -1)` | the list |
+| debts | `dueDate`, only when there is one | the reminders: the debts of everybody that are due |
+| pushdevices | `endpoint` unique; `(userId, seenAt -1)` | one user per device; the devices of a user, the one used last first |
 | notifications | `(userId, dedupeKey)` unique | one notification per event, even when two requests race |
 | notifications | `(userId, read, createdAt -1)`, `(userId, createdAt -1)` | the unread count and the list |
 | wallets | `(userId, name)` unique, case-insensitive | the name check |
@@ -226,6 +234,8 @@ name and the server keeps running.
 | events | `(userId, seq)` | what a device has missed |
 | events | `at`, partial (only when `done` is `false`), and `at` with an end after 14 days | what is left to do, deleting old ones |
 | keptanswers | `(userId, key)` unique, and `at` with an end after a day | the answer to a repeated request |
+| adminlogs | `createdAt` with an end after a year | deleting old ones |
+| resetlinks | `userId` unique, `tokenHash` unique, `expiresAt` with an end at that moment | one link for each account, finding it, deleting it |
 | jobs | `(state, runAt)`, `key` unique while it waits, and `doneAt` with an end after 7 days | the next job, the same one not twice |
 
 The full list, with the single-field indexes, is in [erd.md](erd.md#indexes).

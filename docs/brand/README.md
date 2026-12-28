@@ -28,10 +28,10 @@ An old Vietnamese coin, round outside and square inside, made of four glass L.
 
 | When | What happens | What it says |
 |---|---|---|
-| On the public pages, all the time | One turn in 16 seconds, a band of light crosses the glass every 6 seconds | The money keeps moving |
-| Opening a public page | It turns in from small | |
+| All the time, on every page | One turn in 16 seconds, a band of light crosses the glass every 6 seconds | The money keeps moving |
+| Opening a page | It turns in from small | |
 | Mouse on the logo, or keyboard focus on its link | One flip around the upright axis, a tilt, the four L slide apart, a light comes on in the hole, a fast turn on top of the slow one | The coin opens and shows what it is made of |
-| Mouse leaves | Everything goes back; on a public page the slow turn goes on from the same angle, in the app the coin stands still again | |
+| Mouse leaves | Everything goes back, and the slow turn goes on from the same angle | |
 | Press or tap | A toss: up with three turns around the level axis, down, one small bounce, a ring at once and another ring with eight small square chips at the landing | The toss of a coin |
 | Reduced motion (`global.css`) | The coin stands still and a press does nothing. The mouse still opens it. | |
 
@@ -47,9 +47,11 @@ An old Vietnamese coin, round outside and square inside, made of four glass L.
 
 ## Where it is used
 
-- `client/public/favicon.svg`: the coin, standing still, source of every PWA icon (`npm run generate-pwa-assets` in `/client`).
-- `client/src/components/Logo/Logo.tsx`: the coin + wordmark, in the sidebar, the landing page, the static pages and on
-  Login / Register; large in the hero of the Dashboard.
+- `client/public/favicon.svg` and `favicon.ico`: the coin, standing still, in the tab of the browser.
+- `client/src/components/Logo/Logo.tsx`: the coin + wordmark, in the menu of the app, on the landing page, the static pages and on
+  Login / Register. The glass coin of the Dashboard is another one, drawn with WebGL (`client/src/components/GlassObject`).
+- The app icon (`client/public/pwa-*.png`, `maskable-icon-512x512.png`, `apple-touch-icon.png`): an owl, who sees where the money
+  goes at night. `monochrome-512x512.png` is its outline, for themed icons of Android and for notifications.
 
 ## The earlier concepts
 

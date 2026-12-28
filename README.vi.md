@@ -49,7 +49,7 @@ React đều được viết từ đầu, rồi triển khai lên Render, MongoD
 - [Hiệu năng](#hiệu-năng) · [Khả năng truy cập](#khả-năng-truy-cập) · [Bảo mật](#bảo-mật) · [Đa ngôn ngữ](#đa-ngôn-ngữ)
 - [Triển khai](#triển-khai) · [CI/CD](#cicd)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
-- [Hướng phát triển](#hướng-phát-triển)
+- [Giới hạn hiện tại](#giới-hạn-hiện-tại)
 - [Tác giả](#tác-giả) · [Ghi nhận](#ghi-nhận) · [Giấy phép](#giấy-phép)
 
 Tài liệu chi tiết (tiếng Anh) nằm trong [docs/](docs/README.md): kiến trúc, cơ sở dữ liệu, API, kiểm thử và triển khai.
@@ -59,7 +59,8 @@ Tài liệu chi tiết (tiếng Anh) nằm trong [docs/](docs/README.md): kiến
 1. Mở **https://ledgerling-ten.vercel.app**.
 2. Bấm **Try the demo**. Không cần đăng ký: bạn vào thẳng một tài khoản dùng chung có sẵn dữ liệu mẫu của bốn tháng
    (giao dịch, ngân sách, tiết kiệm, vay nợ, ví, giao dịch định kỳ, thông báo).
-3. Thử vài thứ: thêm giao dịch bằng phím `N`, mở bảng lệnh bằng `Ctrl+K`, đổi giao diện sáng/tối hoặc đổi ngôn ngữ.
+3. Thử vài thứ: ghi một khoản bằng phím `N`, mở ô tìm bằng `Ctrl+K`, đổi ánh sáng trên thung lũng, giao diện
+   sáng/tối hoặc ngôn ngữ.
 
 > [!NOTE]
 > API chạy trên gói miễn phí của Render, gói này cho server "ngủ" sau 15 phút không có ai truy cập. Lần truy cập đầu
@@ -81,6 +82,9 @@ riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoả
   thay đổi đúng một lần.
 - **<!-- facts:languages -->8<!-- /facts --> ngôn ngữ.** <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Ngày và số hiển thị theo
   ngôn ngữ qua `Intl`; API trả về mã lỗi cố định và ứng dụng tự dịch.
+- **Tự báo cho bạn.** Thông báo hiện trên điện thoại hay máy tính cả khi không mở ứng dụng (Web Push, không cần dịch vụ trả
+  tiền nào): hạn mức sắp hết, khoản nợ tới hẹn, một tối chưa ghi gì. Có tám công tắc, có giờ yên lặng, và chữ theo ngôn ngữ của
+  từng máy.
 - **Ngân sách và gợi ý.** Ngân sách theo tháng cho từng danh mục chi, nhắc từ mức 80% và cảnh báo khi vượt 100%, báo cáo
   tháng và năm, lịch chi tiêu theo ngày và các gợi ý theo quy tắc đơn giản (không phải hộp đen).
 - **Giao dịch định kỳ.** Quy tắc hằng tuần hoặc hằng tháng tự tạo giao dịch thật khi đến hạn, và một partial unique
@@ -88,11 +92,13 @@ riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoả
 - **Ví và chuyển tiền.** Số dư của ví tiền mặt, ngân hàng, ví điện tử được tính lại từ giao dịch và lần chuyển tiền mỗi
   khi đọc, nên không bao giờ lệch với lịch sử.
 - **Tiết kiệm và vay nợ.** Tiền để dành cho một khoản tiết kiệm vẫn nằm trong ví nhưng không còn tính là tiêu được, nên
-  ví nào cũng cho thấy số dư thực tế và số có thể sử dụng. Tiền đi vay hay cho vay cũng làm số dư của ví thay đổi, nhưng
+  ví nào cũng cho thấy số dư thực tế và số có thể sử dụng. Mỗi quỹ là một phong cảnh lớn dần theo số tiền trong đó. Tiền đi vay hay cho vay cũng làm số dư của ví thay đổi, nhưng
   không bao giờ tính là thu nhập hay chi tiêu.
-- **Quản trị và phiên đăng nhập.** Trang Admin theo vai trò, khoá tài khoản, và "đăng xuất mọi thiết bị" nhờ số phiên
-  bản token lưu trong mỗi JWT.
-- **Kiểm thử đầu cuối.** <!-- facts:unit.tests -->3.348<!-- /facts --> test đơn vị và API, <!-- facts:chrome.tests -->592<!-- /facts --> test Playwright trên Chrome (máy tính và điện thoại), các luồng
+- **Không mất tài khoản.** Quên mật khẩu thì đặt lại bằng mã khôi phục, không cần dịch vụ email nào; phiên đăng nhập dài 90
+  ngày và tự gia hạn; cả cuốn sổ nằm gọn trong một file, nhập lại được, và đã nhập là đủ hết hoặc không đổi gì.
+- **Quản trị có giới hạn.** Chủ trang và những quản trị viên do chủ trao quyền trông coi tài khoản và cả trang. Việc nào cũng vào
+  nhật ký không ai sửa được, và không ai xem được từng khoản tiền của người khác.
+- **Kiểm thử đầu cuối.** <!-- facts:unit.tests -->3.442<!-- /facts --> test đơn vị và API, <!-- facts:chrome.tests -->606<!-- /facts --> test Playwright trên Chrome (máy tính và điện thoại), các luồng
   chính chạy lại trên Firefox và Safari của iPhone, kiểm tra khả năng truy cập bằng axe ở cả hai giao diện, CI cho mỗi
   pull request và mỗi lần push lên `main`, test trên site thật sau mỗi lần deploy.
 
@@ -102,13 +108,13 @@ riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoả
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/transactions-dark-1440.jpg">
-  <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: month totals for income, expense and income minus expense, a search box, filters by category, wallet, sort and date range, and a list of transactions with category chips, tags and amounts">
+  <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: the valley with a village behind the title, what was spent in the month, a search box and filters, and the transactions under the name of their day with a picture, a note, tags and an amount">
 </picture>
 
-- Giao dịch thu và chi có danh mục, ví, ghi chú, tối đa 5 thẻ (tag) và ngày. Cũng form này dùng để trả nợ hoặc thu nợ.
-  "Tháng" tính theo giờ Việt Nam (UTC+7); số tiền là VND nguyên.
+- Một tấm ghi cho mọi việc của đồng tiền: chi, thu, để dành, rút ra, đi vay, cho vay, trả nợ và thu nợ. Có danh mục, ví, ghi
+  chú, tối đa 5 thẻ (tag) và ngày. "Tháng" tính theo giờ Việt Nam (UTC+7); số tiền là VND nguyên.
 - Tìm kiếm, sắp xếp, lọc (tháng, khoảng ngày, danh mục, ví, thẻ) và phân trang; bộ lọc được giữ trên URL.
-- Danh mục chia thành ba nhóm (chi tiêu, thu nhập và vay nợ), mỗi danh mục có màu và biểu tượng. Tài khoản mới có sẵn
+- Danh mục chia thành ba nhóm (chi tiêu, thu nhập và vay nợ), mỗi danh mục có hình riêng. Tài khoản mới có sẵn
   19 danh mục, đặt tên theo ngôn ngữ của ứng dụng. Danh mục còn giao dịch hoặc quy tắc định kỳ thì không xoá được; bốn
   danh mục vay nợ mặc định đổi tên được nhưng không xoá được.
 - Ví (tiền mặt, ngân hàng, ví điện tử) có số dư trực tiếp, chuyển tiền giữa các ví và lưu trữ ví. Mỗi ví cho thấy số có
@@ -116,17 +122,19 @@ riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoả
 - Xuất và nhập CSV (tối đa 500 dòng: dòng đúng được lưu, dòng sai được liệt kê kèm lý do).
 
 <details>
-<summary>Thêm ảnh: chi tiết giao dịch, danh mục, ví</summary>
+<summary>Thêm ảnh: tấm ghi, chi tiết giao dịch, danh mục, ví</summary>
 
 <br>
 
-![Transaction details drawer: amount, category, wallet, date, tags and note of one transaction, with edit and delete buttons](docs/screenshots/transaction-drawer-1440.jpg)
+![The entry sheet over the Dashboard: a large amount, eight kinds of entry to choose from, and chips for the category, the wallet and the day](docs/screenshots/new-entry-1440.jpg)
 
-![Categories page: a tab for each group, one card per category with its icon, and the form for a new category with a color and an icon picker](docs/screenshots/categories-1440.jpg)
+![The details of a transaction on a sheet: amount, category, wallet, day, tags and note, with the buttons to edit and delete it](docs/screenshots/transaction-details-1440.jpg)
+
+![Categories page: the expense, income and debt categories, each with a picture of its own](docs/screenshots/categories-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/wallets-dark-1440.jpg">
-  <img src="docs/screenshots/wallets-1440.jpg" alt="Wallets page: the cash, bank and e-wallet cards with their balances and the transfers between them">
+  <img src="docs/screenshots/wallets-1440.jpg" alt="Wallets page: the cash, bank and e-wallet, each on a picture of its own with what can be used, what is set aside and the actual balance, and the transfers between them">
 </picture>
 
 </details>
@@ -135,12 +143,12 @@ riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoả
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/budgets-dark-1440.jpg">
-  <img src="docs/screenshots/budgets-1440.jpg" alt="Budgets page: total budget, spent and left to spend for the month, and one card per category with a progress bar">
+  <img src="docs/screenshots/budgets-1440.jpg" alt="Budgets page: what is left of the month's budget, and one row per category with a bar in green, gold or coral, the fullest first">
 </picture>
 
 - Ngân sách theo danh mục chi và theo tháng, nhắc từ 80% hạn mức và cảnh báo khi vượt 100%; chép ngân sách tháng trước
   chỉ với một cú bấm.
-- Khoản tiết kiệm: thêm tiền, rút tiền và xem lịch sử. Tiền vẫn nằm trong ví nhưng không còn dùng được ở đó: nhiều nhất chỉ
+- Quỹ tiết kiệm: thêm tiền, rút tiền và xem lịch sử; mỗi quỹ là một trong mười bốn phong cảnh, tiền càng nhiều cảnh càng tươi. Tiền vẫn nằm trong ví nhưng không còn dùng được ở đó: nhiều nhất chỉ
   trích được số có thể sử dụng, và khoản tiết kiệm không bao giờ âm. Mỗi lần trích cũng là một dòng tiết kiệm trong chi
   tiêu, tách riêng với phần chi thực tế. Vẫn chi được quá số có thể sử dụng, nhưng form cảnh báo trước.
 - Vay nợ: tiền đi vay hoặc cho vay, kèm tên người, hạn trả và số còn phải trả hay còn phải thu. Khoản nợ làm số dư của ví
@@ -153,33 +161,35 @@ riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoả
 
 <br>
 
-![Recurring page: the rules with their amount, how often they run, the next run date and an on/off switch](docs/screenshots/recurring-1440.jpg)
+![Recurring page: the rules with their amount, how often they run, the next day and a switch](docs/screenshots/recurring-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/goals-dark-1440.jpg">
-  <img src="docs/screenshots/goals-1440.jpg" alt="Savings page: the savings goals with a progress bar, the saved and target amounts, the deadline and the Add money and Withdraw buttons">
+  <img src="docs/screenshots/goals-1440.jpg" alt="Savings page: each goal is a landscape that grows with the money in it, with the saved and the target amount">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/debts-dark-1440.jpg">
-  <img src="docs/screenshots/debts-1440.jpg" alt="Debts page: what is still to pay back and to collect in total, and one card per debt with the person, the original amount, what was paid, what is left and the due date">
+  <img src="docs/screenshots/debts-1440.jpg" alt="Debts page: two columns, what is to pay back and what is to collect, with a card per person that shows what is left, what is paid and the due date">
 </picture>
 
 </details>
 
-### Hiểu tiền của mình: dashboard, báo cáo và thông báo
+### Hiểu tiền của mình: tổng quan, báo cáo và thông báo
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark-1440.jpg">
-  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the money available in all wallets with the actual balance and what is set aside, the total income and total expense of the month, what is still to pay and to collect, the expense chart and the wallets">
+  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: rice terraces in the light of the hour, a glass coin beside the money that can be used, then the income and expense of the month, what is to pay and to collect, and the spending of each day">
 </picture>
 
-- Dashboard: số tiền có thể sử dụng ngay lúc này, thu nhập và chi tiêu của tháng, số còn phải trả và còn phải thu, các ví,
-  tình trạng của mọi ngân sách, các khoản tiết kiệm sắp đến hạn và gợi ý theo quy tắc đơn giản.
+- Tổng quan: số tiền có thể sử dụng ngay lúc này, thu nhập và chi tiêu của tháng, số còn phải trả và còn phải thu, tình trạng
+  của mọi ngân sách, các khoản vừa ghi, các quỹ tiết kiệm và các ví.
 - Biểu đồ chi tiêu theo tháng hoặc theo ngày: biểu đồ theo ngày tách phần chi thực tế và phần tiết kiệm, bấm vào một ngày
   để xem các giao dịch của ngày đó.
-- Báo cáo: báo cáo tháng so với cùng kỳ tháng trước, báo cáo năm và lịch chi tiêu theo ngày; in được.
-- Thông báo trong ứng dụng cho ngân sách, khoản tiết kiệm, giao dịch định kỳ và bản tóm tắt hằng tuần; tắt được từng loại.
+- Báo cáo: báo cáo tháng so với cùng kỳ tháng trước kèm gợi ý theo quy tắc đơn giản, báo cáo năm và lịch chi tiêu theo ngày; in được.
+- Thông báo trong ứng dụng và trên máy, cả khi không mở ứng dụng: ngân sách, quỹ đã đủ, khoản định kỳ (tối hôm trước và lúc vừa
+  ghi), khoản nợ (trước ba ngày và đúng hẹn), tối chưa ghi gì, tổng kết tuần và tháng. Mỗi loại một công tắc, từ 22:00 đến 7:00
+  thì yên lặng.
 
 <details>
 <summary>Thêm ảnh: báo cáo, lịch, thông báo</summary>
@@ -188,17 +198,17 @@ riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoả
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reports-monthly-dark-1440.jpg">
-  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and income minus expense compared with the same days of last month, the average per day, the days without an expense, the largest expense, the chart by day and the insights">
+  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and what is left of the month, the spending of each day over a thin line of the month before, and the categories">
 </picture>
 
-![Yearly report: income and expense of the twelve months of the year](docs/screenshots/reports-yearly-1440.jpg)
+![Yearly report: income and expense of the twelve months as pairs of columns](docs/screenshots/reports-yearly-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reports-calendar-dark-1440.jpg">
-  <img src="docs/screenshots/reports-calendar-1440.jpg" alt="Spending calendar: the days of the month with what was spent on each">
+  <img src="docs/screenshots/reports-calendar-1440.jpg" alt="Spending calendar: the days of the month, a deeper green the more was spent on a day">
 </picture>
 
-![Notifications page: the list of notifications, newest first](docs/screenshots/notifications-1440.jpg)
+![Notifications page: the new ones, the earlier ones, and the switch for messages on this device](docs/screenshots/notifications-1440.jpg)
 
 </details>
 
@@ -208,38 +218,43 @@ riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoả
 - Chọn nhiều dòng để chuyển sang danh mục khác hoặc xoá (ứng dụng hỏi lại trước). Xoá riêng một giao dịch thì có nút
   **Undo** trong 5 giây.
 - Trang Giao dịch là một cuốn sổ: các dòng nằm dưới tên ngày, có tổng của ngày đó. Sửa ghi chú, số tiền, danh mục ngay trên
-  dòng, giữ Shift để chọn nhiều dòng, và xem chi tiết bên cạnh danh sách trên màn rộng.
-- Bảng lệnh (`Ctrl+K`): trang, thao tác, giao dịch, danh mục và người. Gõ `coffee 35k` là thêm được, `350000/3` là tính ra; ô
+  dòng, giữ Shift để chọn nhiều dòng.
+- Một ô tìm (`Ctrl+K`): trang, thao tác, giao dịch, danh mục và người. Gõ `coffee 35k` là thêm được, `350000/3` là tính ra; ô
   số tiền nào cũng hiểu `45k+30k`.
 - Làm mọi việc bằng bàn phím: `N` thêm giao dịch, `J` `K` lên xuống trong danh sách, `E` sửa, `G` rồi một chữ để sang trang
-  khác, `?` để xem tất cả. Chuột phải mở cùng một menu với nút ba chấm.
+  khác, `?` để xem tất cả. Bấm chuột phải vào một dòng hay một thẻ để xem làm được gì với nó.
 
 <details>
-<summary>Ảnh: bảng lệnh</summary>
+<summary>Ảnh: ô tìm</summary>
 
 <br>
 
-![Command palette opened with Ctrl+K over the Dashboard: a search field and the list of pages](docs/screenshots/command-palette-1440.jpg)
+![The search opened with Ctrl+K over the Dashboard: a field, the kinds of entry and the latest transactions](docs/screenshots/search-1440.jpg)
 
 </details>
 
 ### Tài khoản, thiết bị và quản trị
 
-- Hồ sơ với avatar có sẵn hoặc ảnh của bạn (cắt ngay trên trình duyệt), đổi mật khẩu, đăng xuất mọi thiết bị, giao diện
-  (sáng, tối, theo hệ thống), ngày đầu tuần, ngôn ngữ, xuất dữ liệu (JSON) và xoá tài khoản.
-- Đồng bộ thời gian thực giữa các thiết bị; cài như ứng dụng thì mở được và ghi giao dịch được khi không có mạng.
+- Hồ sơ với hình có sẵn hoặc ảnh của bạn (kéo, phóng và cắt ngay trên trình duyệt), đổi mật khẩu, đăng xuất mọi thiết bị khác,
+  giao diện (sáng, tối, theo hệ thống), ánh sáng trên thung lũng, ngày đầu tuần, ngôn ngữ và xoá tài khoản.
+- Mã khôi phục: 16 chữ và số, chỉ hiện một lần. Quên mật khẩu thì dùng mã này để đặt mật khẩu mới; máy chủ chỉ giữ bản băm. Mất
+  luôn mã thì quản trị viên cấp được một link dùng một lần, có hạn 30 phút.
+- Sao lưu: cả cuốn sổ trong một file JSON. Khi nhập lại, bạn xem trước trong file có gì, rồi chọn gộp vào sổ hay thay thế.
+- Đồng bộ thời gian thực giữa các thiết bị; cài như ứng dụng thì mở được và ghi giao dịch được khi không có mạng. Nút quay lại
+  của điện thoại đóng tấm đang mở trước, rồi mới lùi trang.
 - Trang giới thiệu công khai `/welcome` kể một ngày của đồng tiền, từ đêm đến đêm, trên thung lũng ruộng bậc thang. Nút **Dùng thử bản demo** mở ứng dụng
   ngay với số liệu mẫu, kể cả khi máy chủ miễn phí còn đang ngủ.
-- Trang Admin (vai trò `admin`): thống kê toàn site, danh sách tài khoản, khoá và mở khoá tài khoản.
+- Trang Quản trị (vai trò `admin`): thống kê toàn trang và kho dữ liệu đầy bao nhiêu, danh sách tài khoản (khoá, đăng xuất mọi
+  nơi, cấp link đặt lại mật khẩu, xoá, trao quyền quản trị), mở hay đóng việc nhận người mới, nhắn cho mọi người, và nhật ký.
 
 <details>
 <summary>Thêm ảnh: cài đặt, admin, ngôn ngữ khác</summary>
 
 <br>
 
-![Settings page: the sections Profile, Appearance, Preferences, Notifications, App and Data, and the profile form with the avatar, name and email](docs/screenshots/settings-1440.jpg)
+![Settings page: the photo and the name, then the theme, the light over the valley, the language, the notifications and the data on one page](docs/screenshots/settings-1440.jpg)
 
-![Admin page: the number of users, active users and transactions, line charts of new users and transactions over the last 30 days, and a link to manage users](docs/screenshots/admin-1440.jpg)
+![Admin page: how many people and transactions there are, how full the database is, the list of accounts, the switches for the whole site and the log](docs/screenshots/admin-1440.jpg)
 
 ![The Dashboard in German](docs/screenshots/dashboard-de-1440.jpg)
 
@@ -249,7 +264,7 @@ riêng mình thì bấm **Tạo tài khoản miễn phí** và tạo tài khoả
 
 ### Trên điện thoại
 
-Những chỗ ngón cái cần nằm ở thanh dưới. Hộp thoại đi theo ngón tay, vuốt ngang một dòng để sửa hoặc xoá, nhấn giữ để chọn, và
+Những chỗ ngón cái cần nằm ở thanh dưới. Các tấm đi theo ngón tay, vuốt ngang một dòng để sửa hoặc xoá, nhấn giữ để chọn, và
 xoay ngang máy thì biểu đồ phủ kín màn hình.
 
 <p>
@@ -268,7 +283,7 @@ tối.
 
 | Phần | Công nghệ |
 |------|-----------|
-| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) <br> CSS Modules với design token, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
+| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) <br> CSS Modules với design token, React Compiler, i18next, motion, vite-plugin-pwa |
 | **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> TypeScript do Node.js chạy thẳng, REST API, zod, JWT + bcryptjs, helmet, express-rate-limit, compression, pino, swagger-ui-express |
 | **Cơ sở dữ liệu** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Thời gian thực** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) chạy chung server với API |
@@ -318,7 +333,7 @@ giải thích trong [docs/architecture.md](docs/architecture.md).
 
 ### Mô hình dữ liệu
 
-Cơ sở dữ liệu có <!-- facts:collections -->17<!-- /facts --> collection; mọi document (trừ user) thuộc về một người dùng qua `userId`. Field, index và lý do thiết kế:
+Cơ sở dữ liệu có <!-- facts:collections -->22<!-- /facts --> collection; mọi document (trừ user) thuộc về một người dùng qua `userId`. Field, index và lý do thiết kế:
 [docs/database.md](docs/database.md).
 
 <!-- facts:erd-short -->
@@ -347,7 +362,15 @@ erDiagram
     GOAL ||--o{ CONTRIBUTION : "holds (embedded)"
     WALLET |o--o{ CONTRIBUTION : "sets money aside"
     WALLET |o--o{ RECURRING_RULE : "trả hoặc nhận"
+    USER ||--o{ ADMIN_LOG : does
+    USER |o--o{ USER : "makes an admin"
 
+    ADMIN_LOG {
+        ObjectId adminId FK
+        string action "disabled | enabled | signedOut | linkMade | deleted | madeAdmin | madeUser | opened | closed | announced | demoRefreshed"
+        string admin
+        string person
+    }
     BUDGET {
         ObjectId userId FK
         ObjectId categoryId FK
@@ -379,6 +402,7 @@ erDiagram
         number savedAmount
         date deadline
         string color
+        string scene "beach | bay | blossom | tea | snow | lavender | city | autumn | aurora | pines | balloons | terraces | hillside | farmhouse"
         number version
     }
     CONTRIBUTION {
@@ -389,7 +413,7 @@ erDiagram
     }
     NOTIFICATION {
         ObjectId userId FK
-        string type "budget_warning | budget_over | goal_completed | recurring_created | weekly_summary"
+        string type "budget_warning | budget_over | goal_completed | recurring_created | weekly_summary | entry_reminder | recurring_due | debt_due | monthly_summary | password_reset | announcement"
         string title
         string message
         string link
@@ -449,11 +473,15 @@ erDiagram
         string name
         string email UK
         string passwordHash
+        string recoveryHash
         object avatar
         number tokenVersion
         string role "user | admin"
+        ObjectId adminBy FK
         string status "active | disabled"
         number dataVersion
+        string seenOn
+        date lastBackupAt
         object preferences
     }
     WALLET {
@@ -479,7 +507,7 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>Toàn bộ <!-- facts:endpoints.count -->80<!-- /facts --> endpoint</b> (bấm để mở)</summary>
+<summary><b>Toàn bộ <!-- facts:endpoints.count -->97<!-- /facts --> endpoint</b> (bấm để mở)</summary>
 
 <!-- facts:endpoints -->
 
@@ -492,6 +520,8 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | POST | `/auth/demo` | – | Đăng nhập vào tài khoản demo dùng chung |
 | GET | `/auth/me` | JWT | Người dùng hiện tại |
 | POST | `/auth/logout-all` | JWT | Đăng xuất mọi thiết bị (không áp dụng cho demo) |
+| POST | `/auth/reset-password` | – | Đặt mật khẩu mới bằng mã khôi phục |
+| POST | `/auth/reset-with-link` | – | Đặt mật khẩu mới bằng link của quản trị viên |
 | GET | `/categories` | JWT | Danh sách danh mục (`?type=`) |
 | POST | `/categories` | JWT | Tạo danh mục |
 | GET | `/categories/:id` | JWT | Một danh mục |
@@ -559,12 +589,27 @@ tài khoản có vai trò `admin`. Thử mọi route trong **[Swagger UI](https:
 | DELETE | `/users/me/avatar` | JWT | Bỏ avatar (không áp dụng cho demo) |
 | PATCH | `/users/me/preferences` | JWT | Giao diện, ngày đầu tuần, ngôn ngữ, thông báo |
 | GET | `/users/me/export` | JWT | Tải toàn bộ dữ liệu dạng JSON |
+| POST | `/users/me/recovery-code` | JWT | Tạo mã khôi phục mới (cần mật khẩu) |
+| POST | `/users/me/import` | JWT | Khôi phục từ bản sao: xem trước, rồi gộp hoặc thay thế |
 | GET | `/admin/stats` | Admin | Số liệu cho trang Admin |
 | GET | `/admin/users` | Admin | Danh sách tài khoản, mới nhất trước |
 | PATCH | `/admin/users/:id/status` | Admin | Khoá hoặc mở khoá tài khoản |
+| GET | `/admin/log` | Admin | Nhật ký việc của quản trị viên |
+| POST | `/admin/users/:id/logout` | Admin | Đăng xuất một người khỏi mọi máy |
+| POST | `/admin/users/:id/reset-link` | Admin | Cấp link đặt lại mật khẩu (cần mật khẩu) |
+| PATCH | `/admin/users/:id/role` | Admin | Trao hoặc gỡ quyền quản trị (chỉ chủ, cần mật khẩu) |
+| DELETE | `/admin/users/:id` | Admin | Xoá hẳn một tài khoản cùng cả sổ (cần mật khẩu) |
+| GET | `/admin/site` | Admin | Cài đặt của trang web và chỗ còn trống trong kho dữ liệu |
+| PATCH | `/admin/site` | Admin | Bật tắt nhận người mới |
+| POST | `/admin/announcements` | Admin | Nhắn cho mọi người (tối đa ba tin một ngày) |
+| POST | `/admin/demo` | Admin | Làm mới tài khoản demo |
 | GET | `/lookups` | JWT | Các danh sách để chọn trong form và bộ lọc (danh mục, ví, mẫu, nhãn), gộp vào một request |
 | GET | `/dashboard` | JWT | Mọi thứ trang Tổng quan cần của một tháng, trong một request |
 | GET | `/ready` | – | Server đã nối được với cơ sở dữ liệu chưa |
+| GET | `/push/key` | JWT | Khoá công khai để trình duyệt nhận thông báo nổi |
+| PUT | `/push/devices` | JWT | Gửi thông báo tới máy này, kể cả khi app đang đóng |
+| DELETE | `/push/devices/:id` | JWT | Thôi gửi tới máy này |
+| POST | `/push/devices/:id/test` | JWT | Gửi thử một thông báo |
 
 <!-- /facts -->
 
@@ -615,7 +660,8 @@ npm run dev
 
 - `npm run seed` chỉ đụng tới document của người dùng demo (`demo@example.com`) nên chạy lại bao nhiêu lần cũng được; mỗi
   lần chạy sẽ dời ngày của dữ liệu mẫu về đến hôm nay. Chưa seed thì nút **Try the demo** trả về 503 `DEMO_UNAVAILABLE`.
-- Admin chỉ tạo được từ terminal (không route nào làm được): `npm run make-admin -- you@example.com` trong `server/`.
+- Chủ của trang chỉ tạo được từ terminal (không route nào làm được): `npm run make-admin -- you@example.com` trong
+  `server/`. Chủ trao quyền quản trị cho người khác ngay trong app.
 
 ### Biến môi trường
 
@@ -628,7 +674,6 @@ npm run dev
 | `MONGODB_URI` | có | `mongodb+srv://user:password@cluster0.example.mongodb.net/ledgerling` | Chuỗi kết nối cơ sở dữ liệu |
 | `JWT_SECRET` | có | `change-me-to-a-long-random-string` | Khoá ký token |
 | `CLIENT_URL` | có | `http://localhost:5173` | Địa chỉ ứng dụng được CORS và Socket.IO cho phép, cách nhau bằng dấu phẩy |
-| `JWT_EXPIRES_IN` | không | `7d` (mặc định) | Thời hạn token: `12h`, `7d`, `60m`... |
 | `PORT` | không | `4000` | Cổng của API (Render tự đặt) |
 | `NODE_ENV` | không | `production` | Dùng trên Render; ẩn chi tiết lỗi validation của cơ sở dữ liệu |
 | `DEMO_PASSWORD` | khi chạy `npm run seed` | `demo-password-123` | Mật khẩu tài khoản demo, ít nhất 6 ký tự |
@@ -638,8 +683,7 @@ npm run dev
 
 <!-- /facts -->
 
-Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONGODB_URI`, `JWT_SECRET` hoặc `CLIENT_URL`, hoặc khi
-`JWT_EXPIRES_IN` không phải một khoảng thời gian hợp lệ.
+Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONGODB_URI`, `JWT_SECRET` hoặc `CLIENT_URL`.
 
 **client/.env** (chép từ [client/.env.example](client/.env.example))
 
@@ -695,7 +739,6 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 | client | `npm run test:e2e:chromium` | Mọi test trình duyệt trên Chrome, máy tính và điện thoại |
 | client | `npm run test:e2e:smoke` | Các test `@smoke` trên Firefox và WebKit |
 | client | `npm run test:e2e:live` | Kiểm tra site đã deploy bằng một tài khoản tạm |
-| client | `npm run generate-pwa-assets` | Tạo icon cho ứng dụng cài trên máy |
 | client | `npm run i18n:check` | Mọi key có đủ ở mọi ngôn ngữ |
 | client | `npm run og-image` | Tạo ảnh hiện khi chia sẻ link |
 | client | `npm run terraces` | Vẽ lại ruộng bậc thang của trang giới thiệu |
@@ -706,16 +749,16 @@ Server không chịu khởi động, và báo rõ tên biến, khi thiếu `MONG
 
 ## Kiểm thử
 
-| Loại | Công cụ | Kết quả (<!-- facts:measured.date -->26/12/2026<!-- /facts -->) |
+| Loại | Công cụ | Kết quả (<!-- facts:measured.date -->28/12/2026<!-- /facts -->) |
 |------|---------|---------------------|
-| Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1.044<!-- /facts --> test** trong <!-- facts:server.files -->62<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
-| Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->93,9%<!-- /facts --> dòng, <!-- facts:server.branches -->91,2%<!-- /facts --> nhánh** (dưới 80% là fail) |
-| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2.304<!-- /facts --> test** trong <!-- facts:client.files -->223<!-- /facts --> file |
-| Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->88%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99,4%<!-- /facts --> (dưới 60% / 80% là fail) |
-| End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->559<!-- /facts --> pass, <!-- facts:chrome.skipped -->33<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->75<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
-| Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang (các trang sau đăng nhập ở cả hai giao diện), menu người dùng, form giao dịch, drawer, tour và bảng lệnh |
+| Test API | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1.197<!-- /facts --> test** trong <!-- facts:server.files -->73<!-- /facts --> file: mọi route, quyền sở hữu (404 với id của người khác), validation, giờ Việt Nam, đối chiếu số tiền, chạy đồng thời, index, và đối chiếu tài liệu với code |
+| Coverage API | @vitest/coverage-v8 | **<!-- facts:server.lines -->94,7%<!-- /facts --> dòng, <!-- facts:server.branches -->91,3%<!-- /facts --> nhánh** (dưới 80% là fail) |
+| Test đơn vị client | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2.245<!-- /facts --> test** trong <!-- facts:client.files -->228<!-- /facts --> file |
+| Coverage client | @vitest/coverage-v8 | **<!-- facts:client.lines -->89,8%<!-- /facts --> dòng**; `src/utils` <!-- facts:client.utils -->94,5%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->98,1%<!-- /facts --> (dưới 60% / 80% là fail) |
+| End-to-end | Playwright trên bản build production | **<!-- facts:chrome.passed -->570<!-- /facts --> pass, <!-- facts:chrome.skipped -->36<!-- /facts --> bỏ qua** (test chỉ dành cho điện thoại hoặc chỉ cho máy tính) trên Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->79<!-- /facts --> pass** test `@smoke` trên Firefox + Safari iPhone 14 |
+| Khả năng truy cập | axe-core trong Playwright | **0 lỗi mức serious hay critical** trên mọi trang (các trang sau đăng nhập ở cả hai giao diện), tấm ghi, chi tiết giao dịch, tour và ô tìm |
 | Site thật | Playwright trên bản đã deploy | health, Swagger, ứng dụng và header của nó, demo, rate limit và luồng chính với một tài khoản tạm bị xoá khi xong |
-| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.306<!-- /facts --> key |
+| Tĩnh | ESLint, `i18n:check` | 0 cảnh báo ở cả hai phía; <!-- facts:languages -->8<!-- /facts --> ngôn ngữ × <!-- facts:keys -->1.515<!-- /facts --> key |
 
 Test end-to-end tự khởi động API riêng với cơ sở dữ liệu trong bộ nhớ, nên không bao giờ đụng tới Atlas. Cách tổ chức
 từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/testing.md).
@@ -723,7 +766,7 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 ## Hiệu năng
 
 - Mỗi trang là một file riêng; hộp thoại, biểu đồ, chuyển động, kết nối thời gian thực và mọi ngôn ngữ trừ tiếng Anh cũng
-  vậy. Chúng chỉ tải khi cần hoặc khi trình duyệt đang rảnh: trang đầu tiên chỉ cần khoảng **<!-- facts:build.firstLoad -->190 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
+  vậy. Chúng chỉ tải khi cần hoặc khi trình duyệt đang rảnh: trang đầu tiên chỉ cần khoảng **<!-- facts:build.firstLoad -->200 kB<!-- /facts --> JavaScript đã gzip** (trước đây 370 kB).
 - Các câu trả lời của API được giữ lại, trong bộ nhớ và trên máy (TanStack Query, IndexedDB; kết quả tìm kiếm và trang Admin
   chỉ trong bộ nhớ). Chúng được hỏi lại khi có thứ vừa làm chúng thay đổi, hoặc sau mười phút (30 giây khi không có kết nối
   thời gian thực). Trang Tổng quan là một request thay vì sáu, và nhiều nhất 15 lệnh MongoDB thay vì 50.
@@ -732,8 +775,8 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 - `npm run perf` đo tất cả những điều này trong trình duyệt thật với 5.000 giao dịch: [docs/testing.md](docs/testing.md).
 - API nén response (gzip), và mọi danh sách, mọi phép kiểm tra đều đi qua index (`server/src/core/db/indexes.test.js` kiểm tra
   các truy vấn chính bằng `explain()`).
-- Lighthouse, lần truy cập đầu trên bản build production (<!-- facts:lighthouse.date -->26/12/2026<!-- /facts -->): hiệu năng trên máy tính là **<!-- facts:lighthouse.welcome.desktop -->99<!-- /facts -->** cho `/welcome` và
-  **<!-- facts:lighthouse.dashboard.desktop -->91<!-- /facts -->** cho Dashboard; trên điện thoại giả lập chậm là **<!-- facts:lighthouse.welcome.phone -->92–98<!-- /facts -->** và **<!-- facts:lighthouse.dashboard.phone -->61–81<!-- /facts -->**.
+- Lighthouse, lần truy cập đầu trên bản build production (<!-- facts:lighthouse.date -->28/12/2026<!-- /facts -->): hiệu năng trên máy tính là **<!-- facts:lighthouse.welcome.desktop -->100<!-- /facts -->** cho `/welcome` và
+  **<!-- facts:lighthouse.dashboard.desktop -->98<!-- /facts -->** cho Dashboard; trên điện thoại giả lập chậm là **<!-- facts:lighthouse.welcome.phone -->98–99<!-- /facts -->** và **<!-- facts:lighthouse.dashboard.phone -->69–75<!-- /facts -->**.
   `/welcome` là HTML có sẵn từ máy chủ, còn Dashboard được vẽ bằng JavaScript. Đây là số thấp nhất của ba lần đo, riêng
   điện thoại là thấp nhất và cao nhất. Accessibility, Best Practices và SEO đều **100**.
 
@@ -748,7 +791,9 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 
 ## Bảo mật
 
-- Mật khẩu được băm bằng bcrypt; đăng nhập mất cùng một khoảng thời gian dù email có tồn tại hay không.
+- Mật khẩu và mã khôi phục được băm bằng bcrypt; đăng nhập và quên mật khẩu mất cùng một khoảng thời gian, trả lời cùng một câu
+  dù email có tồn tại hay không. Sai mã khôi phục năm lần trong 15 phút thì phải chờ.
+- Một phiên dài 90 ngày tính từ lần dùng cuối.
 - JWT có hạn dùng và số phiên bản token: đổi mật khẩu, "đăng xuất mọi thiết bị" hoặc tài khoản bị khoá đều làm mọi token
   cũ mất hiệu lực và đóng các kết nối thời gian thực của nó.
 - Mọi route kiểm tra dữ liệu vào và bỏ các field lạ; toán tử MongoDB trong body hay query bị từ chối; kích thước body có
@@ -757,13 +802,17 @@ từng bộ test và cách chạy riêng một file: [docs/testing.md](docs/test
 - Header của helmet, danh sách CORS cho phép, rate limit theo địa chỉ (20 lần đăng nhập sai, 60 tài khoản mới và 3.000
   request trong 15 phút: đủ cho cả lớp dùng chung một Wi-Fi), và không có stack trace trong response lỗi.
 - Đăng xuất, phiên hết hạn và đổi mật khẩu có hiệu lực ngay ở mọi tab đang mở của trình duyệt.
+- Quản trị viên thấy một tài khoản có bao nhiêu dữ liệu, không thấy nội dung. Xoá, trao quyền và cấp link đều phải gõ lại mật
+  khẩu, không ai đụng được vào chủ trang, và việc nào cũng vào nhật ký.
+- Tin nhắn chỉ đi tới bốn dịch vụ của trình duyệt (Google, Mozilla, Microsoft, Apple), mã hoá riêng cho từng máy; khoá riêng của
+  máy chủ được cất dưới dạng mã hoá.
 - File CSV xuất ra được chống formula injection; ảnh tải lên được kiểm tra theo kiểu file thật.
 - Báo lỗ hổng một cách riêng tư: [SECURITY.md](SECURITY.md).
 
 ## Đa ngôn ngữ
 
 - Ứng dụng có <!-- facts:languages -->8<!-- /facts --> ngôn ngữ: <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Tiếng Anh là mặc định và là bản gốc của các bản khác.
-- i18next; lần đầu mở ứng dụng là tiếng Anh. Lựa chọn được lưu trong `localStorage` và trong tuỳ chọn của người dùng,
+- i18next; lần đầu mở, ứng dụng theo ngôn ngữ của máy nếu có trong danh sách, không có thì tiếng Anh. Lựa chọn được lưu trong `localStorage` và trong tuỳ chọn của người dùng,
   `<html lang>` đổi theo. Tiếng Trung, Nhật, Hàn chuyển sang font hệ thống của chữ viết đó.
 - Ngày và số đi qua `Intl` (`client/src/utils/format.ts`); số tiền luôn là VND, viết `2.000.000đ` trong tiếng Việt và
   `2,000,000 ₫` trong tiếng Anh.
@@ -804,22 +853,23 @@ ledgerling/
 │   ├── e2e/            test Playwright (e2e/live/ kiểm tra site đã deploy)
 │   ├── public/         icon, ảnh chia sẻ, robots.txt
 │   ├── scripts/        kiểm tra i18n, địa chỉ site, ảnh chia sẻ
-│   └── src/
-│       ├── api/        mọi lời gọi API (một lớp mỏng trên fetch)
-│       ├── data/       mọi câu trả lời được giữ lại: câu hỏi, thay đổi sau khi ghi, bản sao trên máy
-│       ├── components/ UI dùng chung: Button, Modal, Drawer, Select, DatePicker, Tour...
-│       ├── config/     menu, breadcrumb, các mục của Settings
-│       ├── context/    đăng nhập, giao diện, toast, breadcrumb, socket thời gian thực, thay đổi chưa lưu
-│       ├── hooks/      React hook dùng lại
-│       ├── i18n/       cấu hình i18next
-│       ├── locales/    en.json (bản gốc) và các bản dịch
-│       ├── pages/      mỗi trang một file hoặc một thư mục
-│       ├── styles/     palette, tokens, parts: mọi màu, font và khoảng cách
-│       ├── utils/      định dạng, ngày giờ Việt Nam, CSV, bộ phân tích nhập nhanh...
-│       ├── assets/     avatar, font và ảnh của trang giới thiệu
-│       ├── test/       thiết lập cho test đơn vị
-│       ├── demo/       bản dùng thử của trang giới thiệu, chạy được khi server chưa thức
-│       └── outbox/     những gì nhập khi mất mạng, giữ tới khi server nhận
+│   ├── src/
+│   │   ├── api/        mọi lời gọi API (một lớp mỏng trên fetch)
+│   │   ├── data/       mọi câu trả lời được giữ lại: câu hỏi, thay đổi sau khi ghi, bản sao trên máy
+│   │   ├── components/ UI dùng chung: Page, Scene, Entry, Button, Modal, Select, DatePicker, Tour...
+│   │   ├── config/     menu, câu hỏi của từng trang, các mục của Cài đặt
+│   │   ├── context/    đăng nhập, giao diện, toast, socket thời gian thực, thay đổi chưa lưu
+│   │   ├── hooks/      React hook dùng lại
+│   │   ├── i18n/       cấu hình i18next
+│   │   ├── locales/    en.json (bản gốc) và các bản dịch
+│   │   ├── pages/      mỗi trang một file hoặc một thư mục
+│   │   ├── styles/     palette, tokens, parts: mọi màu, font và khoảng cách
+│   │   ├── utils/      định dạng, ngày giờ Việt Nam, CSV, bộ phân tích nhập nhanh...
+│   │   ├── assets/     avatar, font và ảnh của trang giới thiệu
+│   │   ├── test/       thiết lập cho test đơn vị
+│   │   ├── demo/       bản dùng thử của trang giới thiệu, chạy được khi server chưa thức
+│   │   └── outbox/     những gì nhập khi mất mạng, giữ tới khi server nhận
+│   └── api/            hàm đánh thức API để kịp giờ nhắc
 ├── server/             API Express
 │   ├── src/
 │   │   ├── scripts/    make-admin
@@ -833,13 +883,13 @@ ledgerling/
 
 <!-- /facts -->
 
-## Hướng phát triển
+## Giới hạn hiện tại
 
-- Hỗ trợ nhiều loại tiền kèm tỷ giá (hiện mọi số tiền là VND).
-- Rate limit dùng chung giữa nhiều instance server (hiện đếm trong bộ nhớ).
-- Xoá một danh mục đúng lúc thiết bị khác tạo giao dịch cho danh mục đó có thể để lại một giao dịch mồ côi; dùng
-  transaction của MongoDB trên hai collection sẽ xử lý được trường hợp này.
-- Tính năng email: đặt lại mật khẩu và gửi bản tóm tắt hằng tuần qua email.
+- Mọi số tiền là VND, chưa có loại tiền khác.
+- API được viết cho một máy chủ: rate limit đếm trong bộ nhớ của máy đó.
+- Dự án chạy trên các gói miễn phí. Sau 15 phút không có ai truy cập thì máy chủ ngủ, nên thông báo có thể tới trễ trong vòng một
+  giờ; kho dữ liệu có 0,5 GB, đầy từ 80% thì tạm ngưng nhận tài khoản mới cho tới khi có chỗ.
+- iPhone chỉ nhận thông báo khi ứng dụng đã được thêm vào Màn hình chính; đó là quy định của iOS.
 
 Câu hỏi và ý tưởng xin gửi vào [Issues](https://github.com/minhtriqn05/ledgerling/issues); đọc
 [CONTRIBUTING.md](CONTRIBUTING.md) trước nhé.
@@ -863,9 +913,9 @@ Câu hỏi và ý tưởng xin gửi vào [Issues](https://github.com/minhtriqn0
 - [React Bits](https://reactbits.dev), [GSAP](https://gsap.com) và [Lenis](https://lenis.dev): các
   demo của họ là nguồn cảm hứng cho chuyển động của trang giới thiệu. Bản thân ứng dụng dùng `motion` và CSS; không thư
   viện nào trong ba cái này được đóng gói vào app.
-- Icon: [Lucide](https://lucide.dev) (giấy phép ISC). Font: [Manrope](https://fonts.google.com/specimen/Manrope) và
-  [Newsreader](https://fonts.google.com/specimen/Newsreader), nằm sẵn trong dự án cùng giấy phép SIL Open Font License
-  ([Manrope](client/src/assets/fonts/manrope-OFL.txt), [Newsreader](client/src/assets/fonts/newsreader-OFL.txt)).
+- Icon: phần lớn icon nét được vẽ theo [Lucide](https://lucide.dev) (giấy phép ISC). Font:
+  [Manrope](https://fonts.google.com/specimen/Manrope), nằm sẵn trong dự án cùng giấy phép
+  [SIL Open Font License](client/src/assets/fonts/manrope-OFL.txt).
 - Badge từ [Shields.io](https://shields.io). Logo được vẽ tay bằng SVG cho dự án này ([docs/brand](docs/brand/README.md)).
 
 ## Giấy phép

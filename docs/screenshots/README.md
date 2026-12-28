@@ -13,7 +13,8 @@ Naming: `<page>-<width>.jpg` for the light theme, `<page>-dark-<width>.jpg` for 
 | Landing page (`/welcome`, always dark) | [1440](welcome-1440.jpg) | – | [390](welcome-390.jpg) | – |
 | Dashboard | [1440](dashboard-1440.jpg) | [1440 dark](dashboard-dark-1440.jpg) | [390](dashboard-390.jpg) | [390 dark](dashboard-dark-390.jpg) |
 | Transactions | [1440](transactions-1440.jpg) | [1440 dark](transactions-dark-1440.jpg) | [390](transactions-390.jpg) | [390 dark](transactions-dark-390.jpg) |
-| Transaction details | [1440](transaction-drawer-1440.jpg) | – | [390](transaction-drawer-390.jpg) | – |
+| New entry | [1440](new-entry-1440.jpg) | – | [390](new-entry-390.jpg) | – |
+| Transaction details | [1440](transaction-details-1440.jpg) | – | [390](transaction-details-390.jpg) | – |
 | Categories | [1440](categories-1440.jpg) | – | [390](categories-390.jpg) | – |
 | Wallets | [1440](wallets-1440.jpg) | [1440 dark](wallets-dark-1440.jpg) | [390](wallets-390.jpg) | – |
 | Budgets | [1440](budgets-1440.jpg) | [1440 dark](budgets-dark-1440.jpg) | [390](budgets-390.jpg) | [390 dark](budgets-dark-390.jpg) |
@@ -25,7 +26,7 @@ Naming: `<page>-<width>.jpg` for the light theme, `<page>-dark-<width>.jpg` for 
 | Spending calendar | [1440](reports-calendar-1440.jpg) | [1440 dark](reports-calendar-dark-1440.jpg) | [390](reports-calendar-390.jpg) | – |
 | Notifications | [1440](notifications-1440.jpg) | – | [390](notifications-390.jpg) | – |
 | Settings | [1440](settings-1440.jpg) | – | [390](settings-390.jpg) | – |
-| Command palette (`Ctrl+K`) | [1440](command-palette-1440.jpg) | – | [390](command-palette-390.jpg) | – |
+| Search (`Ctrl+K`) | [1440](search-1440.jpg) | – | [390](search-390.jpg) | – |
 | Admin | [1440](admin-1440.jpg) | – | [390](admin-390.jpg) | – |
 
 Other languages: [Dashboard in German](dashboard-de-1440.jpg), [Dashboard in Japanese](dashboard-ja-1440.jpg).
