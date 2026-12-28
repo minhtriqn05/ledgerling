@@ -23,6 +23,8 @@ const debtSchema = new mongoose.Schema(
 
 // The list of the user's debts, newest first
 debtSchema.index({ userId: 1, createdAt: -1 });
+// Those of everybody that are due on a day (modules/reminders)
+debtSchema.index({ dueDate: 1 }, { partialFilterExpression: { dueDate: { $type: "date" } } });
 debtSchema.set("toJSON", publicJson());
 
 export type DebtDocument = HydratedDocumentFromSchema<typeof debtSchema>;

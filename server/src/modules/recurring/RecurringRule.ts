@@ -29,6 +29,8 @@ const recurringRuleSchema = new mongoose.Schema(
 
 // Speeds up the search for due rules
 recurringRuleSchema.index({ userId: 1, active: 1, nextRunDate: 1 });
+// Those of everybody that are due (modules/reminders)
+recurringRuleSchema.index({ active: 1, nextRunDate: 1 });
 // Speeds up the check made before a category is deleted
 recurringRuleSchema.index({ userId: 1, categoryId: 1 });
 

@@ -28,13 +28,23 @@ export function headerLanguage(req: Request): Language | null {
   return isLanguage(value) ? value : null;
 }
 
+const formatIn = <Format>(make: (locale: string) => Format) => {
+  const made = new Map<Language, Format>();
+  return (language: Language) => made.get(language) ?? made.set(language, make(INTL_LOCALES[language])).get(language)!;
+};
+
 // Between a number and ₫, so the unit never wraps away from its number (the client does the same)
 const NO_BREAK_SPACE = String.fromCharCode(0xa0);
-const numberFormats = new Map<Language, Intl.NumberFormat>();
+const numberFormat = formatIn((locale) => new Intl.NumberFormat(locale));
+const percentFormat = formatIn((locale) => new Intl.NumberFormat(locale, { style: "percent" }));
+const monthFormat = formatIn((locale) => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }));
 
 // 2000000 -> "2.000.000đ" in Vietnamese, "2,000,000 ₫" in English: the same format as the client
 export function formatMoney(amount: number, language: Language): string {
-  if (!numberFormats.has(language)) numberFormats.set(language, new Intl.NumberFormat(INTL_LOCALES[language]));
-  const number = numberFormats.get(language)!.format(amount);
+  const number = numberFormat(language).format(amount);
   return language === "vi" ? `${number}đ` : `${number}${NO_BREAK_SPACE}₫`;
 }
+
+// 82 -> "82%", "2026-12" -> "December 2026"
+export const formatPercent = (percent: number, language: Language) => percentFormat(language).format(percent / 100);
+export const formatMonth = (month: string, language: Language) => monthFormat(language).format(new Date(`${month}-01T00:00:00Z`));

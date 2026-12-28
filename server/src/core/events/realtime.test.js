@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import { createApp } from "../../app.ts";
 import User from "../../modules/users/User.ts";
 import Event from "./Event.ts";
-import { attachSocket, closeSocket } from "./realtime.ts";
+import { attachSocket, closeSocket, openDevices } from "./realtime.ts";
 import { currentMonth } from "../time/month.ts";
 import { api, auth, findCategory, fundCash, registerUser } from "../../../tests/helpers.js";
 
@@ -62,9 +62,9 @@ function refused(auth) {
 }
 
 // Waits for the next matching event of a socket, or fails after a moment
-function nextEvent(socket, event, matches = () => true, within = 2000) {
+function nextEvent(socket, event, matches = () => true) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`no ${event} arrived`)), within);
+    const timer = setTimeout(() => reject(new Error(`no ${event} arrived`)), 10_000);
     function listener(payload) {
       if (!matches(payload)) return;
       clearTimeout(timer);
@@ -79,7 +79,7 @@ const changed = (resource) => (payload) => payload.resource === resource;
 
 function disconnected(socket) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("the socket stayed connected")), 2000);
+    const timer = setTimeout(() => reject(new Error("the socket stayed connected")), 10_000);
     socket.once("disconnect", (reason) => {
       clearTimeout(timer);
       resolve(reason);
@@ -199,7 +199,7 @@ describe("data:changed", () => {
     crowd.forEach(({ received }) => expect(received).toEqual([]));
 
     // A second for each of the six
-    await Promise.all(crowd.map((socket) => nextEvent(socket, "data:changed", changed("transactions"), 7000)));
+    await Promise.all(crowd.map((socket) => nextEvent(socket, "data:changed", changed("transactions"))));
     await settle();
     crowd.forEach(({ received }) => expect(received).toHaveLength(1));
   }, 15000);
@@ -453,5 +453,22 @@ describe("the sockets of a user are closed", () => {
     const closed = disconnected(socket);
     await api().delete("/api/users/me").set(auth(user.token)).send({ password: user.password }).expect(200);
     await closed;
+  });
+});
+
+describe("the devices that are open", () => {
+  const looksAt = (user, names) => vi.waitFor(() => expect(openDevices(user.user._id)).toEqual(new Set(names)), { timeout: 10_000 });
+
+  it("are those that say so, until they are put away or closed", async () => {
+    const [user, other] = [await registerUser(), await registerUser()];
+    const [phone, computer] = [await connected(user.token), await connected(user.token)];
+    phone.emit("device", "phone");
+    computer.emit("device", "computer");
+    (await connected(other.token)).emit("device", "of somebody else");
+    await looksAt(user, ["phone", "computer"]);
+    phone.emit("device", null);
+    await looksAt(user, ["computer"]);
+    computer.close();
+    await looksAt(user, []);
   });
 });

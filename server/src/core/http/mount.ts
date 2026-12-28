@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { blockDemo } from "../auth/blockDemo.ts";
 import { requireAuth } from "../auth/requireAuth.ts";
 import { requireAdmin } from "../auth/requireAdmin.ts";
-import { change } from "../db/change.ts";
+import { OnlyLooked, change } from "../db/change.ts";
 import { ApiError, readProblem } from "../errors.ts";
 import { say } from "../events/events.ts";
 import { checkAnswer, checkError } from "./checkAnswers.ts";
@@ -78,6 +78,9 @@ function write(group: RouteGroup, route: Route, asked: Question): Promise<Answer
     }
     if (key) await keepAnswer(userId, key, req, statusOf(route), envelope(answer));
     return answer;
+  }).catch((error: unknown) => {
+    if (error instanceof OnlyLooked) return { data: error.answer };
+    throw error;
   });
 }
 

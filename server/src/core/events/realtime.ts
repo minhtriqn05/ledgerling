@@ -72,6 +72,8 @@ async function letIn(socket: Socket, next: (error?: Error) => void) {
 // It joins the room first: what changes from now on is heard, what changed before is looked up
 async function welcome(socket: Socket) {
   const { userId } = socket.data as { userId: string };
+  // The device says whether somebody is looking at the app on it (openDevices)
+  socket.on("device", (id: unknown) => (socket.data.device = typeof id === "string" ? id : null));
   await socket.join(roomOf(userId));
   const { since } = socket.handshake.auth as { since?: unknown };
   try {
@@ -82,6 +84,13 @@ async function welcome(socket: Socket) {
     log.warn({ err: error }, "What a device has missed could not be read");
     socket.emit("data:changed", { resource: EVERYTHING });
   }
+}
+
+// The devices (modules/push) on which the user has the app in front of them at this moment. They need no push message.
+export function openDevices(userId: string): Set<string> {
+  const sockets = io?.sockets.adapter.rooms.get(roomOf(userId)) ?? [];
+  const names = [...sockets].map((id) => (io!.sockets.sockets.get(id)?.data as { device?: string | null } | undefined)?.device);
+  return new Set(names.filter((name) => typeof name === "string"));
 }
 
 export function attachSocket(httpServer: HttpServer): Server {

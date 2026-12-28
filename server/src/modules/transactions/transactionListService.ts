@@ -3,15 +3,16 @@ import { cardsOf, withCards } from "../../core/cards.ts";
 import { writeCsv } from "../../core/csv.ts";
 import { together } from "../../core/db/change.ts";
 import { findPage } from "../../core/db/paging.ts";
-import { escapeRegex } from "../../core/regex.ts";
+import { looseRegex, plainText } from "../../core/regex.ts";
 import { VND } from "../../core/money/currency.ts";
 import { currentMonth, dayStart, formatVietnamDateTime, monthRange, nextDayStart, vietnamDay } from "../../core/time/month.ts";
 import Category from "../categories/Category.ts";
 import { findOwnedCategory } from "../categories/categoryService.ts";
 import type { Books } from "../ledger/books.ts";
-import { linesOfTransaction, movementOf } from "../ledger/lines.ts";
+import { isExpense, linesOfTransaction, movementOf } from "../ledger/lines.ts";
 import { processDueRules } from "../recurring/dueRules.ts";
 import { getMonthTotals } from "../reports/statsService.ts";
+import Wallet from "../wallets/Wallet.ts";
 import { findOwnedWallet } from "../wallets/walletService.ts";
 import Transaction from "./Transaction.ts";
 import type { TransactionFilters, whichTransactions } from "./transactionSchema.ts";
@@ -36,9 +37,38 @@ function dateFilter({ month, from, to }: Period) {
   return { $gte: range.from, $lt: range.to };
 }
 
+// What a person tells apart: money that was really spent, money that came in, what was set aside for a goal (or taken back), and debts
+const KINDS = {
+  expense: { type: "expense", goalId: null },
+  income: { type: "income" },
+  saving: { goalId: { $ne: null } },
+  debt: { type: "debt" },
+} as const;
+
+// The words of a search are looked for in the note, the tags, and the names of the category and of the wallet. Digits also find an
+// amount: "35.000" and "35000" are the same.
+async function searchFor(userId: string, q: string) {
+  const words = plainText(q);
+  const named = ({ name }: { name: string }) => plainText(name).includes(words);
+  const [categories, wallets] = await together(
+    () => Category.find({ userId }).select("name").lean(),
+    () => Wallet.find({ userId }).select("name isDefault").lean()
+  );
+  const inWallets = wallets.filter(named);
+  const text = { $regex: looseRegex(q), $options: "i" };
+  const digits = /^[\d.,\s]+$/.test(q) ? q.replace(/\D/g, "") : "";
+  return [
+    { note: text },
+    { tags: text },
+    { categoryId: { $in: categories.filter(named).map(({ _id }) => _id) } },
+    { walletId: { $in: [...inWallets.map(({ _id }) => _id), ...(inWallets.some(({ isDefault }) => isDefault) ? [null] : [])] } },
+    ...(digits ? [{ $expr: { $regexMatch: { input: { $toString: { $toLong: "$amount" } }, regex: digits } } }] : []),
+  ];
+}
+
 // A wallet or a category of another user is a 404. The default wallet also has the transactions without a walletId ($in
 // with null finds them).
-async function filterFor(userId: string, { type, categoryId, walletId, q, tag, ...period }: Omit<TransactionFilters, "sort">) {
+async function filterFor(userId: string, { type, kind, categoryId, walletId, q, tag, ...period }: Omit<TransactionFilters, "sort">) {
   const wallet = walletId ? await findOwnedWallet(userId, walletId) : null;
   const category = categoryId ? await findOwnedCategory(userId, categoryId) : null;
   return {
@@ -46,28 +76,32 @@ async function filterFor(userId: string, { type, categoryId, walletId, q, tag, .
     date: dateFilter(period),
     ...(wallet && { walletId: wallet.isDefault ? { $in: [wallet._id, null] } : wallet._id }),
     ...(type && { type }),
+    ...(kind && { $and: [KINDS[kind]] }),
     ...(category && { categoryId: category._id }),
     ...(tag && { tags: tag }),
-    ...(q && { note: { $regex: escapeRegex(q), $options: "i" } }),
+    ...(q && { $or: await searchFor(userId, q) }),
   };
 }
 
 type Filter = Awaited<ReturnType<typeof filterFor>>;
 
-// What came in minus what went out on each day of a page, in VND, newest day first. A day can go on over the next page, so
+// What came in minus what went out on each day of a page, and what of it is an expense, in VND, newest day first. A day can go on over the next page, so
 // it is added up from everything the filters find on it and not from the rows of the page.
-async function netPerDay(filter: Filter, items: { date: Date }[]) {
+async function sumsPerDay(filter: Filter, items: { date: Date }[]) {
   const days = [...new Set(items.map(({ date }) => vietnamDay(date)))].sort().reverse();
   if (days.length === 0) return [];
   // The page has these days, so they are within the period of the filters
   const date = { $gte: dayStart(days.at(-1)!), $lt: nextDayStart(days[0]!) };
   const found = await Transaction.find({ ...filter, date }).select("type debtKind goalId categoryId amount currency date").lean();
 
-  const net = new Map(days.map((day) => [day, 0]));
+  const sums = new Map(days.map((day) => [day, { day, net: 0, spent: 0 }]));
   for (const line of found.flatMap(linesOfTransaction)) {
-    if (line.currency === VND && net.has(line.day)) net.set(line.day, net.get(line.day)! + movementOf(line));
+    const sum = line.currency === VND && sums.get(line.day);
+    if (!sum) continue;
+    sum.net += movementOf(line);
+    if (isExpense(line)) sum.spent += line.amount;
   }
-  return [...net].map(([day, amount]) => ({ day, net: amount }));
+  return [...sums.values()];
 }
 
 // The recurring transactions that are due are created first, so they are in the list. meta.totals: the income and the
@@ -82,12 +116,12 @@ export async function listTransactions(userId: string, { totals, days, page, lim
   );
   return {
     items: await withDefaultWallet(userId, items),
-    meta: { ...meta, ...(monthTotals && { totals: monthTotals }), ...(days && { days: await netPerDay(filter, items) }) },
+    meta: { ...meta, ...(monthTotals && { totals: monthTotals }), ...(days && { days: await sumsPerDay(filter, items) }) },
   };
 }
 
 // The dashboard shows this many of the newest transactions of its month
-const NEWEST = 5;
+const NEWEST = 8;
 
 // The first lines of the list of a month. The names of their categories, wallets, debts and goals come out of the books of
 // the dashboard, which are open anyway, instead of a question for each.

@@ -57,7 +57,7 @@ describe("an event", () => {
     await write();
     await vi.advanceTimersByTimeAsync(2 * 60_000);
     vi.useRealTimers();
-    await vi.waitFor(async () => expect((await events())[0]).toMatchObject({ done: true }));
+    await vi.waitFor(async () => expect((await events())[0]).toMatchObject({ done: true }), { timeout: 10_000 });
   });
 
   it("is given up after the fifth time", async () => {

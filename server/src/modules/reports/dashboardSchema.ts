@@ -7,7 +7,7 @@ import { Goal } from "../savings/goalSchema.ts";
 import { Template } from "../transactions/templateSchema.ts";
 import { Transaction, UsedTag } from "../transactions/transactionSchema.ts";
 import { Wallet } from "../wallets/walletSchema.ts";
-import { Daily, InsightList, Summary } from "./reportSchema.ts";
+import { Daily, InsightList, Summary, oneMonth } from "./reportSchema.ts";
 
 export const Dashboard = z
   .strictObject({
@@ -16,18 +16,18 @@ export const Dashboard = z
     daily: Daily,
     insights: InsightList,
     budgets: z.array(Budget),
-    recent: z.array(Transaction).meta({ description: "The 5 newest transactions of the month" }),
+    recent: z.array(Transaction).meta({ description: "The 8 newest transactions of the month" }),
     wallets: z.array(Wallet),
     goals: z.array(Goal),
     debts: z.array(Debt),
   })
   .meta({ id: "Dashboard" });
 
-const LISTS = { categories: z.array(Category), wallets: z.array(Wallet), templates: z.array(Template), tags: z.array(UsedTag) };
+const LISTS = { categories: z.array(Category), wallets: z.array(Wallet), templates: z.array(Template), tags: z.array(UsedTag), summary: Summary };
 const NAMES = Object.keys(LISTS) as (keyof typeof LISTS)[];
 
 const PROBLEM = say("VALIDATION_ERROR", `Lists must be one or more of ${NAMES.join(", ")}`);
-export const whichLists = z.object({
+export const whichLists = oneMonth.extend({
   lists: z
     .string(PROBLEM)
     .transform((text) => [...new Set(text.split(",").map((name) => name.trim()))])

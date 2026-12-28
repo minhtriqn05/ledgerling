@@ -33,7 +33,7 @@ describe("GET /dashboard", () => {
         goals: await dataOf(token, "/goals"),
         debts: await dataOf(token, "/debts"),
       });
-      expect(recent).toEqual(await dataOf(token, `/transactions?month=${month}&limit=5`));
+      expect(recent).toEqual(await dataOf(token, `/transactions?month=${month}&limit=8`));
     });
 
     it("shows this month when the request names none", async () => {
@@ -108,6 +108,15 @@ describe("GET /lookups", () => {
       templates: await dataOf(user.token, "/templates"),
       tags: [{ tag: "work", count: 1 }],
     });
+  });
+
+  it("brings the numbers of a month along with the lists", async () => {
+    const month = currentMonth();
+    expect(await dataOf(user.token, `/lookups?lists=wallets,summary&month=${month}`)).toEqual({
+      wallets: await dataOf(user.token, "/wallets"),
+      summary: await dataOf(user.token, `/stats/summary?month=${month}`),
+    });
+    expect((await get(user.token, "/lookups?lists=summary&month=2026-13")).body).toMatchObject({ code: "MONTH_INVALID" });
   });
 
   it("gives only the lists that were asked for, each one once", async () => {

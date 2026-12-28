@@ -5,14 +5,12 @@ import { allowedOrigins } from "./origins.ts";
 const GOOD = {
   MONGODB_URI: "mongodb+srv://user:pass@cluster.example.net/ledgerling",
   JWT_SECRET: "a-long-random-secret",
-  JWT_EXPIRES_IN: "7d",
   CLIENT_URL: "https://ledgerling-ten.vercel.app",
 };
 
 describe("environment check at start-up", () => {
-  it("is happy with every variable set, and JWT_EXPIRES_IN may be left out (7d)", () => {
+  it("is happy with every variable set", () => {
     expect(envProblems(GOOD)).toEqual([]);
-    expect(envProblems({ ...GOOD, JWT_EXPIRES_IN: undefined })).toEqual([]);
   });
 
   it("names every missing variable the server cannot work without", () => {
@@ -23,10 +21,8 @@ describe("environment check at start-up", () => {
     ]);
   });
 
-  it("refuses a JWT_EXPIRES_IN that would make every login fail", () => {
-    expect(envProblems({ ...GOOD, JWT_EXPIRES_IN: "seven days" })).toEqual([
-      'JWT_EXPIRES_IN "seven days" is not a valid duration (use e.g. 7d, 12h or 60m)',
-    ]);
+  it("does not look at JWT_EXPIRES_IN, which a server from before may still have: a session lasts 90 days in the code", () => {
+    expect(envProblems({ ...GOOD, JWT_EXPIRES_IN: "seven days" })).toEqual([]);
   });
 });
 

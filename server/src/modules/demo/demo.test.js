@@ -327,7 +327,7 @@ describe("the language and the theme of the demo", () => {
   it("one visitor's choice is not the next one's: it is answered as usual, and not saved", async () => {
     const token = (await demo()).body.data.token;
     const before = await preferencesOf(token);
-    const res = await api().patch("/api/users/me/preferences").set(auth(token)).send({ theme: "light", language: "ko", weekStartsOn: "sunday" });
+    const res = await api().patch("/api/users/me/preferences").set(auth(token)).send({ theme: "light", daylight: "dusk", language: "ko", weekStartsOn: "sunday" });
     expect(res.status).toBe(200);
 
     const next = await preferencesOf((await demo()).body.data.token);

@@ -15,7 +15,6 @@ const MONTH = "2026-10";
 const DAYS = 31;
 
 process.env.JWT_SECRET = "pack-secret";
-process.env.JWT_EXPIRES_IN = "1h";
 process.env.CLIENT_URL = "http://localhost";
 process.env.RATE_LIMIT_OFF = "true";
 process.env.LOG_LEVEL ??= "error";
@@ -37,6 +36,8 @@ const database = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 const { connectDatabase } = await import("./core/db/connect.ts");
 await connectDatabase(database.getUri("ledgerling"));
 const { createApp } = await import("./app.ts");
+const { setSessionLength } = await import("./core/auth/tokens.ts");
+setSessionLength(60 * 60);
 const { seedDemo } = await import("./modules/demo/demoSeed.ts");
 await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 

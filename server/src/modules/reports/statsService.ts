@@ -31,7 +31,7 @@ export async function getMonthTotals(userId: string, { month = currentMonth(), c
 const toSlices = (spending: Spending[]) =>
   spending
     .filter(({ total }) => total > 0)
-    .map(({ category: { _id, name, color, icon, type }, total }) => ({ categoryId: _id, name, color, icon, type, total }));
+    .map(({ category: { _id, name, color, icon, type }, total, previousTotal }) => ({ categoryId: _id, name, color, icon, type, total, previousTotal }));
 
 // The totals of a month, its categories and the months before it. accounts is the money now, whatever the month: the three
 // numbers of all the wallets together, and what is still to pay back or to collect on the open debts. hasTransactions is
