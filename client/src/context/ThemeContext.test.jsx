@@ -51,9 +51,16 @@ const renderProbe = () =>
   );
 
 describe('ThemeProvider', () => {
-  it('starts on dark when nothing was chosen, also on a light device', () => {
+  it('follows the device when nothing was chosen', () => {
     renderProbe();
-    expect(screen.getByTestId('state')).toHaveTextContent('dark/dark');
+    expect(screen.getByTestId('state')).toHaveTextContent('system/light');
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+  });
+
+  it('is dark on a dark device when nothing was chosen', () => {
+    systemDark = true;
+    renderProbe();
+    expect(screen.getByTestId('state')).toHaveTextContent('system/dark');
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   });
 
@@ -97,11 +104,11 @@ describe('ThemeProvider', () => {
 
   it('gives a chart the colors of the new theme: nothing it was given tells it that they are others now', async () => {
     const colors = document.createElement('style');
-    colors.textContent = ':root { --chart-bar-track: black; } :root[data-theme="light"] { --chart-bar-track: white; }';
+    colors.textContent = ':root { --chart-spent: black; } :root[data-theme="light"] { --chart-spent: white; }';
     document.head.append(colors);
     function Chart() {
       useTheme();
-      return <p>The bars stand on {cssVar('--chart-bar-track')}</p>;
+      return <p>The bars stand on {cssVar('--chart-spent')}</p>;
     }
     render(
       <ThemeProvider>

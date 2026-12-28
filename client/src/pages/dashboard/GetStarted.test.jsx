@@ -1,125 +1,105 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import GetStarted from './GetStarted.tsx';
 import { queryClient } from '../../data/queryClient.ts';
 import { getBudgets } from '../../api/budgets.ts';
-import { getGoals } from '../../api/goals.ts';
+import { getCategories } from '../../api/categories.ts';
 import { getWallets } from '../../api/wallets.ts';
+import { renderInApp } from '../../test/inApp.jsx';
 
 vi.mock('../../api/budgets.ts', () => ({ getBudgets: vi.fn() }));
-vi.mock('../../api/goals.ts', () => ({ getGoals: vi.fn() }));
+vi.mock('../../api/categories.ts', () => ({ getCategories: vi.fn() }));
 vi.mock('../../api/wallets.ts', () => ({ getWallets: vi.fn() }));
+vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
+// Says which form was opened, and what with
+vi.mock('./StepDialogs.tsx', () => ({
+  default: ({ dialogs }) => <output>{JSON.stringify(dialogs.list)}</output>,
+}));
 
-const CASH = { _id: 'w1', name: 'Cash', initialBalance: 0, income: 0, debtIn: 0, transfersIn: 0 };
+const CASH = { _id: 'w1', name: 'Cash', isDefault: true, initialBalance: 0, income: 0, debtIn: 0, transfersIn: 0 };
+const FOOD = { _id: 'c2', name: 'Food', type: 'expense', icon: 'utensils' };
+const CATEGORIES = [{ _id: 'c1', name: 'Bills', type: 'expense', icon: 'receipt' }, FOOD, { _id: 'c3', name: 'Salary', type: 'income', icon: 'briefcase' }];
 
-function renderCard(props) {
-  return render(
-    <MemoryRouter>
-      <GetStarted {...props} />
-    </MemoryRouter>
-  );
-}
-
-const stepFor = (title) => screen.getByRole('link', { name: title }).closest('li');
+const renderSteps = (props) => renderInApp(<GetStarted {...props} />);
+const MONEY = 'How much do you have now?';
+const ENTRY = 'Write the first entry';
+const LIMIT = /^Set a limit for/;
+const stepFor = (title) => screen.getByRole('heading', { name: title, level: 3 }).closest('li');
+const isDone = (title) => stepFor(title).dataset.done === 'true';
 
 beforeEach(() => {
-  getBudgets.mockReset();
-  getGoals.mockReset();
-  getWallets.mockReset().mockResolvedValue([CASH]);
+  vi.resetAllMocks();
+  getBudgets.mockResolvedValue([]);
+  getCategories.mockResolvedValue(CATEGORIES);
+  getWallets.mockResolvedValue([CASH]);
 });
 
 describe('GetStarted', () => {
-  it('shows the four steps as links to their pages, none done for a new account', async () => {
-    getBudgets.mockResolvedValue([]);
-    getGoals.mockResolvedValue([]);
-    renderCard();
-
-    expect(screen.getByRole('link', { name: 'Add your first transaction' })).toHaveAttribute('href', '/transactions');
-    expect(screen.getByRole('link', { name: 'How much money do you have now?' })).toHaveAttribute('href', '/wallets');
-    expect(screen.getByRole('link', { name: 'Set a budget' })).toHaveAttribute('href', '/budgets');
-    expect(screen.getByRole('link', { name: 'Create a savings goal' })).toHaveAttribute('href', '/savings');
-    await waitFor(() => expect(getGoals).toHaveBeenCalled());
-    expect(screen.getByText('0 of 4 done')).toBeInTheDocument();
-    expect(document.querySelectorAll('[data-done="true"]')).toHaveLength(0);
+  it('has three steps, none done for a new account, with a limit for food first', async () => {
+    renderSteps();
+    expect(await screen.findByRole('heading', { name: 'Set a limit for Food' })).toBeInTheDocument();
+    expect(within(screen.getByTestId('get-started')).getAllByRole('listitem')).toHaveLength(3);
+    expect([MONEY, ENTRY, LIMIT].map(isDone)).toEqual([false, false, false]);
   });
 
-  it('ticks the budget and goal steps when they exist', async () => {
+  it('opens the form of each step without leaving the Dashboard', async () => {
+    const { lent, router } = renderSteps();
+    const opened = () => screen.getByRole('status', { hidden: true }).textContent;
+    await userEvent.click(screen.getByRole('button', { name: 'Write it now' }));
+    expect(lent.openEntry).toHaveBeenCalledOnce();
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Enter the balance' })).toBeEnabled());
+    await userEvent.click(screen.getByRole('button', { name: 'Enter the balance' }));
+    await waitFor(() => expect(opened()).toContain('"wallet"'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Set a limit' })).toBeEnabled());
+    await userEvent.click(screen.getByRole('button', { name: 'Set a limit' }));
+    await waitFor(() => expect(opened()).toContain('"budget"'));
+    expect(opened()).toContain('"Food"');
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('waits with a step whose form has nothing to start from yet', () => {
+    getWallets.mockReturnValue(new Promise(() => {}));
+    getBudgets.mockReturnValue(new Promise(() => {}));
+    renderSteps();
+    expect(screen.getByRole('button', { name: 'Enter the balance' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Set a limit' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Write it now' })).toBeEnabled();
+  });
+
+  it('ticks what is done: a budget, a wallet that knows what is in it, a transaction', async () => {
     getBudgets.mockResolvedValue([{ _id: 'b1' }]);
-    getGoals.mockResolvedValue([{ _id: 'g1' }]);
-    renderCard();
+    getWallets.mockResolvedValue([CASH, { ...CASH, _id: 'w2', isDefault: false, initialBalance: 2000000 }]);
+    renderSteps({ hasTransactions: true });
 
-    await waitFor(() => expect(screen.getByText('2 of 4 done')).toBeInTheDocument());
-    expect(stepFor('Set a budget')).toHaveAttribute('data-done', 'true');
-    expect(stepFor('Create a savings goal')).toHaveAttribute('data-done', 'true');
-    expect(stepFor('Add your first transaction')).toHaveAttribute('data-done', 'false');
-    // The tick is also written in words for screen readers
-    expect(stepFor('Set a budget')).toHaveTextContent('Done');
-    expect(stepFor('Add your first transaction')).toHaveTextContent('To do');
-  });
-
-  it('ticks the step of the wallet once some wallet knows what is in it', async () => {
-    getBudgets.mockResolvedValue([]);
-    getGoals.mockResolvedValue([]);
-    getWallets.mockResolvedValue([CASH, { ...CASH, _id: 'w2', initialBalance: 2000000 }]);
-    renderCard();
-
-    await waitFor(() => expect(stepFor('How much money do you have now?')).toHaveAttribute('data-done', 'true'));
-  });
-
-  it('opens Quick add for the first transaction, without leaving the Dashboard', async () => {
-    getBudgets.mockResolvedValue([]);
-    getGoals.mockResolvedValue([]);
-    const openQuickAdd = vi.fn();
-    render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Outlet context={{ openQuickAdd }} />}>
-            <Route index element={<GetStarted />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    );
-
-    fireEvent.click(screen.getByRole('link', { name: 'Add your first transaction' }));
-    expect(openQuickAdd).toHaveBeenCalledOnce();
-    expect(screen.getByTestId('get-started')).toBeInTheDocument();
+    await waitFor(() => expect([MONEY, ENTRY, LIMIT].map(isDone)).toEqual([true, true, true]));
+    // Also in words, and there is nothing to press any more
+    expect(stepFor(MONEY)).toHaveTextContent('Done');
+    expect(within(stepFor(MONEY)).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('can be closed after the first transaction, and goes by itself when everything is done', async () => {
-    getBudgets.mockResolvedValue([]);
-    getGoals.mockResolvedValue([{ _id: 'g1' }]);
     getWallets.mockResolvedValue([{ ...CASH, initialBalance: 1 }]);
     const onClose = vi.fn();
-    const { unmount } = renderCard({ hasTransactions: true, onClose });
-    await waitFor(() => expect(screen.getByText('3 of 4 done')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    const { unmount } = renderSteps({ hasTransactions: true, onClose });
+    await waitFor(() => expect(isDone(MONEY)).toBe(true));
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
     unmount();
     queryClient.clear();
 
     getBudgets.mockResolvedValue([{ _id: 'b1' }]);
-    renderCard({ hasTransactions: true, onClose });
+    renderSteps({ hasTransactions: true, onClose });
     await waitFor(() => expect(screen.queryByTestId('get-started')).toBeNull());
-  });
-
-  it('ticks the first step when the Dashboard says there are transactions', async () => {
-    getBudgets.mockResolvedValue([]);
-    getGoals.mockResolvedValue([]);
-    renderCard({ hasTransactions: true });
-
-    expect(screen.getByText('1 of 4 done')).toBeInTheDocument();
-    expect(stepFor('Add your first transaction')).toHaveAttribute('data-done', 'true');
-    await waitFor(() => expect(getBudgets).toHaveBeenCalled());
   });
 
   it('leaves a step unticked, without an error, when a request fails', async () => {
     getBudgets.mockRejectedValue(new Error('network'));
-    getGoals.mockResolvedValue([{ _id: 'g1' }]);
-    renderCard();
-
-    await waitFor(() => expect(screen.getByText('1 of 4 done')).toBeInTheDocument());
-    expect(stepFor('Set a budget')).toHaveAttribute('data-done', 'false');
-    expect(stepFor('Create a savings goal')).toHaveAttribute('data-done', 'true');
+    getWallets.mockResolvedValue([{ ...CASH, initialBalance: 1 }]);
+    renderSteps();
+    await waitFor(() => expect(isDone(MONEY)).toBe(true));
+    expect(isDone(LIMIT)).toBe(false);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

@@ -1,10 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RuleRow from './RuleRow.tsx';
-
-// formatVnd puts a non-breaking space (U+00A0) before ₫
-const NBSP = ' ';
 
 // A rule as the API returns it. Each test changes only what it needs.
 function makeRule(overrides = {}) {
@@ -29,71 +26,76 @@ function renderRow(rule) {
   return handlers;
 }
 
+const row = () => screen.getByTestId('rule-row');
+// A right click on the row opens the menu with everything that can be done with it
+async function choose(name) {
+  fireEvent.contextMenu(row());
+  await userEvent.click(screen.getByRole('menuitem', { name }));
+}
+
+// It is 2026: a day of this year has no year
+beforeEach(() => void vi.useFakeTimers({ now: new Date('2026-10-26T05:00:00.000Z'), toFake: ['Date'] }));
+afterEach(() => vi.useRealTimers());
+
 describe('RuleRow', () => {
-  it('shows the category, note, signed amount, frequency and next run', () => {
+  it('shows what people call it, the signed amount, how often and when next', () => {
     renderRow(makeRule());
 
-    expect(screen.getByText('Bills')).toBeInTheDocument();
     expect(screen.getByText('Rent')).toBeInTheDocument();
-    expect(screen.getByText(`−3,500,000${NBSP}₫`)).toBeInTheDocument();
-    expect(screen.getByText('Monthly')).toBeInTheDocument();
-    expect(screen.getByText('30 Nov 2026')).toBeInTheDocument();
-  });
-
-  it('says which wallet the money goes in or out of, when the rule has one of its own', () => {
-    renderRow(makeRule({ wallet: { _id: 'w2', name: 'Bank' } }));
-    expect(screen.getByText('Bills · Bank')).toBeInTheDocument();
+    expect(row()).toHaveTextContent('−3,500,000 ₫');
+    expect(row()).toHaveTextContent('Every month · next 30 Nov');
+    expect(row()).not.toHaveAttribute('data-off');
   });
 
   it('shows an income rule with a plus', () => {
     renderRow(makeRule({ category: { _id: 'c2', name: 'Salary', color: '#3DB383', type: 'income' }, frequency: 'weekly' }));
 
-    expect(screen.getByText(`+3,500,000${NBSP}₫`)).toBeInTheDocument();
-    expect(screen.getByText('Weekly')).toBeInTheDocument();
+    expect(row()).toHaveTextContent('+3,500,000 ₫');
+    expect(row()).toHaveTextContent('Every week');
   });
 
-  it('says Paused instead of a date when the rule is off', () => {
-    renderRow(makeRule({ active: false }));
-
-    expect(screen.getByText('Paused')).toBeInTheDocument();
-    expect(screen.queryByText('30 Nov 2026')).not.toBeInTheDocument();
-    expect(screen.getByRole('switch')).not.toBeChecked();
+  it.each([
+    ['paused instead of a date when the rule is off', { active: false }, 'paused', false],
+    ['ended when the rule has passed its end date', { ended: true }, 'ended', true],
+  ])('says %s', (_name, overrides, word, checked) => {
+    renderRow(makeRule(overrides));
+    expect(row()).toHaveTextContent(`Every month · ${word}`);
+    expect(row()).not.toHaveTextContent('30 Nov');
+    expect(row()).toHaveAttribute('data-off');
+    expect(within(row()).getByRole('switch', { checked })).toBeInTheDocument();
   });
 
-  it('says Ended when the rule has passed its end date', () => {
-    renderRow(makeRule({ ended: true }));
-    expect(screen.getByText('Ended')).toBeInTheDocument();
-  });
-
-  it('names the buttons after the category when there is no note', () => {
+  it('is named after the category when there is no note', () => {
     renderRow(makeRule({ note: '' }));
 
-    expect(screen.getByRole('switch', { name: 'Active: Bills' })).toBeChecked();
-    expect(screen.getByRole('button', { name: 'Edit Bills' })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Write Bills by itself' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Bills' })).toBeInTheDocument();
   });
 
   it('calls its handlers', async () => {
     const rule = makeRule();
     const { onToggle, onEdit, onDelete } = renderRow(rule);
 
-    await userEvent.click(screen.getByRole('switch', { name: 'Active: Rent' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Write Rent by itself' }));
     expect(onToggle).toHaveBeenCalledWith(rule);
-    await userEvent.click(screen.getByRole('button', { name: 'Edit Rent' }));
-    expect(onEdit).toHaveBeenCalledWith(rule);
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Rent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rent' }));
+    await choose('Edit');
+    expect(onEdit.mock.calls).toEqual([[rule], [rule]]);
+    await choose('Delete');
     expect(onDelete).toHaveBeenCalledWith(rule);
   });
 
   // It stands in the list before the API has answered (savedIn in data/patch.ts)
   it('locks a rule that is still being saved, and leaves out the day only the API can work out', async () => {
     const { onToggle, onEdit, onDelete } = renderRow({ ...makeRule(), saving: true });
-    expect(screen.getByText('Rent').closest('li')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.queryByText('30 Nov 2026')).not.toBeInTheDocument();
+    expect(row()).toHaveAttribute('aria-busy', 'true');
+    expect(row()).not.toHaveTextContent('30 Nov');
 
     expect(screen.getByRole('switch')).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(screen.getByRole('switch'));
-    await userEvent.click(screen.getByRole('button', { name: 'Edit Rent' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Rent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rent' }));
+    fireEvent.contextMenu(row());
+    expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
     for (const handler of [onToggle, onEdit, onDelete]) expect(handler).not.toHaveBeenCalled();
   });
 });

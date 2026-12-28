@@ -23,10 +23,10 @@ function cached<Formatter>(kind: string, build: (locale: string) => Formatter) {
 
 const vndNumber = () => cached('number', (locale) => new Intl.NumberFormat(locale));
 // 'en' and not 'en-GB' here: British English writes "13.6m", and the charts read better with "13.6M"
-const compactNumber = () =>
+const compactNumber = (digits: number) =>
   cached(
-    'compact',
-    (locale) => new Intl.NumberFormat(locale === 'en-GB' ? 'en' : locale, { notation: 'compact', maximumFractionDigits: 1 })
+    `compact ${digits}`,
+    (locale) => new Intl.NumberFormat(locale === 'en-GB' ? 'en' : locale, { notation: 'compact', maximumFractionDigits: digits })
   );
 const percentNumber = () =>
   cached('percent', (locale) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }));
@@ -42,6 +42,9 @@ const dayMonthYear = () =>
     'dayMonthYear',
     (locale) => new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TIME_ZONE })
   );
+
+const hourMinute = () =>
+  cached('hourMinute', (locale) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TIME_ZONE }));
 
 // Intl writes a hyphen in front of a number below 0. A minus sign is as wide as a "+" and stands at its height, so amounts
 // below each other line up, whether their sign comes from Intl or from formatSignedVnd.
@@ -96,15 +99,26 @@ const VIETNAMESE_UNITS = [
 ];
 
 function compactVietnamese(amount: number) {
-  const inUnits = (size: number) => Math.round((Math.abs(amount) / size) * 10) / 10;
+  // One digit behind the comma, but "774k": there it says nothing any more
+  const inUnits = (size: number) => {
+    const units = Math.abs(amount) / size;
+    return size === 1000 && units >= 100 ? Math.round(units) : Math.round(units * 10) / 10;
+  };
   // Rounded first: 999,960 is "1tr" and not "1.000k"
   const { size, name } = VIETNAMESE_UNITS.find((unit) => inUnits(unit.size) < 1000) ?? LARGEST;
   return `${formatNumber(Math.sign(amount) * inUnits(size))}${name}`;
 }
 
+// One digit behind the point, but "774K" and not "773.7K": there it says nothing any more, and in a small place it has no room
+function compactElsewhere(amount: number) {
+  const format = compactNumber(1);
+  const long = format.formatToParts(amount).some(({ type, value }) => type === 'integer' && value.length >= 3);
+  return withMinus((long ? compactNumber(0) : format).format(amount));
+}
+
 // 13600000 -> "13.6M", 650000 -> "650K" (chart axes and small labels), in Vietnamese "13,6tr" and "650k"
 export function formatCompact(amount: number) {
-  return isVietnamese() ? compactVietnamese(amount) : withMinus(compactNumber().format(amount));
+  return isVietnamese() ? compactVietnamese(amount) : compactElsewhere(amount);
 }
 
 // The same with its unit, where nothing around it says that it is money: "13.6M ₫". "13,6tr" says so itself.
@@ -137,4 +151,10 @@ export function formatDayMonth(date: string | Date) {
 // "2026-10-25" -> "25 Oct 2026", in Vietnamese "25/10/2026"
 export function formatDate(date: string | Date) {
   return isVietnamese() ? formatDateDMY(date) : fullDate().format(new Date(date));
+}
+
+// When something was: "20:15" today, "25/10, 20:15" on another day
+export function formatMoment(at: number) {
+  const time = hourMinute().format(at);
+  return formatDateDMY(new Date(at)) === formatDateDMY(new Date()) ? time : `${formatDayMonth(new Date(at))}, ${time}`;
 }

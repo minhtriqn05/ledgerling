@@ -18,11 +18,26 @@ describe('Avatar', () => {
 
   it('takes its color from the name', () => {
     const { container, rerender } = render(<Avatar name="Anna" />);
-    const first = container.firstChild.style.getPropertyValue('--tone');
-    expect(first).toMatch(/^var\(--accent-(sky|coral|teal|sun|periwinkle|mint)\)$/);
+    const color = () => container.firstChild.firstChild.style.getPropertyValue('--tone');
+    const first = color();
+    expect(first).toMatch(/^var\(--letter-[1-8]\)$/);
 
     rerender(<Avatar name="Anna" />);
-    expect(container.firstChild.style.getPropertyValue('--tone')).toBe(first);
+    expect(color()).toBe(first);
+  });
+
+  it('puts the letter on the color that was picked', () => {
+    const { container } = render(<Avatar name="Tri" avatar={{ type: 'preset', value: 'letter-3' }} />);
+
+    expect(container.firstChild).toHaveAttribute('data-avatar', 'preset');
+    expect(container.firstChild).toHaveTextContent('T');
+    expect(container.firstChild.firstChild.style.getPropertyValue('--tone')).toBe('var(--letter-3)');
+  });
+
+  it.each(['beach', 'coin', 'coffee', 'wallet'])('has a picture for %s', (id) => {
+    const { container } = render(<Avatar name="Tri" avatar={{ type: 'preset', value: id }} />);
+    expect(container.querySelector('img')).toHaveAttribute('src', presetAvatarUrl(id));
+    expect(presetAvatarUrl(id)).toContain(id);
   });
 
   it('draws a ready-made avatar instead of the letter', () => {

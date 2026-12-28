@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next';
 import type { RecurringRule, Wallet } from '../../api/types.ts';
 import OpenDialogs from '../../components/Dialog/OpenDialogs.tsx';
 import type { Dialogs } from '../../hooks/useDialogs.ts';
-import type { CategoriesAnswer } from '../transactions/CategoriesOfType.tsx';
 import DeleteRuleDialog from './DeleteRuleDialog.tsx';
 import RuleFormDialog from './RuleFormDialog.tsx';
+import type { CategoriesAnswer } from './useRules.ts';
 
 interface RuleDialogsProps {
   dialogs: Dialogs;
@@ -26,6 +26,10 @@ export default function RuleDialogs({ dialogs, categories, wallets }: RuleDialog
           categories={categories}
           wallets={wallets}
           onSaved={() => done(t(rule ? 'recurring.updated' : 'recurring.added'))}
+          onDelete={() => {
+            close();
+            dialogs.open('delete', { rule });
+          }}
           onClose={close}
         />
       )}

@@ -19,7 +19,7 @@ export default function FieldGroup({ name, label, hideLabel = false, children }:
   const { id, problem } = field;
   return (
     <fieldset
-      className={problem ? `${styles.fieldset} ${styles.wrong}` : styles.fieldset}
+      className={styles.fieldset}
       aria-describedby={problem ? problemId(id) : undefined}
       data-wrong={problem ? '' : undefined}
     >

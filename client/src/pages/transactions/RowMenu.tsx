@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { Category, Transaction } from '../../api/types.ts';
 import { categoryLabel } from '../../utils/emoji.ts';
-import { isSavingLine, transactionTitle } from '../../utils/transactionKinds.ts';
+import { isSavingLine } from '../../utils/transactionKinds.ts';
+import { transactionTitle } from '../../utils/transactionNames.ts';
 import ActionMenu, { type MenuPlace } from '../../components/ActionMenu/ActionMenu.tsx';
 import MenuItem from '../../components/ActionMenu/MenuItem.tsx';
 import CategoryMark from '../../components/CategoryMark/CategoryMark.tsx';
@@ -38,7 +39,7 @@ function Categories({ transaction, categories, onQuickEdit }: PartProps) {
   return categories
     .filter(({ type }) => type === transaction.type)
     .map((category) => (
-      <MenuItem key={category._id} mark={<CategoryMark category={category} />} onClick={() => onQuickEdit(transaction, { category })}>
+      <MenuItem key={category._id} mark={<CategoryMark category={category} size={26} />} onClick={() => onQuickEdit(transaction, { category })}>
         {categoryLabel(category)}
       </MenuItem>
     ));
@@ -62,11 +63,9 @@ function Actions({ transaction, onOpen, onEdit, onDelete, onToggle, onQuickField
           {t(`transactions.menu.${field}`)}
         </MenuItem>
       ))}
-      {onToggle && (
-        <MenuItem icon="check" hint="X" onClick={() => onToggle(transaction._id)}>
-          {t('transactions.menu.select')}
-        </MenuItem>
-      )}
+      <MenuItem icon="check" hint="X" onClick={() => onToggle(transaction._id)}>
+        {t('transactions.menu.select')}
+      </MenuItem>
       <MenuItem icon="trash" hint="Del" danger onClick={() => onDelete(transaction)}>
         {t('common.delete')}
       </MenuItem>

@@ -1,55 +1,41 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import PageHeader from './PageHeader.tsx';
-import { HeroStat, HeroStats } from './HeroStat.tsx';
 
 describe('PageHeader', () => {
   it('has the title as the one big heading, and becomes the text of the browser tab', () => {
-    render(<PageHeader title="Budgets" subtitle="November 2026" eyebrow="Good morning" />);
+    render(<PageHeader object="gauge" title="Budgets" subtitle="November 2026" />);
     expect(screen.getByRole('heading', { name: 'Budgets', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('November 2026')).toBeInTheDocument();
-    expect(screen.getByText('Good morning')).toBeInTheDocument();
     expect(document.title).toContain('Budgets');
   });
 
-  it('has the terraces behind it only when they are asked for', () => {
-    const { rerender, container } = render(<PageHeader title="Dashboard" />);
-    expect(container.querySelector('picture')).toBeNull();
-
-    rerender(<PageHeader title="Dashboard" scene />);
-    expect(container.querySelector('picture')).not.toBeNull();
-  });
-
   it('documentTitle names a part of the page instead', () => {
-    render(<PageHeader title="Settings" documentTitle="Profile" />);
+    render(<PageHeader object="gauge" title="Settings" documentTitle="Profile" />);
     expect(document.title).toContain('Profile');
     expect(screen.getByRole('heading', { name: 'Settings', level: 1 })).toBeInTheDocument();
   });
 
-  it('shows the actions and the numbers it is given, and nothing empty without them', () => {
-    const { rerender, container } = render(<PageHeader title="Goals" />);
-    expect(container.querySelector('button')).toBeNull();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  it('keeps its one heading for a screen reader when it leads with a number', () => {
+    render(<PageHeader object="piggy" title="Savings" lead={<p>2,500,000 ₫</p>} />);
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Savings', level: 1 })).toHaveClass('srOnly');
+    expect(screen.getByText('2,500,000 ₫')).toBeInTheDocument();
+  });
 
+  it('shows what can be done here, and nothing empty without it', () => {
+    const { rerender, container } = render(<PageHeader object="piggy" title="Goals" />);
+    expect(container.querySelector('button, p')).toBeNull();
     rerender(
-      <PageHeader
-        title="Goals"
-        stats={
-          <HeroStats label="Totals">
-            <HeroStat label="Saved" value="100 ₫" testId="saved" />
-          </HeroStats>
-        }
-      >
+      <PageHeader object="piggy" title="Goals">
         <button type="button">New goal</button>
       </PageHeader>
     );
     expect(screen.getByRole('button', { name: 'New goal' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Totals' })).toBeInTheDocument();
-    expect(screen.getByTestId('saved')).toHaveTextContent('100 ₫');
   });
 
-  it('is marked dark in both themes, so everything inside gets the Noir colors', () => {
-    const { container } = render(<PageHeader title="Goals" />);
-    expect(container.querySelector('header')).toHaveAttribute('data-tone', 'noir');
+  it('keeps the place of a count that is still on its way, without saying it', () => {
+    render(<PageHeader object="arrows" title="Notifications" subtitle="All" subtitleReserve=" · 10 unread" />);
+    expect(screen.getByText(/10 unread/)).toHaveAttribute('aria-hidden', 'true');
   });
 });

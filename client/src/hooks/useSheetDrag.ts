@@ -24,7 +24,7 @@ export function useSheetDrag(panelRef: RefObject<HTMLElement | null>, { enabled,
   }
 
   function onPointerDown(event: PointerEvent<HTMLElement>) {
-    if (!enabled || event.pointerType !== 'touch' || !event.isPrimary || (event.target as Element).closest('button, a')) return;
+    if (!enabled || event.pointerType !== 'touch' || !event.isPrimary || (event.target as Element).closest('button, a, input')) return;
     drag.current = { y: event.clientY, at: event.timeStamp, moved: 0 };
     event.currentTarget.setPointerCapture?.(event.pointerId);
     // Caught on its way back, it stops under the finger

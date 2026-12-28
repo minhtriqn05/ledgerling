@@ -1,0 +1,70 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One chip is two buttons side by side: the name (saves) and a small x (deletes the template) */
+.chip {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: var(--touch-size);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+
+.use,
+.delete {
+  border: none;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.use {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-semibold);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.delete {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  color: var(--color-text-secondary);
+}
+
+.use:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.delete:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
+}
+
+.use:disabled,
+.delete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

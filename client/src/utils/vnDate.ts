@@ -1,3 +1,4 @@
+import i18n from '../i18n/index.ts';
 import { numbersOf } from './datePicker.ts';
 import { currentLocale, isVietnamese } from './format.ts';
 
@@ -49,15 +50,42 @@ export function formatMonth(month: string) {
 // The same where the month stands alone or starts a line ("Tháng 10 năm 2026")
 export const formatMonthTitle = (month: string) => withCapital(formatMonth(month));
 
-// "2026-10-25" -> "Sunday, 25 October", in Vietnamese "Chủ Nhật, 25 tháng 10"
-export function formatWeekday(day: string) {
-  return withCapital(monthLabel({ weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${day}T00:00:00Z`)));
+// "2026-10-25" -> "25 Oct", in Vietnamese "25/10", with its year when that is not this one. In figures alone, half of the
+// readers of English would take 5/10 for a day in May.
+export function formatDayShort(day: string) {
+  const year = day.slice(0, 4) === todayInput().slice(0, 4) ? undefined : ('numeric' as const);
+  return monthLabel({ day: 'numeric', month: isVietnamese() ? 'numeric' : 'short', year }).format(new Date(`${day}T00:00:00Z`));
+}
+
+// "2026-10-25" -> "Sunday"
+export const formatWeekdayName = (day: string) => withCapital(monthLabel({ weekday: 'long' }).format(new Date(`${day}T00:00:00Z`)));
+
+// "2026-10-25" -> "Sunday, 25 Oct", and "Today, 25 Oct" on that day
+export function formatDayTitle(day: string) {
+  return `${day === todayInput() ? i18n.t('datePicker.today') : formatWeekdayName(day)}, ${formatDayShort(day)}`;
 }
 
 // "2026-10" -> "October" (a month alone, inside a year that is already on screen)
-export function formatMonthName(month: string) {
-  return withCapital(monthLabel({ month: 'long' }).format(firstOfMonth(month)));
+export const formatMonthName = (month: string) => withCapital(formatMonthInside(month));
+
+// The name of a month that is chosen: a month of another year says its year too
+export const formatMonthChosen = (month: string) => (month.slice(0, 4) === currentMonth().slice(0, 4) ? formatMonthName(month) : formatMonthTitle(month));
+
+// The same in the middle of a sentence ("tháng 10"). Browsers do not agree on the first letter in Vietnamese.
+export function formatMonthInside(month: string) {
+  const name = monthLabel({ month: 'long' }).format(firstOfMonth(month));
+  return isVietnamese() ? name.toLowerCase() : name;
 }
+
+// "2026-02" -> ["2026-02-01", ..., "2026-02-28"]
+export function daysOfMonth(month: string) {
+  const [year, number] = numbersOf(month);
+  const count = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  return Array.from({ length: count }, (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`);
+}
+
+// How many days of this month are still to come after today
+export const daysLeftInMonth = () => daysOfMonth(currentMonth()).filter((day) => day > todayInput()).length;
 
 // "2026-10" -> "Oct" (chart axis labels). In Vietnamese "T10": the short name of Intl is "Tháng 10", too long for twelve of them.
 export function formatMonthShort(month: string) {
@@ -99,7 +127,8 @@ export function vietnamHour(now = new Date()) {
 export function partOfDay(now?: Date) {
   const hour = vietnamHour(now);
   if (hour < 5) return 'night';
-  if (hour < 12) return 'morning';
+  if (hour < 11) return 'morning';
+  if (hour < 14) return 'noon';
   if (hour < 18) return 'afternoon';
   return 'evening';
 }

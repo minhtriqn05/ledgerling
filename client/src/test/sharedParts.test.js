@@ -21,10 +21,9 @@ describe('the file with the shared parts', () => {
     expect(name('/src/components/Dialog.jsx', context)).toBe('shared');
   });
 
-  it('takes only our own code and the icons', () => {
+  it('takes only our own code', () => {
     const { test } = sharedParts().groups.at(-1);
     expect(test.test('C:\\app\\src\\hooks\\useModal.js')).toBe(true);
-    expect(test.test('/app/node_modules/lucide-react/dist/esm/icons/x.js')).toBe(true);
     expect(test.test('/app/src/pages/DashboardPage.jsx')).toBe(false);
     expect(test.test('/app/node_modules/papaparse/papaparse.js')).toBe(false);
   });

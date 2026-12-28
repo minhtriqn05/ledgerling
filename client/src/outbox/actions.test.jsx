@@ -4,6 +4,7 @@ import { queryClient } from '../data/queryClient.ts';
 import { stableKey } from '../data/patch.ts';
 import { useAnswer } from '../data/useAnswer.ts';
 import { UNDO_MS, added, addedQuickly, deleteLater, edited, keepMine, takeTheirs, tryAgain } from './actions.ts';
+import { leftBehind } from './leftBehind.ts';
 import { closeOutbox, emptyOutbox, openOutbox, waitingEntries } from './outbox.ts';
 import { needDecision } from './queue.ts';
 import { flush, flushWhenPossible, sendHeld } from './sender.ts';
@@ -12,10 +13,11 @@ const api = vi.hoisted(() => ({ createTransaction: vi.fn(), updateTransaction: v
 vi.mock('../api/transactions.ts', () => api);
 
 // The device: what is on it is still there when the app starts again
-const device = vi.hoisted(() => ({ lists: new Map(), broken: false }));
+const device = vi.hoisted(() => ({ lists: new Map(), broken: false, writing: null }));
 vi.mock('./device.ts', () => ({
   async changeOnDevice(owner, change) {
     if (device.broken) return null;
+    await device.writing;
     const before = structuredClone(device.lists.get(owner) ?? []);
     const entries = change ? change(before) : before;
     device.lists.set(owner, structuredClone(entries));
@@ -57,6 +59,12 @@ async function save({ show, send }) {
   });
 }
 const takeNew = async (body) => row('t9', '2026-12-20', { amount: body.amount, note: body.note, version: 0 });
+// Returns what lets the device finish
+function slowDevice() {
+  let finish;
+  device.writing = new Promise((resolve) => (finish = resolve));
+  return finish;
+}
 function network(online) {
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(online);
   api.createTransaction.mockImplementation(online ? takeNew : () => Promise.reject(noAnswer));
@@ -68,6 +76,7 @@ beforeEach(async () => {
   localStorage.setItem('ledgerling.cacheOwner', 'me');
   device.lists.clear();
   device.broken = false;
+  device.writing = null;
   onError.mockReset();
   Object.values(api).forEach((call) => call.mockReset());
   api.createTransaction.mockImplementation(takeNew);
@@ -457,6 +466,43 @@ describe('deleting with Undo', () => {
     await act(flush);
     expect(list.ids()).toEqual(['t2']);
     expect(needDecision(waitingEntries())).toEqual([]);
+  });
+
+  it('a page that is closed before the device has written the change down loses nothing', async () => {
+    const list = open();
+    const written = slowDevice();
+    act(() => void added(lunch, lunch).show());
+    expect(list.ids()).toContain('NEW');
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(device.lists.get('me') ?? []).toEqual([]);
+
+    // The next start, with nothing in memory and nothing in the database
+    device.writing = null;
+    vi.resetModules();
+    const next = await import('./outbox.ts');
+    await next.openOutbox();
+    expect(next.waitingEntries()).toMatchObject([{ kind: 'create', state: 'waiting', body: { note: 'Lunch', amount: 45000 } }]);
+    expect(device.lists.get('me')).toHaveLength(1);
+
+    // It is taken over once, and a start after that finds it in the database alone
+    await next.openOutbox();
+    expect(next.waitingEntries()).toHaveLength(1);
+    expect(localStorage.getItem('ledgerling.outboxLeft')).toBeNull();
+    written();
+    await wait(0);
+  });
+
+  it('what a page left behind is nobody else\'s, and a page that comes back forgets it', async () => {
+    const written = slowDevice();
+    act(() => void added(lunch, lunch).show());
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(leftBehind('me')).toHaveLength(1);
+    expect(leftBehind('somebody else')).toEqual([]);
+
+    written();
+    await wait(0);
+    expect(leftBehind('me')).toEqual([]);
+    expect(waitingEntries()).toHaveLength(1);
   });
 
   it('closing the page leaves the deletions of another tab alone: its Undo still works', async () => {

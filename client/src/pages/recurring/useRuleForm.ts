@@ -9,7 +9,7 @@ import { useSave } from '../../hooks/useSave.ts';
 import { chosenIn } from '../../utils/chosen.ts';
 import { toDateInput, todayInput } from '../../utils/vnDate.ts';
 import { defaultWalletId } from '../../utils/wallets.ts';
-import type { CategoriesAnswer } from '../transactions/CategoriesOfType.tsx';
+import type { CategoriesAnswer } from './useRules.ts';
 
 // The fields of the rule that is edited, or of a new one: a monthly expense that starts today
 const startFields = (rule: RecurringRule | null) => ({

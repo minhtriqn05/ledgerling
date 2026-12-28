@@ -1,94 +1,87 @@
-/* A borrowed debt (money the user owes) is drawn in the expense color, a loan (money owed to the user) in the income
-   color; a settled one goes quiet. The words "Còn nợ" / "Đã tất toán" say the same without color. */
 .card {
-  gap: var(--space-3);
-}
-
-.borrow {
-  --tone: var(--color-expense);
-  --tone-text: var(--color-expense-text);
-  --tone-soft: var(--color-expense-soft);
-}
-
-.lend {
-  --tone: var(--color-income);
-  --tone-text: var(--color-income-text);
-  --tone-soft: var(--color-income-soft);
-}
-
-.settled {
-  --tone: var(--color-border-strong);
-}
-
-/* "Đi vay" / "Cho vay" */
-.kind {
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--tone-soft);
-  color: var(--tone-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-}
-
-/* The two texts below the bar: the pill on the right is a little higher than the text beside it */
-.paid,
-.status {
-  align-self: center;
-}
-
-.status {
-  display: inline-flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-1);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
+  gap: var(--space-1) var(--space-3h);
+  padding: var(--space-4h);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-muted);
+}
+
+.who {
+  min-width: 0;
+}
+
+.who h3 {
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.card > button {
+  position: relative;
+  z-index: 1;
+}
+
+.card small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+}
+
+.who small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2h);
+}
+
+.who .late {
+  color: var(--color-expense-text);
+}
+
+.left {
+  text-align: right;
+}
+
+.left strong {
+  display: block;
+  font-size: calc(var(--font-size-xl) / var(--text-scale, 1)); /* room for the name also with large letters */
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--letter-spacing-number);
   white-space: nowrap;
 }
 
-.statusOpen {
-  background: var(--color-surface-muted);
-  color: var(--color-text-secondary);
+.bar {
+  grid-column: 1 / -1;
+  margin: var(--space-3h) 0 var(--space-2);
 }
 
-.statusSettled {
-  background: var(--color-income-soft);
-  color: var(--color-income-text);
+.paid {
+  grid-column: 1 / 3;
 }
 
-.facts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-  font-size: var(--font-size-sm);
+@media (max-width: 700px) {
+  .card {
+    padding: var(--space-4);
+    border-radius: var(--radius-panel);
+  }
 }
 
-.facts > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
+@media (max-width: 374px) {
+  .card {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
 
-.facts dt {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
-}
+  .left,
+  .paid,
+  .card > button {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
 
-.facts dd {
-  margin: 0;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-/* The due date has passed: red text, and the word "overdue" says the same without color */
-.late dd {
-  color: var(--color-expense-text);
-  font-weight: var(--font-weight-medium);
-}
-
-/* At the bottom, so the buttons of cards of different heights line up */
-.payButton {
-  margin-top: auto;
+  .card > button {
+    margin-top: var(--space-2);
+    text-align: center;
+  }
 }

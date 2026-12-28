@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { login, loginDemo, register, type Session } from '../api/auth.ts';
+import { login, loginDemo, register, resetWithCode, resetWithLink, type FirstSession, type Session } from '../api/auth.ts';
 import type { PackedDemo } from '../demo/packedDemo.ts';
 import { within } from '../utils/within.ts';
 
@@ -13,13 +13,20 @@ interface Doors {
 const AWAKE_MS = 500;
 const loadEarlyDemo = () => import('./earlyDemo.ts');
 
-// The three ways in. Each throws when the API answers with an error, so the page can show the message.
+// Somebody is in, but has a code to keep first: the app opens when they say that they have it
+export interface NewCode {
+  recoveryCode: string;
+  email: string;
+  enter: () => void;
+}
+
+// The ways in. Each throws when the API answers with an error, so the page can show the message.
 // "Try the demo" opens the shared demo account (503 when it has not been seeded on that server). The free server needs up to a
 // minute to wake up, so the demo then opens with packed numbers (earlyDemo.ts). Where that is not possible there is no time limit,
 // and somebody can log in with their own account meanwhile: only what was asked for last signs in. The answer of each function is
 // whether it did.
 export function useSignIn(doors: Doors) {
-  const lastAsked = useRef<Promise<Session>>(null);
+  const lastAsked = useRef<Promise<unknown>>(null);
 
   async function enterWith(request: Promise<Session>) {
     const session = await request;
@@ -30,6 +37,12 @@ export function useSignIn(doors: Doors) {
   function signIn(request: Promise<Session>) {
     lastAsked.current = request;
     return enterWith(request);
+  }
+
+  async function openLater(request: Promise<FirstSession>): Promise<NewCode> {
+    lastAsked.current = request;
+    const { session, recoveryCode } = await request;
+    return { recoveryCode, email: session.user.email, enter: () => doors.save(session) };
   }
 
   async function loginAsDemo() {
@@ -45,6 +58,8 @@ export function useSignIn(doors: Doors) {
   return {
     login: (email: string, password: string) => signIn(login({ email, password })),
     loginAsDemo,
-    register: (name: string, email: string, password: string) => signIn(register({ name, email, password })),
+    register: (name: string, email: string, password: string) => openLater(register({ name, email, password })),
+    resetWithCode: (email: string, code: string, newPassword: string) => openLater(resetWithCode({ email, code, newPassword })),
+    resetWithLink: (token: string, newPassword: string) => openLater(resetWithLink({ token, newPassword })),
   };
 }

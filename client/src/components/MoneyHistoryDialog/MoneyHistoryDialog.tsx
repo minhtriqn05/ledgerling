@@ -1,10 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { useTranslation } from 'react-i18next';
 import type { Wallet } from '../../api/types.ts';
 import { formatDate } from '../../utils/format.ts';
 import Amount from '../Amount/Amount.tsx';
-import Button from '../Button/Button.tsx';
 import ConfirmDialog from '../ConfirmDialog/ConfirmDialog.tsx';
 import DialogActions from '../Dialog/DialogActions.tsx';
 import ErrorState from '../ErrorState/ErrorState.tsx';
@@ -52,7 +50,7 @@ function Entry({ entry, kind, amount, tone, deleteLabel, onDelete }: Line & { en
 // state: what useAnswer gives for the goal or the debt; summary and entries are needed once its data is there.
 // describe(entry) gives what its line says: { kind, amount, tone, deleteLabel }, with tone 'income' or 'expense'.
 // question: { title, text } of "Are you sure?" before one is deleted. onDelete(entry) deletes it. When it throws, a toast says
-// why ("Deleting this deposit would make the saved amount negative") and the entry stays.
+// why ("Deleting this deposit would make the saved amount negative") and the entry stays. actions: what can be done with the whole of it.
 interface MoneyHistoryDialogProps<Kept extends Movement> {
   title: string;
   state: { data: unknown; error: string; reload: () => void };
@@ -63,12 +61,12 @@ interface MoneyHistoryDialogProps<Kept extends Movement> {
   describe: (entry: Kept) => Line;
   question: { title: string; text: ReactNode };
   onDelete: (entry: Kept) => Promise<unknown>;
+  actions?: ReactNode;
   onClose: () => void;
 }
 
 export default function MoneyHistoryDialog<Kept extends Movement>(props: MoneyHistoryDialogProps<Kept>) {
-  const { title, state, loadingText, summary, entries, emptyText, describe, question, onDelete, onClose } = props;
-  const { t } = useTranslation();
+  const { title, state, loadingText, summary, entries, emptyText, describe, question, onDelete, actions, onClose } = props;
   const [asked, setAsked] = useState<Kept | null>(null); // the entry of the question
   const stopAsking = () => setAsked(null);
 
@@ -78,7 +76,7 @@ export default function MoneyHistoryDialog<Kept extends Movement>(props: MoneyHi
 
     return (
       <>
-        <p className={styles.summary}>{summary}</p>
+        <div className={styles.summary}>{summary}</div>
         {entries!.length === 0 ? (
           <p className={styles.empty}>{emptyText}</p>
         ) : (
@@ -100,11 +98,7 @@ export default function MoneyHistoryDialog<Kept extends Movement>(props: MoneyHi
     <>
       <Modal title={title} onClose={onClose}>
         <ModalBody>{renderBody()}</ModalBody>
-        <DialogActions>
-          <Button variant="secondary" onClick={onClose} data-autofocus>
-            {t('common.done')}
-          </Button>
-        </DialogActions>
+        {actions && <DialogActions>{actions}</DialogActions>}
       </Modal>
       <AnimatePresence>
         {asked && (

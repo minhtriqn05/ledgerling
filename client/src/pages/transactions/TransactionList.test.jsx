@@ -35,6 +35,9 @@ const savingRow = {
   goal: { _id: 'g1', name: 'Macbook' },
 };
 
+// It is 2026: a day of this year has no year
+beforeEach(() => void vi.useFakeTimers({ now: new Date('2026-10-26T05:00:00.000Z'), toFake: ['Date'] }));
+afterEach(() => vi.useRealTimers());
 beforeEach(signIn);
 afterEach(async () => {
   vi.clearAllMocks();
@@ -42,28 +45,37 @@ afterEach(async () => {
 });
 
 function renderList(transactions, props = {}) {
-  const handlers = { onOpen: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), onTagClick: vi.fn() };
-  const { unmount } = render(<TransactionList transactions={transactions} {...handlers} {...props} />);
+  const handlers = { onOpen: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), onTagClick: vi.fn(), onToggle: vi.fn() };
+  const { unmount } = render(<TransactionList transactions={transactions} month="2026-10" {...handlers} {...props} />);
   return { ...handlers, unmount };
 }
 
+// The menu of the row on screen, and one of its lines
+const openMenu = () => userEvent.click(screen.getByRole('button', { name: /^More actions for/ }));
+const choose = (name) => userEvent.click(screen.getByRole('menuitem', { name }));
+
 describe('TransactionList', () => {
-  it('puts the rows under the name of their day in Vietnam, with the sum the API gives for it', () => {
+  it('puts the rows under the name of their day in Vietnam, with what the API says was spent on it', () => {
     renderList(
       [
         { ...base, _id: 't1', note: 'Tea', date: '2026-10-01T17:30:00.000Z' }, // half past midnight on the 2nd
         { ...base, _id: 't2', note: 'Rent' },
         { ...base, _id: 't3', note: 'Lunch' },
       ],
-      { days: [{ day: '2026-10-02', net: -100000 }, { day: '2026-10-01', net: 250000 }] }
+      { days: [{ day: '2026-10-02', spent: 0 }, { day: '2026-10-01', spent: 250000 }] }
     );
-    const second = screen.getByRole('region', { name: /Friday,? 2 October/ });
+    const second = screen.getByRole('region', { name: /2 Friday/ });
     expect(within(second).getAllByTestId('transaction-row')).toHaveLength(1);
-    expect(within(second).getByRole('heading')).toHaveTextContent('−100,000 ₫');
-    const first = screen.getByRole('region', { name: /Thursday,? 1 October/ });
+    expect(within(second).getByRole('heading')).toHaveTextContent('Nothing spent');
+    const first = screen.getByRole('region', { name: /1 Thursday/ });
     expect(within(first).getAllByTestId('transaction-row')).toHaveLength(2);
     // Another part of that day can be on the next page: this is not the sum of the two rows
-    expect(within(first).getByRole('heading')).toHaveTextContent('+250,000 ₫');
+    expect(within(first).getByRole('heading')).toHaveTextContent('Spent 250,000 ₫');
+  });
+
+  it('a day of another month, in a search, says which one', () => {
+    renderList([{ ...base, _id: 't1', note: 'Rent' }], { month: '2026-11' });
+    expect(screen.getByRole('heading')).toHaveTextContent('October 2026');
   });
 
   it('is one list sorted by amount, and then each row says its day', () => {
@@ -109,14 +121,17 @@ describe('TransactionList: debts', () => {
   });
 
   it('names a debt transaction without a note after its category and the person', () => {
-    renderList([debtRow('repay', 'Repay debt')], { onToggle: vi.fn(), onToggleAll: vi.fn() });
+    renderList([debtRow('repay', 'Repay debt')], { selecting: true });
     const row = within(screen.getByTestId('transaction-row'));
 
     expect(row.getByRole('button', { name: 'Open details of Repay debt · Anh Nam' })).toHaveTextContent('Repay debt · Anh Nam');
-    // The checkbox and the icon buttons have no text of their own: a screen reader reads the same name
+    // The checkbox has no text of its own: a screen reader reads the same name
     expect(row.getByRole('checkbox', { name: 'Select Repay debt · Anh Nam' })).toBeInTheDocument();
-    expect(row.getByRole('button', { name: 'Edit Repay debt · Anh Nam' })).toBeInTheDocument();
-    expect(row.getByRole('button', { name: 'Delete Repay debt · Anh Nam' })).toBeInTheDocument();
+  });
+
+  it('so does the button of its menu', () => {
+    renderList([debtRow('repay', 'Repay debt')]);
+    expect(screen.getByRole('button', { name: 'More actions for Repay debt · Anh Nam' })).toBeInTheDocument();
   });
 
   it('shows the note of a debt transaction when it has one', () => {
@@ -129,9 +144,11 @@ describe('TransactionList: debts', () => {
     const payment = debtRow('repay', 'Repay debt');
     const { onEdit, onDelete } = renderList([payment]);
 
-    await userEvent.click(screen.getByRole('button', { name: /^Edit/ }));
+    await openMenu();
+    await choose('Edit');
     expect(onEdit).toHaveBeenCalledWith(payment);
-    await userEvent.click(screen.getByRole('button', { name: /^Delete/ }));
+    await openMenu();
+    await choose('Delete');
     expect(onDelete).toHaveBeenCalledWith(payment);
   });
 });
@@ -156,9 +173,10 @@ describe('TransactionList: savings', () => {
 
   it('a savings line can be deleted but not edited', async () => {
     const { onDelete } = renderList([savingRow]);
-    expect(screen.queryByRole('button', { name: /^Edit/ })).not.toBeInTheDocument();
+    await openMenu();
+    expect(screen.queryByRole('menuitem', { name: 'Edit' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Saved for Macbook' }));
+    await choose('Delete');
     expect(onDelete).toHaveBeenCalledWith(savingRow);
   });
 
@@ -166,8 +184,7 @@ describe('TransactionList: savings', () => {
     const { onOpen, onEdit } = renderList([savingRow]);
     await userEvent.click(screen.getByText('Savings'));
 
-    // With its amount on screen, which flies to the details
-    expect(onOpen).toHaveBeenCalledWith(savingRow, screen.getByText('−2,000,000 ₫'));
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith(savingRow);
     expect(onEdit).not.toHaveBeenCalled();
   });
 });
@@ -227,7 +244,7 @@ describe('TransactionList: changing a value in the row', () => {
   it('offers nothing of it for a savings line, and only the note for a debt', async () => {
     const { unmount } = renderList([savingRow]);
     fireEvent.contextMenu(row().firstElementChild);
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['See the detailsEnter', 'DeleteDel']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['See the detailsEnter', 'SelectX', 'DeleteDel']);
     unmount();
 
     renderList([debtRow('repay', 'Repay debt')]);
@@ -241,7 +258,7 @@ describe('TransactionList with the keyboard', () => {
   const rows = [lunch, { ...lunch, _id: 't2', note: 'Rent' }, { ...lunch, _id: 't3', note: 'Tea' }];
 
   it('J and K go through the rows, and E, X and Delete act on the one with the focus', async () => {
-    const { onEdit, onDelete, onOpen } = renderList(rows, { onToggle: vi.fn(), onToggleAll: vi.fn() });
+    const { onEdit, onDelete, onOpen } = renderList(rows);
     await userEvent.keyboard('jj');
     expect(screen.getByRole('button', { name: 'Open details of Rent' })).toHaveFocus();
     await userEvent.keyboard('e');
@@ -255,8 +272,7 @@ describe('TransactionList with the keyboard', () => {
   });
 
   it('X ticks the row, with Shift everything up to it', async () => {
-    const onToggle = vi.fn();
-    renderList(rows, { onToggle, onToggleAll: vi.fn() });
+    const { onToggle } = renderList(rows);
     await userEvent.keyboard('jx');
     expect(onToggle).toHaveBeenLastCalledWith('t1', false);
     await userEvent.keyboard('jj{Shift>}X{/Shift}');

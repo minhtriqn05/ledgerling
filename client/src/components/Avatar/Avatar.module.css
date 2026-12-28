@@ -1,44 +1,54 @@
-/* A soft tint of --tone with the letter in 62% tone + ink, like the icon tiles of the cards (3.8:1 or more). */
 .avatar {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  overflow: hidden;
+  display: block;
+  flex: none;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--tone) 22%, var(--color-surface));
-  color: color-mix(in srgb, var(--tone) 62%, var(--color-text));
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
+  background: var(--color-surface-hover);
+  container-type: size;
   user-select: none;
 }
 
-/* A picture (a drawing or a photo) has its own colors: a thin ring keeps its edge visible on the dark theme too */
-.picture {
-  background: var(--color-surface-muted);
-  box-shadow: 0 0 0 1px var(--color-border-strong);
-}
-
-.image {
-  display: block;
+.image,
+.letter {
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
+  border-radius: var(--radius-full);
   object-fit: cover;
 }
 
-.xs {
-  width: 28px;
-  height: 28px;
-  font-size: var(--font-size-sm);
+/* The part of a landscape where something stands */
+.image[data-kind='scenes'] {
+  object-position: 50% 74%;
 }
 
-.sm {
-  width: 36px;
-  height: 36px;
-  font-size: var(--font-size-md);
+.image[data-kind='objects'] {
+  padding: 11%;
+  background: var(--avatar-glow);
+  object-fit: contain;
 }
 
-.xl {
-  width: 88px;
-  height: 88px;
-  font-size: var(--font-size-2xl);
+/* The letter grows with the circle */
+.letter {
+  background: var(--tone);
+  color: var(--color-on-letter);
+  font-size: clamp(1px, 48cqh, 999px);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-title);
+  line-height: 1;
+}
+
+.md {
+  width: 44px;
+  height: 44px;
+}
+
+.lg {
+  width: 60px;
+  height: 60px;
+}
+
+.fill {
+  width: 100%;
+  aspect-ratio: 1;
 }

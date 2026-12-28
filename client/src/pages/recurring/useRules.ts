@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { toggleRecurringRule } from '../../api/recurring.ts';
-import type { RecurringRule } from '../../api/types.ts';
+import type { Category, RecurringRule } from '../../api/types.ts';
 import { useToast } from '../../context/ToastContext.tsx';
 import { savedIn } from '../../data/patch.ts';
 import { allCategories, allRules, allWallets } from '../../data/queries.ts';
 import { useAnswer, useChoices } from '../../data/useAnswer.ts';
 import { useQuickChange } from '../../hooks/useQuickChange.ts';
+
+export type CategoriesAnswer = ReturnType<typeof useChoices<Category>>;
 
 // The weekly and monthly rules, and the categories and wallets their form offers.
 // The API sorts the rules: the ones that are on first, then by their next run.

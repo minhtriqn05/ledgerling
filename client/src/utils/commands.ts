@@ -1,9 +1,8 @@
 import type { TFunction } from 'i18next';
 import type { User } from '../api/types.ts';
-import type { IconName } from '../components/Icon.tsx';
+import type { ObjectName } from '../components/GlassObject/objects.ts';
 import { navItems } from '../config/navItems.ts';
 import { settingsLabelKey, settingsPath, visibleSections } from '../config/settingsSections.ts';
-import { toDateInput } from './vnDate.ts';
 
 // The command palette (components/CommandPalette): what it can jump to, and how typing narrows the list.
 
@@ -22,7 +21,7 @@ export function normalizeText(text?: string | null) {
 export interface Command {
   id: string;
   group: string;
-  icon: IconName;
+  object?: ObjectName; // its glass thing
   label: string;
   also?: string;
   path?: string;
@@ -45,21 +44,13 @@ export function filterCommands<Item extends Pick<Command, 'label' | 'also'>>(com
 export function pageCommands(user: Pick<User, 'role' | 'isDemo'> | null, t: TFunction): Command[] {
   const pages = navItems
     .filter((item) => !item.adminOnly || user?.role === 'admin')
-    .map((item) => ({ id: `page:${item.path}`, group: 'pages', icon: item.icon, label: t(item.labelKey), path: item.path }));
+    .map((item) => ({ id: `page:${item.path}`, group: 'pages', object: item.object, label: t(item.labelKey), path: item.path }));
   const sections = visibleSections(user).map((section) => ({
     id: `settings:${section.id}`,
     group: 'pages',
-    icon: section.icon,
+    object: 'gear' as const,
     label: `${t('nav.settings')} › ${t(settingsLabelKey(section.id))}`,
     path: settingsPath(section.id),
   }));
   return [...pages, ...sections];
-}
-
-// The Transactions page, on the day of this transaction and filtered by its note, so it is the row that shows
-export function transactionPath(transaction: { date: string; note?: string }) {
-  const day = toDateInput(transaction.date);
-  const params = new URLSearchParams({ from: day, to: day });
-  if (transaction.note) params.set('q', transaction.note);
-  return `/transactions?${params}`;
 }

@@ -1,27 +1,29 @@
-/* Added to the Card: content centered, a bit more room above and below. */
 .empty {
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-7) var(--space-5);
+  display: grid;
+  justify-items: center;
+  padding: var(--space-5) var(--space-4h);
+  color: var(--color-text-secondary);
   text-align: center;
 }
 
 .title {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--color-text);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-title);
 }
 
 .text {
-  max-width: 340px;
-  margin: 0 0 var(--space-3);
-  color: var(--color-text-secondary);
+  max-width: 28em;
+  margin: 0;
   text-wrap: balance;
 }
 
-/* Two buttons go below each other on a narrow screen */
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
+  margin-top: var(--space-4h);
 }

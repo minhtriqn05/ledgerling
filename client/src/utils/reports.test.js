@@ -3,7 +3,6 @@ import i18n from '../i18n/index.ts';
 import {
   buildCalendar,
   daySpending,
-  dayTransactionsPath,
   describeChange,
   formatLongDay,
   intensityLevel,
@@ -192,15 +191,16 @@ describe('buildCalendar when the week starts on Sunday', () => {
 });
 
 describe('weekdayLabels', () => {
+  afterEach(() => i18n.changeLanguage('en'));
+
+  it('is as short as on a calendar in Vietnamese', async () => {
+    await i18n.changeLanguage('vi');
+    expect(weekdayLabels()).toEqual(['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
+  });
+
   it('starts on Monday by default and on Sunday when asked', () => {
     expect(weekdayLabels()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
     expect(weekdayLabels('sunday')).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
-  });
-});
-
-describe('dayTransactionsPath', () => {
-  it('filters the Transactions page to exactly one day', () => {
-    expect(dayTransactionsPath('2026-10-10')).toBe('/transactions?from=2026-10-10&to=2026-10-10');
   });
 });
 

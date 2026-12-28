@@ -40,7 +40,12 @@ describe('untilReplaced', () => {
     await Promise.resolve();
     expect(done).not.toHaveBeenCalled();
 
-    old.outerHTML = '<b id="row">new</b>';
+    // Drawn anew, but still the page that is leaving
+    old.outerHTML = '<b id="row">still the old one</b>';
+    await Promise.resolve();
+    expect(done).not.toHaveBeenCalled();
+
+    document.getElementById('row').outerHTML = '<b id="row">new</b>';
     await waiting;
     expect(done).toHaveBeenCalledOnce();
   });
@@ -48,7 +53,7 @@ describe('untilReplaced', () => {
   it('does not wait for ever', async () => {
     vi.useFakeTimers();
     const waiting = untilReplaced('#row', document.getElementById('row'));
-    await vi.advanceTimersByTimeAsync(400);
+    await vi.advanceTimersByTimeAsync(1000);
     await expect(waiting).resolves.toBeUndefined();
     vi.useRealTimers();
   });

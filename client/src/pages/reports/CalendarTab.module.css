@@ -1,150 +1,147 @@
-.total {
-  margin: 0;
-  color: var(--color-text-secondary);
-}
-
-.total strong {
-  color: var(--color-expense-text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 7 columns: the names of the week days, then the day cells. The cells read its width (container). */
 .grid {
-  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
-.weekday {
-  padding-bottom: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
+.grid > span {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   text-align: center;
 }
 
-.empty {
-  min-height: 64px;
-}
-
-/* One day: the day number on top, the amount (if any) under it. */
 .day {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-1);
+  position: relative;
+  display: grid;
+  align-content: space-between;
   min-width: 0;
-  min-height: 64px;
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  min-height: 74px;
+  padding: var(--space-2) var(--space-2h);
+  border: none;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-muted);
   color: var(--color-text);
-  cursor: pointer;
   font-variant-numeric: tabular-nums;
+  letter-spacing: var(--letter-spacing-snug);
   text-align: left;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease-pop);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-.day:hover {
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-sm);
+.day:active {
+  transform: scale(0.95);
 }
 
-.dayNumber {
+.day b {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+.day small {
+  min-height: 20px;
+  overflow: hidden;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
 }
 
-.dayAmount {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  text-overflow: ellipsis;
+/* Something was set aside */
+.day > i {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-2h);
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-full);
+  background: var(--chart-saved);
+  box-shadow: 0 0 0 2px var(--color-surface);
 }
 
-/* Below about 64px a cell has no room for "5,7 Mio." (a phone, or a tablet next to the sidebar), so the amount is
-   left out. The cell keeps its shade and its day number; its description (aria-describedby) still says the amount. */
-@container (max-width: 520px) {
-  .dayAmount {
-    display: none;
-  }
+:is(.day, .legend i)[data-level='1'] {
+  background: var(--heat-1);
 }
 
-/* Stronger = more spent: coral (the expense color) mixed into the color of the card in 4 steps. */
-.level0 {
-  background: var(--color-surface-muted);
+:is(.day, .legend i)[data-level='2'] {
+  background: var(--heat-2);
 }
 
-.level1 {
-  background: color-mix(in srgb, var(--color-expense) 16%, var(--color-surface));
+:is(.day, .legend i)[data-level='3'] {
+  background: var(--heat-3);
+  color: var(--heat-3-text);
 }
 
-.level2 {
-  background: color-mix(in srgb, var(--color-expense) 32%, var(--color-surface));
-}
-
-.level3 {
-  background: color-mix(in srgb, var(--color-expense) 50%, var(--color-surface));
-}
-
-.level4 {
-  background: color-mix(in srgb, var(--color-expense) 70%, var(--color-surface));
+:is(.day, .legend i)[data-level='4'] {
+  background: var(--heat-4);
+  color: var(--heat-4-text);
 }
 
 /* A day that has not come yet */
-.ahead {
-  background: transparent;
-  color: var(--color-text-muted);
+.day[data-ahead] {
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  background: none;
+  color: var(--color-text-secondary);
 }
 
-.today {
-  border-color: var(--color-primary-text);
-  box-shadow: inset 0 0 0 1px var(--color-primary-text);
-}
-
-/* In the dark theme the text is light, so the two strongest steps are kept a little paler (text 4.5:1 or more) */
-[data-theme='dark'] .level3 {
-  background: color-mix(in srgb, var(--color-expense) 44%, var(--color-surface));
-}
-
-[data-theme='dark'] .level4 {
-  background: color-mix(in srgb, var(--color-expense) 56%, var(--color-surface));
+.day[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4.5px var(--color-text);
 }
 
 .legend {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-1);
-  margin-top: var(--space-4);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  gap: calc(var(--space-3) / 2);
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
-.swatch {
-  width: 16px;
+.legend i {
+  width: 26px;
   height: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-@media (max-width: 560px) {
+.legend em {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  font-style: normal;
+}
+
+.legend em::before {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-full);
+  background: var(--chart-saved);
+  content: '';
+}
+
+@media (max-width: 700px) {
   .grid {
     gap: var(--space-1);
   }
 
-  .day,
-  .empty {
-    min-height: 52px;
+  .day {
+    min-height: 58px;
+    padding: calc(var(--space-3) / 2);
+    border-radius: var(--radius-md);
   }
 
-  .day {
-    padding: var(--space-1);
+  .day small {
+    font-size: calc(var(--font-size-xs) / var(--text-scale, 1));
+  }
+
+  .day > i {
+    top: var(--space-2);
+    right: 6px;
+    width: 9px;
+    height: 9px;
   }
 }

@@ -28,7 +28,7 @@ function renderDialog(props = {}) {
 }
 
 const chip = (name) => screen.queryByRole('button', { name });
-const save = () => userEvent.click(screen.getByRole('button', { name: 'Save budget' }));
+const save = () => userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -59,7 +59,7 @@ describe('BudgetFormDialog', () => {
 
     await userEvent.clear(screen.getByRole('textbox'));
     await userEvent.type(screen.getByRole('textbox'), '2500000');
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(updateBudget).toHaveBeenCalledWith('b-food', { amount: 2500000 }));
   });
 
@@ -113,7 +113,7 @@ describe('BudgetFormDialog', () => {
     getCategories.mockRejectedValueOnce(new Error('Network Error'));
     renderDialog();
     const again = await screen.findByRole('button', { name: 'Try again' });
-    expect(screen.getByRole('button', { name: 'Save budget' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 
     await userEvent.click(again);
     expect(await screen.findByRole('button', { name: 'Food' })).toBeInTheDocument();

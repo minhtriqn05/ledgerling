@@ -3,10 +3,10 @@ import { useSheet } from '../Dialog/useSheet.ts';
 import styles from './Modal.module.css';
 
 const PANEL_MOTION = {
-  from: { opacity: 0, y: 12, scale: 0.98 },
+  from: { opacity: 0, y: 40, scale: 0.97 },
   rest: { opacity: 1, y: 0, scale: 1 },
   to: { opacity: 0, y: 8, scale: 0.98 },
-  enter: 0.24,
+  enter: 0.36,
   exit: 0.18,
 };
 

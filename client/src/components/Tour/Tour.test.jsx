@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Tour from './Tour.tsx';
 
-// Two elements of the tour where AppLayout would have them: the + button at the bottom right, Dashboard at the top left.
+// Two elements of the tour where AppLayout would have them: the + button at the bottom right, Savings at the top left.
 // jsdom draws nothing, so each one says where it is (the window is 1024 x 768).
 const RECTS = {
   'quick-add': { top: 700, left: 960, right: 1004, bottom: 744, width: 44, height: 44 },
-  'nav:/': { top: 100, left: 20, right: 260, bottom: 140, width: 240, height: 40 },
+  'nav:/savings': { top: 100, left: 20, right: 260, bottom: 140, width: 240, height: 40 },
 };
 
 function addTargets() {
@@ -42,26 +42,23 @@ afterEach(() => {
 
 describe('Tour', () => {
   it('puts the card next to the element of each new step at once, never where the last step had it', async () => {
-    render(<Tour onClose={vi.fn()} onStepChange={vi.fn()} menuOpen={false} />);
+    render(<Tour onClose={vi.fn()} />);
     // Step 1: on the left of the + button (no room on its right), measured with its real size, inside the window
-    await waitFor(() => expect(card('Quick add')).toHaveStyle({ top: '576px', left: '604px' }));
+    await waitFor(() => expect(card('Write an entry')).toHaveStyle({ top: '576px', left: '604px' }));
 
     // Straight after the click, with no frame in between: a click that follows at once must find Back where it shows
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(card('Dashboard')).toHaveStyle({ top: '30px', left: '276px' });
+    expect(card('Set money aside')).toHaveStyle({ top: '30px', left: '276px' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(card('Quick add')).toHaveStyle({ top: '576px', left: '604px' });
+    expect(card('Write an entry')).toHaveStyle({ top: '576px', left: '604px' });
   });
 
-  it('tells the layout which step is shown, keeps the focus on the main button and ends with Skip', () => {
+  it('keeps the focus on the main button and ends with Skip', () => {
     const onClose = vi.fn();
-    const onStepChange = vi.fn();
-    render(<Tour onClose={onClose} onStepChange={onStepChange} menuOpen={false} />);
+    render(<Tour onClose={onClose} />);
 
-    expect(onStepChange).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'quickAdd' }));
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(onStepChange).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'dashboard', inMenu: true }));
     expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
 
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }));

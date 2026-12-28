@@ -1,24 +1,41 @@
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import EmptyState from '../EmptyState/EmptyState.tsx';
+import { pageOf } from '../../hooks/useTopOfPage.ts';
 import ErrorBoundary from '../ErrorBoundary/ErrorBoundary.tsx';
 import LoadingState from '../LoadingState/LoadingState.tsx';
+import Page from '../Page/Page.tsx';
+import PageHeader from '../PageHeader/PageHeader.tsx';
+import type { AppOutlet } from './appOutlet.ts';
 import styles from './PageArea.module.css';
 
-// The sections of Settings share one page: the menu next to them must not move when another one opens
-const keyOf = (pathname: string) => (pathname.startsWith('/settings') ? '/settings' : pathname);
+// A page that fails leaves the menu alone, and the next page is a new try
+function BrokenPage({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <Page
+      head={
+        <PageHeader title={title} subtitle={text} object="compass">
+          {children}
+        </PageHeader>
+      }
+    />
+  );
+}
 
-// The open page. Another page slides a few pixels into its place and never fades: what was seen before is there at once.
-// openQuickAdd: a page gets it with useOutletContext().
-export default function PageArea({ openQuickAdd }: { openQuickAdd: () => void }) {
+// The open page, and what the layout lends to it (appOutlet.ts)
+export default function PageArea(lent: AppOutlet) {
   const { pathname } = useLocation();
   return (
-    <div key={keyOf(pathname)} className={styles.page}>
-      {/* A page that fails leaves the menu alone, and the next page is a new try */}
-      <ErrorBoundary as={EmptyState}>
-        {/* The page is downloaded the first time it opens (see App.tsx); the sidebar stays on screen meanwhile */}
-        <Suspense fallback={<LoadingState spacious />}>
-          <Outlet context={{ openQuickAdd }} />
+    <div key={pageOf(pathname)} className={styles.page}>
+      <ErrorBoundary as={BrokenPage}>
+        {/* The page is downloaded the first time it opens (see App.tsx); the scene and the menu stay on screen meanwhile */}
+        <Suspense
+          fallback={
+            <Page>
+              <LoadingState spacious />
+            </Page>
+          }
+        >
+          <Outlet context={lent} />
         </Suspense>
       </ErrorBoundary>
     </div>

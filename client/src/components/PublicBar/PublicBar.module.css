@@ -1,0 +1,34 @@
+.bar {
+  position: absolute;
+  z-index: 2;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1332px, 100% - 2 * var(--gutter) + 30px); /* as wide as the menu of the app */
+  min-height: 60px;
+  padding: 0 var(--space-2) 0 calc(var(--space-4) + 2px);
+  translate: -50% 0;
+  color: var(--scene-text);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2h);
+  min-height: var(--touch-size);
+  color: inherit;
+  font-size: var(--font-size-row);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-display);
+  text-decoration: none;
+  text-shadow: var(--scene-glow);
+}
+
+/* A pill of paper: the picture can be as light as the words */
+.language {
+  border-radius: var(--radius-full);
+  background: var(--color-menu);
+  color: var(--color-text);
+}

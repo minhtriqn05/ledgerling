@@ -1,0 +1,86 @@
+.head {
+  position: relative;
+}
+
+.reading p,
+.average {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-semibold);
+}
+
+.reading strong {
+  display: block;
+  font-size: clamp(36px, 3.7vw, 52px);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.16;
+  letter-spacing: var(--letter-spacing-number);
+  white-space: nowrap;
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-4h);
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-semibold);
+}
+
+.parts b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.parts span::before {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--chart-spent);
+  content: '';
+}
+
+.parts span + span::before {
+  background: var(--chart-saved);
+}
+
+.average {
+  position: absolute;
+  top: 0;
+  right: 0;
+  text-align: right;
+}
+
+.average b {
+  display: block;
+  color: var(--color-text);
+  letter-spacing: var(--letter-spacing-snug);
+}
+
+.average::before {
+  display: inline-block;
+  width: 20px;
+  margin-right: var(--space-2);
+  border-top: 2px dashed color-mix(in srgb, var(--color-text) 40%, transparent);
+  vertical-align: 4px;
+  content: '';
+}
+
+@media (max-width: 700px) {
+  .average {
+    font-size: var(--font-size-sm);
+  }
+
+  .average b {
+    display: inline;
+    margin-left: var(--space-1);
+  }
+
+  .average b span {
+    display: none;
+  }
+}

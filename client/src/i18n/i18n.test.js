@@ -44,10 +44,18 @@ describe('the language chosen on this device', () => {
     expect(languageChoice.detect()).toBe('ko');
   });
 
-  it('is nothing on a first visit, whatever the language of the browser', () => {
+  it('is that of the phone on a first visit, the first one the app has, and English when it has none of them', () => {
     localStorage.clear();
-    vi.stubGlobal('navigator', { language: 'fr-FR', languages: ['fr-FR'] });
+    const phoneSpeaks = (...languages) => vi.stubGlobal('navigator', { languages });
+    phoneSpeaks('fr-FR', 'en-US');
+    expect(languageChoice.detect()).toBe('fr');
+    phoneSpeaks('nl-NL', 'zh-TW', 'vi-VN');
+    expect(languageChoice.detect()).toBe('zh-CN');
+    phoneSpeaks('nl-NL', 'pl');
     expect(languageChoice.detect()).toBeUndefined();
+    phoneSpeaks('fr-FR');
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ko');
+    expect(languageChoice.detect()).toBe('ko');
   });
 
   it('is English when a language is stored that the app does not have', async () => {
@@ -61,6 +69,7 @@ describe('the language chosen on this device', () => {
       throw new Error('blocked');
     };
     vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, clear: () => {} });
+    vi.stubGlobal('navigator', { languages: ['nl'] });
     expect(languageChoice.detect()).toBeUndefined();
     await i18n.changeLanguage('de');
     expect(i18n.t('nav.dashboard')).toBe(i18n.getResourceBundle('de', 'translation').nav.dashboard);

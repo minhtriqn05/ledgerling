@@ -1,76 +1,44 @@
-/* The hero of the page. The parts inside sit above the aurora (z-index), which fills the header. */
-.header {
+.head {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--color-hero-line);
-  border-radius: var(--radius-xl);
-  background: var(--color-hero-base);
-  color: var(--color-text);
-  box-shadow: 0 30px 60px -40px color-mix(in srgb, var(--glass-ink) 90%, transparent);
+  align-items: flex-end;
+  min-height: clamp(320px, 44svh, 420px);
+  padding: calc(var(--space-8) + var(--space-6)) var(--page-side) calc(var(--space-6) + var(--space-5));
+  overflow-x: clip;
+  color: var(--scene-text);
 }
 
-.top,
-.stats {
+.head[data-tall] {
+  min-height: clamp(440px, 61svh, 620px);
+  padding-bottom: calc(var(--space-6) * 2);
+}
+
+.words {
   position: relative;
   z-index: 1;
+  width: 100%;
+  text-shadow: var(--scene-glow);
 }
 
-/* Title on the left, actions on the right; on narrow screens the actions wrap below the title. */
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+.words p {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(16px, 1.35vw, 19px);
+  font-weight: var(--font-weight-semibold);
 }
 
-.heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-width: 0;
+.words p[data-number] {
+  --number-size: clamp(46px, 7.6vw, 112px);
+  max-width: none;
+  margin: -0.04em 0 0.02em;
+  font-size: min(var(--number-size), var(--fit));
 }
 
-/* A piece of frosted glass: lit from above, with a thin bright edge */
-.tile {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 60px;
-  height: 60px;
-  border: 1px solid color-mix(in srgb, var(--glass-light) 16%, transparent);
-  border-radius: var(--radius-tile);
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--glass-light) 20%, transparent) 0%,
-    color-mix(in srgb, var(--glass-light) 4%, transparent) 100%
-  );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 28%, transparent),
-    0 14px 28px -14px color-mix(in srgb, var(--glass-shade) 70%, transparent);
-  color: var(--color-hero-text);
+.head[data-tall] .words p[data-number] {
+  --number-size: clamp(52px, 9.4vw, 142px);
 }
 
-.titles {
-  min-width: 0;
-}
-
-.eyebrow {
-  margin: 0 0 var(--space-1);
-  color: var(--color-hero-text-soft);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-.subtitle {
-  margin: var(--space-1) 0 0;
-  color: var(--color-hero-text-soft);
-  font-size: var(--font-size-sm);
-}
-
-/* Holds the place of the count while it loads (PageHeader.tsx, subtitleReserve) */
+/* Holds the place of the count while it loads */
 .reserve {
   visibility: hidden;
 }
@@ -79,86 +47,86 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2h);
+  margin-top: var(--space-4);
 }
 
-/* On the picture the number leads, and the title is a quiet line above it. All of it is white: a softer white is hard to read
-   on a bright morning. */
-.scenic {
-  overflow: hidden;
-  justify-content: space-between;
-  min-height: 316px;
+/* Its foot is behind the edge of the paper */
+.object {
+  right: var(--page-side);
+  bottom: -26px;
+  width: clamp(200px, 20vw, 290px);
 }
 
-/* The picture can be as light as the words, so what is pressed on it stands on dark glass */
-.scenic .actions > * {
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--glass-ink) 62%, transparent);
+.head[data-tall] .object {
+  bottom: -34px;
+  width: clamp(230px, 25vw, 372px);
 }
 
-.scenic h1 {
-  font-size: var(--font-size-lg);
-}
-
-.scenic .eyebrow,
-.scenic .subtitle {
-  color: var(--color-hero-text);
-}
-
-@media (max-width: 767px) {
-  .header {
-    gap: var(--space-4);
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
+/* On a phone the thing stands over the number, never behind it */
+@media (max-width: 700px) {
+  .head {
+    min-height: 286px;
+    padding: calc(var(--space-7) + var(--space-5) + var(--space-1)) var(--gutter) calc(var(--space-6) + var(--space-3));
   }
 
-  .tile {
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius-tile);
+  .head[data-lead] {
+    padding-top: calc(var(--space-8) + var(--space-7) + var(--space-2));
   }
 
-  .actions {
-    width: 100%;
+  .head[data-tall] {
+    --coin: clamp(108px, 17svh, 154px);
+    min-height: clamp(380px, 55svh, 450px);
+    padding-top: calc(var(--coin) + var(--space-2h));
+    padding-bottom: calc(var(--space-7));
   }
 
-  .scenic {
-    min-height: 340px;
-  }
-}
-
-@media print {
-  .header {
-    padding: 0;
-    border: none;
-    background: none;
-    box-shadow: none;
+  .words p[data-number] {
+    --number-size: clamp(40px, 12.1vw, 64px);
   }
 
-  .tile,
-  .actions {
-    display: none;
+  .head[data-tall] .words p[data-number] {
+    --number-size: clamp(46px, 15.6vw, 80px);
   }
 
-  .subtitle,
-  .eyebrow {
-    color: var(--color-text-secondary);
+  .object {
+    top: 62px;
+    right: 16px;
+    bottom: auto;
+    width: calc(98px / var(--text-scale, 1));
+  }
+
+  .head[data-tall] .object {
+    top: 60px;
+    bottom: auto;
+    width: clamp(108px, 17svh, 154px);
   }
 }
 
 /* On paper the name of the app stands over the title, and a line parts them from the report */
 @media print {
-  .header {
-    padding-bottom: var(--space-3);
+  .head {
+    display: block;
+    min-height: 0;
+    padding: 0 0 var(--space-3);
     border-bottom: 1px solid var(--color-border-strong);
-    border-radius: 0;
+    color: var(--color-text);
   }
 
-  .header::before {
+  .head::before {
     display: block;
     margin-bottom: var(--space-1);
     color: var(--color-text-secondary);
     font-size: var(--font-size-xs);
     content: 'Ledgerling';
+  }
+
+  .words {
+    text-shadow: none;
+  }
+
+  .actions,
+  .object {
+    display: none;
   }
 }

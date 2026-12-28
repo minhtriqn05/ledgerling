@@ -1,9 +1,10 @@
 // Written by npm run docs:sync from the OpenAPI description of the server. Do not edit it by hand.
 
 export interface Schemas {
-  Session: {
+  FirstSession: {
     token: string;
     user: Schemas['User'];
+    recoveryCode: string;
   };
   User: {
     _id: string;
@@ -18,17 +19,29 @@ export interface Schemas {
     isDemo: boolean;
     preferences: {
       theme: 'light' | 'dark' | 'system';
+      daylight: 'hour' | 'dawn' | 'noon' | 'dusk';
       weekStartsOn: 'monday' | 'sunday';
       language?: 'en' | 'vi' | 'fr' | 'de' | 'es' | 'zh-CN' | 'ja' | 'ko';
       notifications: {
+        entries: boolean;
+        recurring: boolean;
+        debts: boolean;
         budget: boolean;
         goals: boolean;
-        recurring: boolean;
         weekly: boolean;
+        monthly: boolean;
+        quiet: boolean;
+        entryHour: 19 | 20 | 21;
       };
     };
+    hasRecoveryCode: boolean;
+    lastBackupAt?: string;
     createdAt: string;
     updatedAt: string;
+  };
+  Session: {
+    token: string;
+    user: Schemas['User'];
   };
   Category: {
     _id: string;
@@ -118,6 +131,7 @@ export interface Schemas {
       icon: string | null;
       type: 'expense' | 'saving';
       total: number;
+      previousTotal: number;
     }[];
     byMonth: {
       month: string;
@@ -196,6 +210,7 @@ export interface Schemas {
     savedAmount: number;
     deadline: string | null;
     color: string;
+    scene: 'beach' | 'bay' | 'blossom' | 'tea' | 'snow' | 'lavender' | 'city' | 'autumn' | 'aurora' | 'pines' | 'balloons' | 'terraces' | 'hillside' | 'farmhouse' | null;
     progress: number;
     remaining: number;
     completed: boolean;
@@ -338,8 +353,8 @@ export interface Schemas {
       icon: string | null;
       type: 'expense' | 'saving';
       total: number;
-      percent: number;
       previousTotal: number;
+      percent: number;
       changePercent: number | null;
     }[];
     dailyExpense: {
@@ -371,6 +386,7 @@ export interface Schemas {
       expense: number;
       balance: number;
       month: string;
+      saving: number;
       previousExpense: number;
     }[];
     totals: {
@@ -396,7 +412,7 @@ export interface Schemas {
   };
   Notification: {
     _id: string;
-    type: 'budget_warning' | 'budget_over' | 'goal_completed' | 'recurring_created' | 'weekly_summary';
+    type: 'budget_warning' | 'budget_over' | 'goal_completed' | 'recurring_created' | 'weekly_summary' | 'entry_reminder' | 'recurring_due' | 'debt_due' | 'monthly_summary' | 'password_reset' | 'announcement';
     title: string;
     message: string;
     link: string;
@@ -408,6 +424,7 @@ export interface Schemas {
   };
   AdminStats: {
     totalUsers: number;
+    seenToday: number;
     activeUsers7d: number;
     totalTransactions: number;
     newUsersPerDay: {
@@ -428,9 +445,35 @@ export interface Schemas {
       value: string;
     };
     role: 'user' | 'admin';
+    isOwner: boolean;
+    isDemo: boolean;
     status: 'active' | 'disabled';
+    seenOn?: string;
     createdAt: string;
     transactionCount: number;
+  };
+  AdminLogEntry: {
+    _id: string;
+    action: 'disabled' | 'enabled' | 'signedOut' | 'linkMade' | 'deleted' | 'madeAdmin' | 'madeUser' | 'opened' | 'closed' | 'announced' | 'demoRefreshed';
+    admin: string;
+    person?: string;
+    createdAt: string;
+  };
+  ResetLink: {
+    token: string;
+    expiresAt: string;
+  };
+  AdminSite: {
+    isOwner: boolean;
+    registrationOpen: boolean;
+    storage: {
+      used: number;
+      limit: number;
+      percent: number;
+      full: boolean;
+    };
+    people: number;
+    announcementsLeft: number;
   };
 }
 
@@ -464,7 +507,7 @@ export interface Routes {
       password: string;
       language?: 'en' | 'vi' | 'fr' | 'de' | 'es' | 'zh-CN' | 'ja' | 'ko';
     };
-    data: Schemas['Session'];
+    data: Schemas['FirstSession'];
     meta: {
       unreadNotifications: number;
       hasTransactions: boolean;
@@ -483,6 +526,29 @@ export interface Routes {
   };
   'POST /auth/demo': {
     data: Schemas['Session'];
+    meta: {
+      unreadNotifications: number;
+      hasTransactions: boolean;
+    };
+  };
+  'POST /auth/reset-password': {
+    body: {
+      email: string;
+      code: string;
+      newPassword: string;
+    };
+    data: Schemas['FirstSession'];
+    meta: {
+      unreadNotifications: number;
+      hasTransactions: boolean;
+    };
+  };
+  'POST /auth/reset-with-link': {
+    body: {
+      token: string;
+      newPassword: string;
+    };
+    data: Schemas['FirstSession'];
     meta: {
       unreadNotifications: number;
       hasTransactions: boolean;
@@ -536,6 +602,7 @@ export interface Routes {
       from?: string;
       to?: string;
       type?: 'income' | 'expense' | 'debt';
+      kind?: 'expense' | 'income' | 'saving' | 'debt';
       categoryId?: string;
       walletId?: string;
       tag?: string;
@@ -558,6 +625,7 @@ export interface Routes {
       days?: {
         day: string;
         net: number;
+        spent: number;
       }[];
     };
   };
@@ -581,6 +649,7 @@ export interface Routes {
       from?: string;
       to?: string;
       type?: 'income' | 'expense' | 'debt';
+      kind?: 'expense' | 'income' | 'saving' | 'debt';
       categoryId?: string;
       walletId?: string;
       tag?: string;
@@ -662,6 +731,7 @@ export interface Routes {
   };
   'GET /lookups': {
     query: {
+      month?: string;
       lists: string;
     };
     data: {
@@ -672,6 +742,7 @@ export interface Routes {
         tag: string;
         count: number;
       }[];
+      summary?: Schemas['Summary'];
     };
   };
   'GET /stats/summary': {
@@ -777,6 +848,7 @@ export interface Routes {
       targetAmount: number;
       deadline?: string | null;
       color: string;
+      scene?: 'beach' | 'bay' | 'blossom' | 'tea' | 'snow' | 'lavender' | 'city' | 'autumn' | 'aurora' | 'pines' | 'balloons' | 'terraces' | 'hillside' | 'farmhouse' | null;
     };
     data: Schemas['Goal'];
   };
@@ -789,6 +861,7 @@ export interface Routes {
       targetAmount: number;
       deadline?: string | null;
       color: string;
+      scene?: 'beach' | 'bay' | 'blossom' | 'tea' | 'snow' | 'lavender' | 'city' | 'autumn' | 'aurora' | 'pines' | 'balloons' | 'terraces' | 'hillside' | 'farmhouse' | null;
       version?: number;
     };
     data: Schemas['Goal'];
@@ -1000,6 +1073,36 @@ export interface Routes {
       _id: string;
     };
   };
+  'GET /push/key': {
+    data: {
+      publicKey: string;
+    };
+  };
+  'PUT /push/devices': {
+    body: {
+      endpoint: string;
+      keys: {
+        p256dh: string;
+        auth: string;
+      };
+      name?: string;
+      language: 'en' | 'vi' | 'fr' | 'de' | 'es' | 'zh-CN' | 'ja' | 'ko';
+    };
+    data: {
+      _id: string;
+      name: string;
+    };
+  };
+  'DELETE /push/devices/{id}': {
+    data: {
+      _id: string;
+    };
+  };
+  'POST /push/devices/{id}/test': {
+    data: {
+      sent: true;
+    };
+  };
   'PATCH /users/me': {
     body: {
       name: string;
@@ -1021,10 +1124,18 @@ export interface Routes {
     };
     data: Schemas['Session'];
   };
+  'POST /users/me/recovery-code': {
+    body: {
+      password: string;
+    };
+    data: {
+      recoveryCode: string;
+    };
+  };
   'PATCH /users/me/avatar': {
     body: {
       type: 'preset';
-      value: 'cat' | 'dog' | 'panda' | 'rabbit' | 'fox' | 'penguin' | 'bear' | 'tiger' | 'cupcake' | 'milk' | 'strawberry' | 'avocado' | 'donut' | 'pancake' | 'boba' | 'onigiri' | 'cloud' | 'tree' | 'mushroom' | 'sun' | 'flower' | 'moon' | 'cactus' | 'rainbow' | 'robot' | 'astronaut' | 'dino' | 'ghost' | 'rocket' | 'alien' | 'blob' | 'gamepad';
+      value: 'beach' | 'bay' | 'blossom' | 'tea' | 'snow' | 'lavender' | 'city' | 'autumn' | 'aurora' | 'pines' | 'balloons' | 'terraces' | 'hillside' | 'farmhouse' | 'coin' | 'piggy' | 'wallet' | 'compass' | 'shield' | 'bell' | 'rings' | 'tiles' | 'coffee' | 'plane' | 'sprout' | 'star' | 'motorbike' | 'car' | 'bike' | 'gamepad-2' | 'music' | 'clapperboard' | 'book-open' | 'graduation-cap' | 'dumbbell' | 'paw-print' | 'luggage' | 'house' | 'coins' | 'apple' | 'pizza' | 'utensils' | 'beer' | 'train-front' | 'sofa' | 'zap' | 'cat' | 'dog' | 'fox' | 'bear' | 'panda' | 'tiger' | 'rabbit' | 'penguin' | 'dino' | 'alien' | 'astronaut' | 'robot' | 'rocket' | 'ghost' | 'gamepad' | 'boba' | 'milk' | 'onigiri' | 'pancake' | 'donut' | 'cupcake' | 'avocado' | 'strawberry' | 'mushroom' | 'cactus' | 'flower' | 'tree' | 'cloud' | 'rainbow' | 'sun' | 'moon' | 'blob' | 'letter-1' | 'letter-2' | 'letter-3' | 'letter-4' | 'letter-5' | 'letter-6' | 'letter-7' | 'letter-8';
     } | {
       type: 'upload';
       value: string;
@@ -1037,12 +1148,18 @@ export interface Routes {
   'PATCH /users/me/preferences': {
     body: {
       notifications?: {
+        entries?: boolean;
+        recurring?: boolean;
+        debts?: boolean;
         budget?: boolean;
         goals?: boolean;
-        recurring?: boolean;
         weekly?: boolean;
+        monthly?: boolean;
+        quiet?: boolean;
+        entryHour?: 19 | 20 | 21;
       };
       theme?: 'light' | 'dark' | 'system';
+      daylight?: 'hour' | 'dawn' | 'noon' | 'dusk';
       weekStartsOn?: 'monday' | 'sunday';
       language?: 'en' | 'vi' | 'fr' | 'de' | 'es' | 'zh-CN' | 'ja' | 'ko';
     };
@@ -1050,6 +1167,7 @@ export interface Routes {
   };
   'GET /users/me/export': {
     data: {
+      version: 1;
       exportedAt: string;
       profile: Schemas['User'];
       categories: {
@@ -1090,6 +1208,154 @@ export interface Routes {
       }[];
     };
   };
+  'POST /users/me/import': {
+    body: {
+      mode: 'merge' | 'replace';
+      preview?: boolean;
+      backup: {
+        version?: 1;
+        exportedAt: string;
+        categories: {
+          _id: string;
+          createdAt?: string;
+          name: string;
+          type: 'income' | 'expense' | 'debt' | 'saving';
+          debtKind?: 'lend' | 'borrow' | 'collect' | 'repay' | null;
+          system?: boolean;
+          color: string;
+          icon?: string | null;
+        }[];
+        wallets: {
+          _id: string;
+          createdAt?: string;
+          name: string;
+          type: 'cash' | 'bank' | 'ewallet';
+          color: string;
+          initialBalance?: number;
+          archived?: boolean;
+          isDefault?: boolean;
+        }[];
+        transactions: {
+          _id: string;
+          createdAt?: string;
+          category: {
+            _id: string;
+          };
+          wallet?: {
+            _id: string;
+          } | null;
+          amount: number;
+          note?: string;
+          date: string;
+          tags?: string[];
+          recurringRuleId?: string | null;
+          debt?: {
+            _id: string;
+          } | null;
+          goal?: {
+            _id: string;
+          } | null;
+        }[];
+        transfers: {
+          _id: string;
+          createdAt?: string;
+          from: {
+            _id: string;
+          };
+          to: {
+            _id: string;
+          };
+          amount: number;
+          note?: string;
+          date: string;
+        }[];
+        budgets: {
+          _id: string;
+          createdAt?: string;
+          category: {
+            _id: string;
+          };
+          month: string;
+          amount: number;
+        }[];
+        debts: {
+          _id: string;
+          createdAt?: string;
+          kind: 'borrow' | 'lend';
+          person: string;
+          dueDate?: string | null;
+        }[];
+        goals: {
+          _id: string;
+          createdAt?: string;
+          name: string;
+          targetAmount: number;
+          deadline?: string | null;
+          color: string;
+          scene?: 'beach' | 'bay' | 'blossom' | 'tea' | 'snow' | 'lavender' | 'city' | 'autumn' | 'aurora' | 'pines' | 'balloons' | 'terraces' | 'hillside' | 'farmhouse' | null;
+          contributions?: {
+            _id: string;
+            amount: number;
+            note?: string;
+            date: string;
+            walletId?: string | null;
+          }[];
+        }[];
+        recurringRules: {
+          _id: string;
+          createdAt?: string;
+          category: {
+            _id: string;
+          };
+          wallet?: {
+            _id: string;
+          } | null;
+          amount: number;
+          note?: string;
+          frequency: 'weekly' | 'monthly';
+          startDate: string;
+          nextRunDate: string;
+          endDate?: string | null;
+          active?: boolean;
+        }[];
+        templates: {
+          _id: string;
+          createdAt?: string;
+          name: string;
+          category: {
+            _id: string;
+          };
+          amount: number;
+          note?: string;
+        }[];
+      };
+    };
+    data: {
+      exportedAt: string;
+      inFile: {
+        transactions: number;
+        wallets: number;
+        categories: number;
+        budgets: number;
+        debts: number;
+        goals: number;
+        recurringRules: number;
+        templates: number;
+        transfers: number;
+      };
+      added: {
+        transactions: number;
+        wallets: number;
+        categories: number;
+        budgets: number;
+        debts: number;
+        goals: number;
+        recurringRules: number;
+        templates: number;
+        transfers: number;
+      };
+    };
+  };
   'GET /admin/stats': {
     data: Schemas['AdminStats'];
   };
@@ -1109,10 +1375,68 @@ export interface Routes {
       next?: string | null;
     };
   };
+  'GET /admin/log': {
+    query: {
+      page?: string;
+      limit?: string;
+      after?: string;
+    };
+    data: Schemas['AdminLogEntry'][];
+    meta: {
+      page?: number;
+      limit: number;
+      total?: number;
+      totalPages?: number;
+      next?: string | null;
+    };
+  };
   'PATCH /admin/users/{id}/status': {
     body: {
       status: 'active' | 'disabled';
     };
     data: Schemas['AdminUser'];
+  };
+  'POST /admin/users/{id}/logout': {
+    data: Schemas['AdminUser'];
+  };
+  'POST /admin/users/{id}/reset-link': {
+    body: {
+      password: string;
+    };
+    data: Schemas['ResetLink'];
+  };
+  'PATCH /admin/users/{id}/role': {
+    body: {
+      password: string;
+      role: 'user' | 'admin';
+    };
+    data: Schemas['AdminUser'];
+  };
+  'DELETE /admin/users/{id}': {
+    body: {
+      password: string;
+    };
+    data: {
+      deleted: true;
+    };
+  };
+  'GET /admin/site': {
+    data: Schemas['AdminSite'];
+  };
+  'PATCH /admin/site': {
+    body: {
+      registrationOpen: boolean;
+    };
+    data: Schemas['AdminSite'];
+  };
+  'POST /admin/announcements': {
+    body: {
+      title: string;
+      text: string;
+    };
+    data: Schemas['AdminSite'];
+  };
+  'POST /admin/demo': {
+    data: Schemas['AdminSite'];
   };
 }

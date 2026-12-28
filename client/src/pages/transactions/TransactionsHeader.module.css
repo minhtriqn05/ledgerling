@@ -1,0 +1,9 @@
+.sums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+}
+
+.sums b {
+  letter-spacing: var(--letter-spacing-snug);
+}

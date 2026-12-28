@@ -1,0 +1,29 @@
+.details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-size);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-semibold);
+  list-style: none;
+  cursor: pointer;
+}
+
+.details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.details > summary > svg {
+  transition: transform 0.25s var(--ease-settle);
+}
+
+.details[open] > summary > svg {
+  transform: rotate(90deg);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-1);
+}

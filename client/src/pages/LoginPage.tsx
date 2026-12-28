@@ -30,7 +30,6 @@ export default function LoginPage() {
   return (
     <AuthForm
       title={t('auth.welcomeBack')}
-      subtitle={t('auth.loginSubtitle')}
       request={request}
       refusals={{ INVALID_CREDENTIALS: 'password' }}
       problems={problems}
@@ -38,13 +37,15 @@ export default function LoginPage() {
       busyLabel={t('auth.loggingIn')}
       onSubmit={handleSubmit}
       demo={{ label: t('auth.tryDemo'), request: demo, onStart: () => demo.run(loginAsDemo) }}
-      otherPage={{ question: t('auth.newHere'), to: '/register', label: t('auth.createAnAccount') }}
+      links={[
+        { to: '/forgot-password', label: t('auth.forgot') },
+        { to: '/register', label: t('auth.createAccount') },
+      ]}
     >
       <EmailField value={email} onChange={setEmail} />
       <TextField
         name="password"
         label={t('auth.password')}
-        icon="lock"
         type="password"
         autoComplete="current-password"
         required

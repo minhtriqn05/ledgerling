@@ -5,6 +5,7 @@ import { keepUnread } from '../data/notifications.ts';
 import { answersOwner, keepAnswersOf } from '../data/storage.ts';
 import { sendHeld } from '../outbox/sender.ts';
 import { reloadPage } from '../utils/leaving.ts';
+import { silencePush } from '../utils/silencePush.ts';
 import { demoWaits } from './demoWaits.ts';
 import { useSessionCheck } from './useSessionCheck.ts';
 import { useSignIn } from './useSignIn.ts';
@@ -28,8 +29,8 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 function useAuthValue() {
   const { token, user, sessionExpired, updateUser, enter, save, takeToken, expire, clear, end } = useStoredSession();
-  const { login, loginAsDemo, register } = useSignIn({ save, enter, leave: expire });
-  const demoIsComing = useDemoAgain(loginAsDemo);
+  const waysIn = useSignIn({ save, enter, leave: expire });
+  const demoIsComing = useDemoAgain(waysIn.loginAsDemo);
 
   // The socket (SocketContext.tsx) or the first question about the token heard that it stopped working
   function expireSession() {
@@ -68,6 +69,7 @@ function useAuthValue() {
 
   function logout() {
     sendHeld();
+    silencePush().catch(() => {});
     end();
   }
 
@@ -77,9 +79,7 @@ function useAuthValue() {
     loading: loading || demoIsComing,
     // The API has said who the stored token belongs to. Before that, user is the person this device remembers.
     checked,
-    login,
-    loginAsDemo,
-    register,
+    ...waysIn,
     logout,
     updateUser,
     renewSession,
@@ -90,7 +90,6 @@ function useAuthValue() {
     unreachable,
     retryCheck,
   };
-
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

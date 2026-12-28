@@ -1,0 +1,14 @@
+.picked {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  min-height: 148px;
+}
+
+.big {
+  width: 148px;
+}
+
+.remove {
+  justify-self: center;
+}

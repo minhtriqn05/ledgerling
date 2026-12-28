@@ -1,21 +1,15 @@
-.stage {
-  display: grid;
-  place-items: center;
-}
-
-/* The square box. The photo inside is moved with a transform, the box itself never moves. */
-.viewport {
+/* The photo inside is moved with a transform, the box itself never moves */
+.box {
   position: relative;
-  max-width: 100%;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-hover);
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
 
-.viewport:active {
+.box:active {
   cursor: grabbing;
 }
 
@@ -28,15 +22,17 @@
   pointer-events: none;
 }
 
-/* A transparent circle with the rest of the box dimmed around it, and a thin ring on the edge of the circle */
-.mask {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at center,
-    transparent 0 calc(50% - 1px),
-    var(--color-surface) calc(50% - 1px) 50%,
-    var(--color-overlay) 50%
-  );
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(290px, 84%);
+  color: var(--color-text-secondary);
+}
+
+.zoom input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  accent-color: var(--color-primary-text);
 }

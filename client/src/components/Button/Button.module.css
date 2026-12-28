@@ -4,95 +4,86 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  height: var(--control-height);
-  padding: 0 var(--space-5);
-  border: 1px solid transparent;
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-5);
+  border: none;
   border-radius: var(--radius-full);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
   white-space: nowrap;
+  text-shadow: none;
   cursor: pointer;
-  transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
-}
-
-.button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-/* It rises by 1px on hover; this strip under it keeps the mouse on it meanwhile, so a mouse resting on its bottom edge
-   does not make it bounce */
-.button {
-  position: relative;
-}
-
-.button::after {
-  content: '';
-  position: absolute;
-  top: 100%; /* from the inside of the border: the strip covers the border, then the lift */
-  right: 0;
-  left: 0;
-  height: 2px;
+  transition: transform var(--duration-fast) var(--ease-settle), background 0.2s, opacity 0.2s;
 }
 
 .button:active:not(:disabled) {
-  transform: translateY(0) scale(0.98);
+  opacity: 1;
+  transform: scale(0.96);
 }
 
 .button:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
+.button > svg {
+  flex: none;
+}
+
 /* ---------- Variants ---------- */
-/* Pearl on Noir, ink on Porcelain: the only solid light (or dark) thing on the page */
 .primary {
-  background: var(--gradient-button);
+  background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: var(--shadow-primary);
 }
 
-.primary:hover:not(:disabled) {
-  background: var(--gradient-button-hover);
-}
-
-/* Glass: a little of the text color over whatever is behind it, so it also works on the hero */
 .secondary {
-  background: color-mix(in srgb, var(--color-text) 5%, transparent);
-  border-color: color-mix(in srgb, var(--color-text) 16%, transparent);
+  background: var(--color-surface-muted);
   color: var(--color-text);
 }
 
-.secondary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-text) 10%, transparent);
-  border-color: color-mix(in srgb, var(--color-text) 26%, transparent);
-}
-
 .danger {
-  background: var(--color-danger);
-  color: var(--color-on-danger);
-  box-shadow: var(--shadow-danger);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
-.danger:hover:not(:disabled) {
-  background: var(--color-danger-hover);
+/* On a scene: the light one is the main thing to do there, the dark glass is for the rest */
+.light {
+  background: var(--color-hero-text);
+  color: var(--glass-ink);
 }
 
-/* Icon on the left: slightly less padding on that side. */
-.withIcon {
-  padding-left: var(--space-4);
+.glass {
+  background: var(--glass-panel);
+  color: var(--color-hero-text);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
+
+  .secondary:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+  }
+
+  .danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-danger) 18%, var(--color-danger-soft));
+  }
 }
 
 .block {
   width: 100%;
 }
 
-/* The small one, in the header of a card */
+/* The small one, beside a title or in a row */
 .small {
-  height: 32px;
-  padding: 0 var(--space-3);
-  font-size: var(--font-size-xs);
+  min-height: var(--touch-size);
+  padding-inline: calc(var(--space-4) + 2px);
+  font-size: var(--font-size-note);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 700px) {
   .iconOnPhone {
     width: var(--control-height);
     padding: 0;
@@ -111,12 +102,6 @@
 /* The narrowest phones, or a page that is enlarged to 400%: long words take a second line */
 @media (max-width: 359px) {
   .button {
-    height: auto;
-    min-height: var(--control-height);
     white-space: normal;
-  }
-
-  .small {
-    min-height: 32px;
   }
 }

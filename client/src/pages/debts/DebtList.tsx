@@ -1,95 +1,86 @@
-import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Debt } from '../../api/types.ts';
+import { stableKey } from '../../data/patch.ts';
 import type { Dialogs } from '../../hooks/useDialogs.ts';
+import { useAppOutlet } from '../../components/AppLayout/appOutlet.ts';
 import Button from '../../components/Button/Button.tsx';
-import CardGrid from '../../components/CardGrid/CardGrid.tsx';
 import EmptyState from '../../components/EmptyState/EmptyState.tsx';
 import ErrorState from '../../components/ErrorState/ErrorState.tsx';
 import LoadingState from '../../components/LoadingState/LoadingState.tsx';
-import CountedLabel from '../../components/SegmentedControl/CountedLabel.tsx';
-import SegmentedControl from '../../components/SegmentedControl/SegmentedControl.tsx';
+import LongList from '../../components/LongList/LongList.tsx';
+import PageSection, { TwoSections } from '../../components/PageSection/PageSection.tsx';
 import DebtCard from './DebtCard.tsx';
 import styles from './DebtList.module.css';
+import SettledDebts from './SettledDebts.tsx';
 import type { useDebts } from './useDebts.ts';
 
-// What the list shows, kept in the address (?show=settled), so a link or F5 keeps it
-const FILTERS = ['open', 'settled', 'all'];
+const PAYMENTS = { borrow: 'repay', lend: 'collect' } as const;
 
-const debtsOf = (filter: string, debts: Debt[]) => (filter === 'all' ? debts : debts.filter((debt) => debt.status === filter));
-
-const CARD_WIDTH = '280px';
-
-interface DebtCardsProps {
-  debts: Debt[];
-  filter: string;
+interface DebtListProps {
+  debts: ReturnType<typeof useDebts>;
   onOpen: Dialogs['open'];
 }
 
-// The cards of the chosen filter
-function DebtCards({ debts, filter, onOpen }: DebtCardsProps) {
+// The open debts of one kind, or the words that there are none
+function OpenDebts({ kind, debts, onOpen }: { kind: Debt['kind']; debts: Debt[]; onOpen: Dialogs['open'] }) {
   const { t } = useTranslation();
-  if (debts.length === 0) return <p className={styles.none}>{t(`debts.filter.none.${filter}`)}</p>;
-
+  const { openEntry } = useAppOutlet();
+  const open = debts.filter((debt) => debt.kind === kind && debt.status === 'open');
+  if (open.length === 0) return <EmptyState object="shield" title={t(`debts.none.${kind}`)} text={t('debts.noneText')} />;
   return (
-    <CardGrid items={debts} minWidth={CARD_WIDTH}>
-      {(debt) => (
-        <DebtCard
-          debt={debt}
-          onPay={() => onOpen('pay', { debt })}
-          onHistory={() => onOpen('history', { debt })}
-          onEdit={() => onOpen('form', { debt, kind: debt.kind })}
-          onDelete={() => onOpen('delete', { debt })}
-        />
+    <LongList items={open}>
+      {(shown) => (
+        <ul className={styles.list}>
+          {shown.map((debt) => (
+            <li key={stableKey(debt)}>
+              <DebtCard
+                debt={debt}
+                onPay={() => openEntry({ kind: PAYMENTS[kind], debt })}
+                onHistory={() => onOpen('history', { debt })}
+                onEdit={() => onOpen('form', { debt })}
+                onDelete={() => onOpen('delete', { debt })}
+              />
+            </li>
+          ))}
+        </ul>
       )}
-    </CardGrid>
+    </LongList>
   );
 }
 
-// The debts: error, none yet, or the filter with its cards (which come a moment later when the page is opened).
+// What the user owes and what others owe, side by side, and below them what is settled.
 // debts: what useAnswer gives. onOpen(name, what) opens one of the dialogs of the page (DebtDialogs.tsx).
-export default function DebtList({ debts, onOpen }: { debts: ReturnType<typeof useDebts>['debts']; onOpen: Dialogs['open'] }) {
+export default function DebtList({ debts, onOpen }: DebtListProps) {
   const { t } = useTranslation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  // What FILTERS includes is a text, so the second reading is one too
-  const filter = FILTERS.includes(searchParams.get('show') ?? '') ? searchParams.get('show')! : 'open';
-
-  function changeFilter(value: string) {
-    setSearchParams(value === 'open' ? {} : { show: value }, { replace: true });
-  }
-
+  const { openEntry } = useAppOutlet();
   if (debts.error) return <ErrorState message={debts.error} onRetry={debts.reload} />;
 
-  if (debts.data?.length === 0) {
-    return (
-      <EmptyState title={t('debts.emptyTitle')} text={t('debts.emptyText')}>
-        <Button needsNetwork variant="secondary" icon="plus" onClick={() => onOpen('form', { debt: null, kind: 'lend' })}>
-          {t('debts.newLend')}
+  const column = (kind: Debt['kind']) => (
+    <PageSection
+      title={t(`debts.columns.${kind}`)}
+      actions={
+        <Button needsNetwork size="sm" variant="secondary" icon="plus" disabled={!debts.data} onClick={() => openEntry({ kind })}>
+          {t(`entry.kinds.${kind}`)}
         </Button>
-        <Button needsNetwork icon="plus" onClick={() => onOpen('form', { debt: null, kind: 'borrow' })}>
-          {t('debts.newBorrow')}
-        </Button>
-      </EmptyState>
-    );
-  }
-
-  const options = FILTERS.map((value) => ({
-    value,
-    label: <CountedLabel count={debts.data ? debtsOf(value, debts.data).length : undefined}>{t(`debts.filter.${value}`)}</CountedLabel>,
-  }));
-
-  return (
-    <>
-      <div className={styles.toolbar}>
-        <SegmentedControl label={t('debts.filter.label')} options={options} value={filter} onChange={changeFilter} />
-      </div>
+      }
+    >
       {debts.data ? (
-        <DebtCards debts={debtsOf(filter, debts.data)} filter={filter} onOpen={onOpen} />
+        <OpenDebts kind={kind} debts={debts.data} onOpen={onOpen} />
       ) : (
-        <LoadingState skeleton="cards" minWidth={CARD_WIDTH} height="406px">
+        <LoadingState skeleton="cards" count={1} minWidth="100%" height="178px">
           {t('debts.loading')}
         </LoadingState>
       )}
+    </PageSection>
+  );
+
+  return (
+    <>
+      <TwoSections>
+        {column('borrow')}
+        {column('lend')}
+      </TwoSections>
+      <SettledDebts debts={debts.data ?? []} onOpen={onOpen} />
     </>
   );
 }

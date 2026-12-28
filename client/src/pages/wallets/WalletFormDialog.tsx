@@ -7,12 +7,15 @@ import { savedIn } from '../../data/patch.ts';
 import { allWallets } from '../../data/queries.ts';
 import { useSave } from '../../hooks/useSave.ts';
 import { presetColors } from '../../utils/presetColors.ts';
-import { WALLET_TYPES } from '../../utils/wallets.ts';
+import { formatSignedVnd } from '../../utils/format.ts';
+import { WALLET_TYPES, walletFlow } from '../../utils/wallets.ts';
+import Facts, { Fact } from '../../components/Facts/Facts.tsx';
 import AmountField from '../../components/Form/AmountField.tsx';
 import ColorField from '../../components/Form/ColorField.tsx';
 import FieldGroup from '../../components/Form/FieldGroup.tsx';
 import FormDialog from '../../components/Form/FormDialog.tsx';
 import Hint from '../../components/Form/Hint.tsx';
+import MoreDetails from '../../components/Form/MoreDetails.tsx';
 import SegmentedControl from '../../components/SegmentedControl/SegmentedControl.tsx';
 import TextField from '../../components/TextField/TextField.tsx';
 
@@ -20,6 +23,18 @@ import TextField from '../../components/TextField/TextField.tsx';
 const newWallet = (balance: number) => {
   return { archived: false, isDefault: false, balance, income: 0, expense: 0, transfersIn: 0, transfersOut: 0 };
 };
+
+// How its balance came about, next to the one number of it that can be changed
+function Flow({ wallet }: { wallet: Wallet }) {
+  const { t } = useTranslation();
+  const { cameIn, wentOut } = walletFlow(wallet);
+  return (
+    <Facts>
+      <Fact name={t('wallets.cameIn')}>{formatSignedVnd(cameIn, 'income')}</Fact>
+      <Fact name={t('wallets.wentOut')}>{formatSignedVnd(wentOut, 'expense')}</Fact>
+    </Facts>
+  );
+}
 
 interface WalletFormDialogProps {
   wallet: Wallet | null | undefined;
@@ -83,7 +98,10 @@ export default function WalletFormDialog({ wallet, onSaved, onClose }: WalletFor
         <Hint>{t('wallets.initialHint')}</Hint>
         {isEdit && wallet!.isDefault && <Hint>{t('wallets.defaultHint')}</Hint>}
       </AmountField>
-      <ColorField value={color} onChange={setColor} disabled={saving} />
+      {wallet && <Flow wallet={wallet} />}
+      <MoreDetails>
+        <ColorField value={color} onChange={setColor} disabled={saving} />
+      </MoreDetails>
     </FormDialog>
   );
 }

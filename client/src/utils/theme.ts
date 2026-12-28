@@ -11,12 +11,12 @@ export const THEME_STORAGE_KEY = 'ledgerling.theme';
 export type Theme = Preferences['theme'];
 export type ResolvedTheme = 'light' | 'dark';
 export const THEME_OPTIONS: { value: Theme; icon: IconName }[] = [
+  { value: 'system', icon: 'monitor' },
   { value: 'light', icon: 'sun' },
   { value: 'dark', icon: 'moon' },
-  { value: 'system', icon: 'monitor' },
 ];
-// Noir is the look of the app, so somebody who never chose a theme gets it, whatever the device says
-const DEFAULT_THEME: Theme = 'dark';
+// Somebody who never chose one gets what the device says
+const DEFAULT_THEME: Theme = 'system';
 
 export function isTheme(value: unknown): value is Theme {
   return THEME_OPTIONS.some((option) => option.value === value);

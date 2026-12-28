@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import i18n from '../i18n/index.ts';
-import { NOTIFICATION_STYLE, NOTIFICATION_SWITCHES, ageOf, formatAge, notificationText, styleOf } from './notifications.ts';
+import { NOTIFICATION_PICTURES, NOTIFICATION_SWITCHES, ageOf, formatAge, isSwitchedOn, notificationText, pictureOf } from './notifications.ts';
 
 const NOW = new Date('2026-10-31T10:00:00.000Z').getTime();
 const ago = (ms) => new Date(NOW - ms).toISOString();
@@ -63,8 +63,8 @@ describe('notificationText', () => {
       },
       t
     );
-    expect(text.title).toBe('Budget warning: Food');
-    expect(text.message).toBe('Food has used 85% of its October 2026 budget (850,000 ₫ of 1,000,000 ₫).');
+    expect(text.title).toBe('Food has used 85% of its budget');
+    expect(text.message).toBe('850,000 ₫ spent of 1,000,000 ₫ for October 2026.');
   });
 
   it('builds an over-budget alert', () => {
@@ -107,7 +107,23 @@ describe('notificationText', () => {
   it('writes the text in the language of the user', async () => {
     await i18n.changeLanguage('vi');
     const text = notificationText({ type: 'goal_completed', params: { goalName: 'Du lịch', targetAmount: 5000000 } }, t);
-    expect(text.title).toBe('Khoản tiết kiệm đã đủ: Du lịch');
+    expect(text.title).toBe('Du lịch đã đủ');
+  });
+
+  it('picks the words of a reminder that fit, in the title or in the message', () => {
+    const due = (params) => notificationText({ type: 'recurring_due', params: { name: 'Rent', amount: 3500000, wallet: 'Bank', available: 200000, ...params } }, t);
+    expect(due({ which: 'enough' })).toEqual({ title: 'Due tomorrow: Rent 3,500,000 ₫', message: 'There is enough in Bank to pay it.' });
+    expect(due({ which: 'short' }).message).toBe('Bank only has 200,000 ₫ left to use.');
+    const debt = notificationText({ type: 'debt_due', params: { which: 'lendToday', person: 'Nam', amount: 3000000 } }, t);
+    expect(debt).toEqual({ title: 'Nam pays you back today', message: '3,000,000 ₫ left.' });
+    expect(notificationText({ type: 'entry_reminder' }, t).title).toBe('Nothing written down today');
+  });
+
+  it('starts the summary of a month with a capital letter in every language', async () => {
+    await i18n.changeLanguage('vi');
+    const text = notificationText({ type: 'monthly_summary', params: { which: 'less', month: '2026-12', spent: 9850000, difference: 620000 } }, t);
+    expect(text.title).toMatch(/^Tháng 12.* bạn chi 9\.850\.000đ$/);
+    expect(text.message).toBe('Ít hơn tháng trước đó là 620.000đ.');
   });
 
   it('shows the stored English text for a type or params it does not know', () => {
@@ -118,17 +134,19 @@ describe('notificationText', () => {
   });
 });
 
-describe('styles and switches', () => {
-  it('has an icon and a tone for every type, and a bell for an unknown one', () => {
-    for (const type of ['budget_warning', 'budget_over', 'goal_completed', 'recurring_created', 'weekly_summary']) {
-      expect(NOTIFICATION_STYLE[type]).toBeDefined();
+describe('pictures and switches', () => {
+  it('has a picture for every type, and a star for an unknown one', () => {
+    for (const type of ['budget_warning', 'budget_over', 'goal_completed', 'recurring_created', 'weekly_summary', 'password_reset', 'announcement', 'entry_reminder', 'recurring_due', 'debt_due', 'monthly_summary']) {
+      expect(NOTIFICATION_PICTURES[type]).toBeDefined();
     }
-    expect(styleOf('something_new')).toEqual({ icon: 'bell', tone: 'sky' });
+    expect(pictureOf('something_new')).toBe('star');
   });
 
-  it('has one switch for each of the four preference keys, and every type belongs to exactly one', () => {
-    expect(NOTIFICATION_SWITCHES.map((s) => s.key)).toEqual(['budget', 'goals', 'recurring', 'weekly']);
-    const types = NOTIFICATION_SWITCHES.flatMap((s) => s.types).sort();
-    expect(types).toEqual(Object.keys(NOTIFICATION_STYLE).sort());
+  // Which types a switch turns off is the business of the server (SWITCH_OF_TYPE in modules/notifications/Notification.ts)
+  it('has the eight switches in their order, each on until somebody turns it off, but for the summary of a month', () => {
+    expect(NOTIFICATION_SWITCHES).toEqual(['entries', 'recurring', 'debts', 'budget', 'goals', 'weekly', 'monthly', 'quiet']);
+    expect(NOTIFICATION_SWITCHES.filter((key) => !isSwitchedOn(undefined, key))).toEqual(['monthly']);
+    expect(isSwitchedOn({ budget: false }, 'budget')).toBe(false);
+    expect(isSwitchedOn({ monthly: true }, 'monthly')).toBe(true);
   });
 });

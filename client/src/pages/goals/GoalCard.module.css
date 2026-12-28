@@ -1,72 +1,78 @@
-/* --goal-color is set inline from the goal. A completed goal switches to the income green. */
+/* The words stand on the sky of the landscape, and a veil of its light keeps them readable */
 .card {
-  --tone: var(--goal-color);
-  gap: var(--space-3);
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.2;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--fund-sky);
+  color: var(--fund-text);
 }
 
-.completed {
-  --tone: var(--color-income);
+.card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 40%;
+  background: var(--fund-veil);
+  content: '';
 }
 
-/* The dot in the goal color in front of the name */
-.dot {
-  flex-shrink: 0;
-  width: 12px;
-  height: 12px;
-  border-radius: var(--radius-full);
-  background: var(--goal-color);
+.card[data-night] {
+  background: var(--fund-night-sky);
+  color: var(--color-hero-text);
 }
 
-/* The "Completed" label: a check and a word, so color is never the only signal */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  align-self: flex-start;
+.card[data-night]::before {
+  background: var(--fund-night-veil);
+}
+
+.words {
+  padding: var(--space-4h) var(--space-5) 0;
+}
+
+.words h3 {
+  padding-right: var(--space-7);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.words strong {
+  display: block;
+  font-size: clamp(28px, 10cqi, 36px);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--letter-spacing-number);
+  white-space: nowrap;
+}
+
+.words p {
   margin: 0;
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--color-income-soft);
-  color: var(--color-income-text);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-note);
   font-weight: var(--font-weight-semibold);
 }
 
-.percent {
-  color: var(--color-text-secondary);
+.edit {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-3h);
+  right: var(--space-3h);
 }
 
-.deadline {
+.edit > button {
+  background: var(--fund-button);
+  color: inherit;
+}
+
+.card[data-night] .edit > button {
+  background: var(--fund-night-button);
+}
+
+.buttons {
+  position: absolute;
+  z-index: 1;
+  right: var(--space-4);
+  bottom: var(--space-4);
   display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-/* The deadline has passed: red text, and the words "overdue" say the same without color */
-.late {
-  color: var(--color-expense-text);
-  font-weight: var(--font-weight-medium);
-}
-
-/* "In: Cash 1.000.000đ · ACB 500.000đ" */
-.wallets {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.perMonth {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-primary-soft);
-  color: var(--color-primary-text);
-  font-size: var(--font-size-sm);
-  font-variant-numeric: tabular-nums;
+  gap: var(--space-2);
 }

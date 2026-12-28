@@ -7,6 +7,7 @@ import { pauseDecorationsWhenIdle } from './utils/idleDecorations.ts';
 import { reloadWhenCodeFails } from './utils/codeReload.ts';
 import { watchKeyboard } from './utils/keyboardRoom.ts';
 import { ignoreStrayClicks } from './utils/strayClicks.ts';
+import { watchTextScale } from './utils/textScale.ts';
 import { within } from './utils/within.ts';
 import Root from './Root.tsx';
 import { keepAnswers, restoreAnswers } from './data/storage.ts';
@@ -33,17 +34,23 @@ ignoreStrayClicks();
 // The keyboard of a phone never lies over the field somebody types in (utils/keyboardRoom.ts)
 watchKeyboard();
 
+// Letters that the browser draws larger than written (utils/textScale.ts)
+watchTextScale();
+
 // How long the first screen waits for the code of its page. After that it says that the page is loading.
 const LONGEST_WAIT_MS = 500;
 
+// The build has drawn the landing page and the pages of text already (scripts/pagesInAdvance.js). React takes them over as they are,
+// as soon as it has their code, however long that takes: before that it would draw them a second time, under the finger of the visitor.
+// The mark is gone when this visitor sees something else: another language, or the app.
+const root = document.getElementById('root')!; // index.html has it
+const isDrawn = root.hasAttribute('data-drawn');
+const firstPage = isDrawn ? loadFirstPage() : within(LONGEST_WAIT_MS, loadFirstPage());
+
 // A language other than English is downloaded first (see i18n/index.ts), so the first screen is already in it. The numbers of
 // the last visit are read at the same time (data/storage.ts): the first screen has them, also while the server still sleeps.
-Promise.all([loadSavedLanguage(), restoreAnswers(), within(LONGEST_WAIT_MS, openOutbox()), within(LONGEST_WAIT_MS, loadFirstPage())]).then(() => {
+Promise.all([loadSavedLanguage(), restoreAnswers(), within(LONGEST_WAIT_MS, openOutbox()), firstPage]).then(() => {
   keepAnswers();
-  const root = document.getElementById('root')!; // index.html has it
-  // The build has drawn the landing page and the pages of text already (scripts/pagesInAdvance.js). React takes them over as they are.
-  // The mark is gone when this visitor sees something else: another language, or the app.
-  root.removeAttribute('data-waiting');
-  if (root.hasAttribute('data-drawn')) hydrateRoot(root, <Root />);
+  if (isDrawn) hydrateRoot(root, <Root />);
   else createRoot(root).render(<Root />);
 });

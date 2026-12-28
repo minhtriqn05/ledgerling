@@ -18,7 +18,7 @@ afterEach(() => act(() => i18n.changeLanguage('en')));
 describe('StaticPage', () => {
   it.each([
     ['about', 3],
-    ['privacy', 3],
+    ['privacy', 4],
     ['terms', 3],
   ])('has a title, a first sentence and %s its sections', (page, count) => {
     renderPage(page);

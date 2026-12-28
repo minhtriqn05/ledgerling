@@ -1,10 +1,37 @@
-/* The box is small, and a finger that misses it would open the row: the 44px around it belong to it too */
 .box {
   position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: none;
+  appearance: none;
+  cursor: pointer;
 }
 
-.box::after {
+.box:checked {
+  border-color: var(--color-income);
+  background: var(--color-income);
+}
+
+/* The tick */
+.box:checked::before {
+  width: 11px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid var(--glass-light);
+  border-width: 0 0 2.5px 2.5px;
   content: '';
+  rotate: -45deg;
+}
+
+/* A finger that misses it belongs to it too */
+.box::after {
   position: absolute;
-  inset: -14.5px;
+  inset: -11px;
+  content: '';
 }

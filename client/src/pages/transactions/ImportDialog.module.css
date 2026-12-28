@@ -6,12 +6,6 @@
   min-height: 0;
 }
 
-.hint {
-  margin: 0;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
 .summary {
   margin: 0;
   font-weight: var(--font-weight-medium);

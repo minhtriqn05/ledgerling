@@ -1,52 +1,67 @@
-.group + .group {
-  margin-top: var(--space-4);
-}
-
-/* Under the bar at the top of the page */
-.heading {
-  position: sticky;
-  top: calc(var(--topbar-height) + var(--frame-gap));
-  z-index: 2;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-.heading b {
-  color: var(--color-text);
-  font-weight: var(--font-weight-semibold);
-}
-
-.net {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .rows {
-  display: flex;
-  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (max-width: 767px) {
-  .heading {
-    top: var(--topbar-height);
-    padding-inline: 0;
-  }
+.group {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 0 var(--space-4h);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
 }
 
-@media print {
+.group:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.heading {
+  display: grid;
+  align-content: start;
+  padding-top: var(--space-2h);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: var(--line-height-normal);
+}
+
+.heading b {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  letter-spacing: var(--letter-spacing-number);
+}
+
+.heading small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+/* On a phone the name of the day is one line over its transactions */
+@media (max-width: 700px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-3h) 0 var(--space-2);
+  }
+
   .heading {
-    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: 0 0 var(--space-1);
+  }
+
+  .heading b {
+    margin: 0;
+    font-size: calc(var(--font-size-sm) * 2.15);
+  }
+
+  .heading small {
+    margin-left: auto;
+    text-align: right;
   }
 }

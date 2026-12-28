@@ -1,0 +1,9 @@
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2h);
+}
+
+.buttons + p {
+  margin: var(--space-3) 0 0;
+}

@@ -17,28 +17,28 @@ export function useThings(typed: string): PaletteCommand[] {
   if (!enabled) return [];
 
   return [
-    ...categories.map(({ _id, name }) => ({
+    ...categories.map(({ _id, name, icon }) => ({
       id: `category:${_id}`,
       group: 'categories',
-      icon: 'categories' as const,
+      category: { name, icon },
       label: name,
       run: () => navigate(`/transactions?category=${_id}`),
     })),
     ...wallets.map(({ _id, name, balance }) => ({
       id: `wallet:${_id}`,
       group: 'wallets',
-      icon: 'wallet' as const,
+      object: 'wallet' as const,
       label: name,
       detail: formatVnd(balance),
       run: () => navigate(`/transactions?wallet=${_id}`),
     })),
-    ...debts.map(({ _id, person, kind, remaining, status }) => ({
+    ...debts.map(({ _id, person, kind, remaining }) => ({
       id: `debt:${_id}`,
       group: 'people',
-      icon: 'debt' as const,
+      object: 'rings' as const,
       label: person,
       detail: `${t(`debts.kind.${kind}`)} · ${formatVnd(remaining)}`,
-      run: () => navigate(status === 'open' ? '/debts' : `/debts?show=${status}`),
+      run: () => navigate('/debts'),
     })),
   ];
 }

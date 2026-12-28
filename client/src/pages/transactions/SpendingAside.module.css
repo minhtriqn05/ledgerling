@@ -1,0 +1,26 @@
+.aside {
+  position: sticky;
+  top: calc(var(--space-8) + var(--space-4));
+  display: grid;
+  gap: var(--space-4);
+}
+
+.aside h2 {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2h);
+}
+
+/* On a phone the reports have the categories, and Settings has the files */
+@media (max-width: 960px) {
+  .aside {
+    display: none;
+  }
+}

@@ -11,20 +11,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--control-height);
-  padding: var(--space-1) var(--space-3);
+  min-height: 50px;
+  padding: var(--space-1) var(--space-4);
   background: var(--color-input);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-tile);
 }
 
 .wrong {
-  border-color: var(--color-danger-text);
+  box-shadow: inset 0 0 0 2px var(--color-expense);
 }
 
 .box:focus-within {
-  border-color: var(--color-primary-text);
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  box-shadow: 0 0 0 2.5px var(--color-focus-ring);
 }
 
 .input {
@@ -36,6 +34,7 @@
   outline: none;
   background: transparent;
   color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
 }
 
 .input::placeholder {
@@ -53,16 +52,15 @@
   align-items: center;
   gap: var(--space-2);
   padding: 2px var(--space-3);
-  border: 1px solid var(--color-border-strong);
+  border: none;
   border-radius: var(--radius-full);
-  background: var(--color-surface);
+  background: var(--color-surface-muted);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   cursor: pointer;
 }
 
 .suggestion:hover {
-  border-color: var(--color-primary-text);
   color: var(--color-primary-text);
 }
 

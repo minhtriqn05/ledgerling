@@ -44,7 +44,7 @@
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--sheen-card), var(--color-surface-raised);
+  background: var(--color-surface-raised);
   box-shadow: var(--shadow-lg);
 }
 

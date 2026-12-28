@@ -24,7 +24,9 @@ export default function Fields() {
         <AmountInput aria-label="Amount" value={amount} onChange={setAmount} />
       </Row>
       <Row name="Day and tags">
-        <DatePicker value={day} onChange={setDay} clearable />
+        <Field id="show-day" label="Day">
+          <DatePicker id="show-day" value={day} onChange={setDay} clearable />
+        </Field>
         <Field id="show-tags" label="Tags">
           <TagInput id="show-tags" value={tags} onChange={setTags} />
         </Field>

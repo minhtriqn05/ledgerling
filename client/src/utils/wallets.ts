@@ -35,6 +35,12 @@ export function walletTotals(wallets: Money[]) {
   };
 }
 
+// Everything that ever came into a wallet and went out of it: income and expenses, transfers, and the money of debts
+export const walletFlow = ({ income, expense, transfersIn, transfersOut, debtIn = 0, debtOut = 0 }: Partial<Wallet> & Pick<Wallet, 'income' | 'expense' | 'transfersIn' | 'transfersOut'>) => ({
+  cameIn: income + transfersIn + debtIn,
+  wentOut: expense + transfersOut + debtOut,
+});
+
 // What happens when `amount` leaves a wallet that has less than that available: { over, available, belowZero }, or null
 // while the money is there. over is the part that is not available; belowZero says that even the money set aside is not
 // enough. takenBefore, for an edit, is what the transaction already took out of this wallet (below 0 when it put money

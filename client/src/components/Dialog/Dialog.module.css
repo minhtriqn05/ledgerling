@@ -1,4 +1,4 @@
-/* The <dialog> fills the screen and is the dimmed area; Modal and Drawer place the panel in it. While it fades out it is
+/* The <dialog> fills the screen and is the dimmed area; Modal places the panel in it. While it fades out it is
    closed already (Dialog.tsx), so it needs a place above the bars of the page by itself. */
 .overlay {
   position: fixed;
@@ -34,15 +34,14 @@
 .panel {
   display: flex;
   flex-direction: column;
-  background: var(--sheen-card), var(--color-surface-raised);
+  background: var(--color-surface-raised);
   box-shadow: var(--shadow-lg);
 }
 
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-3h);
 }
 
 /* On a phone the header is what the finger pulls the sheet down by, and the small bar on top of it says so. Pulling does not
@@ -63,17 +62,12 @@
   content: '';
 }
 
-/* On a phone it is the first thing of the sheet, also when something stands above the title (the breadcrumb of the details) */
-@media (max-width: 560px) {
-  .handle {
-    order: -1;
-  }
-}
-
 /* A long name in it ("Edit Gesundheitsvorsorgeleistungen") breaks instead of pushing the X out of the window */
 .title {
   min-width: 0;
-  font-size: var(--font-size-lg);
+  margin-right: auto;
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-title);
   overflow-wrap: anywhere;
 }

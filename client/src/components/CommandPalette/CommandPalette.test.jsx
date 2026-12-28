@@ -25,7 +25,8 @@ vi.mock('../../context/AuthContext.tsx', () => ({ useAuth: () => ({ user: { role
 vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => toast }));
 
 const onClose = vi.fn();
-const onQuickAdd = vi.fn();
+const onEntry = vi.fn();
+const onDetails = vi.fn();
 
 function Where() {
   const { pathname, search } = useLocation();
@@ -36,7 +37,7 @@ function renderPalette() {
   render(
     <MemoryRouter>
       <ThemeProvider>
-        <CommandPalette onClose={onClose} onQuickAdd={onQuickAdd} />
+        <CommandPalette onClose={onClose} onEntry={onEntry} onDetails={onDetails} />
         <Routes>
           <Route path="*" element={<Where />} />
         </Routes>
@@ -46,13 +47,17 @@ function renderPalette() {
 }
 
 const input = () => screen.getByTestId('command-input');
+const options = () => screen.getAllByRole('option').map((option) => option.textContent);
+const selected = () => screen.getByRole('option', { selected: true });
+const lunch = { _id: 'l1', note: 'Lunch', type: 'expense', amount: 45000, date: '2026-12-10T05:00:00.000Z', category: { name: 'Food' }, wallet: { name: 'Pocket' } };
 
 afterEach(signOut);
 beforeEach(() => {
   localStorage.clear();
   signIn();
   onClose.mockReset();
-  onQuickAdd.mockReset();
+  onEntry.mockReset();
+  onDetails.mockReset();
   updatePreferences.mockClear();
   getTransactions.mockReset();
   getTransactions.mockResolvedValue({ items: [], meta: {} });
@@ -71,14 +76,31 @@ beforeEach(() => {
 afterEach(() => i18n.changeLanguage('en'));
 
 describe('CommandPalette', () => {
-  it('lists the pages and the commands, with the first one highlighted', () => {
+  it('offers what is written down most and the latest transactions, with the first row highlighted', async () => {
+    getTransactions.mockResolvedValue({ items: [lunch], meta: {} });
     renderPalette();
 
-    for (const name of ['Dashboard', 'Budgets', 'Settings › Security', 'Quick add', 'Toggle theme', 'Change language']) {
+    expect(options()).toEqual(['Write an expense', 'Write an income', 'Set money aside']);
+    expect(selected()).toHaveTextContent('Write an expense');
+    expect(input()).toHaveAttribute('aria-activedescendant', selected().id);
+
+    const row = await screen.findByRole('option', { name: /^Lunch/ });
+    expect(row).toHaveTextContent('LunchFood · Pocket−45,000 ₫');
+    await userEvent.click(row);
+    expect(onDetails).toHaveBeenCalledWith(lunch);
+  });
+
+  it('finds every page and every command by its name', async () => {
+    renderPalette();
+    for (const name of ['Dashboard', 'Budgets', 'Toggle theme', 'Change language', 'Pay back a debt', 'Lend money']) {
+      await userEvent.clear(input());
+      await userEvent.type(input(), name);
       expect(screen.getByRole('option', { name })).toBeInTheDocument();
     }
-    expect(screen.getByRole('option', { name: 'Dashboard' })).toHaveAttribute('aria-selected', 'true');
-    expect(input()).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Dashboard' }).id);
+    await userEvent.clear(input());
+    await userEvent.type(input(), 'devices');
+    await userEvent.click(screen.getByRole('option', { name: /Password and devices/ }));
+    expect(screen.getByTestId('where')).toHaveTextContent('/settings/security');
   });
 
   it('narrows the list while typing, and Enter jumps to the page', async () => {
@@ -86,7 +108,7 @@ describe('CommandPalette', () => {
     renderPalette();
 
     await user.type(input(), 'budg');
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Budgets']);
+    expect(options()).toEqual(['Budgets']);
 
     await user.keyboard('{Enter}');
     expect(screen.getByTestId('where')).toHaveTextContent('/budgets');
@@ -104,20 +126,15 @@ describe('CommandPalette', () => {
   it('shows a group and a row once when the matches of two groups alternate, and the arrows follow the screen', async () => {
     const user = userEvent.setup();
     renderPalette();
-    const options = () => screen.getAllByRole('option').map((option) => option.textContent);
-    const active = () => screen.getByRole('option', { selected: true }).textContent;
-
-    // Transactions and Toggle theme begin with t; pages and commands with a t further on come after them
     await user.type(input(), 't');
     const groups = screen.getAllByRole('group').map((group) => group.getAttribute('aria-labelledby'));
     expect(groups.length).toBeGreaterThan(1);
     expect(new Set(groups).size).toBe(groups.length);
-    expect(options()[0]).toBe('Transactions');
     expect(options()).toContain('Toggle theme');
-    const seen = [active()];
+    const seen = [selected().textContent];
     for (let i = 1; i < options().length; i += 1) {
       await user.keyboard('{ArrowDown}');
-      seen.push(active());
+      seen.push(selected().textContent);
     }
     expect(seen).toEqual(options());
 
@@ -130,23 +147,23 @@ describe('CommandPalette', () => {
   it('moves with the arrows and goes around at the ends', async () => {
     const user = userEvent.setup();
     renderPalette();
-    const selected = () => screen.getAllByRole('option').find((option) => option.getAttribute('aria-selected') === 'true');
     input().focus();
 
     await user.keyboard('{ArrowDown}');
-    expect(selected()).toHaveTextContent('Transactions');
+    expect(selected()).toHaveTextContent('Write an income');
     await user.keyboard('{ArrowUp}{ArrowUp}');
-    expect(selected()).toHaveTextContent('Change language');
+    expect(selected()).toHaveTextContent('Set money aside');
   });
 
-  it('runs Quick add and Toggle theme', async () => {
+  it('opens the entry sheet for a kind, and turns the theme around', async () => {
     localStorage.setItem('ledgerling.theme', 'light');
     const user = userEvent.setup();
     renderPalette();
 
-    await user.click(screen.getByRole('option', { name: 'Quick add' }));
-    expect(onQuickAdd).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('option', { name: 'Set money aside' }));
+    expect(onEntry).toHaveBeenCalledExactlyOnceWith({ kind: 'deposit' });
 
+    await user.type(input(), 'theme');
     await user.click(screen.getByRole('option', { name: 'Toggle theme' }));
     expect(updatePreferences).toHaveBeenCalledWith({ theme: 'dark' });
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
@@ -156,19 +173,21 @@ describe('CommandPalette', () => {
     const user = userEvent.setup();
     renderPalette();
 
+    await user.type(input(), 'language');
     await user.click(screen.getByRole('option', { name: 'Change language' }));
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getAllByRole('option')).toHaveLength(8);
-    expect(screen.queryByRole('option', { name: 'Dashboard' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Write an expense' })).not.toBeInTheDocument();
 
     input().focus();
     await user.keyboard('{Escape}');
-    expect(screen.getByRole('option', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Write an expense' })).toBeInTheDocument();
   });
 
   it('changes the language from that list', async () => {
     const user = userEvent.setup();
     renderPalette();
+    await user.type(input(), 'language');
     await user.click(screen.getByRole('option', { name: 'Change language' }));
 
     await user.click(screen.getByRole('option', { name: 'Deutsch' }));
@@ -176,7 +195,7 @@ describe('CommandPalette', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('finds transactions by their note and opens the page on that day', async () => {
+  it('finds transactions by their note, and opens the details of one', async () => {
     const user = userEvent.setup();
     getTransactions.mockResolvedValue({
       items: [{ _id: 't1', note: 'Coffee beans', type: 'expense', amount: 90000, date: '2026-10-14T05:00:00.000Z', category: { name: 'Food' } }],
@@ -187,11 +206,12 @@ describe('CommandPalette', () => {
     await user.type(input(), 'coffee');
 
     const row = await screen.findByRole('option', { name: /Coffee beans/ });
-    expect(getTransactions).toHaveBeenCalledWith({ q: 'coffee', from: '2000-01-01', limit: 5 });
+    expect(getTransactions).toHaveBeenCalledWith({ q: 'coffee', from: '2000-01-01', limit: 8 });
     expect(row).toHaveTextContent('14 Oct 2026');
 
     await user.click(row);
-    expect(screen.getByTestId('where')).toHaveTextContent('/transactions?from=2026-10-14&to=2026-10-14&q=Coffee+beans');
+    expect(onDetails).toHaveBeenCalledWith(expect.objectContaining({ _id: 't1' }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('names a debt transaction without a note by its category and person, and signs the amount by the way its money goes', async () => {
@@ -220,10 +240,10 @@ describe('CommandPalette', () => {
     await user.type(input(), 'motorbike');
 
     // Money that comes into the wallet has a plus, money that leaves it a minus
-    expect(await screen.findByRole('option', { name: /^Borrow · Anh Nam/ })).toHaveTextContent('10 Dec 2026 · +2,000,000 ₫');
-    expect(screen.getByRole('option', { name: /^Repay debt · Anh Nam/ })).toHaveTextContent('10 Dec 2026 · −2,000,000 ₫');
-    expect(screen.getByRole('option', { name: /^Lend · Chị Hoa/ })).toHaveTextContent('10 Dec 2026 · −2,000,000 ₫');
-    expect(screen.getByRole('option', { name: /^Collect debt · Chị Hoa/ })).toHaveTextContent('10 Dec 2026 · +2,000,000 ₫');
+    expect(await screen.findByRole('option', { name: /^Borrow · Anh Nam/ })).toHaveTextContent('10 Dec 2026+2,000,000 ₫');
+    expect(screen.getByRole('option', { name: /^Repay debt · Anh Nam/ })).toHaveTextContent('10 Dec 2026−2,000,000 ₫');
+    expect(screen.getByRole('option', { name: /^Lend · Chị Hoa/ })).toHaveTextContent('10 Dec 2026−2,000,000 ₫');
+    expect(screen.getByRole('option', { name: /^Collect debt · Chị Hoa/ })).toHaveTextContent('10 Dec 2026+2,000,000 ₫');
   });
 
   it('names a savings line without a note by the Savings label, in the language of the app', async () => {
@@ -245,8 +265,8 @@ describe('CommandPalette', () => {
     await user.type(input(), 'macbook');
     const rows = await screen.findAllByRole('option', { name: /^Savings/ });
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent('10 Dec 2026 · −500,000 ₫');
-    expect(rows[1]).toHaveTextContent('10 Dec 2026 · +200,000 ₫');
+    expect(rows[0]).toHaveTextContent('10 Dec 2026−500,000 ₫');
+    expect(rows[1]).toHaveTextContent('10 Dec 2026+200,000 ₫');
 
     await act(() => i18n.changeLanguage('de'));
     expect(screen.getAllByRole('option', { name: /^Sparen/ })).toHaveLength(2);
@@ -272,22 +292,24 @@ describe('CommandPalette', () => {
     await user.click(await screen.findByRole('option', { name: /^Chị Hoa/ }));
     expect(screen.getByTestId('where').textContent).toBe('/debts');
 
-    // A debt that is paid back stands under another filter of that page
+    // Also a debt that is paid back: it stands on the same page
     await user.clear(input());
     await user.type(input(), 'nam');
     await user.click(await screen.findByRole('option', { name: /^Anh Nam/ }));
-    expect(screen.getByTestId('where')).toHaveTextContent('/debts?show=settled');
+    expect(screen.getByTestId('where').textContent).toBe('/debts');
   });
 
-  it('asks for nothing until somebody types', () => {
+  it('asks only for the latest transactions until somebody types', () => {
     renderPalette();
     expect(getCategories).not.toHaveBeenCalled();
     expect(getDebts).not.toHaveBeenCalled();
+    expect(getTransactions).toHaveBeenCalledOnce();
   });
 
   it('adds "coffee 35k" with one press', async () => {
     const user = userEvent.setup();
-    createTransaction.mockResolvedValue({ _id: 'new' });
+    // The answer is the whole transaction: it takes the place of the one that waited in the lists
+    createTransaction.mockImplementation(async (body) => ({ ...body, _id: 'new', type: 'expense', date: '2026-10-28T05:00:00.000Z', category: { _id: 'food', name: 'Food' } }));
     renderPalette();
 
     await user.type(input(), 'coffee 35k');
@@ -299,11 +321,11 @@ describe('CommandPalette', () => {
     expect(createTransaction).toHaveBeenCalledTimes(1);
     expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'food', walletId: 'cash', amount: 35000, note: 'coffee' }), KEPT);
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Transaction added'));
-    expect(onQuickAdd).not.toHaveBeenCalled();
+    expect(onEntry).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('asks for the category in Quick add when the words name none', async () => {
+  it('asks for the category in the entry sheet when the words name none', async () => {
     const user = userEvent.setup();
     renderPalette();
 
@@ -312,29 +334,29 @@ describe('CommandPalette', () => {
     expect(row).toHaveTextContent('35,000 ₫ · then the category');
     await user.click(row);
     expect(createTransaction).not.toHaveBeenCalled();
-    expect(onQuickAdd).toHaveBeenCalledWith('zebra 35k');
+    expect(onEntry).toHaveBeenCalledWith({ line: 'zebra 35k' });
   });
 
-  it('works out a sum, and puts it into Quick add', async () => {
+  it('works out a sum, and puts it into the entry sheet', async () => {
     const user = userEvent.setup();
     renderPalette();
 
     await user.type(input(), '350000/3');
     await user.click(screen.getByRole('option', { name: /350000\/3 = 116,667\s₫/ }));
-    expect(onQuickAdd).toHaveBeenCalledWith('116667');
+    expect(onEntry).toHaveBeenCalledWith({ line: '116667' });
   });
 
   it('does not search for one letter, and waits for the typing to stop', async () => {
     const user = userEvent.setup();
     renderPalette();
+    const searches = () => getTransactions.mock.calls.map(([params]) => params.q).filter(Boolean);
 
     await user.type(input(), 'c');
     await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(getTransactions).not.toHaveBeenCalled();
+    expect(searches()).toEqual([]);
 
     await user.type(input(), 'of');
-    await waitFor(() => expect(getTransactions).toHaveBeenCalledTimes(1));
-    expect(getTransactions).toHaveBeenCalledWith(expect.objectContaining({ q: 'cof' }));
+    await waitFor(() => expect(searches()).toEqual(['cof']));
   });
 
   it('says so when nothing is found, and when the search failed', async () => {

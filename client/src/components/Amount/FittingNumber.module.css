@@ -1,14 +1,8 @@
-/* A character is about 0.55em wide */
+/* A character is about 0.55em wide. --text-scale: how much larger the browser draws all letters (utils/textScale.ts). */
 .number {
-  font-size: min(var(--number-size, var(--font-size-xl)), 100cqi / (var(--length, 10) * 0.55));
-  font-weight: var(--font-weight-medium);
+  font-size: min(var(--number-size, var(--font-size-xl)), 100cqi / (var(--length, 10) * 0.55 * var(--text-scale, 1)));
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-tight);
-  letter-spacing: var(--letter-spacing-display);
+  letter-spacing: var(--letter-spacing-number);
   white-space: nowrap;
-}
-
-@media (max-width: 767px) {
-  .number {
-    --number-size: var(--font-size-lg);
-  }
 }

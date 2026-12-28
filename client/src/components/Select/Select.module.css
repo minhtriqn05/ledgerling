@@ -4,13 +4,16 @@
   min-width: 0;
 }
 
-/* The background moves too: the rounded variant gets another one on hover */
-.select .trigger {
-  transition-property: border-color, background, box-shadow;
+.trigger {
+  width: 100%;
+}
+
+.trigger > .chevron {
+  flex: none;
 }
 
 .trigger:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--color-primary-text) 55%, var(--color-border-strong));
+  background: var(--color-surface-hover);
 }
 
 .placeholder {
@@ -29,8 +32,7 @@
 /* The rounded variant (language switcher) */
 .pill .trigger {
   height: auto;
-  min-height: 36px;
-  border-color: var(--color-border);
+  min-height: var(--touch-size);
   border-radius: var(--radius-full);
   background: transparent;
   font-weight: var(--font-weight-medium);

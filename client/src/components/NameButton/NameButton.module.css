@@ -1,0 +1,38 @@
+/* Without a place of its own, or it would only reach over itself (the buttons of a phone have one, styles/global.css) */
+.name {
+  position: static;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.name::before {
+  content: none;
+}
+
+/* All of the card. --card-radius: its corners, when they are not those of a card. */
+.name::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius, var(--radius-card));
+  content: '';
+}
+
+/* The card shows the focus, not the name */
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}

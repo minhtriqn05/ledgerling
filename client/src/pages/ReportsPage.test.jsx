@@ -1,16 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import ReportsPage from './ReportsPage.tsx';
-import { getMonthlyReport, getYearlyReport } from '../api/reports.ts';
 
-vi.mock('../api/reports.ts', () => ({ getMonthlyReport: vi.fn(), getYearlyReport: vi.fn(), getInsights: vi.fn() }));
-
-// The three tabs are tested on their own; here they are stubs that show what they were given
-vi.mock('./reports/MonthlyTab.tsx', () => ({ default: ({ month }) => <p>Monthly tab for {month}</p> }));
-vi.mock('./reports/YearlyTab.tsx', () => ({ default: ({ year }) => <p>Yearly tab for {year}</p> }));
-vi.mock('./reports/CalendarTab.tsx', () => ({ default: ({ month }) => <p>Calendar tab for {month}</p> }));
+// The three reports are tested on their own; here they are stubs that show what they were given
+const stubs = vi.hoisted(() => (name) => ({
+  Words: ({ period }) => <p>{name} words for {period}</p>,
+  Chart: ({ period }) => <p>{name} chart for {period}</p>,
+  Rest: ({ period }) => <p>{name} rest for {period}</p>,
+}));
+vi.mock('./reports/MonthlyTab.tsx', () => {
+  const { Words, Chart, Rest } = stubs('Monthly');
+  return { MonthWords: Words, MonthChart: Chart, default: Rest };
+});
+vi.mock('./reports/YearlyTab.tsx', () => {
+  const { Words, Chart, Rest } = stubs('Yearly');
+  return { YearWords: Words, YearChart: Chart, default: Rest };
+});
+vi.mock('./reports/CalendarTab.tsx', () => {
+  const { Words, Chart } = stubs('Calendar');
+  return { CalendarWords: Words, default: Chart };
+});
 
 function Where() {
   const { search } = useLocation();
@@ -26,51 +37,51 @@ function renderPage(url) {
   );
 }
 
-beforeEach(() => {
-  vi.restoreAllMocks();
-  getMonthlyReport.mockResolvedValue({});
-  getYearlyReport.mockResolvedValue({});
-});
+const tab = (name) => within(screen.getByRole('group', { name: 'Report type' })).getByRole('button', { name });
+// The report on screen: its words in the head, its chart, and what stands below it
+const shows = (...parts) => parts.forEach((part) => expect(screen.getByText(part)).toBeInTheDocument());
+
+beforeEach(() => vi.restoreAllMocks());
 
 describe('ReportsPage', () => {
   it('opens the Monthly tab of the month in the address', () => {
     renderPage('/reports?month=2026-03');
 
-    expect(screen.getByRole('tab', { name: 'Monthly' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('Monthly tab for 2026-03')).toBeInTheDocument();
+    expect(tab('Month')).toHaveAttribute('aria-pressed', 'true');
+    shows('Monthly words for 2026-03', 'Monthly chart for 2026-03', 'Monthly rest for 2026-03');
   });
 
   it('opens the tab named in the address', () => {
     renderPage('/reports?tab=calendar&month=2026-03');
 
-    expect(screen.getByRole('tab', { name: 'Calendar' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('Calendar tab for 2026-03')).toBeInTheDocument();
+    expect(tab('Calendar')).toHaveAttribute('aria-pressed', 'true');
+    shows('Calendar words for 2026-03', 'Calendar chart for 2026-03');
   });
 
   it('switches between the three tabs and keeps the address in step', async () => {
     renderPage('/reports?month=2026-03');
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Yearly' }));
+    await userEvent.click(tab('Year'));
     // The Yearly tab starts with the year of the chosen month
-    expect(screen.getByText('Yearly tab for 2026')).toBeInTheDocument();
+    shows('Yearly words for 2026', 'Yearly chart for 2026', 'Yearly rest for 2026');
     expect(screen.getByTestId('search')).toHaveTextContent('?tab=yearly&month=2026-03&year=2026');
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Calendar' }));
-    expect(screen.getByText('Calendar tab for 2026-03')).toBeInTheDocument();
+    await userEvent.click(tab('Calendar'));
+    shows('Calendar words for 2026-03', 'Calendar chart for 2026-03');
     expect(screen.getByTestId('search')).toHaveTextContent('?tab=calendar&month=2026-03');
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Monthly' }));
-    expect(screen.getByText('Monthly tab for 2026-03')).toBeInTheDocument();
+    await userEvent.click(tab('Month'));
+    shows('Monthly words for 2026-03', 'Monthly chart for 2026-03', 'Monthly rest for 2026-03');
   });
 
-  it('moves between the tabs with the arrow keys', async () => {
+  it('switches with the keyboard, and the focus stays on the switch', async () => {
     renderPage('/reports?month=2026-03');
 
-    screen.getByRole('tab', { name: 'Monthly' }).focus();
-    await userEvent.keyboard('{ArrowRight}');
+    tab('Month').focus();
+    await userEvent.keyboard('{Tab}{Enter}');
 
-    expect(screen.getByRole('tab', { name: 'Yearly' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: 'Yearly' })).toHaveFocus();
+    expect(tab('Year')).toHaveAttribute('aria-pressed', 'true');
+    expect(tab('Year')).toHaveFocus();
   });
 
   it('changes the month with the arrows of the picker', async () => {
@@ -78,7 +89,7 @@ describe('ReportsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
 
-    expect(screen.getByText('Monthly tab for 2026-02')).toBeInTheDocument();
+    shows('Monthly words for 2026-02', 'Monthly chart for 2026-02', 'Monthly rest for 2026-02');
   });
 
   it('changes the year with the arrows of the year picker', async () => {
@@ -86,26 +97,26 @@ describe('ReportsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Next year' }));
 
-    expect(screen.getByText('Yearly tab for 2027')).toBeInTheDocument();
+    shows('Yearly words for 2027', 'Yearly chart for 2027', 'Yearly rest for 2027');
   });
 
-  it('names the month of the numbers on screen, which stay until those of the next one are there', async () => {
-    renderPage('/reports?month=2026-03');
-    expect(await screen.findByText('How March 2026 compares with the same period last month.')).toBeInTheDocument();
+  it('says that the six months are the last ones only when they are', () => {
+    vi.useFakeTimers({ now: new Date('2026-10-20T05:00:00.000Z'), toFake: ['Date'] });
+    renderPage('/reports?month=2026-10');
+    expect(screen.getByRole('heading', { name: 'The last six months' })).toBeInTheDocument();
+    vi.useRealTimers();
+  });
 
-    let answer;
-    getMonthlyReport.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
-    expect(screen.getByText('How March 2026 compares with the same period last month.')).toBeInTheDocument();
-    await act(async () => answer({}));
-    expect(screen.getByText('How February 2026 compares with the same period last month.')).toBeInTheDocument();
+  it('names the six months of an older month by where they end', () => {
+    renderPage('/reports?month=2025-03');
+    expect(screen.getByRole('heading', { name: 'Six months up to this one' })).toBeInTheDocument();
   });
 
   it('falls back to the Monthly tab when the address is nonsense', () => {
     renderPage('/reports?tab=nonsense&month=banana&year=12');
 
-    expect(screen.getByRole('tab', { name: 'Monthly' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText(/^Monthly tab for \d{4}-\d{2}$/)).toBeInTheDocument();
+    expect(tab('Month')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/^Monthly rest for \d{4}-\d{2}$/)).toBeInTheDocument();
   });
 
   it('prints the page with the Print button', async () => {

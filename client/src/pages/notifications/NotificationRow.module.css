@@ -1,0 +1,45 @@
+.parts {
+  display: grid;
+  gap: var(--section-gap);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A title carries the number (91% of a budget), so it takes a second line and is never cut */
+.row b {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.time {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* With a mouse the button comes when the row is meant; a finger always finds it */
+@media (hover: hover) {
+  .row > button:last-child {
+    opacity: 0;
+    transition: opacity var(--duration-fast);
+  }
+
+  .row:hover > button:last-child,
+  .row > button:last-child:focus-visible {
+    opacity: 1;
+  }
+}

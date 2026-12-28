@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import type { Transaction } from '../../api/types.ts';
 import AmountInput from '../../components/Form/AmountInput.tsx';
 import InlineEdit from './InlineEdit.tsx';
-import TransactionAmount from './TransactionAmount.tsx';
+import { amountTone, formatTransactionAmount } from '../../utils/transactionKinds.ts';
+import lineStyles from '../../components/TransactionLine/TransactionLine.module.css';
 import type { RowActions } from './rowActions.ts';
 import { quickFieldsOf } from './useQuickEdit.ts';
 import styles from './TransactionRow.module.css';
@@ -13,8 +14,8 @@ interface FieldProps extends Pick<RowActions, 'onQuickField' | 'onQuickEdit'> {
   editing: boolean;
 }
 
-// The note of a row: a button that opens the details, or the box that changes it
-export function RowNote({ transaction, title, editing, onOpen, onQuickField, onQuickEdit }: FieldProps & Pick<RowActions, 'onOpen'>) {
+// The note of a row: a button that does what a press on the row does, or the box that changes it
+export function RowNote({ transaction, title, editing, onPress, onQuickField, onQuickEdit }: FieldProps & { onPress: () => void }) {
   const { t } = useTranslation();
 
   if (editing) {
@@ -42,9 +43,7 @@ export function RowNote({ transaction, title, editing, onOpen, onQuickField, onQ
       className={styles.note}
       aria-label={t('transactions.openDetails', { name: title })}
       data-row-button
-      onClick={({ currentTarget, detail }) =>
-        onOpen(transaction, detail > 0 ? currentTarget.closest('[data-id]')?.querySelector('[data-hue]') : null)
-      }
+      onClick={onPress}
       onDoubleClick={() => quickFieldsOf(transaction).includes('note') && onQuickField(transaction, 'note')}
     >
       {title}
@@ -72,10 +71,11 @@ export function RowAmount({ transaction, title, editing, onQuickField, onQuickEd
   }
   return (
     <span
-      className={styles.amount}
+      className={`${lineStyles.amount} ${styles.amount}`}
+      data-tone={amountTone(transaction)}
       onDoubleClick={() => quickFieldsOf(transaction).includes('amount') && onQuickField(transaction, 'amount')}
     >
-      <TransactionAmount transaction={transaction} />
+      {formatTransactionAmount(transaction)}
     </span>
   );
 }

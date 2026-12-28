@@ -7,11 +7,10 @@ import { useEffect, type RefObject } from 'react';
 //   const ref = useRef(null);
 //   usePauseOffscreen(ref);
 //   <span ref={ref} className={styles.logo}>...</span>      CSS: .logo[data-offscreen] .sheen { animation-play-state: paused; }
-// moves: false for one that stands still anyway
-export function usePauseOffscreen(ref: RefObject<Element | null>, moves = true) {
+export function usePauseOffscreen(ref: RefObject<Element | null>) {
   useEffect(() => {
     const element = ref.current;
-    if (!moves || !element || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!element || typeof IntersectionObserver === 'undefined') return undefined;
 
     const observer = new IntersectionObserver(([entry]) => {
       element.toggleAttribute('data-offscreen', !entry?.isIntersecting);
@@ -21,5 +20,5 @@ export function usePauseOffscreen(ref: RefObject<Element | null>, moves = true) 
       observer.disconnect();
       element.removeAttribute('data-offscreen');
     };
-  }, [ref, moves]);
+  }, [ref]);
 }

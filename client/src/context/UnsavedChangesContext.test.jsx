@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter, RouterProvider, createMemoryRouter } from 'react-router-dom';
+import { ToastProvider } from './ToastContext.tsx';
 import { UnsavedChangesGuard, useUnsavedChanges } from './UnsavedChangesContext.tsx';
 
 function Form() {
@@ -20,6 +21,8 @@ function Form() {
   );
 }
 
+const show = (router) => render(<RouterProvider router={router} />, { wrapper: ToastProvider });
+
 function renderForm() {
   const router = createMemoryRouter(
     [
@@ -35,7 +38,7 @@ function renderForm() {
     ],
     { initialEntries: ['/form'] }
   );
-  render(<RouterProvider router={router} />);
+  show(router);
   return router;
 }
 
@@ -116,5 +119,28 @@ describe('useUnsavedChanges', () => {
     expect(closing).toHaveBeenCalledTimes(1);
     window.removeEventListener('beforeunload', closing);
     expect(screen.getByLabelText('Name')).toHaveValue('T');
+  });
+
+  it('closes the dialog in front with a step back, and leaves the page only with the next one', async () => {
+    const onCancel = vi.fn();
+    function Page() {
+      const [isOpen, setOpen] = useState(true);
+      const close = (event) => {
+        event.preventDefault();
+        onCancel();
+        setOpen(false);
+      };
+      return <UnsavedChangesGuard>{isOpen ? <dialog open onCancel={close}>Sheet</dialog> : <p>Just the page</p>}</UnsavedChangesGuard>;
+    }
+    const router = createMemoryRouter([{ path: '/', element: <p>First page</p> }, { path: '/form', element: <Page /> }], { initialEntries: ['/', '/form'] });
+    show(router);
+
+    await act(() => router.navigate(-1));
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(await screen.findByText('Just the page')).toBeInTheDocument();
+    expect(screen.queryByText('First page')).not.toBeInTheDocument();
+
+    await act(() => router.navigate(-1));
+    expect(await screen.findByText('First page')).toBeInTheDocument();
   });
 });

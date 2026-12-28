@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import MonthlyTab from './MonthlyTab.tsx';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import MonthlyTab, { MonthChart, MonthWords } from './MonthlyTab.tsx';
 import { getInsights, getMonthlyReport } from '../../api/reports.ts';
+import { getSummary } from '../../api/stats.ts';
+import { renderInApp } from '../../test/inApp.jsx';
 
 vi.mock('../../api/reports.ts', () => ({ getMonthlyReport: vi.fn(), getInsights: vi.fn() }));
-// The chart has tests of its own (ReportCharts.test.jsx)
-vi.mock('./ReportCharts.tsx', () => ({ DailyExpenseChart: () => <div>daily chart</div> }));
+vi.mock('../../api/stats.ts', () => ({ getSummary: vi.fn() }));
+// The chart of the days has tests of its own (DailyExpenseChart.test.jsx)
+vi.mock('./DailyExpenseChart.tsx', () => ({ default: () => <div>daily chart</div> }));
 
 function makeReport(overrides = {}) {
   return {
@@ -16,121 +19,92 @@ function makeReport(overrides = {}) {
     previousMonth: '2026-09',
     previousTotals: { income: 18000000, expense: 1100000, balance: 16900000 },
     changes: { income: 19.4, expense: 13.6, balance: 19.8 },
-    topCategories: [
-      { categoryId: 'c1', name: 'Bills', color: '#F19A52', icon: null, total: 1000000, percent: 80, previousTotal: 800000, changePercent: 25 },
-      { categoryId: 'c2', name: 'Transport', color: '#4A9FE3', icon: null, total: 50000, percent: 4, previousTotal: 0, changePercent: null },
-    ],
+    topCategories: [],
     dailyExpense: [{ date: '2026-10-01', total: 0 }],
     averagePerDay: 40323,
     noSpendDays: 27,
-    largestExpense: {
-      _id: 't1',
-      amount: 1000000,
-      note: 'Electricity',
-      date: '2026-10-10T02:00:00.000Z',
-      category: { _id: 'c1', name: 'Bills', color: '#F19A52', icon: null },
-    },
+    largestExpense: { _id: 't1', amount: 1000000, note: 'Electricity', date: '2026-10-10T02:00:00.000Z', category: { _id: 'c1', name: 'Bills', icon: null } },
     topTags: [{ tag: 'work', total: 200000, count: 2 }],
     ...overrides,
   };
 }
 
-function renderTab() {
-  return render(
-    <MemoryRouter>
-      <MonthlyTab month="2026-10" />
-    </MemoryRouter>
-  );
-}
+const spent = (categoryId, name, total, previousTotal, type = 'expense') => ({ categoryId, name, icon: 'receipt', total, previousTotal, type });
+// GET /api/stats/summary, by month: October cost 1,250,000 of which 200,000 were set aside
+const SUMMARIES = {
+  '2026-10': {
+    byMonth: [
+      { month: '2026-09', income: 18000000, expense: 1100000, saving: 0 },
+      { month: '2026-10', income: 21500000, expense: 1250000, saving: 200000 },
+    ],
+    expenseByCategory: [spent('c1', 'Bills', 1000000, 800000), spent('s', 'Savings', 200000, 0, 'saving'), spent('c2', 'Transport', 50000, 0)],
+  },
+};
+const NOTHING = { totals: { income: 0, expense: 0, balance: 0 }, largestExpense: null, topTags: [] };
+
+const renderTab = () => renderInApp(<MonthlyTab period="2026-10" />);
+const totals = () => screen.getByRole('group', { name: 'Compared to last month' });
+const total = (name) => within(totals()).getByText(name).parentElement;
+const bars = () => screen.findAllByTestId('category-total');
 
 beforeEach(() => {
-  getMonthlyReport.mockReset();
-  getInsights.mockReset();
-  getInsights.mockResolvedValue({ month: '2026-10', insights: [] });
+  getMonthlyReport.mockReset().mockResolvedValue(makeReport());
+  getInsights.mockReset().mockResolvedValue({ month: '2026-10', insights: [] });
+  getSummary.mockReset().mockImplementation(async (month) => SUMMARIES[month]);
 });
 
 describe('MonthlyTab', () => {
-  it('has all its cards while the report loads, without a number and without a word about the month before', () => {
+  it('has its totals while the report loads, without a number and without a word about the month before', () => {
     getMonthlyReport.mockReturnValue(new Promise(() => {}));
     renderTab();
 
     expect(screen.getByText('Loading report…')).toBeInTheDocument();
-    const totals = screen.getByRole('region', { name: 'Totals for October 2026' });
-    expect(totals).toHaveTextContent(/^IncomeExpenseIncome minus expense$/);
-    for (const title of ['Average per day, savings included', 'Largest expense', 'Daily expense', 'Top categories', 'Top tags']) {
-      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+    for (const name of ['Income', 'Total expense', 'Income minus expense', 'Average per day, savings included']) {
+      expect(total(name)).not.toHaveTextContent(/\d|₫|—|last month/);
     }
-    expect(screen.queryByText(/₫|—|last month/)).not.toBeInTheDocument();
   });
 
-  it('shows the three cards with the change from the same period last month, for the balance in money', async () => {
-    getMonthlyReport.mockResolvedValue(makeReport());
+  it('shows the three totals with the change from the same period last month, for the balance in money', async () => {
     renderTab();
 
-    const totals = await screen.findByRole('region', { name: 'Totals for October 2026' });
-    expect(within(totals).getByText('21,500,000 ₫')).toBeInTheDocument();
-    expect(within(totals).getByText('1,250,000 ₫')).toBeInTheDocument();
-    expect(within(totals).getByText('20,250,000 ₫')).toBeInTheDocument();
-    expect(within(totals).getByText('Up 19.4% from the same period last month')).toBeInTheDocument();
-    expect(within(totals).getByText('Up 13.6% from the same period last month')).toBeInTheDocument();
-    expect(within(totals).getByText('Up 3,350,000 ₫ from the same period last month')).toBeInTheDocument();
+    expect(await screen.findByText('21,500,000 ₫')).toBeInTheDocument();
+    expect(total('Income')).toHaveTextContent('Up 19.4% from the same period last month');
+    expect(total('Total expense')).toHaveTextContent('1,250,000 ₫');
+    expect(total('Total expense')).toHaveTextContent('Up 13.6% from the same period last month');
+    expect(total('Income minus expense')).toHaveTextContent('20,250,000 ₫');
+    expect(total('Income minus expense')).toHaveTextContent('Up 3,350,000 ₫ from the same period last month');
+    expect(total('Average per day, savings included')).toHaveTextContent('40,323 ₫');
   });
 
   it('only says so when there was nothing in the same period last month', async () => {
     getMonthlyReport.mockResolvedValue(
-      makeReport({
-        changes: { income: null, expense: null, balance: null },
-        previousTotals: { income: 0, expense: 0, balance: 0 },
-      })
+      makeReport({ changes: { income: null, expense: null, balance: null }, previousTotals: { income: 0, expense: 0, balance: 0 } })
     );
     renderTab();
-
-    const totals = await screen.findByRole('region', { name: 'Totals for October 2026' });
-    expect(within(totals).getAllByText('Nothing in the same period last month')).toHaveLength(3);
+    expect(await screen.findAllByText('Nothing in the same period last month')).toHaveLength(3);
   });
 
-  it('shows the facts: average per day, no-spend days and the largest expense', async () => {
-    getMonthlyReport.mockResolvedValue(makeReport());
+  it('lists what each category cost with its share and what it was in the same days before; savings are no spending', async () => {
     renderTab();
+    const [bills, transport, ...more] = await bars();
+    expect(bills).toHaveTextContent(/200,000.₫ more than the same period last month/);
 
-    const facts = await screen.findByRole('region', { name: 'Quick facts' });
-    expect(within(facts).getByText('40,323 ₫')).toBeInTheDocument();
-    expect(within(facts).getByText('27')).toBeInTheDocument();
-    expect(within(facts).getByText('1,000,000 ₫')).toBeInTheDocument();
-    expect(within(facts).getByText(/Bills · 10 Oct 2026 · Electricity/)).toBeInTheDocument();
+    expect(more).toEqual([]);
+    expect(bills).toHaveTextContent('Bills 1,000,000 ₫');
+    expect(bills).toHaveTextContent('95% of the spending');
+    expect(bills).toHaveAttribute('href', '/transactions?month=2026-10&kind=expense&category=c1');
+    expect(transport).toHaveTextContent('Transport 50,000 ₫');
+    expect(transport).toHaveTextContent('nothing in the same period last month');
+    expect(screen.getByRole('link', { name: /#work/ })).toHaveTextContent('2 transactions, 200,000 ₫');
   });
 
-  it('lists the top categories with share and change, and the top tags', async () => {
-    getMonthlyReport.mockResolvedValue(makeReport());
-    renderTab();
-
-    const bills = (await screen.findByRole('rowheader', { name: 'Bills' })).closest('tr');
-    expect(within(bills).getByText('1,000,000 ₫')).toBeInTheDocument();
-    expect(within(bills).getByText('80%')).toBeInTheDocument();
-    expect(within(bills).getByText('Up 25% from the same period last month')).toBeInTheDocument();
-
-    const transport = screen.getByRole('rowheader', { name: 'Transport' }).closest('tr');
-    expect(within(transport).getByText('Nothing in the same period last month')).toBeInTheDocument();
-
-    expect(screen.getByText('#work')).toBeInTheDocument();
-    expect(screen.getByText('2 transactions')).toBeInTheDocument();
-    expect(screen.getByText('200,000 ₫')).toBeInTheDocument();
-  });
-
-  it('shows an empty state for a month without transactions', async () => {
-    getMonthlyReport.mockResolvedValue(
-      makeReport({
-        totals: { income: 0, expense: 0, balance: 0 },
-        changes: { income: null, expense: null, balance: null },
-        topCategories: [],
-        topTags: [],
-        largestExpense: null,
-      })
-    );
-    renderTab();
+  it('shows an empty state for a month without transactions, with a way to add one', async () => {
+    getMonthlyReport.mockResolvedValue(makeReport(NOTHING));
+    const { lent } = renderTab();
 
     expect(await screen.findByText('No income or expenses in October 2026')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add transaction' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+    expect(lent.openEntry).toHaveBeenCalledOnce();
   });
 
   it('shows the report when savings taken back make up for exactly what was spent', async () => {
@@ -138,34 +112,55 @@ describe('MonthlyTab', () => {
     getMonthlyReport.mockResolvedValue(makeReport({ totals: { income: 0, expense: 0, balance: 0 } }));
     renderTab();
 
-    expect(await screen.findByText(/Electricity/)).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /#work/ })).toBeInTheDocument();
+    expect(totals()).toBeInTheDocument();
     expect(screen.queryByText(/No income or expenses/)).not.toBeInTheDocument();
   });
 
   it('copes with a month that has income but no expenses', async () => {
-    getMonthlyReport.mockResolvedValue(
-      makeReport({
-        totals: { income: 1000000, expense: 0, balance: 1000000 },
-        topCategories: [],
-        topTags: [],
-        largestExpense: null,
-        averagePerDay: 0,
-      })
-    );
+    getSummary.mockResolvedValue({ byMonth: [], expenseByCategory: [] });
+    getMonthlyReport.mockResolvedValue(makeReport({ ...NOTHING, totals: { income: 1000000, expense: 0, balance: 1000000 }, averagePerDay: 0 }));
     renderTab();
 
-    expect(await screen.findByText('No expenses in October 2026.')).toBeInTheDocument();
-    expect(screen.getByText('No tags used on expenses in October 2026.')).toBeInTheDocument();
-    expect(screen.getByText('No expenses')).toBeInTheDocument();
+    expect((await screen.findAllByText('1,000,000 ₫')).length).toBe(2);
+    expect(total('Total expense')).toHaveTextContent('0 ₫');
+    for (const name of ['Where the money went', 'Top tags']) expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument();
   });
 
   it('shows an error with a retry button', async () => {
-    getMonthlyReport.mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce(makeReport());
+    getMonthlyReport.mockReset().mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce(makeReport());
     renderTab();
 
-    const retry = await screen.findByRole('button', { name: 'Try again' });
-    retry.click();
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('21,500,000 ₫')).toBeInTheDocument();
+  });
+});
 
-    expect(await screen.findByRole('region', { name: 'Totals for October 2026' })).toBeInTheDocument();
+describe('the head of the month', () => {
+  it('waits with "…", then names the category that took the most of what was really spent', async () => {
+    renderInApp(<MonthWords period="2026-10" />);
+    expect(screen.getByText('…')).toBeInTheDocument();
+    expect(await screen.findByText('Bills took the most, 95% of the spending.')).toBeInTheDocument();
+  });
+
+  it('says that nothing was spent', async () => {
+    getSummary.mockResolvedValue({ byMonth: [], expenseByCategory: [] });
+    renderInApp(<MonthWords period="2026-10" />);
+    expect(await screen.findByText('No expenses')).toBeInTheDocument();
+  });
+});
+
+describe('MonthChart', () => {
+  it('reads the month first, and any other one that is pressed', async () => {
+    renderInApp(<MonthChart period="2026-10" />);
+    // The place of the chart is there before its columns
+    const chart = () => screen.getByRole('toolbar', { name: 'Expense of the six months up to October 2026' });
+    await vi.waitFor(() => expect(screen.getByTestId('month-income')).toHaveTextContent('21,500,000 ₫'));
+    expect(screen.getByTestId('month-expense')).toHaveTextContent('1,250,000 ₫');
+    expect(screen.getByText('Compared to September').parentElement).toHaveTextContent('150K more');
+
+    await userEvent.click(within(chart()).getAllByRole('button').at(-2));
+    expect(screen.getByTestId('month-income')).toHaveTextContent('18,000,000 ₫');
+    expect(screen.getByTestId('month-left')).toHaveTextContent('16,900,000 ₫');
   });
 });

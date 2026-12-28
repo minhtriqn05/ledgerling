@@ -84,7 +84,6 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-weight: var(--font-weight-semibold);
-  box-shadow: var(--shadow-primary);
   animation: pop var(--duration-base) var(--ease-pop);
 }
 

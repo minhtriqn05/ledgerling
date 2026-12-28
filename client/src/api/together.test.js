@@ -38,6 +38,11 @@ describe('askTogether', () => {
     expect(asked()).toEqual([['/lookups', { params: { lists: 'categories,wallets' } }]]);
   });
 
+  it('asks for the numbers of a month and the lists of the page beside them in one request', async () => {
+    expect(await Promise.all([summary(), categories(), wallets()])).toEqual(['summary', 'categories', 'wallets']);
+    expect(asked()).toEqual([['/lookups', { params: { lists: 'summary,categories,wallets', ...MONTH } }]]);
+  });
+
   it('keeps another month, and a list alone next to the numbers of a month, out of the common request', async () => {
     const answers = await Promise.all([summary(), budgets(), budgets({ month: '2026-11' }), categories()]);
     expect(answers).toEqual(['summary', 'budgets', 'alone /budgets', 'alone /categories']);
@@ -50,8 +55,8 @@ describe('askTogether', () => {
     expect(asked().map(([url]) => url)).toEqual(['/lookups', '/wallets']);
   });
 
-  it('asks an API that is older than the app for each part on its own', async () => {
-    api.get.mockRejectedValueOnce({ response: { status: 404 } });
+  it.each([['does not have the route', 404], ['does not know a part', 400]])('asks an API that is older than the app and %s for each part on its own', async (_, status) => {
+    api.get.mockRejectedValueOnce({ response: { status } });
     expect(await Promise.all([categories(), wallets()])).toEqual(['alone /categories', 'alone /wallets']);
   });
 

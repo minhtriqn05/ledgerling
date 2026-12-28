@@ -1,94 +1,45 @@
-import type { ReactNode } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { SETTINGS_SECTIONS } from '../config/settingsSections.ts';
 import { useAuth } from '../context/AuthContext.tsx';
-import { UnsavedChangesGuard } from '../context/UnsavedChangesContext.tsx';
-import { useMediaQuery } from '../hooks/useMediaQuery.ts';
-import { settingsLabelKey, settingsPath, visibleSections } from '../config/settingsSections.ts';
-import BackButton from '../components/BackButton/BackButton.tsx';
+import { useDialogs } from '../hooks/useDialogs.ts';
+import { useOpensAt } from '../hooks/useOpensAt.ts';
+import { lazyDialogs } from '../components/Dialog/lazyDialogs.tsx';
 import Page from '../components/Page/Page.tsx';
 import PageHeader from '../components/PageHeader/PageHeader.tsx';
-import Icon from '../components/Icon.tsx';
-import ProfileSection from './settings/ProfileSection.tsx';
-import PasswordSection from './settings/PasswordSection.tsx';
-import SessionsSection from './settings/SessionsSection.tsx';
-import AppearanceSection from './settings/AppearanceSection.tsx';
-import PreferencesSection from './settings/PreferencesSection.tsx';
-import NotificationSettings from './notifications/NotificationSettings.tsx';
-import DataSection from './settings/DataSection.tsx';
-import InstallSection from './settings/InstallSection.tsx';
-import DangerSection from './settings/DangerSection.tsx';
-import SettingsMenu from './settings/SettingsMenu.tsx';
-import styles from './SettingsPage.module.css';
+import AccountPart from './settings/AccountPart.tsx';
+import AppearancePart from './settings/AppearancePart.tsx';
+import AppPart from './settings/AppPart.tsx';
+import DataPart from './settings/DataPart.tsx';
+import NotificationsPart from './settings/NotificationsPart.tsx';
 
-// Same width as the media query in SettingsPage.module.css and SettingsMenu.module.css
-const ONE_COLUMN = '(max-width: 959px)';
+const SettingsDialogs = lazyDialogs(() => import('./settings/SettingsDialogs.tsx'));
 
-const CONTENT: Record<string, ReactNode> = {
-  profile: <ProfileSection />,
-  security: (
-    <>
-      <PasswordSection />
-      <SessionsSection />
-    </>
-  ),
-  appearance: <AppearanceSection />,
-  preferences: <PreferencesSection />,
-  notifications: <NotificationSettings />,
-  app: <InstallSection />,
-  data: <DataSection />,
-  danger: <DangerSection />,
-};
-
-// Settings, one section at a time. Every section has its own address: /settings/profile, /settings/security...
-// Wide screen: the menu in a column on the left and the open section on the right; /settings opens Profile.
-// Phone: /settings is the list of sections as cards, and a section has the page to itself with Back to that list.
-// The demo account has no Security and Danger zone (the API answers 403): those addresses lead back to /settings.
+// Settings: everything on one page, one line for each thing that can be changed. An address with a section (/settings/security, see
+// config/settingsSections.ts) opens the page at its part.
 export default function SettingsPage() {
   const { t } = useTranslation();
-  const { section: sectionId } = useParams();
-  const { user } = useAuth();
-  const oneColumn = useMediaQuery(ONE_COLUMN);
+  const { section } = useParams();
+  // Settings is only for somebody who is signed in, so there is a user
+  const user = useAuth().user!;
+  const dialogs = useDialogs();
+  const part = SETTINGS_SECTIONS.find(({ id }) => id === section)?.part;
 
-  const sections = visibleSections(user);
-  // The page is there from the start, also while the address is put right: it would be drawn from nothing again otherwise
-  const section = sections.find((item) => item.id === sectionId) ?? (oneColumn ? undefined : sections[0]);
-
-  // Up one level: the list of sections. In two columns the first section already is /settings, so it leaves Settings.
-  const backTo = oneColumn || section?.id !== sections[0]!.id ? '/settings' : '/';
+  useOpensAt(part && `settings-${part}`);
 
   return (
-    <Page>
-      {sectionId !== section?.id && <Navigate to={section ? settingsPath(section.id) : '/settings'} replace />}
-      <PageHeader
-        icon="settings"
-        title={t('nav.settings')}
-        subtitle={t('settings.subtitle')}
-        documentTitle={section ? t(settingsLabelKey(section.id)) : undefined}
+    <Page head={<PageHeader object="gear" title={t('nav.settings')} subtitle={user.isDemo ? t('settings.demoNote') : user.email} />}>
+      <AppearancePart />
+      <AccountPart user={user} onPassword={() => dialogs.open('password')} onCode={() => dialogs.open('code')} />
+      <NotificationsPart />
+      <DataPart
+        user={user}
+        onImport={() => dialogs.open('import')}
+        onRestore={() => dialogs.open('restore')}
+        onDelete={() => dialogs.open('delete')}
       />
-
-      {user?.isDemo && (
-        <p className={styles.demoNote} role="note">
-          <Icon name="info" size={18} />
-          <span>{t('settings.demoNote')}</span>
-        </p>
-      )}
-
-      <div className={styles.layout}>
-        {(!oneColumn || !section) && <SettingsMenu sections={sections} />}
-
-        {section && (
-          <UnsavedChangesGuard>
-            <div className={styles.content}>
-              <BackButton to={backTo} />
-              {/* Another section slides into place like a page does; the menu next to it stays where it is */}
-              <div key={section.id} className={styles.section}>
-                {CONTENT[section.id]}
-              </div>
-            </div>
-          </UnsavedChangesGuard>
-        )}
-      </div>
+      <AppPart />
+      <SettingsDialogs dialogs={dialogs} />
     </Page>
   );
 }
