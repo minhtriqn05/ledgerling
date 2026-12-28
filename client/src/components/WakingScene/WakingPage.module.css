@@ -4,15 +4,21 @@
   align-items: end;
   justify-items: center;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
 }
 
+/* A sheet of paper: the text is readable whatever the light is */
 .words {
   position: relative;
   z-index: 1;
   display: grid;
   justify-items: center;
-  gap: var(--space-5);
-  width: min(420px, 100%);
-  padding: var(--space-5) var(--space-5) var(--space-7);
+  gap: var(--space-4h);
+  width: min(420px, 100% - 2 * var(--space-2h));
+  margin-bottom: var(--space-6);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
 }

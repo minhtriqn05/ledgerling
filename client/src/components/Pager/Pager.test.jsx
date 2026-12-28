@@ -10,8 +10,7 @@ describe('Pager', () => {
     const onPage = vi.fn();
     render(<Pager meta={{ page: 2, limit: 20, total: 47, totalPages: 3 }} onPage={onPage} />);
 
-    expect(screen.getByText('47 transactions')).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Pagination' })).toHaveTextContent('Page 2 of 3');
+    expect(screen.getByRole('navigation', { name: 'Pagination' })).toHaveTextContent('Page 2 of 3 · 47 transactions');
     await userEvent.click(button('Previous'));
     expect(onPage).toHaveBeenLastCalledWith(1);
     await userEvent.click(button('Next'));

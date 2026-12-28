@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
-import { fireEvent, render, screen, waitForElementToBeRemoved } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import TransactionsPage from './TransactionsPage.tsx';
 import { getCategories } from '../api/categories.ts';
 import { getTransactions } from '../api/transactions.ts';
+import { getSummary } from '../api/stats.ts';
 import { getWallets } from '../api/wallets.ts';
+import { renderInApp } from '../test/inApp.jsx';
 
 vi.mock('../api/transactions.ts', () => ({ getTransactions: vi.fn() }));
 vi.mock('../api/categories.ts', () => ({ getCategories: vi.fn() }));
+vi.mock('../api/stats.ts', () => ({ getSummary: vi.fn() }));
 vi.mock('../api/wallets.ts', () => ({ getWallets: vi.fn() }));
 // The same object every time, like the real one: a new one would be a reason to draw the rows
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -37,22 +39,19 @@ const ROWS = Array.from({ length: 20 }, (_, index) => ({
 }));
 
 async function openPage() {
-  render(
-    <MemoryRouter>
-      <TransactionsPage />
-    </MemoryRouter>
-  );
+  const { lent } = renderInApp(<TransactionsPage />, '/transactions');
   await screen.findByRole('button', { name: 'Open details of Lunch 19' });
   expect(drawn.rows).toBeGreaterThanOrEqual(ROWS.length);
   drawn.rows = 0;
+  return lent;
 }
 
 beforeEach(() => {
   drawn.rows = 0;
-  getCategories.mockReset();
   getTransactions.mockResolvedValue({ items: ROWS, meta: { page: 1, limit: 20, total: 60, totalPages: 3 } });
   getCategories.mockResolvedValue([FOOD]);
   getWallets.mockResolvedValue([CASH]);
+  getSummary.mockResolvedValue({ month: '2026-10', totalIncome: 0, totalExpense: 210000, expenseByCategory: [] });
 });
 
 // What makes a long list feel slow is drawing rows that did not change. The number of drawn rows can be counted; how long
@@ -69,29 +68,20 @@ describe('TransactionsPage draws only what changed', () => {
 
   it('ticking a row draws that row only', async () => {
     await openPage();
+    // Each row gets its box
+    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    drawn.rows = 0;
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select Lunch 7' }));
 
-    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Bulk actions' })).toHaveTextContent('1 entry');
     expect(drawn.rows).toBe(1);
   });
 
-  // Without a layout the page is wide: the details stand beside the list
-  it('opening a transaction draws the row that was open and the one that is now', async () => {
-    await openPage();
+  it('opening a transaction draws no row: its details come over the list', async () => {
+    const { openDetails } = await openPage();
     fireEvent.click(screen.getByRole('button', { name: 'Open details of Lunch 7' }));
 
-    expect(drawn.rows).toBe(2);
-  });
-});
-
-describe('TransactionsPage filters', () => {
-  it('says that the categories could not be read, and asks for them again', async () => {
-    getCategories.mockRejectedValueOnce({});
-    await openPage();
-    expect(await screen.findByText('Categories could not be loaded.')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    await waitForElementToBeRemoved(() => screen.queryByText('Categories could not be loaded.'));
-    expect(getCategories).toHaveBeenCalledTimes(2);
+    expect(openDetails.mock.lastCall[0]).toMatchObject({ _id: 't7' });
+    expect(drawn.rows).toBe(0);
   });
 });

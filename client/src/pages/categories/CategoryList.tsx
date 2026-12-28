@@ -1,46 +1,44 @@
 import { useTranslation } from 'react-i18next';
 import type { Category } from '../../api/types.ts';
-import type { useAnswer } from '../../data/useAnswer.ts';
 import Button from '../../components/Button/Button.tsx';
-import CardGrid from '../../components/CardGrid/CardGrid.tsx';
+import CategoryTiles from '../../components/CategoryTiles/CategoryTiles.tsx';
 import EmptyState from '../../components/EmptyState/EmptyState.tsx';
-import ErrorState from '../../components/ErrorState/ErrorState.tsx';
-import LoadingState from '../../components/LoadingState/LoadingState.tsx';
-import CategoryCard from './CategoryCard.tsx';
-
-const CARD_WIDTH = '200px';
+import PageSection from '../../components/PageSection/PageSection.tsx';
 
 interface CategoryListProps {
-  categories: ReturnType<typeof useAnswer<Category[]>>;
   type: Category['type'];
+  categories: Category[];
   onNew: () => void;
   onEdit: (category: Category) => void;
-  onDelete: (category: Category) => void;
 }
 
-// The categories of one type, in one of four states: loading, error, empty or the cards.
-// categories: what useAnswer gives.
-export default function CategoryList({ categories, type, onNew, onEdit, onDelete }: CategoryListProps) {
+// The categories of one type. One of a debt says what it does with the money: a renamed one, or one of your own,
+// says which of the four debt kinds it works as.
+export default function CategoryList({ type, categories, onNew, onEdit }: CategoryListProps) {
   const { t } = useTranslation();
+  const visible = categories.filter((category) => category.type === type);
 
-  if (categories.loading) return <LoadingState skeleton="cards" count={9} minWidth={CARD_WIDTH} height="122px">{t('categories.loading')}</LoadingState>;
-  if (categories.error) return <ErrorState message={categories.error} onRetry={categories.reload} />;
-
-  // Neither loading nor failed: the categories are there
-  const visible = categories.data!.filter((category) => category.type === type);
-  if (visible.length === 0) {
-    return (
-      <EmptyState title={t(`categories.empty.${type}`)} text={t(`categories.emptyText.${type}`)}>
-        <Button needsNetwork icon="plus" onClick={onNew}>
-          {t('categories.new')}
-        </Button>
-      </EmptyState>
-    );
+  function noteOf({ name, debtKind }: Category) {
+    if (!debtKind) return undefined;
+    const kind = t(`categories.kind.${debtKind}`);
+    return kind === name ? t(`categories.debtNote.${debtKind}`) : t('categories.worksAs', { kind });
   }
 
   return (
-    <CardGrid items={visible} minWidth={CARD_WIDTH}>
-      {(category) => <CategoryCard category={category} onEdit={onEdit} onDelete={onDelete} />}
-    </CardGrid>
+    <PageSection
+      title={t(`common.${type}`)}
+      text={type === 'debt' && t('categories.debtText')}
+      actions={
+        <Button needsNetwork size="sm" variant="secondary" icon="plus" aria-label={`${t('common.add')}: ${t(`categories.newOf.${type}`)}`} onClick={onNew}>
+          {t('common.add')}
+        </Button>
+      }
+    >
+      {visible.length > 0 ? (
+        <CategoryTiles categories={visible} size={64} noteOf={noteOf} onPress={onEdit} />
+      ) : (
+        <EmptyState object="tiles" title={t(`categories.empty.${type}`)} text={t(`categories.emptyText.${type}`)} />
+      )}
+    </PageSection>
   );
 }

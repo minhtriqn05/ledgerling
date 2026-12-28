@@ -12,8 +12,23 @@ const toSession = ({ data, meta }: SessionAnswer) => ({
 });
 export type Session = ReturnType<typeof toSession>;
 
+// These three come with a recovery code, which no other answer ever shows
+const toFirstSession = (answer: { data: AnswerOf<'POST /auth/register'>; meta?: MetaOf<'POST /auth/register'> }) => ({
+  session: toSession(answer),
+  recoveryCode: answer.data.recoveryCode,
+});
+export type FirstSession = ReturnType<typeof toFirstSession>;
+
 export async function register({ name, email, password }: BodyOf<'POST /auth/register'>) {
-  return toSession(await callForAll('POST /auth/register', { body: { name, email, password } }));
+  return toFirstSession(await callForAll('POST /auth/register', { body: { name, email, password } }));
+}
+
+// A forgotten password: with the code that was kept, or with the link of an admin
+export async function resetWithCode(body: BodyOf<'POST /auth/reset-password'>) {
+  return toFirstSession(await callForAll('POST /auth/reset-password', { body }));
+}
+export async function resetWithLink(body: BodyOf<'POST /auth/reset-with-link'>) {
+  return toFirstSession(await callForAll('POST /auth/reset-with-link', { body }));
 }
 
 export async function login({ email, password }: BodyOf<'POST /auth/login'>) {

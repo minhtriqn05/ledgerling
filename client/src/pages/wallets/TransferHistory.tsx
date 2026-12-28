@@ -1,12 +1,13 @@
+import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Transfer, WalletSummary } from '../../api/types.ts';
 import { formatDate, formatVnd } from '../../utils/format.ts';
 import Button from '../../components/Button/Button.tsx';
 import Changing from '../../components/Changing/Changing.tsx';
-import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard.tsx';
 import Icon from '../../components/Icon.tsx';
 import IconButton from '../../components/IconButton/IconButton.tsx';
 import LoadingState from '../../components/LoadingState/LoadingState.tsx';
+import { SideSection } from '../../components/PageSection/PageSection.tsx';
 import Pager from '../../components/Pager/Pager.tsx';
 import styles from './TransferHistory.module.css';
 import type { useWallets } from './useWallets.ts';
@@ -49,19 +50,20 @@ function TransferRow({ transfer, onDelete }: { transfer: Transfer; onDelete: () 
 
 interface TransferHistoryProps {
   state: ReturnType<typeof useWallets>['transfers'];
+  place: RefObject<HTMLDivElement | null>;
+  alone: boolean;
   canTransfer: boolean;
-  onPage: (page: number) => void;
   onDelete: (transfer: Transfer) => void;
 }
 
-// The transfers, newest first. state: what useAnswer gives for a page of them. Its own states: loading, error, none yet, the rows.
+// The transfers, newest first. state: what usePagedAnswer gives for them. Its own states: loading, error, none yet, the rows.
+// place: tells the page when this is near the window (useWallets.ts). alone: there is a single wallet, so there cannot be any.
 // canTransfer: there are two wallets to move money between; without them the empty card says so.
-export default function TransferHistory({ state, canTransfer, onPage, onDelete }: TransferHistoryProps) {
+export default function TransferHistory({ state, place, alone, canTransfer, onDelete }: TransferHistoryProps) {
   const { t } = useTranslation();
-  const { data, loading, error, reload, changing } = state;
+  const { data, error, reload, changing, setPage } = state;
 
   function renderBody() {
-    if (loading) return <LoadingState skeleton="rows" count={2}>{t('wallets.transfer.loading')}</LoadingState>;
     if (error) {
       return (
         <div className={styles.invite}>
@@ -72,8 +74,10 @@ export default function TransferHistory({ state, canTransfer, onPage, onDelete }
         </div>
       );
     }
-    // Neither loading nor failed: the page is there
-    const { items, meta } = data!;
+    if (alone) return <p className={styles.note}>{t('wallets.transfer.needTwo')}</p>;
+    // Also before it is asked for
+    if (!data) return <LoadingState skeleton="rows" count={2}>{t('wallets.transfer.loading')}</LoadingState>;
+    const { items, meta } = data;
     if (items.length === 0) {
       return <p className={styles.note}>{canTransfer ? t('wallets.transfer.empty') : t('wallets.transfer.needTwo')}</p>;
     }
@@ -85,19 +89,14 @@ export default function TransferHistory({ state, canTransfer, onPage, onDelete }
             <TransferRow key={transfer._id} transfer={transfer} onDelete={() => onDelete(transfer)} />
           ))}
         </ul>
-        {(meta.totalPages ?? 1) > 1 && <Pager meta={meta} onPage={onPage} countKey="wallets.transfer.count" />}
+        {(meta.totalPages ?? 1) > 1 && <Pager meta={meta} onPage={setPage} countKey="wallets.transfer.count" />}
       </Changing>
     );
   }
 
   return (
-    <CollapsibleCard
-      id="wallets.transfers"
-      title={t('wallets.transfer.history')}
-      subtitle={t('wallets.transfer.historySubtitle')}
-    >
-      <p className={styles.explain}>{t('wallets.transfer.notCounted')}</p>
-      {renderBody()}
-    </CollapsibleCard>
+    <SideSection title={t('wallets.transfer.history')} text={t('wallets.transfer.notCounted')}>
+      <div ref={place}>{renderBody()}</div>
+    </SideSection>
   );
 }

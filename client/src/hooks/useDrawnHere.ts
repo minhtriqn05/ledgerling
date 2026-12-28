@@ -2,8 +2,6 @@ import { useSyncExternalStore } from 'react';
 
 const never = () => () => {};
 
-// False while the page is drawn by the build and while the browser takes that over (scripts/pagesInAdvance.js), true from then on.
-// For what the build cannot know, such as which day it is: a page that differs from what was drawn is thrown away by React.
-export function useDrawnHere() {
-  return useSyncExternalStore(never, () => true, () => false);
-}
+// False in a page that was drawn in advance (scripts/pagesInAdvance.js), and until React has taken it over; true right after that.
+// For what only the device of the visitor knows, such as the hour: the drawn page must not decide it.
+export const useDrawnHere = () => useSyncExternalStore(never, () => true, () => false);

@@ -1,76 +1,76 @@
-/* In the top bar: quieter than the main button of the page below it */
+/* In the menu: white on the scene, ink over the paper */
 .pill {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  min-height: var(--control-height);
-  padding: 0 var(--space-4) 0 var(--space-3);
-  border: 1px solid var(--color-border-strong);
+  min-height: var(--touch-size);
+  margin: 0 var(--space-1);
+  padding: 0 var(--space-4);
+  border: none;
   border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
+  background: var(--color-hero-text);
+  color: var(--glass-ink);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--duration-fast) var(--ease-out);
+  transition: transform var(--duration-fast) var(--ease-settle), background 0.2s;
 }
 
-.pill > svg {
-  color: var(--color-primary-text);
+:global([data-floating]) .pill {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
-/* In the bar of a phone: the same pearl as the main button */
+/* The menu has no room for the words (AppLayout/useMenuShape.ts) */
+:global([data-tight='1']) .pill,
+:global([data-tight='2']) .pill {
+  width: var(--touch-size);
+  padding: 0;
+}
+
+:global([data-tight='1']) .name,
+:global([data-tight='2']) .name {
+  display: none;
+}
+
+/* In the bar of a phone */
 .round {
   display: grid;
   place-items: center;
   justify-self: center;
-  width: 48px;
-  height: 48px;
+  width: 58px;
+  height: 58px;
+  padding: 0;
   border: none;
   border-radius: var(--radius-full);
-  background: var(--gradient-button);
+  background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: var(--shadow-primary);
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-out);
+  transition: transform var(--duration-fast) var(--ease-settle);
 }
 
-.pill:disabled,
-.round:disabled {
-  opacity: 0.5;
-  box-shadow: none;
-  cursor: not-allowed;
+.pill:active,
+.round:active {
+  opacity: 1;
+  transform: scale(0.96);
 }
 
-.round:active:enabled {
-  transform: scale(0.95);
-}
-
-/* Only with a mouse: a finger leaves a button "hovered" after the tap */
-@media (hover: hover) {
-  .pill:hover:enabled {
-    background: var(--color-surface-muted);
-  }
-
-  .round:hover:enabled {
-    background: var(--gradient-button-hover);
-  }
-}
-
-.round:focus-visible {
-  outline: none;
-  box-shadow: var(--shadow-primary), 0 0 0 4px var(--color-focus-ring);
-}
-
-/* A tablet: the search box and the breadcrumb need the room */
-@media (max-width: 1099px) {
+@media (max-width: 1180px) {
   .pill {
-    justify-content: center;
-    width: var(--control-height);
+    width: var(--touch-size);
     padding: 0;
   }
 
   .name {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .pill {
     display: none;
   }
 }

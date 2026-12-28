@@ -11,8 +11,7 @@ export type TransactionsList = ReturnType<typeof useTransactions>;
 
 // The list of the Transactions page: its filters, its rows with everything around them, and what can change them.
 // The parts of the page get this object as `list`.
-// - rows: the transactions on screen. meta: { page, limit, total, totalPages, totals }, where totals are those of the whole
-//   month; there are none with a date range.
+// - rows: the transactions on screen. meta: { page, limit, total, totalPages, days }.
 // - The next answer (another filter, month or page) leaves the rows on screen until it is there. changing is true meanwhile,
 //   and shown holds the filters of those rows.
 // - categories and wallets: what useChoices gives for them.
@@ -21,6 +20,7 @@ export function useTransactions() {
   const { page } = filters;
   const { data, loading, error, reload, changing } = useAnswer(questionOf(filters), { keepPrevious: true });
   const shown = useShown(filters, changing);
+  // The filters need them. They come with the numbers of the month, in one request (api/together.ts).
   const categories = useChoices(allCategories);
   const wallets = useChoices(allWallets);
   const { items: rows, meta } = data ?? NOTHING;
@@ -38,7 +38,7 @@ export function useTransactions() {
   const [searchBox, setSearchBox] = useState(0);
   function clearFilters() {
     setSearchBox((number) => number + 1);
-    change({ q: '', category: '', wallet: '', tag: '', sort: '', from: '', to: '' });
+    change({ q: '', kind: '', category: '', wallet: '', tag: '', sort: '', from: '', to: '' });
   }
 
   return {

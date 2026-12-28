@@ -4,13 +4,15 @@ import { answersOwner, handAnswersTo } from '../data/storage.ts';
 import { holdPage } from '../utils/leaving.ts';
 import { changeOnDevice } from './device.ts';
 import type { Entry } from './entry.ts';
-import { isUnsent, reopened } from './queue.ts';
+import { forgetLeft, leaveBehind, leftBehind } from './leftBehind.ts';
+import { isUnsent, reopened, withLeft } from './queue.ts';
 
 // The waiting changes of the person who is signed in, in memory for the pages and on the device for the next start
 
 const NONE: Entry[] = [];
 let entries = NONE;
 let writes = 0; // on their way to the device
+let hasLeft = false; // the page was closed meanwhile. The browser may still bring it back as it was.
 let release: (() => void) | null = null;
 const listeners = new Set<() => void>();
 // Another tab changed the list. Not every browser has the channel; that tab then sees it at its next start.
@@ -35,6 +37,14 @@ function guard(isKept: boolean) {
 
 export const waitingEntries = () => entries;
 
+// The page goes, perhaps before the device has everything
+function leave() {
+  const owner = answersOwner();
+  if (!owner || writes === 0) return;
+  leaveBehind(owner, entries.filter(isUnsent));
+  hasLeft = true;
+}
+
 // Shows the change at once and writes it down. The promise is there when it is on the device.
 export async function changeOutbox(change: (list: Entry[]) => Entry[]) {
   const owner = answersOwner();
@@ -43,6 +53,10 @@ export async function changeOutbox(change: (list: Entry[]) => Entry[]) {
   writes += 1;
   const kept = await changeOnDevice(owner, change);
   writes -= 1;
+  if (kept && writes === 0 && hasLeft) {
+    forgetLeft();
+    hasLeft = false;
+  }
   // With another write on its way, that one brings the newer list
   if (kept && writes === 0 && answersOwner() === owner) show(kept);
   guard(kept !== null);
@@ -51,9 +65,12 @@ export async function changeOutbox(change: (list: Entry[]) => Entry[]) {
 
 // Reads the list of the person who is signed in, at the start of the app and after a login. fresh: no other tab is sending it.
 export async function openOutbox(fresh = true) {
+  window.addEventListener('pagehide', leave); // a second time changes nothing
   const owner = answersOwner();
   if (!owner) return show(NONE);
-  const kept = await changeOnDevice(owner, fresh ? reopened : undefined);
+  const left = fresh ? leftBehind(owner) : [];
+  const kept = await changeOnDevice(owner, fresh ? (list) => reopened(withLeft(list, left)) : undefined);
+  if (kept && left.length > 0) forgetLeft();
   if (kept && writes === 0 && answersOwner() === owner) show(kept);
 }
 

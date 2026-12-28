@@ -1,6 +1,7 @@
 import type { TransactionFilters } from '../api/transactions.ts';
 import type { MetaOf, Transaction } from '../api/types.ts';
 import { moneyDirection } from '../utils/moneyDirection.ts';
+import { isSavingLine } from '../utils/transactionKinds.ts';
 import { toDateInput } from '../utils/vnDate.ts';
 import { isUnknown, type Row } from './entry.ts';
 import type { Change } from './numbers.ts';
@@ -16,7 +17,10 @@ const PAGE_SIZE = 20; // of the API, for a list that names no limit
 // Only the API knows the place of a transaction in a search, in another order or on a later page
 const knowsPlace = ({ q, page = 1, after, sort = '-date' }: TransactionFilters) => !q && !after && Number(page) === 1 && sort === '-date';
 
-function fits({ month, from, to, type, categoryId, walletId, tag }: TransactionFilters, transaction: Transaction) {
+// Like type, but what was set aside for a goal is no expense (the "kind" of GET /transactions)
+const kindOf = (transaction: Transaction) => (isSavingLine(transaction) ? 'saving' : transaction.type);
+
+function fits({ month, from, to, type, kind, categoryId, walletId, tag }: TransactionFilters, transaction: Transaction) {
   const { date, category, wallet, tags } = transaction;
   const day = toDateInput(date);
   return (
@@ -24,6 +28,7 @@ function fits({ month, from, to, type, categoryId, walletId, tag }: TransactionF
     (!from || day >= String(from)) &&
     (!to || day <= String(to)) &&
     (!type || type === transaction.type) &&
+    (!kind || kind === kindOf(transaction)) &&
     (!categoryId || categoryId === category._id) &&
     (!walletId || walletId === wallet?._id) &&
     (!tag || tags.includes(String(tag)))
@@ -83,12 +88,16 @@ export function metaWith({ meta, items }: List, filters: TransactionFilters, cha
   };
 }
 
+type DaySums = MetaOf<'GET /transactions'>['days'] & {};
+
 // isWhole: every row is on this page. Otherwise a day that is not named can have more rows on the next one, and only the API knows them.
-function daysWith(days: { day: string; net: number }[], changes: Change[], isWhole: boolean) {
-  const nets = new Map(days.map(({ day, net }) => [day, net]));
+function daysWith(days: DaySums, changes: Change[], isWhole: boolean): DaySums {
+  const sums = new Map(days.map((sum) => [sum.day, sum]));
   for (const change of changes) {
     const day = toDateInput(change.row.date);
-    if (isWhole || nets.has(day)) nets.set(day, (nets.get(day) ?? 0) + movedBy(change));
+    const { net, spent } = sums.get(day) ?? { net: 0, spent: 0 };
+    const moved = movedBy(change);
+    if (isWhole || sums.has(day)) sums.set(day, { day, net: net + moved, spent: change.row.type === 'expense' ? spent - moved : spent });
   }
-  return [...nets].map(([day, net]) => ({ day, net })).sort((a, b) => b.day.localeCompare(a.day));
+  return [...sums.values()].sort((a, b) => b.day.localeCompare(a.day));
 }

@@ -4,7 +4,7 @@ import FullPageMessage from '../FullPageMessage/FullPageMessage.tsx';
 import Button from '../Button/Button.tsx';
 
 interface MessageProps {
-  art: 'lost';
+  object: 'compass';
   titleAs: 'h1';
   title: string;
   text: string;
@@ -40,7 +40,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, { hasEr
     if (!this.state.hasError) return children;
 
     return (
-      <Message art="lost" titleAs="h1" title={i18n.t('errorPage.title')} text={i18n.t('errorPage.text')} onRetry={this.retry}>
+      <Message object="compass" titleAs="h1" title={i18n.t('errorPage.title')} text={i18n.t('errorPage.text')} onRetry={this.retry}>
         <Button icon="sprout" onClick={() => window.location.reload()}>
           {i18n.t('errorPage.reload')}
         </Button>

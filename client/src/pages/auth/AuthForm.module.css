@@ -1,37 +1,42 @@
-.form {
-  width: 100%;
-  max-width: 380px;
+.form,
+.stack {
+  gap: var(--space-4);
 }
 
-.subtitle {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-secondary);
+.stack {
+  display: grid;
 }
 
-/* The two ways in, as wide as each other; below each other where their words need it */
+.form p,
+.stack p {
+  margin: 0;
+}
+
+.ways button {
+  min-height: 54px;
+  font-size: var(--font-size-row);
+}
+
 .ways {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* The other pages in front of the app */
+.links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.ways > * {
-  flex: 1 1 calc(50% - var(--space-3));
-}
-
-/* "New to Ledgerling? Create an account" */
-.switch {
+  justify-content: space-between;
+  gap: 0 var(--space-4h);
   margin: 0;
-  color: var(--color-text-secondary);
-  text-align: center;
 }
 
-.link {
-  color: var(--color-primary-text);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-}
-
-.link:hover {
-  text-decoration: underline;
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-size);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }

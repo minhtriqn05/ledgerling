@@ -1,10 +1,11 @@
 import type { TransactionFilters } from '../../api/transactions.ts';
+import type { Transaction } from '../../api/types.ts';
 import { transactionsWith } from '../../data/queries.ts';
 import { isTag } from '../../utils/tags.ts';
 import { currentMonth, isAppDay, isAppMonth, toDateInput } from '../../utils/vnDate.ts';
 
 // Every filter of the Transactions page lives in the address
-// (?month=2026-10&category=...&wallet=...&tag=work&q=coffee&sort=-amount&from=...&to=...&page=2),
+// (?month=2026-10&kind=expense&category=...&wallet=...&tag=work&q=coffee&sort=-amount&from=...&to=...&page=2),
 // so F5 or a shared link shows the same list. These functions read it and write it.
 
 // The values the API accepts; the label is the translation key transactions.sort.<key>
@@ -14,8 +15,14 @@ export const SORT_OPTIONS = [
   { value: '-amount', key: 'highest' },
   { value: 'amount', key: 'lowest' },
 ] as const;
+// What somebody tells apart, the "kind" of the API: savings lines are no expenses here. The label is transactions.kinds.<kind>.
+export const KINDS = ['all', 'expense', 'income', 'saving', 'debt'] as const;
+
 type Sort = (typeof SORT_OPTIONS)[number]['value'];
 const DEFAULT_SORT: Sort = '-date';
+
+// A search looks through everything that was ever written down, not only through the month: a range that starts here
+const FIRST_DAY = '2000-01-01';
 
 const OBJECT_ID_REGEX = /^[0-9a-f]{24}$/i;
 
@@ -34,6 +41,7 @@ export function readFilters(searchParams: URLSearchParams) {
   }
   return {
     month: isAppMonth(param('month')) ? param('month') : currentMonth(),
+    kind: KINDS.find((kind) => kind === param('kind')) ?? 'all',
     categoryId: OBJECT_ID_REGEX.test(param('category')) ? param('category') : 'all',
     walletId: OBJECT_ID_REGEX.test(param('wallet')) ? param('wallet') : 'all',
     tag: isTag(tag) ? tag : '',
@@ -49,10 +57,10 @@ export function readFilters(searchParams: URLSearchParams) {
 
 export type Filters = ReturnType<typeof readFilters>;
 // What can be written into the address, by the names it has there
-export type Changes = Partial<Record<'month' | 'category' | 'wallet' | 'tag' | 'q' | 'sort' | 'from' | 'to' | 'page', string | number>>;
+export type Changes = Partial<Record<'month' | 'kind' | 'category' | 'wallet' | 'tag' | 'q' | 'sort' | 'from' | 'to' | 'page', string | number>>;
 
 // Values that mean "no filter" are left out of the address, so it stays short.
-const URL_DEFAULTS: Partial<Record<string, string>> = { category: 'all', wallet: 'all', sort: DEFAULT_SORT, page: '1' };
+const URL_DEFAULTS: Partial<Record<string, string>> = { kind: 'all', category: 'all', wallet: 'all', sort: DEFAULT_SORT, page: '1' };
 
 // Copies the params of the address and applies changes ({ key: value }; '' removes the key).
 // The page goes back to 1 unless the change sets it: a new filter always starts at the first page.
@@ -68,15 +76,18 @@ export function withChanges(current: URLSearchParams, changes: Changes) {
 }
 
 // The filters as the API wants them. A date range replaces the month (the API refuses both).
-type Chosen = Pick<Filters, 'month' | 'categoryId' | 'walletId' | 'tag' | 'q' | 'sort' | 'from' | 'to'>;
-export function toApiFilters({ month, categoryId, walletId, tag, q, sort, from, to }: Chosen) {
+type Chosen = Pick<Filters, 'month' | 'kind' | 'categoryId' | 'walletId' | 'tag' | 'q' | 'sort' | 'from' | 'to'>;
+export function toApiFilters({ month, kind, categoryId, walletId, tag, q, sort, from, to }: Chosen) {
   const filters: TransactionFilters = { sort };
   if (from || to) {
     if (from) filters.from = from;
     if (to) filters.to = to;
+  } else if (q) {
+    filters.from = FIRST_DAY;
   } else {
     filters.month = month;
   }
+  if (kind !== 'all') filters.kind = kind;
   if (categoryId !== 'all') filters.categoryId = categoryId;
   if (walletId !== 'all') filters.walletId = walletId;
   if (tag) filters.tag = tag;
@@ -84,41 +95,34 @@ export function toApiFilters({ month, categoryId, walletId, tag, q, sort, from, 
   return filters;
 }
 
-// What the page asks with these filters: one page of the list, with the totals of the month (a date range has none) and of
-// its days
-export const questionOf = (filters: Filters) =>
-  transactionsWith({ ...toApiFilters(filters), page: filters.page, totals: filters.hasRange ? undefined : true, days: true });
+// What the page asks with these filters: one page of the list, with the sums of its days
+export const questionOf = (filters: Filters) => transactionsWith({ ...toApiFilters(filters), page: filters.page, days: true });
 
 // Whether the list can be empty although the month has transactions
-type Narrowing = Pick<Filters, 'categoryId' | 'walletId' | 'tag' | 'q' | 'hasRange'>;
-export const isNarrowed = ({ categoryId, walletId, tag, q, hasRange }: Narrowing) =>
-  Boolean(categoryId !== 'all' || walletId !== 'all' || tag || q || hasRange);
-
-// How many of the fields of the filter bar are set; the two days are one range
-export const countFilters = ({ categoryId, walletId, sort, hasRange }: Pick<Filters, 'categoryId' | 'walletId' | 'sort' | 'hasRange'>) =>
-  [categoryId !== 'all', walletId !== 'all', sort !== DEFAULT_SORT, hasRange].filter(Boolean).length;
-
-// Whether "Clear filters" has something to clear. A search alone has its own button in the box, and the month is where you are,
-// not a filter.
-export const isFiltered = (filters: Filters) => countFilters(filters) > 0 || filters.tag !== '';
+type Narrowing = Pick<Filters, 'kind' | 'categoryId' | 'walletId' | 'tag' | 'q' | 'hasRange'>;
+export const isNarrowed = ({ kind, categoryId, walletId, tag, q, hasRange }: Narrowing) =>
+  Boolean(kind !== 'all' || categoryId !== 'all' || walletId !== 'all' || tag || q || hasRange);
 
 // The changes that bring a transaction on screen: its month (leaving any date range), no category, wallet or tag it does
-// not have, and no search (the note may not match it). The sort stays.
+// not have, no other kind, and no search (the note may not match it). The sort stays.
 export interface Place {
+  type: Transaction['type'];
+  goal?: unknown;
   date: string;
   category: { _id: string };
   wallet?: { _id: string };
   tags?: string[];
 }
 export function changesToShow(
-  { date, category, wallet, tags }: Place,
-  { categoryId, walletId, tag }: Pick<Filters, 'categoryId' | 'walletId' | 'tag'>
+  { type, goal, date, category, wallet, tags }: Place,
+  { kind, categoryId, walletId, tag }: Pick<Filters, 'kind' | 'categoryId' | 'walletId' | 'tag'>
 ) {
   return {
     month: toDateInput(date).slice(0, 7),
     from: '',
     to: '',
     q: '',
+    kind: kind === (goal ? 'saving' : type) ? kind : '',
     category: categoryId === category._id ? categoryId : '',
     wallet: walletId === wallet?._id ? walletId : '',
     tag: tags?.includes(tag) ? tag : '',

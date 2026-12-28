@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { answered } from '../../test/answers.js';
@@ -21,6 +21,7 @@ const savedRule = {
   category: categories[0],
   amount: 3500000,
   note: 'Rent',
+  wallet: { _id: 'w2', name: 'Bank' },
   frequency: 'weekly',
   startDate: '2026-08-10T05:00:00.000Z',
   nextRunDate: '2026-11-02T05:00:00.000Z',
@@ -30,7 +31,7 @@ const savedRule = {
 };
 
 function renderDialog(rule = null, props = {}) {
-  const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
+  const handlers = { onSaved: vi.fn(), onDelete: vi.fn(), onClose: vi.fn() };
   render(
     <MemoryRouter>
       <RuleFormDialog rule={rule} categories={answered(categories)} {...handlers} {...props} />
@@ -38,6 +39,9 @@ function renderDialog(rule = null, props = {}) {
   );
   return handlers;
 }
+
+// Its label also holds the ₫, which is only for the eye
+const amountBox = () => screen.getByRole('textbox', { name: 'Amount' });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -55,11 +59,11 @@ describe('RuleFormDialog', () => {
     createRecurringRule.mockResolvedValue(savedRule);
     const { onSaved } = renderDialog();
 
-    await userEvent.type(screen.getByLabelText('Amount'), '3500000');
+    await userEvent.type(amountBox(), '3500000');
     await userEvent.click(screen.getByRole('button', { name: 'Bills' }));
     await pickDate('Start date', '2026-08-31');
     await userEvent.type(screen.getByLabelText('Note'), ' Rent ');
-    await userEvent.click(screen.getByRole('button', { name: 'Save rule' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(createRecurringRule).toHaveBeenCalledWith({
       categoryId: 'c1',
@@ -82,12 +86,12 @@ describe('RuleFormDialog', () => {
     renderDialog(null, { wallets });
     expect(screen.getByLabelText('Wallet')).toHaveTextContent('Cash');
 
-    await userEvent.type(screen.getByLabelText('Amount'), '1000');
+    await userEvent.type(amountBox(), '1000');
     await userEvent.click(screen.getByRole('button', { name: 'Bills' }));
     await userEvent.click(screen.getByLabelText('Wallet'));
     expect(screen.queryByRole('option', { name: 'Old' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('option', { name: 'Bank' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save rule' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(createRecurringRule).toHaveBeenCalledWith(expect.objectContaining({ walletId: 'w2' }));
   });
 
@@ -117,12 +121,12 @@ describe('RuleFormDialog', () => {
 
   it('refuses a missing amount, a missing category and an end date that is not after the start', async () => {
     renderDialog();
-    const save = screen.getByRole('button', { name: 'Save rule' });
+    const save = screen.getByRole('button', { name: 'Save' });
 
     await userEvent.click(save);
     expect(screen.getByText('Please enter an amount greater than 0.')).toBeInTheDocument();
 
-    await userEvent.type(screen.getByLabelText('Amount'), '1000');
+    await userEvent.type(amountBox(), '1000');
     await userEvent.click(save);
     expect(screen.getByText('Please choose a category.')).toBeInTheDocument();
 
@@ -150,24 +154,37 @@ describe('RuleFormDialog', () => {
 
   it('starts from the rule when editing, and saves with PUT', async () => {
     updateRecurringRule.mockResolvedValue(savedRule);
-    const { onSaved } = renderDialog(savedRule);
+    const wallets = [{ _id: 'w1', name: 'Cash', isDefault: true, archived: false }, { _id: 'w2', name: 'Bank', archived: false }];
+    const { onSaved } = renderDialog(savedRule, { wallets });
 
-    expect(screen.getByLabelText('Amount')).toHaveValue('3,500,000');
+    // The wallet of the rule, not the default one
+    expect(screen.getByLabelText('Wallet')).toHaveTextContent('Bank');
+    expect(amountBox()).toHaveValue('3,500,000');
     expect(screen.getByLabelText('Start date')).toHaveValue('2026-08-10');
     expect(screen.getByLabelText('End date (optional)')).toHaveValue('2027-08-10');
     expect(screen.getByText('Transactions already created stay as they are.')).toBeInTheDocument();
 
     await pickDate('End date (optional)', '');
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(updateRecurringRule).toHaveBeenCalledWith('r1', {
       categoryId: 'c1',
       amount: 3500000,
       note: 'Rent',
+      walletId: 'w2',
       frequency: 'weekly',
       startDate: '2026-08-10',
       endDate: null,
     });
     expect(onSaved).toHaveBeenCalledWith(savedRule);
+  });
+
+  it('has a way to delete a rule, which a new one does not need', async () => {
+    const { onDelete } = renderDialog(savedRule);
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(onDelete).toHaveBeenCalledOnce();
+    cleanup();
+    renderDialog();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
   });
 });

@@ -7,8 +7,10 @@ import { getMotionFeatures, loadMotion } from './components/Motion/motionCode.ts
 import { AuthProvider } from './context/AuthContext.tsx';
 import { ThemeProvider } from './context/ThemeContext.tsx';
 import { ToastProvider } from './context/ToastContext.tsx';
+import { UnsavedChangesGuard } from './context/UnsavedChangesContext.tsx';
 
-// A "data router" around the whole app: useBlocker (ask before leaving a form with unsaved changes) only works in one.
+// A "data router" around the whole app: useBlocker (UnsavedChangesGuard: ask before leaving a form, close a sheet before leaving
+// its page) only works in one, and there can only be one blocker at a time.
 // The routes themselves stay in App.tsx, below this one catch-all route.
 // ErrorBoundary is inside the route, because a data router would otherwise catch the error with its own page.
 const router = createBrowserRouter([
@@ -16,7 +18,9 @@ const router = createBrowserRouter([
     path: '*',
     element: (
       <ErrorBoundary>
-        <App />
+        <UnsavedChangesGuard>
+          <App />
+        </UnsavedChangesGuard>
       </ErrorBoundary>
     ),
   },

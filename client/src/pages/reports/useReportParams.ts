@@ -1,14 +1,9 @@
 import { useSearchParams } from 'react-router-dom';
-import type { IconName } from '../../components/Icon.tsx';
 import { MAX_YEAR, MIN_YEAR, currentMonth, isAppMonth } from '../../utils/vnDate.ts';
 
 // The three reports, in the order of their tabs
 export type ReportTab = 'monthly' | 'yearly' | 'calendar';
-export const TABS: { id: ReportTab; icon: IconName }[] = [
-  { id: 'monthly', icon: 'chart' },
-  { id: 'yearly', icon: 'reports' },
-  { id: 'calendar', icon: 'calendar' },
-];
+export const TABS: ReportTab[] = ['monthly', 'yearly', 'calendar'];
 
 const YEAR_REGEX = /^\d{4}$/;
 
@@ -20,7 +15,7 @@ function readParams(searchParams: URLSearchParams) {
   const validMonth = month && isAppMonth(month) ? month : currentMonth();
   return {
     // A tab of the list is one of the three
-    tab: TABS.some((t) => t.id === tab) ? (tab as ReportTab) : 'monthly',
+    tab: TABS.includes(tab as ReportTab) ? (tab as ReportTab) : 'monthly',
     month: validMonth,
     // Without a year the Yearly tab shows the year of the chosen month
     year: year && YEAR_REGEX.test(year) && Number(year) >= MIN_YEAR && Number(year) <= MAX_YEAR ? year : validMonth.slice(0, 4),

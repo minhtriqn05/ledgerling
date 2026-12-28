@@ -1,14 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import i18n from '../i18n/index.ts';
-import {
-  amountTone,
-  categoryName,
-  formatTransactionAmount,
-  isDebtOpening,
-  isDebtTransaction,
-  isSavingLine,
-  transactionTitle,
-} from './transactionKinds.ts';
+import { amountTone, formatTransactionAmount, isDebtOpening, isDebtTransaction, isSavingLine } from './transactionKinds.ts';
+import { categoryName, transactionTitle } from './transactionNames.ts';
 import { moneyDirection } from './moneyDirection.ts';
 
 // formatVnd puts a non-breaking space (U+00A0) before ₫

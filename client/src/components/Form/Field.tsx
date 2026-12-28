@@ -17,7 +17,7 @@ interface FieldProps {
 
 export default function Field({ id, label, hideLabel = false, problem, below, children }: FieldProps) {
   return (
-    <div className={problem ? `${styles.field} ${styles.wrong}` : styles.field} data-wrong={problem ? '' : undefined}>
+    <div className={styles.field} data-wrong={problem ? '' : undefined}>
       {hideLabel ? (
         <SrOnly as="label" htmlFor={id}>
           {label}

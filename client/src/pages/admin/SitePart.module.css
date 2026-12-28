@@ -1,0 +1,16 @@
+.storage {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.storage strong {
+  font-size: var(--font-size-storage);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-number);
+  line-height: 1.1;
+}
+
+.storage small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}

@@ -1,23 +1,23 @@
-/* The look of every form: labels, the amount box, the category chips, the colors and the buttons. Only the components of
+/* The look of every form: labels, the amount box, the colors and the buttons. Only the components of
    this folder use it; a dialog keeps its own css for what it has alone. */
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-4h);
   min-height: 0; /* in a dialog its fields scroll (ModalBody) */
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .label {
   padding: 0;
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-secondary);
 }
 
@@ -30,12 +30,7 @@
 }
 
 .fieldset > legend {
-  margin-bottom: var(--space-1);
-}
-
-/* Every box of a wrong field draws its edge with this color */
-.wrong {
-  --color-border-strong: var(--color-danger-text);
+  margin-bottom: var(--space-2);
 }
 
 .problem {
@@ -59,7 +54,7 @@
 .row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-3h);
 }
 
 .hint {
@@ -91,13 +86,15 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   background: var(--color-input);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-tile);
+}
+
+.amountBox:has([aria-invalid='true']) {
+  box-shadow: inset 0 0 0 2px var(--color-expense);
 }
 
 .amountBox:focus-within {
-  border-color: var(--color-primary-text);
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  box-shadow: 0 0 0 2.5px var(--color-focus-ring);
 }
 
 /* width: 100% replaces the input's default width (about 20 characters), so it can shrink. */
@@ -111,8 +108,8 @@
   background: transparent;
   color: var(--color-text);
   font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-display);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-number);
 }
 
 .amountInput::placeholder {
@@ -150,86 +147,19 @@
 
 .sumKeys button {
   flex: 1;
-  min-height: 44px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  min-height: var(--touch-size);
+  border: none;
+  border-radius: var(--radius-full);
   background: var(--color-surface-muted);
   color: var(--color-text);
   font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }
 
 @media (pointer: coarse) {
   .amount[data-visited] > .sumKeys {
     display: flex;
   }
-}
-
-/* ---------- Category chips (one selected) ---------- */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: 100%;
-  padding: 3px var(--space-3) 3px 3px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--tone) 14%, var(--color-surface));
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
-}
-
-.chip:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-/* A name that is wider than the form ends with "…" */
-.chipName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The check of the selected chip takes the place of the icon tile, so the chip keeps its width. */
-.chip > svg {
-  flex-shrink: 0;
-  width: 22px;
-}
-
-.chip:hover {
-  border-color: color-mix(in srgb, var(--tone) 40%, var(--color-surface));
-}
-
-.chipSelected,
-.chipSelected:hover {
-  background: color-mix(in srgb, var(--tone) 24%, var(--color-surface));
-  border-color: color-mix(in srgb, var(--tone) 60%, var(--color-surface));
-  font-weight: var(--font-weight-semibold);
-}
-
-.chipGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.chipGroup + .chipGroup {
-  margin-top: var(--space-2);
-}
-
-.chipGroupLabel {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
 }
 
 /* ---------- 8 preset colors as two even rows of four ---------- */
@@ -263,19 +193,10 @@
   outline-offset: 5px;
 }
 
-/* ---------- Buttons ---------- */
-.actions {
-  padding-top: var(--space-1);
-}
-
-.deleteButton {
-  margin-right: auto;
-}
-
 /* Below each other, as far apart as all the other fields */
 @media (max-width: 480px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-4h);
   }
 }

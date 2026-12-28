@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { Check } from 'lucide-react';
+import Icon from '../Icon.tsx';
 import { groupOptions } from '../Listbox/groupOptions.ts';
 import OptionGroup from '../Listbox/OptionGroup.tsx';
 import Popover from '../Popover/Popover.tsx';
@@ -44,7 +44,11 @@ function Option({ id, option, isSelected, isActive, onHighlight, onChoose }: Opt
           {option.hint}
         </span>
       )}
-      {isSelected && <Check size={16} className={styles.check} aria-hidden="true" />}
+      {isSelected && (
+        <span className={styles.check}>
+          <Icon name="check" size={16} />
+        </span>
+      )}
       {/* The codes on the right stand under each other: the row with the check mark is no exception */}
       {!isSelected && option.hint && <span className={styles.noCheck} aria-hidden="true" />}
     </li>

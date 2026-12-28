@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DebtCard from './DebtCard.tsx';
 
@@ -22,8 +22,6 @@ function makeDebt(overrides = {}) {
   };
 }
 
-const settled = { paid: 5000000, remaining: 0, status: 'settled' };
-
 // today is fixed, so the days left never depend on the date the test runs
 function renderCard(debt, props = {}) {
   const handlers = { onPay: vi.fn(), onHistory: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() };
@@ -31,8 +29,11 @@ function renderCard(debt, props = {}) {
   return handlers;
 }
 
-// The value beside a label in the facts of the card: "Wallet" -> "Cash"
-const fact = (label) => screen.getByText(label, { selector: 'dt' }).nextElementSibling;
+// The menu of a right click on the card
+function openMenu() {
+  fireEvent.contextMenu(screen.getByTestId('debt-card'));
+  return screen.getAllByRole('menuitem');
+}
 
 afterEach(() => {
   vi.useRealTimers();
@@ -40,27 +41,16 @@ afterEach(() => {
 });
 
 describe('DebtCard', () => {
-  it('shows a borrowed debt: who lent it, what is left to pay back and what was paid so far', () => {
-    renderCard(makeDebt());
+  it.each([
+    ['borrow', '2,000,000 ₫ paid back of 5,000,000 ₫'],
+    ['lend', '2,000,000 ₫ collected of 5,000,000 ₫'],
+  ])('shows who it is, what is left and what was paid so far, in the words of its kind (%s)', (kind, paid) => {
+    renderCard(makeDebt({ kind }));
 
+    expect(screen.getByRole('article', { name: 'Anh Nam' })).toHaveAttribute('data-kind', kind);
     expect(screen.getByRole('heading', { name: 'Anh Nam' })).toBeInTheDocument();
-    expect(screen.getByText('Borrowed')).toBeInTheDocument();
     expect(screen.getByText('3,000,000 ₫')).toBeInTheDocument();
-    expect(screen.getByText('still to pay back')).toBeInTheDocument();
-    expect(screen.getByText('2,000,000 ₫ paid back of 5,000,000 ₫')).toBeInTheDocument();
-    expect(screen.getByText('Open')).toBeInTheDocument();
-    expect(fact('Borrowed on')).toHaveTextContent('1 Dec 2026');
-  });
-
-  it('shows a lent debt in its own words: money to collect, not to pay back', () => {
-    renderCard(makeDebt({ kind: 'lend', person: 'Chị Hoa' }));
-
-    expect(screen.getByRole('heading', { name: 'Chị Hoa' })).toBeInTheDocument();
-    expect(screen.getByText('Lent')).toBeInTheDocument();
-    expect(screen.getByText('still to collect')).toBeInTheDocument();
-    expect(screen.getByText('2,000,000 ₫ collected of 5,000,000 ₫')).toBeInTheDocument();
-    expect(fact('Lent on')).toHaveTextContent('1 Dec 2026');
-    expect(screen.queryByText(/paid back|pay back/i)).not.toBeInTheDocument();
+    expect(screen.getByText(paid)).toBeInTheDocument();
   });
 
   it.each([
@@ -84,15 +74,17 @@ describe('DebtCard', () => {
   });
 
   it.each([
-    ['in ten days', '2026-12-20T05:00:00.000Z', '20 Dec 2026 · 10 days left'],
-    ['tomorrow', '2026-12-11T05:00:00.000Z', '11 Dec 2026 · 1 day left'],
-    ['today', '2026-12-10T05:00:00.000Z', '10 Dec 2026 · Due today'],
-    ['yesterday', '2026-12-09T05:00:00.000Z', '9 Dec 2026 · 1 day overdue'],
-    ['three days ago', '2026-12-07T05:00:00.000Z', '7 Dec 2026 · 3 days overdue'],
-  ])('says when the debt is due and how far that is: %s', (_when, dueDate, text) => {
+    ['in ten days', '2026-12-20T05:00:00.000Z', 'Due 20 Dec', '10 days left'],
+    ['tomorrow', '2026-12-11T05:00:00.000Z', 'Due 11 Dec', '1 day left'],
+    ['today', '2026-12-10T05:00:00.000Z', 'Due 10 Dec', 'Due today'],
+    ['yesterday', '2026-12-09T05:00:00.000Z', 'Due 9 Dec', '1 day overdue'],
+    ['three days ago', '2026-12-07T05:00:00.000Z', 'Due 7 Dec', '3 days overdue'],
+  ])('says when the debt is due and how far that is: %s', (_when, dueDate, day, far) => {
+    vi.useFakeTimers({ now: new Date('2026-12-10T05:00:00.000Z'), toFake: ['Date'] });
     renderCard(makeDebt({ dueDate }));
 
-    expect(fact('Due')).toHaveTextContent(text);
+    expect(screen.getByText(day)).toBeInTheDocument();
+    expect(screen.getByText(far)).toBeInTheDocument();
   });
 
   it('counts the days from today in Vietnam, where the day changes 7 hours before UTC', () => {
@@ -100,35 +92,14 @@ describe('DebtCard', () => {
     vi.useFakeTimers({ now: new Date('2026-12-09T18:00:00.000Z'), toFake: ['Date'] });
     renderCard(makeDebt({ dueDate: '2026-12-10T05:00:00.000Z' }), { today: undefined });
 
-    expect(fact('Due')).toHaveTextContent('10 Dec 2026 · Due today');
+    expect(screen.getByText('Due today')).toBeInTheDocument();
   });
 
-  it('shows the account and the note', () => {
-    renderCard(makeDebt());
+  it('says when no day was agreed', () => {
+    renderCard(makeDebt({ dueDate: null }));
 
-    expect(fact('Wallet')).toHaveTextContent('Cash');
-    expect(fact('Note')).toHaveTextContent('Motorbike repair');
-  });
-
-  it('leaves out the due date, the account and the note of a debt without them', () => {
-    renderCard(makeDebt({ dueDate: null, wallet: null, note: '' }));
-
-    expect(fact('Borrowed on')).toBeInTheDocument();
-    expect(screen.queryByText('Due')).not.toBeInTheDocument();
-    expect(screen.queryByText('Wallet')).not.toBeInTheDocument();
-    expect(screen.queryByText('Note')).not.toBeInTheDocument();
-  });
-
-  it('shows a settled debt as fully paid, and no longer counts the days to its due date', () => {
-    renderCard(makeDebt({ ...settled, dueDate: '2026-12-07T05:00:00.000Z' }));
-
-    expect(screen.getByText('Settled')).toBeInTheDocument();
-    expect(screen.queryByText('Open')).not.toBeInTheDocument();
-    expect(screen.getByText('0 ₫')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
-    // It was paid back, so a due date in the past is not late
-    expect(fact('Due').textContent).toBe('7 Dec 2026');
-    expect(screen.queryByText(/overdue/)).not.toBeInTheDocument();
+    expect(screen.getByText('No date agreed')).toBeInTheDocument();
+    expect(screen.queryByText(/^Due/)).not.toBeInTheDocument();
   });
 
   it.each([
@@ -138,42 +109,40 @@ describe('DebtCard', () => {
     const debt = makeDebt({ kind });
     const { onPay } = renderCard(debt);
 
-    expect(screen.queryByRole('button', { name: otherButton })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: button }));
+    expect(screen.queryByRole('button', { name: new RegExp(otherButton) })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: `${button}: Anh Nam` }));
     expect(onPay).toHaveBeenCalledWith(debt);
   });
 
-  it.each(['borrow', 'lend'])('has nothing left to pay on a settled debt, but keeps its other buttons (%s)', (kind) => {
-    renderCard(makeDebt({ ...settled, kind }));
-
-    expect(screen.queryByRole('button', { name: /Pay back|Collect/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'History of Anh Nam' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Edit Anh Nam' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Delete Anh Nam' })).toBeEnabled();
+  it('opens everything about the debt with a press on the name', async () => {
+    const debt = makeDebt();
+    const { onHistory } = renderCard(debt);
+    await userEvent.click(screen.getByRole('button', { name: 'Anh Nam' }));
+    expect(onHistory).toHaveBeenCalledWith(debt);
   });
 
-  it('passes the debt to the history, edit and delete handlers', async () => {
+  it('has everything else in the menu of a right click', async () => {
     const debt = makeDebt();
     const handlers = renderCard(debt);
+    expect(openMenu().map((item) => item.textContent)).toEqual(['Pay back', 'History', 'Edit', 'Delete']);
 
-    await userEvent.click(screen.getByRole('button', { name: 'History of Anh Nam' }));
-    expect(handlers.onHistory).toHaveBeenCalledWith(debt);
-
-    await userEvent.click(screen.getByRole('button', { name: 'Edit Anh Nam' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
     expect(handlers.onEdit).toHaveBeenCalledWith(debt);
-
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Anh Nam' }));
+    openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
     expect(handlers.onDelete).toHaveBeenCalledWith(debt);
+    openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'History' }));
+    expect(handlers.onHistory).toHaveBeenCalledWith(debt);
     expect(handlers.onPay).not.toHaveBeenCalled();
   });
 
-  it('locks the buttons that change something while offline, but not the history and the payment, whose form says why', () => {
+  it('locks everything that changes something while offline, but not the history', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     renderCard(makeDebt());
 
-    expect(screen.getByRole('button', { name: 'Pay back' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Edit Anh Nam' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Delete Anh Nam' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'History of Anh Nam' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Pay back: Anh Nam' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Anh Nam' })).toBeEnabled();
+    expect(openMenu().filter((item) => !item.disabled).map((item) => item.textContent)).toEqual(['History']);
   });
 });

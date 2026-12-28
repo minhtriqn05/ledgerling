@@ -1,11 +1,21 @@
+/* The name of a page, on its scene */
 .title {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-display);
-  overflow-wrap: anywhere;
+  margin-bottom: 0.14em;
+  font-size: clamp(42px, 5.4vw, 80px);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-number);
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 700px) {
+  .title {
+    font-size: clamp(38px, 10.6vw, 56px);
+  }
+}
+
+@media print {
   .title {
     font-size: var(--font-size-xl);
   }

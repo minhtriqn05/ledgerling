@@ -46,6 +46,8 @@ describe('money', () => {
   it('shortens big numbers for chart labels', () => {
     expect(formatCompact(13600000)).toBe('13.6M');
     expect(formatCompact(650000)).toBe('650K');
+    expect(formatCompact(773700)).toBe('774K');
+    expect(formatCompact(-1234500000)).toBe('−1.2B');
     expect(formatCompact(0)).toBe('0');
   });
 
@@ -136,7 +138,8 @@ describe('amounts in Vietnamese, the way prices are written in Vietnam', () => {
     [950, '950'],
     [650000, '650k'],
     [13600000, '13,6tr'],
-    [-706700, '−706,7k'],
+    [13650, '13,7k'],
+    [-706700, '−707k'],
     [1234000000, `1,2${NBSP}tỷ`],
     [45000000000000, `45.000${NBSP}tỷ`],
     // Rounded before the unit is chosen: never 1.000k

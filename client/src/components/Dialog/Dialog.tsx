@@ -28,7 +28,7 @@ function useLeaving(away: boolean, exitSeconds: number) {
   return { leaving, outOfSight };
 }
 
-// What Modal (a box in the middle) and Drawer (a panel on the right) have in common, on the browser's own <dialog> element
+// The frame of every dialog (components/Modal), on the browser's own <dialog> element
 // (hooks/useModal.ts). It is closed as soon as it leaves: the page behind can be used while the panel still fades. By then
 // it is an ordinary element, so it stands directly in <body>, where no card of the page can cut or move it.
 // - onClose is called for Escape, the X button and a click on the dimmed area. `busy` (e.g. while saving) stops all three,
@@ -36,7 +36,7 @@ function useLeaving(away: boolean, exitSeconds: number) {
 // - panelMotion: { from, rest, to } where the panel starts, stays and leaves to, and { enter, exit } in seconds.
 // - atOnce: it opens and closes without motion, for what somebody opens dozens of times a day with the keyboard.
 // - sheet: it stands at the bottom of a phone (useSheet.ts), and a finger can pull it down by its header.
-// - above: shown at the top of the panel, over the title.
+// - before: stands in front of the title, such as the picture of a person.
 export interface DialogFrameProps extends Omit<HTMLMotionProps<'dialog'>, 'title' | 'children' | 'className' | 'onClose'> {
   title: ReactNode;
   onClose: () => void;
@@ -47,7 +47,7 @@ export interface DialogFrameProps extends Omit<HTMLMotionProps<'dialog'>, 'title
   className?: string;
   panelClassName?: string;
   panelMotion: { from: TargetAndTransition; rest: TargetAndTransition; to: TargetAndTransition; enter: number; exit: number };
-  above?: ReactNode;
+  before?: ReactNode;
   children?: ReactNode;
 }
 
@@ -78,7 +78,7 @@ function useWaysOut(dialogRef: ModalRef, { leaving, busy, onClose }: { leaving: 
 }
 
 export default function Dialog({
-  title, onClose, busy = false, away = false, atOnce = false, sheet = false, className, panelClassName, panelMotion, above, children, ...rest
+  title, onClose, busy = false, away = false, atOnce = false, sheet = false, className, panelClassName, panelMotion, before, children, ...rest
 }: DialogFrameProps) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -113,12 +113,12 @@ export default function Dialog({
         animate={leaving ? panelMotion.to : panelMotion.rest}
         transition={transition}
       >
-        {above}
         <div className={`${styles.header} ${sheet ? styles.handle : ''}`} {...drag}>
+          {before}
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          <IconButton icon="x" label={t('common.close')} onClick={onClose} disabled={busy} />
+          <IconButton filled icon="x" label={t('common.close')} onClick={onClose} disabled={busy} />
         </div>
         {children}
       </m.div>

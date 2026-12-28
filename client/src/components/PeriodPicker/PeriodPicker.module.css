@@ -1,20 +1,60 @@
 .picker {
-  display: inline-flex;
+  --icon-button: 48px;
+  display: flex;
   align-items: center;
-  gap: var(--space-1);
-  height: var(--control-height);
-  padding: 0 var(--space-1);
-  background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
-  border-radius: var(--radius-full);
-  font-weight: var(--font-weight-semibold);
-
-  --icon-button: 30px;
+  gap: 2px;
+  margin-left: calc(var(--space-3) * -1); /* the arrow, not the round ground around it, stands over the words below */
 }
 
-.picker > span {
-  min-width: 118px;
-  padding: 0 var(--space-1);
-  text-align: center;
-  white-space: nowrap;
+.picker .name {
+  max-width: none;
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-title);
+}
+
+section > .picker {
+  margin-bottom: var(--space-4);
+}
+
+/* In the head of a page, on the scene, it is as large as a title */
+header .picker {
+  margin-bottom: var(--space-3);
+}
+
+header .picker .name {
+  font-size: clamp(42px, 5.4vw, 80px);
+  letter-spacing: var(--letter-spacing-number);
+}
+
+@media (max-width: 700px) {
+  header .picker .name {
+    font-size: clamp(38px, 10.6vw, 56px);
+  }
+}
+
+.picker button {
+  color: inherit;
+}
+
+.picker button:disabled {
+  opacity: 0.3;
+}
+
+@media print {
+  .picker button {
+    display: none;
+  }
+
+  .picker,
+  header .picker {
+    margin: 0;
+  }
+
+  .picker .name,
+  header .picker .name {
+    font-size: var(--font-size-xl);
+  }
 }

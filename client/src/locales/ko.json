@@ -1,17 +1,13 @@
 {
   "common": {
-    "actions": "작업",
     "amount": "금액",
     "cancel": "취소",
     "cannotUndo": "이 작업은 되돌릴 수 없습니다.",
     "category": "카테고리",
     "close": "닫기",
-    "closeMessage": "메시지 닫기",
     "color": "색상",
-    "creating": "만드는 중…",
     "date": "날짜",
     "delete": "삭제",
-    "deleteName": "{{name}} 삭제",
     "deleting": "삭제 중…",
     "done": "완료",
     "edit": "수정",
@@ -24,7 +20,6 @@
     "name": "이름",
     "note": "메모",
     "optional": "선택 사항",
-    "preview": "미리 보기",
     "saveChanges": "변경 사항 저장",
     "saving": "저장 중…",
     "selectName": "{{name}} 선택",
@@ -41,12 +36,16 @@
     "notSaved": "변경 사항이 저장되지 않았습니다. {{reason}}",
     "showMore": "{{count}}개 더 보기",
     "net": "수입 − 지출",
-    "total": "합계",
     "moreFor": "{{name}} 추가 작업",
     "yesterday": "어제",
     "chartNumbers": "숫자로 보기",
     "history": "내역",
-    "refreshing": "새로 고치는 중…"
+    "refreshing": "새로 고치는 중…",
+    "add": "추가",
+    "save": "저장",
+    "notOpened": "이 부분을 열 수 없어요",
+    "copied": "복사했어요",
+    "notCopied": "복사하지 못했어요. 직접 선택해서 복사해 주세요."
   },
   "nav": {
     "admin": "관리",
@@ -62,40 +61,27 @@
     "settings": "설정",
     "transactions": "거래 내역",
     "toWelcome": "소개 페이지로 이동",
-    "collapseSidebar": "사이드바 접기",
-    "expandSidebar": "사이드바 펼치기",
     "wallets": "지갑",
-    "groups": {
-      "money": "내 돈",
-      "account": "계정",
-      "daily": "매일",
-      "plans": "계획",
-      "insight": "이해하기"
-    },
     "debts": "빚",
     "more": "더보기",
-    "quickAccess": "빠른 이동"
-  },
-  "breadcrumb": {
-    "label": "이동 경로",
-    "transactionDetails": "거래 상세",
-    "home": "홈",
-    "users": "사용자"
+    "quickAccess": "빠른 이동",
+    "toDashboard": "Ledgerling, 대시보드로",
+    "otherPages": "다른 페이지",
+    "openMore": "다른 페이지와 설정"
   },
   "language": {
     "label": "언어"
   },
   "apiStatus": {
-    "checking": "서버 확인 중…",
-    "connected": "서버 연결됨",
     "unreachable": "서버에 연결할 수 없음",
-    "updating": "업데이트 중…"
+    "updating": "서버를 깨우는 중. {{time}} 기준 숫자예요."
   },
   "picker": {
     "nextMonth": "다음 달",
     "nextYear": "다음 해",
     "previousMonth": "이전 달",
-    "previousYear": "이전 해"
+    "previousYear": "이전 해",
+    "yearName": "{{year}}년"
   },
   "datePicker": {
     "clear": "지우기",
@@ -131,7 +117,6 @@
     "teal": "청록색"
   },
   "icons": {
-    "auto": "자동",
     "groups": {
       "bills": "공과금",
       "education": "교육",
@@ -158,10 +143,8 @@
     "close": "대화 상자 닫기",
     "help": "이 목록 표시",
     "note": "입력란에 입력하는 동안에는 단축키가 작동하지 않습니다.",
-    "quickAdd": "거래 빠르게 추가",
-    "search": "거래 검색",
+    "quickAdd": "새로 적기",
     "title": "키보드 단축키",
-    "sidebar": "사이드바 접기 또는 펼치기",
     "palette": "검색 열기",
     "find": "단축키 찾기",
     "none": "해당하는 단축키가 없습니다.",
@@ -181,107 +164,126 @@
   "errorPage": {
     "reload": "새로 고침",
     "text": "예기치 않은 오류가 발생했습니다. 대개 페이지를 새로 고치면 해결됩니다.",
-    "title": "문제가 발생했습니다",
+    "title": "이 페이지를 열지 못했어요",
     "card": "이 카드에 문제가 생겼습니다. 페이지의 나머지는 계속 사용할 수 있습니다.",
     "notLoaded": "Ledgerling을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요."
   },
   "notFound": {
     "goToDashboard": "대시보드로 이동",
-    "text": "찾으시는 페이지가 없거나 이동되었습니다.",
-    "title": "페이지를 찾을 수 없습니다"
+    "text": "장부에 없는 페이지예요.",
+    "title": "길을 잃었어요",
+    "otherPages": "혹시 여기를 찾으셨나요"
   },
   "auth": {
     "createAccount": "계정 만들기",
-    "createAnAccount": "새 계정 만들기",
-    "createYourAccount": "계정을 만들어 보세요",
+    "createYourAccount": "장부 만들기",
     "creatingAccount": "계정 만드는 중…",
     "email": "이메일",
     "enterName": "이름을 입력하세요.",
     "enterPassword": "비밀번호를 입력하세요.",
     "enterValidEmail": "올바른 이메일 주소를 입력하세요.",
-    "haveAccount": "이미 계정이 있으신가요?",
+    "haveAccount": "이미 계정이 있어요",
     "logIn": "로그인",
     "loggingIn": "로그인 중…",
-    "loginSubtitle": "로그인하고 지출 기록을 이어가세요.",
-    "newHere": "Ledgerling이 처음이신가요?",
     "password": "비밀번호",
     "passwordShort": "비밀번호는 8자 이상이어야 합니다.",
-    "pitchHeadline": "내 돈이 어디로 가는지 한눈에.",
-    "registerSubtitle": "수입과 지출 기록을 시작하세요.",
     "showPassword": "비밀번호 표시",
     "welcomeBack": "다시 오신 것을 환영합니다",
     "passwordHint": "8자 이상",
-    "tryDemo": "데모 체험하기"
+    "tryDemo": "데모 체험하기",
+    "namePlaceholder": "불리고 싶은 이름",
+    "emailPlaceholder": "you@example.com",
+    "forgot": "비밀번호를 잊었어요",
+    "resetPassword": "비밀번호 다시 정하기",
+    "resetText": "계정을 만들 때 보관한 복구 코드를 입력하세요.",
+    "linkText": "관리자가 보낸 링크예요. 새 비밀번호를 정하세요.",
+    "code": "복구 코드",
+    "enterCode": "복구 코드를 입력하세요.",
+    "newPassword": "새 비밀번호",
+    "resetAndLogIn": "다시 정하고 로그인",
+    "resetting": "다시 정하는 중…",
+    "backToLogin": "로그인으로 돌아가기",
+    "haveCode": "복구 코드가 있어요",
+    "keepCode": "이 코드를 잘 보관하세요",
+    "keepCodeText": "비밀번호를 잊으면 이 코드로만 장부를 다시 열 수 있어요. 한 번만 보여요.",
+    "codeKept": "코드를 보관했어요",
+    "copyCode": "코드 복사",
+    "savePicture": "그림으로 저장",
+    "codeNote": "나만 볼 수 있는 곳에 이 그림을 보관하세요.",
+    "noPicture": "그림을 만들지 못했어요. 코드를 복사해 주세요."
   },
   "dashboard": {
     "barLabel": "최근 6개월 지출",
-    "budgetAlerts": "예산 알림",
     "budgetsFailed": "예산을 불러오지 못했습니다.",
     "createBudget": "예산 만들기",
     "createGoal": "저축 목표 만들기",
-    "donutLabel": "카테고리별 지출, 합계 {{total}}",
-    "dueFirst": "기한 임박순",
-    "emptyText": "첫 수입이나 지출을 추가하면 대시보드가 채워집니다.",
-    "expenseByMonth": "월별 지출",
-    "goalsDone": "모든 저축 목표를 달성했습니다",
+    "expenseByMonth": "최근 여섯 달",
     "goalsFailed": "저축을 불러오지 못했습니다.",
     "goalsInvite": "원하는 것을 위해 모아 보세요. 저축 목표를 만들고 돈을 넣으면 여기서 진행 상황을 볼 수 있습니다.",
-    "last6Months": "최근 6개월",
     "loading": "대시보드 불러오는 중…",
-    "manageBudgets": "예산 관리",
     "noBudgets": "{{month}} 예산이 아직 없습니다. 카테고리에 월 한도를 정하면 80%와 초과 시 알려 드립니다.",
-    "noDeadline": "기한 없음",
-    "noExpenses": "{{month}} 지출이 없습니다.",
-    "savingsGoals": "저축",
-    "spendingByCategory": "카테고리별 지출",
-    "subtitle": "{{month}} 현황입니다.",
-    "recent": "최근 거래",
+    "savingsGoals": "모으는 중",
+    "recent": "방금 적은 것",
     "recentFailed": "최근 거래를 불러오지 못했습니다.",
     "greeting": {
       "night": "늦은 시간이네요, {{name}}님",
       "morning": "좋은 아침이에요, {{name}}님",
       "afternoon": "좋은 오후예요, {{name}}님",
-      "evening": "좋은 저녁이에요, {{name}}님"
+      "evening": "좋은 저녁이에요, {{name}}님",
+      "new": "{{name}}님, 안녕하세요",
+      "noon": "안녕하세요, {{name}}님"
     },
-    "notSpent": "수입의 {{percent}}를 남겼습니다(저축 포함)",
     "spentPart": "실제 지출",
-    "seeDebts": "하나씩 보기",
-    "nothingPayable": "지금은 갚을 빚이 없습니다.",
-    "nothingReceivable": "지금은 받을 돈이 없습니다.",
-    "openDebts": "빚 열기",
     "chartView": "보기",
     "byDay": "일별",
     "byMonth": "월별",
     "dailyLabel": "{{month}} 일별 지출",
     "dayColumn": "{{day}}: {{total}} (실제 지출 {{actual}}, 저축 {{saving}})",
     "dayNothing": "{{day}}: 지출 없음",
-    "dayHint": "날짜를 선택하면 그날의 합계와 거래가 보입니다.",
-    "dayEmpty": "이날은 지출이 없습니다.",
+    "dayEmpty": "한 푼도 쓰지 않았어요.",
     "dayLoading": "그날의 거래 불러오는 중…",
     "dayFailed": "이날의 거래를 불러오지 못했습니다.",
-    "dailyLoading": "일별 차트 불러오는 중…",
     "dailyFailed": "일별 차트를 불러오지 못했습니다.",
-    "closeDay": "{{day}} 닫기",
     "budgetStatus": {
       "ok": "여유 있음",
       "over": "예산 초과",
       "warning": "한도 임박"
     },
-    "expenseByDay": "일별 지출",
+    "expenseByDay": "돈이 나간 날",
     "dayOthers": "그날의 다른 거래(합계에 포함되지 않음)",
     "now": {
       "available": "현재 사용 가능",
       "payable": "현재 갚을 돈",
       "receivable": "현재 받을 돈"
     },
-    "manage": "관리",
-    "attention": "살펴볼 것",
-    "dueSoon": "곧 마감"
+    "dayList": "{{day}} 거래",
+    "dayAhead": "아직 오지 않은 날이에요.",
+    "earnedMore": "쓴 것보다 더 번 돈",
+    "spentMore": "번 것보다 더 쓴 돈",
+    "no": {
+      "payable": "갚을 빚 없음",
+      "receivable": "받을 돈 없음"
+    },
+    "setLimits": "한도 정하기",
+    "endOf": "{{month}} 말",
+    "seeGoals": "목표 보기",
+    "moneyPlaces": "돈이 있는 곳",
+    "notYet": "아직",
+    "average": "평균",
+    "eachDay": "/ 일",
+    "eachMonth": "/ 월",
+    "reminder": {
+      "label": "계정 알림",
+      "later": "나중에",
+      "code": "아직 복구 코드가 없어요. 코드가 없으면 비밀번호를 잊었을 때 장부를 다시 열 수 없어요.",
+      "codeAction": "코드 만들기",
+      "backup": "마지막 백업이 한 달 넘게 지났어요. 안전하게 하나 받아 두세요.",
+      "backupAction": "사본 내려받기"
+    }
   },
   "transactions": {
     "add": "거래 추가",
     "added": "거래를 추가했습니다",
-    "allCategories": "모든 카테고리",
     "alreadyIn": "이미 {{name}}에 있습니다",
     "bulkActions": "일괄 작업",
     "bulkDeleteQuestion_one": "거래 {{count}}건을 삭제할까요?",
@@ -293,15 +295,12 @@
     "bulkMoved_one": "거래 {{count}}건을 {{name}}(으)로 옮겼습니다",
     "bulkMoved_other": "거래 {{count}}건을 {{name}}(으)로 옮겼습니다",
     "changeCategory": "카테고리 변경",
-    "clearFilters": "필터 지우기",
+    "clearFilters": "모두 빼기",
     "clearSearch": "검색 지우기",
-    "clearSelection": "선택 해제",
+    "clearSelection": "선택 그만하기",
     "count_one": "거래 {{count}}건",
     "count_other": "거래 {{count}}건",
-    "deleteSelected": "선택 항목 삭제",
     "deleted": "거래를 삭제했습니다",
-    "details": "거래 상세",
-    "edit": "거래 수정",
     "emptyText": "이번 달 첫 수입이나 지출을 추가하세요.",
     "export": "CSV 내보내기",
     "exporting": "내보내는 중…",
@@ -311,24 +310,15 @@
     "fromRule": "규칙으로 생성됨",
     "loading": "거래 불러오는 중…",
     "moveHint": "수입 카테고리로 옮기면 지출이 수입으로 바뀌며, 반대도 마찬가지입니다.",
-    "moveTo_one": "선택한 거래 {{count}}건을 옮길 위치:",
-    "moveTo_other": "선택한 거래 {{count}}건을 옮길 위치:",
-    "noMatch": "\"{{q}}\"와(과) 일치하는 거래가 없습니다",
-    "noMatchFilters": "이 필터와 일치하는 거래가 없습니다",
-    "noMatchFiltersText": "다른 기간, 카테고리, 태그를 시도하거나 거래를 추가하세요.",
-    "noMatchText": "철자를 확인하거나 다른 단어로 검색해 보세요.",
+    "noMatch": "찾지 못했어요",
+    "noMatchText": "다른 말로 찾거나 필터를 줄여 보세요.",
     "noneInMonth": "{{month}} 거래가 없습니다",
     "openDetails": "{{name}} 상세 열기",
     "recurringLabel": "정기 거래",
-    "rangeNote": "기간을 지정하면 월 선택 대신 사용됩니다.",
-    "removeTagFilter": "태그 필터 {{tag}} 제거",
-    "save": "거래 저장",
     "saveAsTemplate": "템플릿으로 저장",
-    "searchNotes": "메모 검색",
     "selectAll": "모두 선택",
-    "selectAllOnPage": "이 페이지 모두 선택",
-    "selected_one": "{{count}}건 선택됨",
-    "selected_other": "{{count}}건 선택됨",
+    "selected_one": "{{count}}건, {{amount}}",
+    "selected_other": "{{count}}건, {{amount}}",
     "sort": {
       "highest": "금액 높은순",
       "lowest": "금액 낮은순",
@@ -336,42 +326,21 @@
       "oldest": "오래된순"
     },
     "sortLabel": "정렬",
-    "tagFilter": "태그: #{{tag}}",
     "templateFailed": "거래는 저장했지만 템플릿은 저장하지 못했습니다: {{reason}}",
-    "templateHint": "카테고리, 금액, 메모를 저장합니다. 빠른 추가에서 찾을 수 있습니다.",
     "templateName": "템플릿 이름",
     "templatePlaceholder": "템플릿 이름 (기본값: 메모 또는 카테고리)",
-    "templateSaved": "템플릿을 저장했습니다",
     "to": "종료일",
-    "totalsNote": "{{month}} 전체 합계(VND)이며, 아래 검색이나 카테고리와 관계없습니다.",
     "undo": "되돌리기",
     "untilDate": "{{date}}까지",
     "updated": "거래를 수정했습니다",
     "debt": {
       "choose": "이 상환에 해당하는 빚을 선택하세요.",
-      "interest": {
-        "repay": "이자는 따로 기록합니다: 지출 › 은행에 추가하세요.",
-        "collect": "이자는 따로 기록합니다: 수입 › 이자에 추가하세요."
-      },
-      "label": {
-        "repay": "갚을 빚",
-        "collect": "받을 돈"
-      },
-      "left": "최대 {{amount}}: 이 빚의 남은 금액입니다.",
       "loadFailed": "빚을 불러오지 못했습니다.",
       "loading": "빚을 불러오는 중…",
-      "newDebt": "돈을 빌리거나 빌려주나요? <a>빚 메뉴에서 만드세요.</a>",
-      "none": {
-        "repay": "갚을 빚이 없습니다. 돈을 빌렸나요? 먼저 <a>빚 메뉴에 기록</a>하세요.",
-        "collect": "지금은 돈을 빌려 간 사람이 없습니다. 돈을 빌려줬나요? 먼저 <a>빚 메뉴에 기록</a>하세요."
-      },
       "of": "빚",
       "openingOf": "이 거래로 {{person}}님과의 빚이 시작되었습니다.",
-      "option": "{{person}} · {{amount}} 남음",
       "paymentOf": "{{person}}님과의 빚에 대한 상환입니다.",
-      "placeholder": "빚 선택",
-      "tooEarly": "상환일은 빚이 생긴 날({{date}})보다 앞설 수 없습니다.",
-      "tooMuch": "금액이 남은 금액({{amount}})보다 많습니다."
+      "tooEarly": "상환일은 빚이 생긴 날({{date}})보다 앞설 수 없습니다."
     },
     "label": {
       "debt": "빚",
@@ -382,15 +351,9 @@
       "deposit": "저축 내역은 수정할 수 없습니다. 삭제한 뒤 다시 추가하세요. 이 내역을 삭제하면 그 돈을 지갑에서 다시 사용할 수 있습니다.",
       "withdrawal": "저축 내역은 수정할 수 없습니다. 삭제한 뒤 다시 추가하세요. 이 출금을 삭제하면 돈이 저축 목표로 돌아갑니다."
     },
-    "savingNote": "지출에는 저축으로 모아 둔 {{amount}}가 포함되어 있습니다.",
-    "results_one": "결과 {{count}}건",
-    "results_other": "결과 {{count}}건",
     "filters": "필터",
-    "activeFilters_one": "필터 {{count}}개 사용 중",
-    "activeFilters_other": "필터 {{count}}개 사용 중",
     "noteOf": "{{name}} 메모",
     "amountOf": "{{name}} 금액",
-    "selectDone": "완료",
     "menu": {
       "open": "자세히 보기",
       "note": "메모 수정",
@@ -398,24 +361,39 @@
       "category": "카테고리 변경",
       "select": "선택"
     },
-    "files": "가져오기와 내보내기",
-    "noMatchInMonth": "{{month}}만 검색했습니다. 다른 단어로 찾거나 모든 달에서 검색해 보세요.",
-    "searchAllMonths": "모든 달에서 검색"
+    "daySpent": "지출 {{amount}}",
+    "dayNothing": "지출 없음",
+    "mostSpent": "이번 달 가장 많이 쓴 곳",
+    "mostSpentIn": "{{month}} 가장 많이 쓴 곳",
+    "aside": "지출과 파일",
+    "kinds": {
+      "all": "전체",
+      "expense": "지출",
+      "income": "수입",
+      "saving": "저축",
+      "debt": "빚"
+    },
+    "fromTo": "{{from}}~{{to}}",
+    "removeFilter": "{{filter}} 필터 빼기",
+    "showResults": "결과 보기",
+    "searchExample": "예: 쌀국수, 달랏, 35.000",
+    "search": "거래 찾기",
+    "chooseRows": "하나씩 눌러 고르세요",
+    "clearAll": "필터 모두 빼기",
+    "changeCategoryOf_one": "{{count}}건의 카테고리 바꾸기",
+    "changeCategoryOf_other": "{{count}}건의 카테고리 바꾸기",
+    "moneyIn": "들어온 돈",
+    "moneyOut": "나간 돈"
   },
   "import": {
-    "action_one": "{{count}}행 가져오기",
-    "action_other": "{{count}}행 가져오기",
-    "allFine": "모든 행에 문제가 없습니다.",
-    "browse": "파일 찾아보기",
+    "action_one": "{{count}}건 가져오기",
+    "action_other": "{{count}}건 가져오기",
     "change": "다른 파일 선택",
     "dropNow": "놓으면 파일이 추가됩니다",
-    "dropOr": "또는",
-    "dropTitle": "CSV 파일을 여기로 끌어 오세요",
+    "dropOr": "여기에 끌어다 놓아도 돼요. 미리 보기 전에는 아무것도 적지 않아요.",
     "failedRows": "가져오지 못한 행",
     "failed_one": "{{count}}행을 가져오지 못했습니다.",
     "failed_other": "{{count}}행을 가져오지 못했습니다.",
-    "file": "CSV 파일",
-    "fileSize": "{{size}} KB",
     "found_one": "{{count}}행을 찾았습니다.",
     "found_other": "{{count}}행을 찾았습니다.",
     "hint": "CSV 내보내기로 만든 파일을 사용하세요: Date, Type, Category, Amount, Currency, Note, Tags. 최대 {{max}}행. 파일의 모든 카테고리가 이미 있어야 합니다.",
@@ -425,43 +403,24 @@
     "noColumn": "파일에 {{names}} 열이 없습니다. Ledgerling에서 내보낸 파일을 사용하세요.",
     "noRows": "파일에 행이 없습니다.",
     "preview": "파일 미리 보기",
-    "ready": "준비됨",
-    "row": "행",
     "rowNumber": "{{row}}행:",
     "skipped_one": "문제가 있는 {{count}}행은 건너뜁니다.",
     "skipped_other": "문제가 있는 {{count}}행은 건너뜁니다.",
-    "status": "상태",
     "title": "CSV 가져오기",
     "tooBig": "파일이 너무 큽니다. Ledgerling에서 내보낸 CSV 파일을 선택하세요.",
     "tooManyRows": "파일이 {{count}}행입니다. 한 번에 최대 {{max}}행까지 가져올 수 있습니다.",
     "unreadable": "파일을 읽지 못했습니다.",
-    "actionWithoutFile": "가져오기",
-    "chooseFile": "CSV 파일 선택"
+    "chooseFile": "CSV 파일 고르기",
+    "nothingYet": "미리 보기 전에는 아무것도 적지 않아요."
   },
   "quickAdd": {
-    "deleteTemplate": "템플릿 {{name}} 삭제",
-    "filled": "아래에 채웠습니다. 저장하기 전에 수정할 수 있습니다.",
-    "noAmount": "텍스트에서 금액을 찾지 못했습니다. 아래에 입력하세요.",
-    "noCategories": "카테고리가 아직 없습니다. 먼저 <a>만들어 주세요</a>.",
-    "placeholder": "커피 35k #work · 월급 15tr",
-    "templateDeleted": "템플릿 \"{{name}}\"을(를) 삭제했습니다",
-    "templateUsed": "\"{{name}}\"을(를) 추가했습니다",
-    "templates": "템플릿",
-    "templatesHint": "템플릿 · 한 번 클릭으로 저장",
-    "text": "빠른 입력",
-    "title": "빠른 추가",
-    "tooltip": "빠른 추가 (N)",
-    "deleteQuestion": "이 템플릿을 삭제할까요?",
-    "deleteText": "이 템플릿으로 추가한 거래는 그대로 남습니다.",
     "demoShared": "모두가 함께 쓰는 데모입니다. 여기에 적은 내용은 누구나 보고 바꿀 수 있습니다. 실제 돈은 내 계정을 만들어 기록하세요."
   },
   "categories": {
     "added": "카테고리를 추가했습니다",
-    "create": "카테고리 만들기",
     "deleteQuestion": "이 카테고리를 삭제할까요?",
     "deleted": "카테고리를 삭제했습니다",
     "edit": "카테고리 수정",
-    "editSubtitle": "이름, 색상, 아이콘 변경",
     "empty": {
       "debt": "아직 빚 카테고리가 없습니다",
       "expense": "지출 카테고리가 아직 없습니다",
@@ -473,106 +432,107 @@
       "income": "카테고리를 만들어 돈이 어디서 오는지 확인하세요."
     },
     "loading": "카테고리 불러오는 중…",
-    "namePlaceholder": "예: 커피",
-    "namePreview": "카테고리 이름",
-    "new": "새 카테고리",
-    "newSubtitle": "이름, 유형, 색상, 아이콘",
-    "subtitle": "생각하는 방식대로 돈을 분류하세요.",
-    "typeLabel": "카테고리 유형",
-    "typeLocked": "카테고리를 만든 뒤에는 유형을 바꿀 수 없으며, 빚 카테고리의 역할도 바꿀 수 없습니다.",
     "updated": "카테고리를 수정했습니다",
-    "yours": "내 카테고리",
-    "kindLabel": "역할",
-    "chooseKindOption": "종류 선택",
-    "chooseKind": "이 빚 카테고리의 역할을 선택하세요.",
-    "kindIntro": "빚 카테고리는 네 가지 종류 중 하나처럼 작동하며, 돈도 같은 방식으로 움직입니다.",
     "kind": {
       "borrow": "빌린 돈",
       "collect": "빚 회수",
       "lend": "빌려준 돈",
       "repay": "빚 상환"
     },
-    "kindHint": {
-      "borrow": "돈이 지갑으로 들어오고 갚을 돈이 늘어납니다. 빚 메뉴에서 사용합니다.",
-      "collect": "돈이 지갑으로 돌아오고 받을 돈이 줄어듭니다. 수입에서 사용합니다.",
-      "lend": "돈이 지갑에서 나가고 받을 돈이 늘어납니다. 빚 메뉴에서 사용합니다.",
-      "repay": "돈이 지갑에서 나가고 갚을 돈이 줄어듭니다. 지출에서 사용합니다."
-    },
-    "worksAs": "역할: {{kind}}",
-    "system": "기본",
-    "systemHint": "빚 계산에 필요합니다. 이름은 바꿀 수 있지만 삭제할 수는 없습니다.",
+    "worksAs": "{{kind}}처럼",
+    "systemHint": "빚 계산에 필요해서 이름만 바꿀 수 있어요.",
     "loadFailed": "카테고리를 불러오지 못했습니다.",
-    "deleteText": "거래가 없는 카테고리만 삭제할 수 있습니다. 해당 예산과 템플릿도 함께 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
+    "deleteText": "거래가 없는 카테고리만 삭제할 수 있습니다. 해당 예산과 템플릿도 함께 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "count": "세 묶음에 {{count}}개.",
+    "newOf": {
+      "expense": "새 지출 카테고리",
+      "income": "새 수입 카테고리",
+      "debt": "새 빚 카테고리"
+    },
+    "example": {
+      "expense": "교통",
+      "income": "중고 판매",
+      "debt": "할부"
+    },
+    "worksLike": "작동 방식",
+    "debtText": "처음 네 개는 빚 계산용이라 이름만 바꿀 수 있고 지울 수 없어요.",
+    "debtNote": {
+      "lend": "돈이 나가고, 상대가 빚짐",
+      "borrow": "돈이 들어오고, 내가 빚짐",
+      "collect": "돈이 들어오고, 상대 빚이 줄어듦",
+      "repay": "돈이 나가고, 내 빚이 줄어듦"
+    }
   },
   "budgets": {
-    "add": "예산 추가",
+    "add": "한도 정하기",
     "added": "예산을 추가했습니다",
     "allHaveBudget": "{{month}}에는 모든 지출 카테고리에 예산이 있습니다. 더 추가하려면 <a>새 카테고리를 만드세요</a>.",
     "copied_one": "예산 {{count}}개를 복사했습니다",
     "copied_other": "예산 {{count}}개를 복사했습니다",
     "copyFromLast": "지난달에서 복사",
     "copying": "복사 중…",
-    "count_one": "예산 {{count}}개",
-    "count_other": "예산 {{count}}개",
-    "deleteName": "{{name}} 예산 삭제",
     "deleteQuestion": "이 예산을 삭제할까요?",
     "deleteText": "거래 내역에는 영향을 주지 않습니다. 이 작업은 되돌릴 수 없습니다.",
     "deleted": "예산을 삭제했습니다",
-    "edit": "예산 수정",
-    "editName": "{{name}} 예산 수정",
+    "edit": "한도 바꾸기",
     "emptyText": "지출 카테고리에 월 한도를 정해 지출을 관리하세요.",
     "left": "{{amount}} 남음",
     "loading": "예산 불러오는 중…",
-    "monthlyLimit": "월 한도",
+    "monthlyLimit": "매달 한도",
     "noneInMonth": "{{month}} 예산이 없습니다",
     "nothingToCopy": "{{month}}에는 복사할 예산이 없습니다",
     "overBy": "{{amount}} 초과",
     "percentUsed": "{{percent}}% 사용",
-    "save": "예산 저장",
     "updated": "예산을 수정했습니다",
-    "totalLimit": "총 예산",
-    "totalSpent": "지출",
-    "totalLeft": "남은 금액",
-    "forMonth": "{{month}} 예산"
+    "forMonth": "{{month}} 예산",
+    "within": "한도 안에 남은 돈",
+    "withinOf": "{{month}} 한도 안에 남은 돈",
+    "areOver_one": "{{names}} 한도를 넘었어요.",
+    "areOver_other": "{{names}} 한도를 넘었어요.",
+    "noneOver": "아직 넘은 항목이 없어요.",
+    "daysLeft_one": "이번 달은 {{count}}일 남았어요.",
+    "daysLeft_other": "이번 달은 {{count}}일 남았어요.",
+    "limitsOf": "{{month}} 한도",
+    "perDay": "월말까지 하루 <b>{{amount}}</b> 아래로 쓰면 딱 좋아요.",
+    "notSet": "아직 한도 없음",
+    "notSetText": "카테고리를 누르면 한도를 정할 수 있어요.",
+    "remove": "한도 없애기",
+    "spentIn": "{{month}} 지출 {{amount}}"
   },
   "recurring": {
-    "active": "활성: {{name}}",
-    "add": "규칙 추가",
+    "active": "{{name}} 저절로 적기",
+    "add": "새로 추가",
     "added": "규칙을 추가했습니다",
-    "count_one": "규칙 {{count}}개",
-    "count_other": "규칙 {{count}}개",
     "deleteQuestion": "이 규칙을 삭제할까요?",
     "deleteText": "이미 만들어진 거래는 유지됩니다.",
     "deleted": "규칙을 삭제했습니다",
-    "edit": "규칙 수정",
+    "edit": "정기 거래 수정",
     "editHint": "이미 만들어진 거래는 그대로 유지됩니다.",
     "emptyText": "월세, 월급, 구독을 한 번만 추가하면 기한에 맞춰 거래가 자동으로 만들어집니다.",
     "emptyTitle": "정기 거래 규칙이 아직 없습니다",
     "endAfterStart": "종료일은 시작일 이후여야 합니다.",
     "endDate": "종료일 (선택 사항)",
-    "ended": "종료됨",
+    "ended": "끝남",
     "frequency": "주기",
     "lastDayHint": "날짜가 모자란 달에는 그달 마지막 날에 실행됩니다.",
     "loading": "규칙 불러오는 중…",
     "monthly": "매월",
-    "nextRun": "다음 실행",
-    "paused": "일시 중지됨",
-    "save": "규칙 저장",
+    "paused": "멈춤",
     "startDate": "시작일",
     "turnedOff": "규칙을 껐습니다",
     "turnedOn": "규칙을 켰습니다",
     "updated": "규칙을 수정했습니다",
-    "weekly": "매주"
+    "weekly": "매주",
+    "onCount_one": "{{count}}건이 저절로 적혀요.",
+    "onCount_other": "{{count}}건이 저절로 적혀요.",
+    "nearest": "다음은 {{name}}, {{date}}.",
+    "comingUp": "다가오는 것",
+    "text": "날이 되면 저절로 장부에 적혀요.",
+    "nextOn": "다음 {{date}}"
   },
   "goals": {
-    "addMoney": "입금",
-    "addTo": "저축에 입금",
+    "addMoney": "넣기",
     "added": "저축 목표를 추가했습니다",
-    "completed": "달성",
-    "completedCount_one": "{{count}}개 달성",
-    "completedCount_other": "{{count}}개 달성",
-    "count_one": "저축 목표 {{count}}개",
-    "count_other": "저축 목표 {{count}}개",
     "daysLeft_one": "{{count}}일 남음",
     "daysLeft_other": "{{count}}일 남음",
     "daysOverdue_one": "{{count}}일 지남",
@@ -587,71 +547,126 @@
     "deposit": "입금",
     "due": "기한 {{date}}",
     "dueToday": "오늘까지",
-    "edit": "저축 목표 수정",
-    "editHint": "저축액은 여기서 바꿀 수 없습니다. 입금 또는 출금을 사용하세요.",
-    "emptyText": "모으고 싶은 것의 목표를 정하고 돈을 넣어 진행 상황을 지켜보세요.",
-    "emptyTitle": "저축 목표가 아직 없습니다",
+    "edit": "목표 수정",
+    "emptyText": "목표를 정하고 조금씩 모아 보세요.",
+    "emptyTitle": "아직 목표가 없어요",
     "enterTarget": "0보다 큰 목표 금액을 입력하세요.",
     "entryDeleted": "내역을 삭제했습니다",
-    "historyOf": "{{name}} 내역",
     "historyTitle": "내역 · {{name}}",
     "loading": "저축 불러오는 중…",
     "loadingHistory": "내역 불러오는 중…",
     "moneyAdded": "입금했습니다",
-    "namePlaceholder": "예: 새 노트북",
-    "new": "새 저축 목표",
-    "noHistory": "아직 입금 내역이 없습니다. 입금으로 저축을 시작하세요.",
+    "namePlaceholder": "후에 여행",
+    "new": "새 목표",
+    "noHistory": "아직 입금 내역이 없습니다. ‘넣기’를 눌러 저축을 시작하세요.",
     "percentSaved": "{{percent}}% 저축",
     "perMonth": "매월 {{amount}}씩 모으면 달성할 수 있습니다",
     "reached": "목표 달성",
-    "save": "목표 저장",
     "savedOf": "{{saved}} / {{target}} 저축",
-    "target": "목표 금액",
     "toGo": "{{amount}} 남음",
     "updated": "저축 목표를 수정했습니다",
-    "withdraw": "출금",
-    "withdrawFrom": "저축에서 출금",
-    "withdrawMax": "최대 {{amount}}까지 출금할 수 있습니다. 이 저축 목표가 이 지갑에 모아 둔 금액입니다.",
-    "withdrawMoney": "출금",
+    "withdraw": "꺼내기",
     "withdrawal": "출금",
     "withdrawn": "출금했습니다",
-    "totalSaved": "지금까지 모은 돈",
-    "totalTarget": "모든 목표 합계",
-    "addMoneyAny": "저축하기",
     "chooseGoal": "돈을 받을 저축 목표를 선택하세요.",
-    "chooseGoalOption": "저축 목표 선택",
-    "receivingGoal": "돈을 받을 저축 목표",
-    "fromWallet": "출금할 지갑",
-    "backToWallet": "돌려놓을 지갑",
-    "walletAvailable": "{{name}} · 사용 가능 {{amount}}",
-    "walletHeld": "{{name}} · 모은 돈 {{amount}}",
-    "noWallet": "돈을 가져올 지갑이 없습니다. 먼저 지갑 페이지에서 추가하세요.",
     "nothingToWithdraw": "아직 모아 둔 돈이 없습니다.",
-    "depositUpTo": "최대 {{amount}}까지 모을 수 있습니다.",
-    "withdrawUpTo": "최대 {{amount}}까지 돌려놓을 수 있습니다.",
-    "depositMax": "최대 {{amount}}까지 모을 수 있습니다. 이 지갑의 사용 가능 금액입니다.",
-    "depositHint": "돈은 지갑에 그대로 있지만 사용 가능 금액에서 빠집니다. 지출에도 저축 기록으로 추가됩니다.",
     "inWallets": "보관 지갑: {{list}}",
     "deleteEntryQuestion": "이 내역을 삭제할까요?",
     "deleteEntryText": "모은 금액과 지출은 이 내역이 없던 것으로 다시 계산됩니다. 이 작업은 되돌릴 수 없습니다.",
     "depositNothing": "이 지갑에는 아직 돈이 없어 따로 모아 둘 수 없습니다. 먼저 <a>지갑 페이지에서 가진 돈을 입력</a>하세요.",
-    "depositNothingShort": "이 지갑에는 아직 모아 둘 돈이 없습니다."
+    "yours": "내 목표",
+    "scenesText": "목표마다 풍경이 하나씩, 모을수록 풍경이 바뀌어요.",
+    "first": "첫 목표 만들기",
+    "fromWhere": "어느 지갑에서 모았는지",
+    "what": "무엇을 위해 모으나요",
+    "howMuch": "얼마가 필요한가요",
+    "create": "목표 만들기",
+    "delete": "목표 삭제",
+    "nameless": "목표 이름",
+    "playAgain": "풍경이 바뀌는 모습 다시 보기",
+    "chooseScene": "풍경 고르기",
+    "shareOf": "{{amount}}의 {{percent}}%",
+    "scenes": {
+      "beach": {
+        "name": "바닷가",
+        "grows": "모을수록 물이 차올라요",
+        "full": "다 모았어요, 바다가 새파래요"
+      },
+      "bay": {
+        "name": "바위 만",
+        "grows": "모을수록 안개가 걷혀요",
+        "full": "다 모았어요, 하늘이 맑아졌어요"
+      },
+      "blossom": {
+        "name": "벚꽃",
+        "grows": "돈이 모일 때마다 나무가 하나씩 꽃을 피워요",
+        "full": "다 모았어요, 벚꽃이 활짝 폈어요"
+      },
+      "tea": {
+        "name": "차밭 언덕",
+        "grows": "이랑마다 차례로 푸르러져요",
+        "full": "다 모았어요, 언덕이 온통 푸르러요"
+      },
+      "snow": {
+        "name": "눈 덮인 산",
+        "grows": "꼭대기부터 눈이 쌓여 내려와요",
+        "full": "다 모았어요, 산이 온통 하얘요"
+      },
+      "lavender": {
+        "name": "꽃밭",
+        "grows": "지평선까지 꽃이 피어 가요",
+        "full": "다 모았어요, 언덕이 온통 보랏빛이에요"
+      },
+      "city": {
+        "name": "밤 도시",
+        "grows": "창문이 하나씩 켜져요",
+        "full": "다 모았어요, 온 거리가 환해요"
+      },
+      "autumn": {
+        "name": "가을 숲",
+        "grows": "나무가 하나씩 물들어요",
+        "full": "다 모았어요, 잎이 모두 물들었어요"
+      },
+      "aurora": {
+        "name": "오로라",
+        "grows": "오로라가 하늘을 가로질러 번져요",
+        "full": "다 모았어요, 오로라가 하늘을 채웠어요"
+      },
+      "pines": {
+        "name": "소나무 숲",
+        "grows": "소나무가 언덕을 덮어 가요",
+        "full": "다 모았어요, 숲이 가득 찼어요"
+      },
+      "balloons": {
+        "name": "모래 언덕",
+        "grows": "호수가 차고 열기구가 떠올라요",
+        "full": "다 모았어요, 열기구가 하늘을 채웠어요"
+      },
+      "terraces": {
+        "name": "계단식 논",
+        "grows": "벼가 한 단씩 푸르러져요",
+        "full": "다 모았어요, 벼가 황금빛이에요"
+      },
+      "hillside": {
+        "name": "언덕 위 집",
+        "grows": "벼가 한 단씩 푸르러져요",
+        "full": "다 모았어요, 벼가 황금빛이에요"
+      },
+      "farmhouse": {
+        "name": "논 가운데 집",
+        "grows": "벼가 한 단씩 푸르러져요",
+        "full": "다 모았어요, 벼가 황금빛이에요"
+      }
+    }
   },
   "reports": {
     "averagePerDay": "일평균 (저축 포함)",
     "calendarOf": "{{month}} 달력",
-    "calendarTitle": "지출 달력",
-    "change": "증감",
     "dailyChartLabel": "{{month}} 일별 지출",
-    "dailyExpense": "일별 지출",
     "dayNoSpending": "{{day}}: 지출 없음",
     "daySpent": "{{day}}: 지출 {{amount}}",
     "downFromLastMonth": "지난달 같은 기간보다 {{size}} 감소",
     "emptyText": "첫 수입이나 지출을 추가하면 이 보고서가 채워집니다.",
-    "expenseByTag": "태그별 지출",
-    "highestMonth": "지출이 가장 많은 달:",
-    "incomeExpenseByMonth": "월별 수입과 지출",
-    "largestExpense": "가장 큰 지출",
     "less": "적음",
     "loading": "보고서 불러오는 중…",
     "loadingCalendar": "달력 불러오는 중…",
@@ -664,35 +679,44 @@
     "noExpensesThisMonth": "지출 없음",
     "noneInMonth": "{{month}} 수입이나 지출이 없습니다",
     "noneInYear": "{{year}}년 수입이나 지출이 없습니다",
-    "noSpendDays": "무지출 일수",
-    "noTags": "{{month}} 지출에 사용한 태그가 없습니다.",
     "print": "인쇄",
-    "quickFacts": "주요 수치",
-    "share": "비중",
-    "spent": "지출",
-    "spentThisMonth": "이달의 총지출:",
-    "subtitle": {
-      "calendar": "어느 날 가장 많이 썼는지 확인하세요. 날짜를 클릭하면 거래가 열립니다.",
-      "monthly": "{{month}}과(와) 지난달 같은 기간의 비교입니다.",
-      "yearly": "{{year}}년 월별 수입과 지출입니다."
-    },
     "tabs": {
       "calendar": "달력",
-      "monthly": "월간",
-      "yearly": "연간"
+      "monthly": "월",
+      "yearly": "연"
     },
-    "topCategories": "상위 카테고리",
     "topTags": "상위 태그",
     "type": "보고서 유형",
     "upFromLastMonth": "지난달 같은 기간보다 {{size}} 증가",
     "vsLastMonth": "지난달 같은 기간 대비",
     "whereMoneyWent": "돈이 쓰인 곳",
     "yearlyChartLabel": "{{year}}년 월별 수입과 지출",
-    "expenseOf": "{{year}}년 지출",
     "showEmptyMonths_one": "기록이 없는 {{count}}개월 보기",
     "showEmptyMonths_other": "기록이 없는 {{count}}개월 보기",
     "hideEmptyMonths_one": "기록이 없는 {{count}}개월 숨기기",
-    "hideEmptyMonths_other": "기록이 없는 {{count}}개월 숨기기"
+    "hideEmptyMonths_other": "기록이 없는 {{count}}개월 숨기기",
+    "title": {
+      "monthly": "최근 여섯 달",
+      "monthlyBefore": "이달까지 여섯 달",
+      "yearly": "열두 달",
+      "calendar": "지출 달력"
+    },
+    "mostOfMonth": "{{category}}에 가장 많이 썼어요, 지출의 {{percent}}.",
+    "mostOfYear": "{{month}}에 가장 많이 썼어요, {{amount}}.",
+    "sixMonths": "{{month}}까지 여섯 달 지출",
+    "besideLastMonth": "지난달과 비교",
+    "wholeYear": "한 해",
+    "yearSpent": "한 해 지출",
+    "yearEarned": "한 해 수입",
+    "yearSaved": "모은 돈",
+    "eachMonth": "한 달에 약 {{amount}}",
+    "ofIncome": "수입의 {{percent}}",
+    "incomeMinusExpense": "수입에서 지출을 뺀 돈",
+    "freeDays_one": "한 푼도 안 쓴 날 {{count}}일.",
+    "freeDays_other": "한 푼도 안 쓴 날 {{count}}일.",
+    "noFreeDays": "매일 조금씩 썼어요.",
+    "daySaved": "{{amount}} 모음",
+    "withSaving": "저축한 날"
   },
   "insights": {
     "codes": {
@@ -714,7 +738,7 @@
     "goodNews": "좋은 소식",
     "info": "정보",
     "loading": "인사이트 불러오는 중…",
-    "title": "인사이트",
+    "title": "알아 두면 좋은 점",
     "warning": "경고"
   },
   "notifications": {
@@ -726,27 +750,25 @@
     "deleted": "알림을 삭제했습니다",
     "emptyText": "예산 경고, 달성한 저축, 정기 거래, 주간 요약이 여기에 표시됩니다.",
     "emptyTitle": "모두 확인했습니다",
-    "emptyUnreadText": "모두 읽었습니다.",
-    "emptyUnreadTitle": "읽지 않은 알림이 없습니다",
-    "filterAll": "전체",
-    "filterLabel": "보기",
-    "filterUnread": "읽지 않음",
     "loading": "알림을 불러오는 중…",
-    "markAllRead": "모두 읽음으로 표시",
+    "markAllRead": "읽음으로 표시",
     "settings": {
-      "budget": "예산",
-      "budgetHint": "예산의 80%에서 경고, 초과하면 알림",
-      "goals": "저축",
-      "goalsHint": "저축 목표를 달성했을 때",
-      "recurring": "정기 거래",
-      "recurringHint": "정기 거래가 추가되었을 때",
+      "budget": "한도에 가까울 때",
+      "budgetHint": "80%일 때와 넘었을 때",
+      "goals": "목표 달성",
+      "recurring": "반복 거래",
+      "recurringHint": "기한 전날 저녁",
       "weekly": "주간 요약",
-      "weeklyHint": "지난 7일간의 지출을 일주일에 한 번"
+      "weeklyHint": "지난 7일 동안 쓴 돈",
+      "entries": "기록 알림",
+      "entriesHint": "잊은 날에만, 고른 시간쯤에",
+      "debts": "갚기로 한 날",
+      "debtsHint": "사흘 전과 당일",
+      "monthly": "월간 요약",
+      "monthlyHint": "매월 1일 아침",
+      "quiet": "조용한 시간",
+      "quietHint": "22시부터 7시까지 알리지 않음"
     },
-    "settingsLink": "알림 설정",
-    "settingsSaved": "설정을 저장했습니다",
-    "settingsText": "받을 알림을 선택하세요. 꺼 둔 종류는 아예 만들어지지 않습니다.",
-    "settingsTitle": "알림 설정",
     "time": {
       "days": "{{count}}일 전",
       "hours": "{{count}}시간 전",
@@ -760,8 +782,8 @@
         "title": "예산 초과: {{category}}"
       },
       "budget_warning": {
-        "message": "{{category}}이(가) {{month}} 예산의 {{percent}}를 사용했습니다 ({{amount}} 중 {{spent}}).",
-        "title": "예산 경고: {{category}}"
+        "message": "{{month}} 예산 {{amount}} 중 {{spent}}을 썼습니다.",
+        "title": "{{category}} 예산의 {{percent}}를 썼습니다"
       },
       "goal_completed": {
         "message": "'{{goal}}'을(를) 위해 {{target}}을(를) 모았습니다. 잘하셨어요!",
@@ -777,21 +799,84 @@
         "message_other": "지난 7일간 거래 {{count}}건에 {{total}}을(를) 썼습니다. 가장 많이 쓴 카테고리: {{category}}.",
         "messageEmpty": "지난 7일간 지출이 없습니다.",
         "title": "숫자로 보는 이번 주"
+      },
+      "password_reset": {
+        "title": "비밀번호가 다시 설정되었습니다",
+        "message": "관리자가 준 링크로 다시 로그인했습니다. 본인이 아니라면 지금 비밀번호를 바꾸세요."
+      },
+      "entry_reminder": {
+        "title": "오늘은 아직 적은 것이 없어요",
+        "message": "잊기 전에 한 줄만 적어 보세요. 몇 초면 됩니다."
+      },
+      "recurring_due": {
+        "title": "내일 예정: {{name}} {{amount}}",
+        "message_enough": "{{wallet}} 잔액이면 충분해요.",
+        "message_short": "{{wallet}}에서 쓸 수 있는 돈은 {{available}}뿐이에요.",
+        "message_income": "{{wallet}}(으)로 들어와요."
+      },
+      "debt_due": {
+        "title_borrowSoon": "{{person}} 님께 갚을 날이 3일 남았어요",
+        "title_borrowToday": "오늘은 {{person}} 님께 갚는 날이에요",
+        "title_lendSoon": "{{person}} 님이 3일 뒤에 갚기로 했어요",
+        "title_lendToday": "{{person}} 님이 오늘 갚기로 했어요",
+        "message": "{{amount}} 남았어요."
+      },
+      "monthly_summary": {
+        "title": "{{month}}에 {{spent}} 썼어요",
+        "message_less": "그 전달보다 {{difference}} 적어요.",
+        "message_more": "그 전달보다 {{difference}} 많아요.",
+        "message_same": "그 전달과 같아요."
+      },
+      "test": {
+        "title": "알림이 잘 작동해요",
+        "message": "시간이 되면 앱이 닫혀 있어도 휴대폰이 이렇게 알려 줘요."
       }
     },
     "unread": "읽지 않음",
-    "unreadCount_one": "읽지 않음 {{count}}개",
-    "unreadCount_other": "읽지 않음 {{count}}개",
-    "viewAll": "모든 알림 보기"
+    "unreadCount_one": "읽지 않은 알림 {{count}}개.",
+    "unreadCount_other": "읽지 않은 알림 {{count}}개.",
+    "new": "새 알림",
+    "earlier": "이전",
+    "newElsewhere": "읽지 않은 알림은 다른 쪽에 있어요.",
+    "allSeen": "다 읽었어요.",
+    "push": {
+      "title": "휴대폰 알림",
+      "text": "앱을 열지 않아도 휴대폰에 저절로 표시됩니다.",
+      "test": "하나 보내 보기",
+      "entryHour": "알림 시간",
+      "hour": "{{hour}}시",
+      "onThePhone": "휴대폰에서",
+      "onThePhoneText": "앱을 닫아 두어도 때가 되면 휴대폰이 알려 줍니다.",
+      "turnOn": "알림 켜기",
+      "turnOff": "이 기기에서 끄기",
+      "choose": "받을 종류 고르기",
+      "sent": "보냈습니다. 몇 초 뒤에 표시됩니다",
+      "refused": "브라우저에서 알림이 허용되지 않았습니다",
+      "demo": "데모는 함께 쓰는 계정이라 예시만 보여 줍니다. 내 계정에서는 실제 알림을 받습니다.",
+      "blocked": "Ledgerling 알림이 차단되어 있습니다. 주소 옆 아이콘을 누르거나 기기의 앱 설정을 열어 알림을 허용해 주세요.",
+      "install": "iPhone에서는 공유를 누른 뒤 홈 화면에 추가를 선택하고, 거기서 Ledgerling을 열어야 알림을 켤 수 있습니다.",
+      "unsupported": "이 브라우저는 알림을 표시할 수 없어 예시만 볼 수 있습니다.",
+      "example": {
+        "rent": "월세",
+        "food": "식비",
+        "friend": "남 씨",
+        "trip": "달랏 3일 여행"
+      },
+      "action": {
+        "entry": "지금 기록",
+        "recurring": "이 거래 보기",
+        "budget": "예산 보기",
+        "debt": "갚기",
+        "goal": "보러 가기",
+        "month": "보고서 보기"
+      }
+    }
   },
   "settings": {
-    "subtitle": "프로필, 계정 보안, 그리고 Ledgerling의 모양과 동작을 설정합니다.",
     "demoNote": "공유 데모 계정을 사용 중입니다. 비밀번호, 세션, 계정 삭제는 여기서 사용할 수 없습니다.",
     "profile": {
-      "title": "프로필",
-      "text": "이름은 메뉴에 표시됩니다.",
-      "emailHint": "이메일은 로그인에 사용되므로 여기서 바꿀 수 없습니다.",
-      "saved": "이름을 변경했습니다"
+      "saved": "이름을 변경했습니다",
+      "name": "표시 이름"
     },
     "password": {
       "title": "비밀번호",
@@ -819,12 +904,20 @@
       "done": "다른 모든 기기에서 로그아웃했습니다."
     },
     "appearance": {
-      "title": "화면 모드",
-      "text": "테마를 선택하세요. ‘시스템’은 기기 설정을 따릅니다.",
-      "theme": "테마",
+      "title": "화면",
+      "theme": "밝게 또는 어둡게",
       "light": "라이트",
       "dark": "다크",
-      "system": "시스템"
+      "system": "시스템",
+      "daylight": "낮 풍경",
+      "lights": {
+        "hour": "시간에 따라",
+        "dawn": "아침",
+        "noon": "낮",
+        "dusk": "저녁"
+      },
+      "themeText": "어둡게 하면 골짜기 전체가 밤이 돼요",
+      "daylightText": "실제 시간에 맞추거나 한 가지로 고정"
     },
     "preferences": {
       "title": "환경설정",
@@ -836,11 +929,16 @@
       "saved": "설정을 저장했습니다"
     },
     "data": {
-      "title": "내 데이터",
-      "text": "Ledgerling에 있는 모든 데이터를 JSON 파일 하나로 내려받습니다: 프로필, 지갑, 이체, 카테고리, 거래, 예산, 반복 규칙, 빚, 저축 목표, 템플릿. 비밀번호는 포함되지 않습니다.",
-      "download": "내 데이터 다운로드",
+      "title": "데이터",
+      "download": "사본 내려받기",
       "working": "준비 중…",
-      "done": "데이터를 내려받았습니다."
+      "import": "파일에서 가져오기",
+      "importText": "Ledgerling에서 내보낸 CSV",
+      "export": "파일로 내보내기",
+      "exportText": "엑셀에서 열려요",
+      "backup": "백업",
+      "backupText": "장부 전체를 파일 하나로",
+      "lastBackup": "마지막 백업 {{date}}"
     },
     "danger": {
       "title": "위험 구역",
@@ -849,7 +947,8 @@
       "password": "비밀번호",
       "submit": "내 계정 삭제",
       "deleting": "삭제 중…",
-      "deleted": "계정이 삭제되었습니다."
+      "deleted": "계정이 삭제되었습니다.",
+      "short": "장부가 모두 사라지고 되돌릴 수 없어요"
     },
     "install": {
       "title": "앱 설치",
@@ -858,67 +957,76 @@
       "manual": "브라우저에 설치 버튼이 없습니다. iPhone 또는 iPad: 공유를 누른 다음 홈 화면에 추가를 선택하세요. Android: 브라우저 메뉴를 열고 홈 화면에 추가를 선택하세요.",
       "installed": "Ledgerling이 이 기기에 설치되어 있습니다."
     },
-    "menuLabel": "설정 항목",
     "sections": {
-      "profile": {
-        "label": "프로필",
-        "description": "아바타와 이름"
-      },
-      "security": {
-        "label": "보안",
-        "description": "비밀번호와 세션"
-      },
-      "appearance": {
-        "label": "화면 모양",
-        "description": "라이트, 다크 또는 기기 설정"
-      },
-      "preferences": {
-        "label": "환경설정",
-        "description": "한 주의 시작 요일"
-      },
-      "notifications": {
-        "label": "알림",
-        "description": "받고 싶은 소식"
-      },
-      "app": {
-        "label": "앱",
-        "description": "이 기기에 Ledgerling 설치"
-      },
-      "data": {
-        "label": "데이터",
-        "description": "여기 있는 모든 내용 다운로드"
-      },
-      "danger": {
-        "label": "위험 구역",
-        "description": "계정을 영구적으로 삭제"
-      }
+      "profile": "이름과 사진",
+      "security": "비밀번호와 기기",
+      "appearance": "화면",
+      "preferences": "한 주의 첫날",
+      "notifications": "알림",
+      "data": "데이터와 파일",
+      "danger": "계정 삭제",
+      "app": "앱 설치"
+    },
+    "account": "계정",
+    "app": {
+      "title": "앱",
+      "tour": "둘러보기",
+      "tourText": "앱을 네 곳만 짧게 돌아봐요",
+      "show": "보기",
+      "shortcutsText": "키보드가 편한 분께",
+      "welcome": "소개 페이지",
+      "welcomeText": "아침부터 밤까지의 골짜기"
+    },
+    "recovery": {
+      "text": "비밀번호를 잊었을 때 다시 들어오는 코드",
+      "make": "새 코드 만들기",
+      "making": "만드는 중…",
+      "first": "비밀번호를 잊었을 때 이 코드로 장부를 열 수 있어요. 만들려면 비밀번호를 입력하세요.",
+      "replaces": "새 코드를 만들면 이전 코드는 쓸 수 없어요. 만들려면 비밀번호를 입력하세요."
+    },
+    "restore": {
+      "title": "백업에서 복원",
+      "text": "저장한 파일로 장부를 되찾아요",
+      "open": "백업 선택",
+      "choose": "백업 파일 선택",
+      "reading": "파일을 읽는 중…",
+      "hint": "백업에서 내려받은 .json 파일이에요. 내용을 확인하기 전에는 아무것도 바뀌지 않아요.",
+      "madeOn": "{{date}} 백업",
+      "way": "복원 방법",
+      "merge": "합치기",
+      "replace": "모두 바꾸기",
+      "mergeText": "장부에 없는 것만 더해요. 지금 있는 것은 그대로 남아요.",
+      "replaceText": "장부의 모든 내용을 지우고 이 백업으로 바꿔요. 되돌릴 수 없어요.",
+      "nothingNew": "이 백업의 내용이 이미 장부에 모두 있어요.",
+      "mergeNow": "장부에 합치기",
+      "replaceNow": "장부를 지우고 바꾸기",
+      "working": "복원하는 중…",
+      "done": "백업에서 복원했어요",
+      "newOf": "{{total}}건 중 새로 {{added}}건",
+      "transfers": "이체",
+      "templates": "빠른 입력"
     }
   },
   "avatar": {
-    "title": "내 아바타",
-    "text": "준비된 아바타를 고르거나 내 사진을 올려 보세요.",
-    "demoText": "데모 계정은 고정된 아바타를 사용합니다.",
+    "title": "내 사진",
     "upload": "사진 올리기",
-    "remove": "삭제",
+    "remove": "사진 없이 이름 첫 글자 쓰기",
     "saved": "아바타를 변경했어요",
     "removed": "아바타를 삭제했어요",
     "groupsLabel": "아바타 그룹",
-    "cropTitle": "사진 조정",
-    "cropHelp": "사진을 끌어 옮기고 슬라이더로 확대하세요. 둥근 영역이 아바타가 됩니다.",
-    "cropArea": "사진 자르기 영역. 방향키로 사진을 옮길 수 있어요.",
+    "cropArea": "올린 사진이에요. 끌거나 화살표 키로 옮길 수 있어요",
     "zoom": "확대",
-    "usePhoto": "이 사진 사용",
-    "openProfile": "내 프로필",
+    "usePhoto": "이 사진 쓰기",
     "errors": {
       "type": "JPG, PNG 또는 WebP 이미지를 선택하세요.",
       "tooBig": "사진이 너무 큽니다. 12MB 이하의 사진을 선택하세요.",
-      "unreadable": "이 이미지를 읽을 수 없습니다. 다른 이미지를 시도해 보세요."
+      "unreadable": "이 사진은 열 수 없어요. JPG나 PNG로 해 보세요."
     },
     "groups": {
-      "animals": "동물",
-      "food": "음식",
-      "nature": "자연",
-      "fun": "재미"
+      "scenes": "풍경",
+      "objects": "물건",
+      "drawings": "재미있는 그림",
+      "letters": "글자"
     },
     "names": {
       "cat": "고양이",
@@ -952,13 +1060,46 @@
       "rocket": "로켓",
       "alien": "외계인",
       "blob": "젤리",
-      "gamepad": "게임 컨트롤러"
-    }
+      "gamepad": "게임 컨트롤러",
+      "coin": "동전",
+      "piggy": "돼지 저금통",
+      "wallet": "지갑",
+      "compass": "나침반",
+      "shield": "방패",
+      "bell": "종",
+      "rings": "고리 두 개",
+      "tiles": "네 칸",
+      "coffee": "커피",
+      "plane": "비행기",
+      "sprout": "새싹",
+      "star": "별",
+      "motorbike": "오토바이",
+      "car": "자동차",
+      "bike": "자전거",
+      "gamepad-2": "게임패드",
+      "music": "음표",
+      "clapperboard": "영화",
+      "book-open": "책",
+      "graduation-cap": "학사모",
+      "dumbbell": "아령",
+      "paw-print": "발자국",
+      "luggage": "여행 가방",
+      "house": "집",
+      "coins": "동전 더미",
+      "apple": "사과",
+      "pizza": "피자",
+      "utensils": "쌀국수 그릇",
+      "beer": "맥주잔",
+      "train-front": "기차",
+      "sofa": "소파",
+      "zap": "번개"
+    },
+    "change": "사진 바꾸기",
+    "letterColor": "색 {{number}}"
   },
   "admin": {
-    "subtitle": "사이트 통계와 계정입니다. 관리자만 이 페이지를 볼 수 있습니다.",
     "stats": {
-      "activeUsers": "최근 7일간 활동",
+      "activeUsers": "최근 7일간 기록한 사람",
       "label": "사이트 전체 현황",
       "totalTransactions": "거래",
       "totalUsers": "사용자"
@@ -971,38 +1112,35 @@
       "transactionsLabel": "꺾은선 그래프: 최근 30일간 하루별 거래 수"
     },
     "users": {
-      "title": "사용자",
+      "title": "계정",
       "search": "이름 또는 이메일로 검색",
       "loading": "사용자를 불러오는 중…",
       "count_one": "사용자 {{count}}명",
       "count_other": "사용자 {{count}}명",
       "emptyTitle": "사용자를 찾을 수 없습니다",
       "emptyText": "“{{q}}”와(과) 일치하는 이름이나 이메일이 없습니다.",
-      "columns": {
-        "name": "이름",
-        "email": "이메일",
-        "role": "역할",
-        "status": "상태",
-        "joined": "가입일",
-        "transactions": "거래",
-        "actions": "작업"
-      },
       "roles": {
-        "user": "사용자",
         "admin": "관리자"
       },
       "statuses": {
-        "active": "활성",
         "disabled": "비활성화됨"
       },
       "you": "나",
       "disable": "비활성화",
       "enable": "활성화",
-      "disableFor": "{{name}} 비활성화",
-      "enableFor": "{{name}} 활성화",
       "noAction": "이 계정은 변경할 수 없습니다",
-      "pageText": "계정을 찾아 비활성화하거나 활성화합니다.",
-      "manage": "사용자 관리"
+      "pageText": "사람을 누르면 비밀번호 재설정, 권한 부여, 잠금, 삭제를 할 수 있어요.",
+      "about": "{{email}}. {{date}}에 시작, {{entries}}건 적음.",
+      "lock": "계정 잠그기",
+      "lockText": "들어올 수 없지만 장부는 남아요",
+      "signOut": "휴대전화 분실",
+      "signOutText": "모든 기기에서 로그아웃",
+      "signedOut": "{{name}} 님을 모든 기기에서 로그아웃했어요",
+      "role": "관리자로 지정",
+      "roleText": "나처럼 이 페이지를 열 수 있어요",
+      "delete": "계정 삭제",
+      "deleteText": "장부가 모두 사라지고 되돌릴 수 없어요",
+      "onlyLook": "데모 계정은 함께 쓰는 계정이라 볼 수만 있어요."
     },
     "dialog": {
       "disableText": "{{name}} 님은 모든 기기에서 로그아웃되며, 계정을 다시 활성화하기 전에는 로그인할 수 없습니다. 데이터는 그대로 유지됩니다.",
@@ -1013,6 +1151,82 @@
       "enableTitle": "이 계정을 활성화할까요?",
       "enabled": "{{name}} 님을 활성화했습니다",
       "enabling": "활성화하는 중…"
+    },
+    "accounts_one": "계정 {{count}}개,",
+    "accounts_other": "계정 {{count}}개,",
+    "seenToday_one": "오늘 {{count}}명이 다녀갔어요.",
+    "seenToday_other": "오늘 {{count}}명이 다녀갔어요.",
+    "link": {
+      "title": "비밀번호 분실",
+      "text": "재설정 링크, 한 번만 사용",
+      "make": "링크 만들기",
+      "making": "링크를 만드는 중…",
+      "confirm": "{{name}} 님이 이 링크로 새 비밀번호를 정해요. 만들려면 내 비밀번호를 입력하세요.",
+      "once": "30분 안에 한 번만 쓸 수 있어요. 본인에게만 보내세요.",
+      "copy": "링크 복사"
+    },
+    "role": {
+      "give": "관리자 권한 주기",
+      "giveTitle": "관리자로 지정할까요?",
+      "giveText": "{{name}} 님이 이 페이지를 열고, 권한 부여를 뺀 모든 일을 할 수 있게 돼요. 주려면 비밀번호를 입력하세요.",
+      "giveDone": "{{name}} 님이 관리자가 되었어요",
+      "take": "관리자 권한 거두기",
+      "takeTitle": "관리자 권한을 거둘까요?",
+      "takeText": "{{name}} 님은 지금부터 이 페이지를 열 수 없어요. 장부는 그대로 남아요.",
+      "takeDone": "{{name}} 님은 이제 관리자가 아니에요"
+    },
+    "delete": {
+      "title": "이 계정을 삭제할까요?",
+      "text": "{{name}} 님의 계정과 장부가 영원히 사라져요. 삭제하려면 비밀번호를 입력하세요.",
+      "done": "{{name}} 님의 계정을 삭제했어요"
+    },
+    "message": {
+      "title": "모두에게 알리기",
+      "write": "메시지 쓰기",
+      "subject": "제목",
+      "subjectHint": "새로운 소식",
+      "text": "내용",
+      "textHint": "짧게 쓰세요. 잠금 화면에는 두 줄만 보여요",
+      "needsTitle": "제목을 입력하세요.",
+      "needsText": "내용을 입력하세요.",
+      "send_one": "{{count}}명에게 보내기",
+      "send_other": "{{count}}명에게 보내기",
+      "sending": "보내는 중…",
+      "sent": "모두에게 보내고 있어요"
+    },
+    "site": {
+      "title": "사이트 전체",
+      "open": "새 사용자 받기",
+      "openText": "끄면 계정이 있는 사람만 들어올 수 있어요",
+      "messageText": "앱 안과 휴대폰 알림으로 표시됩니다",
+      "demo": "데모",
+      "demoText": "숫자를 처음 상태로 되돌려요",
+      "refresh": "새로 고치기",
+      "demoDone": "데모를 새로 고치고 있어요"
+    },
+    "storage": {
+      "title": "저장 공간",
+      "text": "80%가 차면 새 가입을 멈춰요.",
+      "used": "{{limit}}MB 중 {{used}}MB"
+    },
+    "log": {
+      "title": "기록",
+      "text": "관리자가 한 일은 모두 기록돼요.",
+      "loading": "기록을 불러오는 중…",
+      "empty": "아직 없어요.",
+      "count_one": "{{count}}건",
+      "count_other": "{{count}}건",
+      "disabled": "{{person}} 님의 계정 잠금",
+      "enabled": "{{person}} 님의 계정 잠금 해제",
+      "signedOut": "{{person}} 님을 모든 기기에서 로그아웃",
+      "linkMade": "{{person}} 님의 비밀번호 링크 생성",
+      "deleted": "{{person}} 님의 계정 삭제",
+      "madeAdmin": "{{person}} 님을 관리자로 지정",
+      "madeUser": "{{person}} 님의 관리자 권한 거둠",
+      "opened": "새 사용자 받기 시작",
+      "closed": "새 사용자 받기 중지",
+      "announced": "모두에게 알림: {{person}}",
+      "demoRefreshed": "데모 새로 고침"
     }
   },
   "welcome": {
@@ -1133,27 +1347,28 @@
     }
   },
   "onboarding": {
-    "title": "Ledgerling 시작하기",
-    "subtitle": "몇 단계만 거치면 대시보드가 채워집니다.",
-    "progress": "{{total}}개 중 {{done}}개 완료",
+    "title": "시작하기",
+    "subtitle": "아직 빈 장부예요. 아래 세 가지만 하면 돼요.",
     "done": "완료",
-    "todo": "할 일",
     "steps": {
       "transaction": {
-        "title": "첫 거래 추가",
-        "text": "지출이나 수입을 기록하세요."
+        "title": "첫 거래 적기",
+        "text": "35k라고 치면 35.000đ이 돼요.",
+        "action": "바로 적기"
       },
       "budget": {
-        "title": "예산 설정",
-        "text": "카테고리의 월 한도를 정하세요."
+        "title": "{{category}} 한도 정하기",
+        "text": "가까워지면 Ledgerling이 알려 줘요.",
+        "action": "한도 정하기"
       },
       "goal": {
         "title": "저축 목표 만들기",
         "text": "원하는 것을 위해 저축하세요."
       },
       "wallet": {
-        "title": "지금 가진 돈이 얼마인가요?",
-        "text": "지갑의 수정을 열어 시작 잔액에 입력하면 앱이 남은 돈을 계산합니다."
+        "title": "지금 얼마가 있나요?",
+        "text": "은행, 전자지갑, 현금에 있는 돈이에요.",
+        "action": "잔액 입력"
       }
     }
   },
@@ -1253,25 +1468,31 @@
     "DATABASE_UNAVAILABLE": "서버가 지금 데이터를 불러올 수 없습니다. 잠시 후 다시 시도하세요.",
     "IDEMPOTENCY_KEY_INVALID": "앱이 요청을 잘못 보냈습니다. 페이지를 새로고침한 후 다시 시도하세요.",
     "IDEMPOTENCY_KEY_REUSED": "이 항목은 이미 다른 내용으로 저장되었습니다. 페이지를 새로고침한 후 확인하세요.",
-    "VERSION_CONFLICT": "그사이 다른 기기에서 변경되었습니다. 최신 내용을 확인한 후 다시 저장하세요."
+    "VERSION_CONFLICT": "그사이 다른 기기에서 변경되었습니다. 최신 내용을 확인한 후 다시 저장하세요.",
+    "SCENE_INVALID": "풍경 중 하나를 골라 주세요.",
+    "RECOVERY_FAILED": "이메일 또는 복구 코드가 올바르지 않습니다.",
+    "RESET_LINK_INVALID": "이 링크는 만료되었거나 이미 사용되었습니다.",
+    "BACKUP_INVALID": "Ledgerling 백업 파일이 아니거나 파일이 손상되었습니다.",
+    "BACKUP_TOO_NEW": "이 백업은 더 새로운 버전의 앱에서 만들었습니다.",
+    "BACKUP_TOO_BIG": "이 백업은 앱이 가져올 수 있는 크기를 넘습니다.",
+    "CANNOT_CHANGE_SELF": "내 계정에는 이 작업을 할 수 없습니다.",
+    "ADMIN_PROTECTED": "관리자에게는 소유자만 이 작업을 할 수 있고, 소유자에게는 아무도 할 수 없습니다.",
+    "OWNER_ONLY": "소유자만 관리자 권한을 주거나 거둘 수 있습니다.",
+    "REGISTRATION_CLOSED": "지금은 새 계정을 받지 않습니다. 나중에 다시 와 주세요.",
+    "STORAGE_FULL": "지금은 새 계정을 만들 공간이 없습니다.",
+    "ANNOUNCEMENT_LIMIT": "오늘 보낼 수 있는 메시지 세 개를 모두 보냈습니다.",
+    "PUSH_ADDRESS_INVALID": "이 브라우저는 Ledgerling 알림을 받을 수 없습니다.",
+    "DEVICE_NOT_FOUND": "이 기기에는 알림이 켜져 있지 않습니다. 다시 켜 주세요."
   },
   "live": {
-    "live": "실시간",
-    "reconnecting": "다시 연결 중…",
-    "liveHint": "다른 기기의 변경 사항이 여기에 자동으로 표시됩니다.",
-    "reconnectingHint": "서버에 연결하는 중입니다. 연결이 돌아오면 다른 기기의 변경 사항이 표시됩니다."
+    "reconnecting": "다시 연결 중…"
   },
   "offline": {
-    "banner": "오프라인 상태입니다 – 저장된 데이터를 표시합니다",
-    "note": "거래를 계속 추가, 수정, 삭제할 수 있어요. 다시 연결되면 자동으로 전송됩니다.",
+    "banner": "오프라인이어도 적을 수 있어요.",
     "locked": "오프라인에서는 사용할 수 없습니다",
     "debtWhy": "빚을 갚으려면 연결이 필요해요. 남은 금액이 다른 기기에서 바뀌었을 수 있어요.",
     "transferWhy": "돈을 옮기려면 연결이 필요해요. 두 지갑의 잔액이 다른 기기에서 바뀌었을 수 있어요.",
     "asleep": "서버가 깨어나면 바로 쓸 수 있어요"
-  },
-  "card": {
-    "collapse": "{{title}} 접기",
-    "expand": "{{title}} 펼치기"
   },
   "unsaved": {
     "title": "저장하지 않고 나갈까요?",
@@ -1279,68 +1500,66 @@
     "stay": "머무르기",
     "leave": "나가기"
   },
-  "userMenu": {
-    "label": "계정",
-    "profile": "프로필"
-  },
   "tour": {
-    "open": "둘러보기",
     "skip": "건너뛰기",
     "next": "다음",
     "done": "완료",
     "counter": "{{total}}단계 중 {{step}}단계",
     "steps": {
       "quickAdd": {
-        "title": "빠른 추가",
-        "text": "이 버튼으로 어느 페이지에서든 거래를 추가하세요. “커피 35k #업무”를 입력해 보세요."
+        "title": "적기",
+        "text": "어느 페이지에서든 이 버튼으로 적어요. “커피 35k”면 충분해요."
       },
-      "dashboard": {
-        "title": "대시보드",
-        "text": "이번 달의 수입, 지출, 잔액과 돈의 사용처를 한눈에 봅니다."
+      "savings": {
+        "title": "모으기",
+        "text": "목표마다 풍경이 있고, 모을수록 바뀌어요."
       },
-      "budgets": {
-        "title": "예산",
-        "text": "카테고리별로 한도를 정하세요. 80%와 초과 시 경고를 받습니다."
+      "search": {
+        "title": "무엇이든 찾기",
+        "text": "페이지, 지난달 기록, 사람, 120k/3 같은 계산도 돼요."
       },
-      "reports": {
-        "title": "보고서",
-        "text": "한 달, 한 해 또는 지출 달력으로 살펴보세요."
-      },
-      "settings": {
-        "title": "설정",
-        "text": "프로필, 보안, 테마, 알림, 데이터가 각각의 항목에 있습니다."
-      },
-      "account": {
-        "title": "내 계정",
-        "text": "이 메뉴에서 테마 변경, 로그아웃, 둘러보기 다시 보기를 할 수 있습니다."
+      "more": {
+        "title": "나머지 모두",
+        "text": "예산, 보고서, 지갑, 내 사진, 밝기, 로그아웃이 있어요."
       }
     }
   },
   "commandPalette": {
     "open": "검색…",
     "title": "검색",
-    "placeholder": "검색 또는 “커피 35k” 입력",
+    "placeholder": "페이지, 할 일, 거래 찾기",
     "searchLanguage": "언어를 입력하세요",
     "results": "결과",
     "toggleTheme": "테마 전환",
     "changeLanguage": "언어 변경",
     "searching": "거래를 검색하는 중…",
     "searchFailed": "지금은 거래를 검색할 수 없습니다.",
-    "noResults": "찾을 수 없습니다.",
+    "noResults": "찾지 못했어요",
     "groups": {
       "pages": "페이지",
-      "actions": "명령",
+      "actions": "바로 하기",
       "transactions": "거래",
       "languages": "언어",
       "sum": "계산 결과",
       "add": "새 거래",
       "categories": "카테고리",
       "wallets": "지갑",
-      "people": "사람"
+      "people": "사람",
+      "latest": "방금 적은 것"
     },
     "addLine": "“{{note}}” 추가",
     "useSum": "거래 추가",
-    "askCategory": "다음에 카테고리 선택"
+    "askCategory": "다음에 카테고리 선택",
+    "tryAnother": "다른 말로 찾아보세요.",
+    "entry": {
+      "expense": "지출 적기",
+      "income": "수입 적기",
+      "deposit": "모으기",
+      "repay": "빚 갚기",
+      "collect": "빌려준 돈 받기",
+      "borrow": "돈 빌리기",
+      "lend": "돈 빌려주기"
+    }
   },
   "session": {
     "title": "세션 만료",
@@ -1372,7 +1591,7 @@
       "lead": "Ledgerling이 저장하는 정보를 쉬운 말로 설명합니다.",
       "collect": {
         "title": "저장하는 내용",
-        "text": "이름, 이메일, 아바타, 암호화된 비밀번호(bcrypt, 비밀번호 자체는 저장하지 않음)와 입력한 모든 내용(지갑, 이체, 거래, 카테고리, 예산, 규칙, 템플릿, 빚, 저축 목표)입니다. 광고와 분석 도구는 없습니다."
+        "text": "이름, 이메일, 아바타, 비밀번호와 복구 코드를 되돌릴 수 없게 바꾼 값(bcrypt, 원문은 저장하지 않음), 마지막으로 앱을 쓴 날, 그리고 입력한 모든 내용: 지갑, 이체, 거래, 카테고리, 예산, 규칙, 템플릿, 빚, 저축 목표. 광고도 분석 도구도 없습니다. 휴대폰 알림을 켜면 브라우저가 알림용으로 주는 주소, 기기 이름과 언어도 알림을 끄거나 로그아웃할 때까지 보관합니다. 알림은 브라우저의 서비스를 거치지만 그 서비스는 내용을 읽을 수 없습니다."
       },
       "where": {
         "title": "저장 위치",
@@ -1380,7 +1599,11 @@
       },
       "control": {
         "title": "할 수 있는 일",
-        "text": "설정에서 모든 데이터를 하나의 파일로 다운로드할 수 있고, 계정을 삭제하면 그 계정에 속한 모든 것이 지워집니다."
+        "text": "설정에서 모든 데이터를 파일 하나로 내려받고, 그 파일을 다시 가져오고, 새 복구 코드를 만들고, 계정과 그에 속한 모든 것을 삭제할 수 있습니다."
+      },
+      "admins": {
+        "title": "관리자가 볼 수 있는 것과 할 수 있는 일",
+        "text": "관리자는 이름, 이메일, 아바타, 마지막으로 앱을 쓴 날, 거래 건수를 볼 수 있지만 거래 내용은 볼 수 없습니다. 관리자는 비밀번호 재설정 링크를 만들고, 모든 기기에서 로그아웃시키고, 계정을 비활성화하거나 삭제하고, 모두에게 메시지를 보낼 수 있습니다. 모든 작업은 기록에 남아 1년 동안 보관됩니다."
       }
     },
     "terms": {
@@ -1392,7 +1615,7 @@
       },
       "data": {
         "title": "내 데이터",
-        "text": "입력한 내용은 계속 본인의 것입니다. 관리자는 이 약관을 어긴 계정을 비활성화할 수 있습니다. 중요한 내용은 사본을 보관하세요. 언젠가 서비스가 중단되거나 초기화될 수 있습니다."
+        "text": "입력한 내용은 계속 본인의 것입니다. 관리자는 이 약관을 어기는 계정을 비활성화하거나 삭제할 수 있습니다. 중요한 내용은 따로 보관하세요. 서비스는 언젠가 끝나거나 초기화될 수 있습니다."
       },
       "warranty": {
         "title": "보증 없음",
@@ -1402,14 +1625,7 @@
   },
   "wallets": {
     "wallet": "지갑",
-    "all": "모든 지갑",
-    "yours": "내 지갑",
-    "subtitle": "지금 내 돈이 있는 곳",
-    "totalAll": "모든 지갑 합계",
-    "count_one": "지갑 {{count}}개",
-    "count_other": "지갑 {{count}}개",
     "loading": "지갑을 불러오는 중…",
-    "loadFailed": "지갑을 불러오지 못했습니다.",
     "new": "새 지갑",
     "edit": "지갑 수정",
     "save": "지갑 저장",
@@ -1418,8 +1634,6 @@
     "deleted": "지갑을 삭제했습니다",
     "archived": "지갑을 보관했습니다",
     "restored": "지갑을 다시 사용합니다",
-    "archiveName": "{{name}} 보관",
-    "restoreName": "{{name}} 다시 사용",
     "type": {
       "label": "종류",
       "cash": "현금",
@@ -1429,13 +1643,9 @@
     "namePlaceholder": "예: Vietcombank",
     "initialBalance": "시작 잔액",
     "initialHint": "이 지갑에서 첫 거래를 하기 전에 있던 돈입니다.",
-    "defaultBadge": "기본",
     "defaultHint": "지갑을 지정하지 않은 거래는 여기에 들어갑니다. 이 지갑은 보관하거나 삭제할 수 없습니다.",
     "archivedTitle": "보관됨",
     "archivedHint": "잔액은 그대로이고 새 거래나 이체를 받지 않습니다.",
-    "moneyIn": "입금",
-    "moneyOut": "출금",
-    "startedWith": "시작 {{amount}}",
     "deleteQuestion": "이 지갑을 삭제할까요?",
     "transfer": {
       "open": "돈 옮기기",
@@ -1448,7 +1658,6 @@
       "needTwo": "돈을 옮기려면 지갑이 두 개 이상 필요합니다.",
       "notCounted": "이체는 수입이나 지출이 아닙니다. 합계, 예산, 보고서는 그대로입니다.",
       "history": "이체 내역",
-      "historySubtitle": "최신순",
       "empty": "아직 이체가 없습니다.",
       "loading": "이체 내역을 불러오는 중…",
       "loadFailed": "이체 내역을 불러오지 못했습니다.",
@@ -1462,27 +1671,28 @@
     "available": "사용 가능",
     "actual": "실제 잔액",
     "saved": "모아 둔 돈",
-    "availableAll": "모든 지갑에서 사용 가능",
     "over": {
       "saved": "{{wallet}}의 사용 가능 금액({{available}})보다 {{over}} 많아 모아 둔 돈을 쓰게 됩니다. 그래도 저장할 수 있습니다.",
       "empty": "{{wallet}}의 사용 가능 금액({{available}})보다 {{over}} 많아 잔액이 마이너스가 됩니다. 그래도 저장할 수 있습니다.",
       "after": "{{wallet}}의 사용 가능 금액이 마이너스가 되었습니다: {{available}}.",
       "unset": "{{wallet}}에 아직 입력된 돈이 없어 잔액이 {{after}}이 됩니다. 가진 돈은 지갑 페이지에서 언제든 입력할 수 있습니다."
     },
-    "others": "기타 지갑",
     "goesToDefault": "거래는 기본 지갑에 들어갑니다: {{wallet}}.",
-    "actualByWallet": "지갑별 실제 잔액",
     "archive": "지갑 보관",
     "archiving": "보관하는 중…",
     "inUseTitle": "이 지갑은 삭제할 수 없습니다",
     "inUseText": "이미 거래나 이체가 있습니다. 보관하면 잔액은 그대로이고 새 내역은 받지 않습니다.",
     "inUseArchived": "거래나 이체가 있어 보관함에 그대로 남습니다.",
-    "restore": "지갑 되돌리기"
+    "restore": "지갑 되돌리기",
+    "accounts": "지갑",
+    "latest": "최근 드나든 돈",
+    "latestText": "위 카드를 누르면 그 지갑만 볼 수 있어요.",
+    "cameIn": "지금까지 들어온 돈",
+    "wentOut": "지금까지 나간 돈"
   },
   "debts": {
     "added": "빚을 추가했습니다",
     "borrowedOn": "빌린 날",
-    "collect": "받기",
     "collected": "{{amount}} 회수",
     "collectedDone": "회수를 기록했습니다",
     "collectedShare": "{{percent}}% 회수",
@@ -1491,42 +1701,14 @@
     "deleteText_one": "이 빚과 거래 {{count}}건이 삭제되고 지갑 잔액이 다시 계산됩니다. 되돌릴 수 없습니다.",
     "deleteText_other": "이 빚과 거래 {{count}}건이 삭제되고 지갑 잔액이 다시 계산됩니다. 되돌릴 수 없습니다.",
     "dueDate": "기한",
-    "emptyText": "빌려주거나 빌린 돈과 상환을 기록하고, 남은 금액을 확인하세요.",
-    "emptyTitle": "아직 빚이 없습니다",
-    "filter": {
-      "all": "전체",
-      "label": "보기",
-      "none": {
-        "all": "아직 빚이 없습니다.",
-        "open": "미정산 빚이 없습니다. 모두 갚았습니다.",
-        "settled": "아직 정산된 빚이 없습니다."
-      },
-      "open": "미정산",
-      "settled": "정산 완료"
-    },
     "form": {
       "amount": "원금",
       "belowPaid": "금액은 이미 갚은 금액({{amount}})보다 적을 수 없습니다.",
-      "borrower": "빌린 사람",
-      "dueDate": "기한 (선택)",
       "edit": "빚 수정",
       "enterPerson": {
         "borrow": "빌려준 사람을 입력하세요.",
         "lend": "빌린 사람을 입력하세요."
-      },
-      "kind": "종류",
-      "kindHint": {
-        "borrow": "돈이 지갑으로 들어오고 갚을 돈이 늘어납니다.",
-        "lend": "돈이 지갑에서 나가고 받을 돈이 늘어납니다."
-      },
-      "kindLocked": "빚의 종류는 바꿀 수 없습니다.",
-      "lender": "빌려준 사람",
-      "newBorrow": "돈 빌리기",
-      "newLend": "돈 빌려주기",
-      "personPlaceholder": "예: Anh Nam",
-      "save": "빚 저장",
-      "walletIn": "받을 지갑",
-      "walletOut": "보낼 지갑"
+      }
     },
     "history": {
       "deleted": "상환을 삭제했습니다",
@@ -1538,25 +1720,16 @@
       "summaryLend": "{{principal}} 중 {{paid}} 회수",
       "title": "기록 · {{name}}"
     },
-    "historyOf": "{{name}} 기록",
     "kind": {
       "borrow": "빌린 돈",
       "lend": "빌려준 돈"
     },
-    "leftToCollect": "받을 돈",
-    "leftToPay": "갚을 돈",
     "lentOn": "빌려준 날",
     "loading": "빚을 불러오는 중…",
-    "newBorrow": "빌리기",
-    "newLend": "빌려주기",
     "paid": "{{amount}} 상환",
     "paidShare": "{{percent}}% 상환",
     "payable": "갚을 돈",
-    "payBack": "갚기",
     "payment": {
-      "all": "남은 금액 전부 ({{amount}})",
-      "amountCollect": "받은 금액",
-      "amountRepay": "갚은 금액",
       "chooseInterestCategory": "이자 카테고리를 선택하세요.",
       "interestCategory": "이자 카테고리",
       "interestFailed": "상환은 저장했지만 이자는 저장하지 못했습니다: {{reason}}",
@@ -1565,19 +1738,31 @@
       "interestPaidNote": "{{person}}에게 낸 이자",
       "interestReceived": "받은 이자 (선택)",
       "interestReceivedHint": "빚과 별도의 수입으로 저장합니다.",
-      "interestReceivedNote": "{{person}}에게서 받은 이자",
-      "titleCollect": "{{person}}에게서 받기",
-      "titleRepay": "{{person}}에게 갚기"
+      "interestReceivedNote": "{{person}}에게서 받은 이자"
     },
     "receivable": "받을 돈",
     "repaid": "상환을 기록했습니다",
     "status": {
-      "open": "미정산",
       "settled": "정산 완료"
     },
-    "subtitle": "빌린 돈과 빌려준 돈, 그리고 아직 갚거나 받아야 할 금액입니다.",
     "updated": "빚을 수정했습니다",
-    "wallet": "지갑"
+    "wallet": "지갑",
+    "left": "남음",
+    "due": "{{date}}까지",
+    "noDueDate": "정한 날짜 없음",
+    "none": {
+      "borrow": "갚을 빚이 없어요",
+      "lend": "받을 돈이 없어요"
+    },
+    "noneText": "새로 생기면 여기에 나와요.",
+    "columns": {
+      "borrow": "내가 갚을 돈",
+      "lend": "내가 받을 돈"
+    },
+    "settledLine": {
+      "borrow": "{{date}}에 {{amount}} 빌림",
+      "lend": "{{date}}에 {{amount}} 빌려줌"
+    }
   },
   "amount": {
     "result": "{{amount}}입니다. Enter를 눌러 적용하세요.",
@@ -1594,15 +1779,14 @@
   "outbox": {
     "waiting": "동기화 대기",
     "kept": "이 기기에 저장했어요. 서버가 응답하면 전송됩니다.",
-    "waitingOffline_one": "변경 {{count}}건이 이 기기에 저장되어 있고, 다시 연결되면 전송됩니다.",
-    "waitingOffline_other": "변경 {{count}}건이 이 기기에 저장되어 있고, 다시 연결되면 전송됩니다.",
-    "waitingOnline_one": "변경 {{count}}건 저장됨, 서버를 기다리는 중",
-    "waitingOnline_other": "변경 {{count}}건 저장됨, 서버를 기다리는 중",
+    "waitingOffline_one": "오프라인. {{count}}건 전송 대기.",
+    "waitingOffline_other": "오프라인. {{count}}건 전송 대기.",
+    "waitingOnline_one": "{{count}}건 전송 대기",
+    "waitingOnline_other": "{{count}}건 전송 대기",
     "needsYou_one": "변경 {{count}}건을 확인해 주세요",
     "needsYou_other": "변경 {{count}}건을 확인해 주세요",
     "logoutText_one": "변경 {{count}}건이 아직 서버에 전송되지 않았어요. 이 기기에 남겨 두면 다음에 여기서 로그인할 때 전송됩니다.",
     "logoutText_other": "변경 {{count}}건이 아직 서버에 전송되지 않았어요. 이 기기에 남겨 두면 다음에 여기서 로그인할 때 전송됩니다.",
-    "needsYouText": "서버가 그대로 받지 않았어요. 덮어쓴 내용은 없습니다.",
     "decide": "확인하기",
     "conflictText": "다른 기기에서도 수정되었어요. 어느 쪽을 남길까요?",
     "mine": "이 기기",
@@ -1624,5 +1808,108 @@
   "update": {
     "ready": "새 버전이 나왔어요",
     "now": "업데이트"
+  },
+  "categoryBars": {
+    "share": "지출의 {{percent}}",
+    "more": "지난달 같은 기간보다 {{amount}} 많음",
+    "less": "지난달 같은 기간보다 {{amount}} 적음",
+    "notBefore": "지난달 같은 기간엔 없음",
+    "same": "지난달 같은 기간과 같음"
+  },
+  "monthFacts": {
+    "left": "남은 돈",
+    "missing": "더 쓴 돈",
+    "comparedTo": "{{month}}과 비교",
+    "less": "{{amount}} 적음",
+    "more": "{{amount}} 많음",
+    "yearBefore": "{{year}}년 같은 달"
+  },
+  "entry": {
+    "title": "새로 적기",
+    "edit": "이 기록 고치기",
+    "save": "저장",
+    "more": "자세히 적기",
+    "line": "문장으로 입력",
+    "lineExample": {
+      "expense": "문장으로: 커피 35k 어제",
+      "income": "문장으로: 월급 12tr 오늘"
+    },
+    "groups": {
+      "expense": "지출",
+      "income": "수입",
+      "saving": "저축",
+      "debt": "빚"
+    },
+    "what": {
+      "saving": "모으기 또는 꺼내기",
+      "debt": "빚의 종류"
+    },
+    "kinds": {
+      "deposit": "모으기",
+      "withdraw": "꺼내기",
+      "borrow": "빌리기",
+      "lend": "빌려주기",
+      "repay": "갚기",
+      "collect": "돌려받기"
+    },
+    "whichDebt": {
+      "repay": "누구에게 갚나요",
+      "collect": "누가 갚나요"
+    },
+    "noDebts": {
+      "repay": "갚을 빚이 없어요.",
+      "collect": "받을 돈이 없어요."
+    },
+    "debtLeft": "{{amount}} 남음",
+    "payAll": "남은 돈 전부",
+    "takeAll": "모두 꺼내기",
+    "toGoal": "어느 목표에",
+    "fromGoal": "어느 목표에서",
+    "noGoals": "아직 목표가 없어요. 먼저 <a>하나 만들어</a> 주세요.",
+    "fromWallet": "어느 지갑에서",
+    "backToWallet": "어느 지갑으로",
+    "otherDay": "다른 날",
+    "person": {
+      "borrow": "누구에게 빌렸나요",
+      "lend": "누구에게 빌려줬나요"
+    },
+    "due": "갚기로 한 날, 선택",
+    "noteExample": {
+      "expense": "점심",
+      "income": "12월 월급",
+      "other": "기억하기 쉽게"
+    },
+    "repeat": {
+      "label": "반복",
+      "never": "안 함",
+      "weekly": "매주",
+      "monthly": "매달"
+    },
+    "repeatFailed": "저장했지만 반복은 설정하지 못했어요: {{reason}}",
+    "left": "이후 사용 가능",
+    "settles": "이제 {{person}}님과 정산이 끝나요.",
+    "tooMuch": {
+      "debt": "{{person}}님과 남은 돈은 {{amount}}뿐이에요. 이자는 따로 적어 주세요.",
+      "wallet": "{{wallet}}에서 쓸 수 있는 돈은 {{amount}}뿐이에요.",
+      "goal": "이 목표에는 {{wallet}}에서 온 {{amount}}이 있어요."
+    },
+    "isDebt": "빌리거나 빌려준 돈인가요?",
+    "templates": "템플릿 · 한 번 누르면 저장",
+    "templateUsed": "\"{{name}}\"을(를) 추가했습니다",
+    "templateDeleted": "템플릿 \"{{name}}\"을(를) 삭제했습니다",
+    "deleteTemplate": "템플릿 {{name}} 삭제",
+    "deleteTemplateQuestion": "이 템플릿을 삭제할까요?",
+    "deleteTemplateText": "이 템플릿으로 추가한 거래는 그대로 남습니다.",
+    "tooltip": "새로 적기 (N)",
+    "settled": "{{person}} 님과의 정산이 끝났습니다"
+  },
+  "details": {
+    "debt": "빚, 수입·지출 합계에 넣지 않음",
+    "saving": "저축, 실제 잔액은 그대로"
+  },
+  "balances": {
+    "available": "마음껏 써도 돼요",
+    "saved": "따로 모아 둔 돈",
+    "balance": "둘을 더한 돈"
   }
 }

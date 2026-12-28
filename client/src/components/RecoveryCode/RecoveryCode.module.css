@@ -1,0 +1,24 @@
+.code {
+  margin: 0;
+  padding: var(--space-4h) var(--space-2);
+  border-radius: var(--radius-row);
+  background: var(--color-surface-muted);
+  font-size: calc(clamp(19px, 5.2vw, 24px) / var(--text-scale, 1)); /* all of it on one line, also with large letters */
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.code[data-long] {
+  overflow: hidden;
+  padding-inline: var(--space-4);
+  font-size: var(--font-size-md);
+  text-overflow: ellipsis;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2h);
+}

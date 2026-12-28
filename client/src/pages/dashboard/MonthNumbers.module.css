@@ -1,0 +1,23 @@
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin: var(--space-2) 0;
+}
+
+.bar i {
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--chart-highlight-to), var(--chart-highlight-from));
+}
+
+.bar i + i {
+  background: linear-gradient(90deg, var(--color-warning), var(--chart-saved));
+}
+
+/* Whose debts they are: two lines of names say enough */
+.people {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

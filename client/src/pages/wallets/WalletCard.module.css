@@ -1,226 +1,142 @@
-/* --tone is the color of the wallet. Like a metal card: dark, lit from one corner, a thin bright edge, and a sheen that passes on hover. */
 .card {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
   min-height: 236px;
+  padding: var(--space-4h) var(--space-5);
   overflow: hidden;
-  padding: var(--space-5);
-  border: 1px solid color-mix(in srgb, var(--tone) 34%, color-mix(in srgb, var(--glass-light) 10%, transparent));
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tone) 42%, transparent) 0%, transparent 62%),
-    radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--tone) 14%, transparent) 0%, transparent 70%),
-    var(--color-hero-base);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 12%, transparent), 0 30px 50px -36px color-mix(in srgb, var(--glass-shade) 95%, transparent);
-  color: var(--color-text);
-  transition: transform var(--duration-base) var(--ease-out);
+  border-radius: var(--radius-card);
+  background: var(--wallet-ground);
+  color: var(--color-hero-text);
+  container-type: inline-size;
 }
 
-/* While the mouse is in its list item (which does not move), the card stays up: no bounce on its bottom edge */
-.card:hover,
-li:hover > .card {
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 16%, transparent), 0 36px 60px -32px color-mix(in srgb, var(--tone) 50%, var(--glass-shade));
-  transform: translateY(-3px);
-}
-
-/* The sheen: a band of light that crosses the card once, when the mouse arrives */
 .card::before {
-  content: '';
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -60%;
-  width: 40%;
-  background: linear-gradient(100deg, transparent 0%, color-mix(in srgb, var(--glass-light) 9%, transparent) 50%, transparent 100%);
-  transform: translateX(0) skewX(-14deg);
-  pointer-events: none;
-}
-
-.card:hover::before,
-li:hover > .card::before {
-  transform: translateX(475%) skewX(-14deg);
-  transition: transform 700ms var(--ease-out);
+  z-index: -1;
+  inset: 0;
+  background: var(--wallet-shade), var(--picture) 50% 50% / cover;
+  transition: transform 0.8s var(--ease-settle);
+  content: '';
 }
 
 .archived {
-  filter: saturate(0.45);
+  opacity: 0.72;
 }
 
-.top {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+.card [data-balance='available'] {
+  --tone: var(--money-usable);
 }
 
-/* A little square of glass, like the chip of a bank card */
-.tile {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border: 1px solid color-mix(in srgb, var(--glass-light) 16%, transparent);
-  border-radius: var(--radius-md);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--glass-light) 20%, transparent) 0%, color-mix(in srgb, var(--glass-light) 5%, transparent) 100%);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-light) 25%, transparent);
+.card [data-balance='saved'] {
+  --tone: var(--money-saved);
+}
+
+.card [data-balance='balance'] {
+  --tone: var(--money-actual);
+}
+
+.name {
+  padding-right: var(--space-7);
+  overflow: hidden;
+  font-size: var(--font-size-lg);
+  line-height: 1.4;
+  letter-spacing: var(--letter-spacing-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole card is the link of its name */
+.name > a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.name > a:focus-visible {
+  outline: none;
+}
+
+.card:has(.name > a:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.tools {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-3h);
+  right: var(--space-3h);
+}
+
+.tools > button,
+.tools > span > button {
+  background: var(--fund-night-button);
   color: var(--color-hero-text);
 }
 
-.names {
-  flex: 1;
-  min-width: 0;
+.lead {
+  margin: auto 0 var(--space-3);
 }
 
-/* A long name takes a second line; only what does not fit there either is cut */
-.name {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: var(--font-size-md);
+.lead strong {
+  display: block;
+  font-size: clamp(28px, 11cqi, 38px);
   font-weight: var(--font-weight-semibold);
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  line-height: 1.16;
+  letter-spacing: var(--letter-spacing-number);
+  white-space: nowrap;
 }
 
-.type {
+.card small,
+.card dt {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-top: 2px;
-  color: var(--color-hero-text-soft);
-  font-size: var(--font-size-xs);
-}
-
-.badge {
-  padding: 1px var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--glass-light) 20%, transparent);
-  border-radius: var(--radius-full);
-  color: var(--color-hero-text);
-  font-weight: var(--font-weight-medium);
-}
-
-/* Pulled into the corner so the icons line up with the top of the name, and close to the name: they have space of their own */
-.actions {
-  display: flex;
-  flex-shrink: 0;
-  margin: calc(var(--space-2) * -1);
-  margin-bottom: 0;
-}
-
-/* A mouse hits smaller buttons too, and the name gets the room */
-@media (hover: hover) {
-  .actions {
-    --icon-button: 32px;
-  }
-}
-
-.balance {
-  container-type: inline-size;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-top: auto;
-  color: var(--color-hero-text-soft);
-}
-
-.balance strong {
-  color: var(--color-hero-text);
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-regular);
-  line-height: 1.1;
-  letter-spacing: var(--letter-spacing-display);
-}
-
-.balance small {
-  color: var(--color-hero-text-soft);
-  font-size: 0.55em;
-  letter-spacing: 0;
-}
-
-.flows {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2) var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px solid color-mix(in srgb, var(--glass-light) 10%, transparent);
-  font-size: var(--font-size-xs);
-}
-
-.flows > span {
-  display: flex;
-  flex-direction: column;
-}
-
-.flows em {
-  color: var(--color-hero-text-soft);
-  font-style: normal;
-}
-
-.flows b {
-  font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.flows .in {
-  color: var(--color-income-text);
-}
-
-/* Số dư thực tế and Đã để dành, under the money that can be used. A line each, whatever the amounts are: every card has
-   them in the same place. */
-.split {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   font-size: var(--font-size-sm);
-}
-
-.split b {
-  color: var(--color-hero-text);
   font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.started {
-  color: var(--color-hero-text-soft);
-  font-size: var(--font-size-xs);
+.card small svg,
+.card dt svg {
+  flex: none;
+  color: var(--tone);
 }
 
-@media (max-width: 767px) {
-  .card {
-    padding: var(--space-4);
-  }
+.bar {
+  margin-bottom: var(--space-3);
 }
 
-@media print {
-  .card {
-    background: none;
-    box-shadow: none;
-    filter: none;
-  }
+.card dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3h);
+  margin: 0;
+}
 
-  .tile {
-    display: none;
-  }
+.card dl > div {
+  flex: 1 1 44%;
+}
 
-  .actions {
-    display: none;
-  }
+.card dd {
+  margin: 0;
+  color: var(--tone);
+  font-size: var(--font-size-row);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-display);
+  white-space: nowrap;
+}
 
-  .balance strong,
-  .balance small,
-  .split b,
-  .flows em,
-  .started,
-  .type,
-  .balance {
-    color: var(--color-text);
+@media (hover: hover) {
+  .card:hover::before {
+    transform: scale(1.05);
   }
 }

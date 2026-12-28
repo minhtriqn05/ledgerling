@@ -1,8 +1,12 @@
 import { useId, useState, type ComponentProps, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import Icon from '../Icon.tsx';
+import type { Transaction } from '../../api/types.ts';
+import EmptyState from '../EmptyState/EmptyState.tsx';
+import type { EntryOptions } from '../Entry/useEntry.ts';
 import { useOptionInView } from '../Listbox/useOptionInView.ts';
 import Modal from '../Modal/Modal.tsx';
+import SrOnly from '../SrOnly/SrOnly.tsx';
+import InputBox from '../TextField/InputBox.tsx';
 import CommandList from './CommandList.tsx';
 import type { PaletteCommand } from './paletteCommand.ts';
 import { useCommands } from './useCommands.ts';
@@ -10,46 +14,65 @@ import styles from './CommandPalette.module.css';
 
 // The focus stays in this text box while the arrows move a highlight through the list (aria-activedescendant)
 function SearchBox({ listId, activeId, ...rest }: ComponentProps<'input'> & { listId: string; activeId?: string }) {
+  return (
+    <InputBox
+      icon="search"
+      round
+      className={styles.search}
+      type="text"
+      role="combobox"
+      name="command-search"
+      autoComplete="off"
+      spellCheck={false}
+      aria-label={rest.placeholder}
+      aria-expanded="true"
+      aria-controls={listId}
+      aria-autocomplete="list"
+      aria-activedescendant={activeId}
+      data-autofocus
+      data-testid="command-input"
+      {...rest}
+    />
+  );
+}
+
+// Ctrl+K (Cmd+K on a Mac), "/" or the glass in the menu: type to jump to a page, a category, a wallet or a person, find a transaction, run a
+// command, add a transaction ("coffee 35k") or work something out ("350000/3").
+// "Change language" turns the list into the languages; Escape goes back from there, or closes.
+// onEntry(options) opens the entry sheet, onDetails(transaction) the one that shows a transaction.
+interface CommandPaletteProps {
+  onClose: () => void;
+  onEntry: (options: EntryOptions) => void;
+  onDetails: (transaction: Transaction) => void;
+}
+
+function Status({ search: { loading, failed }, empty }: Pick<ReturnType<typeof useCommands>, 'search'> & { empty: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className={styles.searchBox}>
-      <Icon name="search" size={18} />
-      <input
-        className={styles.input}
-        type="text"
-        role="combobox"
-        name="command-search"
-        autoComplete="off"
-        spellCheck={false}
-        aria-label={t('commandPalette.placeholder')}
-        aria-expanded="true"
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={activeId}
-        data-autofocus
-        data-testid="command-input"
-        {...rest}
-      />
+    <div className={styles.status} role="status">
+      {loading && <p>{t('commandPalette.searching')}</p>}
+      {failed && <p>{t('commandPalette.searchFailed')}</p>}
+      {!loading && !failed && empty && (
+        <EmptyState object="search" titleAs="h3" title={t('commandPalette.noResults')} text={t('commandPalette.tryAnother')} />
+      )}
     </div>
   );
 }
 
-// Ctrl+K (Cmd+K on a Mac): type to jump to a page, a category, a wallet or a person, find a transaction by its note, run a
-// command, add a transaction ("coffee 35k") or work something out ("350000/3").
-// "Change language" turns the list into the languages; Escape goes back from there, or closes.
-// onQuickAdd(text) opens Quick add, with this text in its line.
-interface CommandPaletteProps {
-  onClose: () => void;
-  onQuickAdd: (text?: string) => void;
+// The row an arrow key leads to: after the last one comes the first
+function rowAfter(key: string, active: number, last: number) {
+  if (key === 'ArrowDown') return active >= last ? 0 : active + 1;
+  if (key === 'ArrowUp') return active <= 0 ? last : active - 1;
+  return null;
 }
 
-export default function CommandPalette({ onClose, onQuickAdd }: CommandPaletteProps) {
+export default function CommandPalette({ onClose, onEntry, onDetails }: CommandPaletteProps) {
   const { t } = useTranslation();
   const listId = useId();
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<'all' | 'language'>('all');
   const [active, setActive] = useState(0);
-  const { items, search } = useCommands({ mode, query, onQuickAdd, onChangeLanguage: () => showMode('language') });
+  const { items, search } = useCommands({ mode, query, onEntry, onDetails, onChangeLanguage: () => showMode('language') });
   const safeActive = Math.min(active, Math.max(items.length - 1, 0));
   const activeId = `${listId}-${safeActive}`;
   useOptionInView(activeId);
@@ -72,13 +95,10 @@ export default function CommandPalette({ onClose, onQuickAdd }: CommandPalettePr
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     // The keys of an input method (Japanese, Korean, Chinese) choose a word, they do not run a command
     if (event.nativeEvent.isComposing) return;
-    const last = items.length - 1;
-    if (event.key === 'ArrowDown') {
+    const next = rowAfter(event.key, safeActive, items.length - 1);
+    if (next !== null) {
       event.preventDefault();
-      setActive(safeActive >= last ? 0 : safeActive + 1);
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      setActive(safeActive <= 0 ? last : safeActive - 1);
+      setActive(next);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (items[safeActive]) runCommand(items[safeActive]);
@@ -89,22 +109,23 @@ export default function CommandPalette({ onClose, onQuickAdd }: CommandPalettePr
     }
   }
 
+  const box = (
+    <SearchBox
+      listId={listId}
+      activeId={items.length > 0 ? activeId : undefined}
+      placeholder={mode === 'language' ? t('commandPalette.searchLanguage') : t('commandPalette.placeholder')}
+      value={query}
+      onChange={(event) => changeQuery(event.target.value)}
+      onKeyDown={handleKeyDown}
+    />
+  );
+
   return (
-    <Modal title={t('commandPalette.title')} atOnce onClose={onClose}>
-      <SearchBox
-        listId={listId}
-        activeId={items.length > 0 ? activeId : undefined}
-        placeholder={mode === 'language' ? t('commandPalette.searchLanguage') : t('commandPalette.placeholder')}
-        value={query}
-        onChange={(event) => changeQuery(event.target.value)}
-        onKeyDown={handleKeyDown}
-      />
-      <CommandList id={listId} items={items} active={safeActive} onHighlight={setActive} onRun={runCommand} />
-      <p className={styles.status} role="status">
-        {search.loading && t('commandPalette.searching')}
-        {search.failed && t('commandPalette.searchFailed')}
-        {!search.loading && !search.failed && items.length === 0 && t('commandPalette.noResults')}
-      </p>
+    <Modal title={<SrOnly>{t('commandPalette.title')}</SrOnly>} before={box} atOnce onClose={onClose}>
+      <div className={styles.results}>
+        <CommandList id={listId} items={items} active={safeActive} onHighlight={setActive} onRun={runCommand} />
+        <Status search={search} empty={items.length === 0} />
+      </div>
     </Modal>
   );
 }

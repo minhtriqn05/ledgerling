@@ -1,48 +1,21 @@
-import { useId, type ReactNode } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Debt } from '../../api/types.ts';
-import { formatDate, formatVnd } from '../../utils/format.ts';
+import type { Shown } from '../../data/patch.ts';
 import { daysToDue, paidShare } from '../../utils/debts.ts';
+import { formatVnd } from '../../utils/format.ts';
 import { formatDaysLeft } from '../../utils/goals.ts';
+import { lockedWhile } from '../../utils/locked.ts';
+import { formatDayShort, toDateInput } from '../../utils/vnDate.ts';
 import Button from '../../components/Button/Button.tsx';
-import Card from '../../components/Card/Card.tsx';
-import Icon from '../../components/Icon.tsx';
-import AmountProgress from '../../components/ItemCard/AmountProgress.tsx';
-import CardTools from '../../components/ItemCard/CardTools.tsx';
-import CardTitle from '../../components/ItemCard/CardTitle.tsx';
-import CardTop from '../../components/ItemCard/CardTop.tsx';
+import CardTools from '../../components/CardTools/CardTools.tsx';
+import NameButton from '../../components/NameButton/NameButton.tsx';
+import PersonMark from '../../components/PersonMark/PersonMark.tsx';
+import ProgressBar from '../../components/ProgressBar/ProgressBar.tsx';
 import styles from './DebtCard.module.css';
 
-function Fact({ label, late = false, children }: { label: string; late?: boolean; children: ReactNode }) {
-  return (
-    <div className={late ? styles.late : undefined}>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
-// The day, the due date with the days left, the wallet and the note, as a list of labels and values
-function DebtFacts({ debt, today }: { debt: Debt; today?: string }) {
-  const { t } = useTranslation();
-  const days = daysToDue(debt, today);
-  return (
-    <dl className={styles.facts}>
-      <Fact label={t(debt.kind === 'borrow' ? 'debts.borrowedOn' : 'debts.lentOn')}>{formatDate(debt.date)}</Fact>
-      {debt.dueDate && (
-        <Fact label={t('debts.dueDate')} late={days !== null && days < 0}>
-          {formatDate(debt.dueDate)}
-          {days !== null && ` · ${formatDaysLeft(days)}`}
-        </Fact>
-      )}
-      {debt.wallet && <Fact label={t('debts.wallet')}>{debt.wallet.name}</Fact>}
-      {debt.note && <Fact label={t('common.note')}>{debt.note}</Fact>}
-    </dl>
-  );
-}
-
 interface DebtCardProps {
-  debt: Debt;
+  debt: Shown<Debt>;
   today?: string;
   onPay: (debt: Debt) => void;
   onHistory: (debt: Debt) => void;
@@ -50,61 +23,67 @@ interface DebtCardProps {
   onDelete: (debt: Debt) => void;
 }
 
-// One debt: who, borrowed (Đi vay) or lent (Cho vay), what is left of it, a bar with what was paid back out of the amount,
-// its status (Còn nợ / Đã tất toán), the day, the due date, the wallet and the note. An open debt has the button that
-// pays it back (Trả nợ) or collects it (Thu nợ). `today` ("YYYY-MM-DD") is only given by tests.
+// "Due 5/1, 3 days left", in another color once it is late. `today` ("YYYY-MM-DD") is only given by tests.
+function DueDate({ debt, today }: { debt: Debt; today?: string }) {
+  const { t } = useTranslation();
+  const days = daysToDue(debt, today);
+  if (days === null) return <span>{t('debts.noDueDate')}</span>;
+  return (
+    <>
+      <span>{t('debts.due', { date: formatDayShort(toDateInput(debt.dueDate!)) })}</span>
+      <span className={days < 0 ? styles.late : undefined}>{formatDaysLeft(days)}</span>
+    </>
+  );
+}
+
+// One open debt: who, when it is due, what is left of it, how much was paid back already, and the button that pays it back (Trả nợ)
+// or collects it (Thu nợ). A press on the name opens everything else there is to know (DebtHistoryDialog.tsx).
 export default function DebtCard({ debt, today, onPay, onHistory, onEdit, onDelete }: DebtCardProps) {
   const { t } = useTranslation();
   const titleId = useId();
-  const name = debt.person;
-  const borrowed = debt.kind === 'borrow';
-  const settled = debt.status === 'settled';
+  const { person, kind, remaining, paid, principal } = debt;
+  const borrowed = kind === 'borrow';
   const share = paidShare(debt);
-  const pay = { icon: borrowed ? 'arrowUpRight' : 'arrowDownLeft', text: t(borrowed ? 'debts.payBack' : 'debts.collect') } as const;
+  const pay = t(borrowed ? 'entry.kinds.repay' : 'entry.kinds.collect');
 
   return (
-    <Card data-tools className={`${styles.card} ${styles[debt.kind]} ${settled ? styles.settled : ''}`} lift>
-      <CardTop head={<span className={styles.kind}>{t(`debts.kind.${debt.kind}`)}</span>}>
-        <CardTools
-          name={name}
-          size={16}
-          tools={[
-            !settled && { ...pay, menuOnly: true, onClick: () => onPay(debt) },
-            { icon: 'history', text: t('common.history'), label: t('debts.historyOf', { name }), onClick: () => onHistory(debt) },
-            { icon: 'edit', text: t('common.edit'), label: t('common.editName', { name }), needsNetwork: true, onClick: () => onEdit(debt) },
-            { icon: 'trash', text: t('common.delete'), label: t('common.deleteName', { name }), danger: true, needsNetwork: true, onClick: () => onDelete(debt) },
-          ]}
+    <article data-tools className={styles.card} data-kind={kind} data-testid="debt-card" aria-labelledby={titleId} {...lockedWhile(debt.saving)}>
+      <PersonMark name={person} />
+      <div className={styles.who}>
+        <h3 id={titleId}>
+          <NameButton onClick={() => onHistory(debt)}>{person}</NameButton>
+        </h3>
+        <small>
+          <DueDate debt={debt} today={today} />
+        </small>
+      </div>
+      <div className={styles.left}>
+        <strong>{formatVnd(remaining)}</strong>
+        <small>{t('debts.left')}</small>
+      </div>
+      <span className={styles.bar}>
+        <ProgressBar
+          tone={borrowed ? 'debt' : 'income'}
+          percent={share}
+          percentText={t(borrowed ? 'debts.paidShare' : 'debts.collectedShare', { percent: share })}
+          aria-labelledby={titleId}
         />
-      </CardTop>
-
-      <CardTitle id={titleId}>{name}</CardTitle>
-
-      <AmountProgress
-        titleId={titleId}
-        amount={debt.remaining}
-        caption={t(borrowed ? 'debts.leftToPay' : 'debts.leftToCollect')}
-        percent={share}
-        percentText={t(borrowed ? 'debts.paidShare' : 'debts.collectedShare', { percent: share })}
-      >
-        <span className={styles.paid}>
-          {t(borrowed ? 'debts.history.summaryBorrow' : 'debts.history.summaryLend', {
-            paid: formatVnd(debt.paid),
-            principal: formatVnd(debt.principal),
-          })}
-        </span>
-        <span className={`${styles.status} ${settled ? styles.statusSettled : styles.statusOpen}`}>
-          {settled && <Icon name="check" size={12} />}
-          {t(`debts.status.${debt.status}`)}
-        </span>
-      </AmountProgress>
-
-      <DebtFacts debt={debt} today={today} />
-
-      {!settled && (
-        <Button icon={pay.icon} className={styles.payButton} onClick={() => onPay(debt)}>
-          {pay.text}
-        </Button>
-      )}
-    </Card>
+      </span>
+      <small className={styles.paid}>
+        {t(borrowed ? 'debts.history.summaryBorrow' : 'debts.history.summaryLend', { paid: formatVnd(paid), principal: formatVnd(principal) })}
+      </small>
+      <Button needsNetwork size="sm" aria-label={`${pay}: ${person}`} onClick={() => onPay(debt)}>
+        {pay}
+      </Button>
+      <CardTools
+        name={person}
+        tools={[
+          { icon: borrowed ? 'arrowUpRight' : 'arrowDownLeft', text: pay, needsNetwork: true, onClick: () => onPay(debt) },
+          { icon: 'history', text: t('common.history'), onClick: () => onHistory(debt) },
+          { icon: 'edit', text: t('common.edit'), needsNetwork: true, onClick: () => onEdit(debt) },
+          { icon: 'trash', text: t('common.delete'), danger: true, needsNetwork: true, onClick: () => onDelete(debt) },
+        ]}
+      />
+    </article>
   );
 }

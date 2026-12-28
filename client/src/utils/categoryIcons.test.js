@@ -9,6 +9,7 @@ import {
   resolveCategoryIcon,
   selectedIconName,
 } from './categoryIcons.ts';
+import { categoryPicture } from '../components/CategoryMark/pictures.ts';
 import { EMOJI_CHOICES } from './emoji.ts';
 
 describe('the icon set', () => {
@@ -18,6 +19,10 @@ describe('the icon set', () => {
     expect(ICON_GROUPS.map((group) => group.id)).toEqual(
       expect.arrayContaining(['food', 'transport', 'bills', 'shopping', 'entertainment', 'health', 'education', 'home', 'travel', 'income'])
     );
+  });
+
+  it('has a picture for every one of them', () => {
+    for (const name of ICON_NAMES) expect(categoryPicture(name), name).toBeTruthy();
   });
 
   it('is the same list the server accepts', () => {
@@ -54,23 +59,21 @@ describe('guessIconName', () => {
 });
 
 describe('resolveCategoryIcon', () => {
-  const iconOf = (name) => ICON_GROUPS.flatMap((group) => group.icons).find((icon) => icon.name === name).Icon;
-
   it('uses a stored icon name, whatever the category is called', () => {
-    expect(resolveCategoryIcon({ icon: 'plane', name: 'Food' })).toEqual({ Icon: iconOf('plane') });
+    expect(resolveCategoryIcon({ icon: 'plane', name: 'Food' })).toEqual({ picture: 'plane' });
   });
 
   it('guesses from the name when there is no icon', () => {
-    expect(resolveCategoryIcon({ icon: null, name: 'Food' })).toEqual({ Icon: iconOf('utensils') });
+    expect(resolveCategoryIcon({ icon: null, name: 'Food' })).toEqual({ picture: 'utensils' });
   });
 
   it('never gives a letter: an unknown name ends at the generic icon', () => {
-    expect(resolveCategoryIcon({ icon: null, name: 'Zzz' })).toEqual({ Icon: iconOf(GENERIC_ICON_NAME) });
+    expect(resolveCategoryIcon({ icon: null, name: 'Zzz' })).toEqual({ picture: GENERIC_ICON_NAME });
   });
 
-  it('shows every emoji of the old picker as a line icon', () => {
+  it('shows every emoji of the old picker as a picture of the set', () => {
     for (const emoji of EMOJI_CHOICES) {
-      expect(resolveCategoryIcon({ icon: emoji, name: 'Any' }).Icon, emoji).toBeTruthy();
+      expect(resolveCategoryIcon({ icon: emoji, name: 'Any' }).picture, emoji).toBeOneOf(ICON_NAMES);
     }
   });
 

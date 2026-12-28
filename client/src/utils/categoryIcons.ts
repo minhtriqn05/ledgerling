@@ -1,181 +1,34 @@
-import {
-  Apple,
-  Banknote,
-  Beer,
-  Bike,
-  BookOpen,
-  Briefcase,
-  Bus,
-  Car,
-  CircleDollarSign,
-  Clapperboard,
-  Coffee,
-  Coins,
-  CreditCard,
-  Droplets,
-  Dumbbell,
-  Fuel,
-  Gamepad2,
-  Gift,
-  GraduationCap,
-  HandCoins,
-  HeartPulse,
-  Hotel,
-  House,
-  Landmark,
-  Luggage,
-  MapPin,
-  Motorbike,
-  Music,
-  PawPrint,
-  Pencil,
-  PiggyBank,
-  Pill,
-  Pizza,
-  Plane,
-  Receipt,
-  Shirt,
-  ShoppingBag,
-  ShoppingBasket,
-  Smartphone,
-  Sofa,
-  Stethoscope,
-  Tag,
-  Ticket,
-  TrainFront,
-  TrendingUp,
-  Utensils,
-  Wallet,
-  Wifi,
-  Wrench,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react';
-
 // The icons a category can use, in groups (the picker in the category form).
-// `name` is what the API stores in Category.icon, so a name must never change; the server has the same list
+// A name is what the API stores in Category.icon, so a name must never change; the server has the same list
 // in server/src/modules/categories/categoryIcons.ts, and categoryIcons.test.ts checks that the two stay equal.
 // A group's title is the translation key icons.groups.<id>.
-interface CategoryIcon {
-  name: string;
-  Icon: LucideIcon;
-}
-export const ICON_GROUPS: { id: string; icons: CategoryIcon[] }[] = [
-  {
-    id: 'food',
-    icons: [
-      { name: 'utensils', Icon: Utensils },
-      { name: 'coffee', Icon: Coffee },
-      { name: 'pizza', Icon: Pizza },
-      { name: 'beer', Icon: Beer },
-      { name: 'apple', Icon: Apple },
-      { name: 'shopping-basket', Icon: ShoppingBasket },
-    ],
-  },
-  {
-    id: 'transport',
-    icons: [
-      { name: 'bus', Icon: Bus },
-      { name: 'car', Icon: Car },
-      { name: 'bike', Icon: Bike },
-      { name: 'fuel', Icon: Fuel },
-      { name: 'train-front', Icon: TrainFront },
-      { name: 'motorbike', Icon: Motorbike },
-    ],
-  },
-  {
-    id: 'bills',
-    icons: [
-      { name: 'receipt', Icon: Receipt },
-      { name: 'zap', Icon: Zap },
-      { name: 'droplets', Icon: Droplets },
-      { name: 'wifi', Icon: Wifi },
-      { name: 'smartphone', Icon: Smartphone },
-      { name: 'landmark', Icon: Landmark },
-    ],
-  },
-  {
-    id: 'shopping',
-    icons: [
-      { name: 'shopping-bag', Icon: ShoppingBag },
-      { name: 'shirt', Icon: Shirt },
-      { name: 'gift', Icon: Gift },
-      { name: 'credit-card', Icon: CreditCard },
-    ],
-  },
-  {
-    id: 'entertainment',
-    icons: [
-      { name: 'clapperboard', Icon: Clapperboard },
-      { name: 'gamepad-2', Icon: Gamepad2 },
-      { name: 'music', Icon: Music },
-      { name: 'ticket', Icon: Ticket },
-    ],
-  },
-  {
-    id: 'health',
-    icons: [
-      { name: 'heart-pulse', Icon: HeartPulse },
-      { name: 'pill', Icon: Pill },
-      { name: 'dumbbell', Icon: Dumbbell },
-      { name: 'stethoscope', Icon: Stethoscope },
-    ],
-  },
-  {
-    id: 'education',
-    icons: [
-      { name: 'graduation-cap', Icon: GraduationCap },
-      { name: 'book-open', Icon: BookOpen },
-      { name: 'pencil', Icon: Pencil },
-    ],
-  },
-  {
-    id: 'home',
-    icons: [
-      { name: 'house', Icon: House },
-      { name: 'sofa', Icon: Sofa },
-      { name: 'wrench', Icon: Wrench },
-      { name: 'paw-print', Icon: PawPrint },
-    ],
-  },
-  {
-    id: 'travel',
-    icons: [
-      { name: 'plane', Icon: Plane },
-      { name: 'luggage', Icon: Luggage },
-      { name: 'map-pin', Icon: MapPin },
-      { name: 'hotel', Icon: Hotel },
-    ],
-  },
+export const ICON_GROUPS: { id: string; icons: string[] }[] = [
+  { id: 'food', icons: ['utensils', 'coffee', 'pizza', 'beer', 'apple', 'shopping-basket'] },
+  { id: 'transport', icons: ['bus', 'car', 'bike', 'fuel', 'train-front', 'motorbike'] },
+  { id: 'bills', icons: ['receipt', 'zap', 'droplets', 'wifi', 'smartphone', 'landmark', 'calendar'] },
+  { id: 'shopping', icons: ['shopping-bag', 'shirt', 'gift', 'credit-card', 'red-envelope'] },
+  { id: 'entertainment', icons: ['clapperboard', 'gamepad-2', 'music', 'ticket', 'popcorn'] },
+  { id: 'health', icons: ['heart-pulse', 'pill', 'dumbbell', 'stethoscope'] },
+  { id: 'education', icons: ['graduation-cap', 'book-open', 'pencil'] },
+  { id: 'home', icons: ['house', 'sofa', 'wrench', 'paw-print'] },
+  { id: 'travel', icons: ['plane', 'luggage', 'map-pin', 'hotel'] },
   {
     id: 'income',
     icons: [
-      { name: 'banknote', Icon: Banknote },
-      { name: 'wallet', Icon: Wallet },
-      { name: 'briefcase', Icon: Briefcase },
-      { name: 'trending-up', Icon: TrendingUp },
-      { name: 'piggy-bank', Icon: PiggyBank },
-      { name: 'hand-coins', Icon: HandCoins },
-      { name: 'coins', Icon: Coins },
+      'banknote', 'wallet', 'briefcase', 'trending-up', 'piggy-bank', 'hand-coins',
+      'coins', 'star', 'percent', 'sprout', 'arrow-in', 'arrow-out',
     ],
   },
-  {
-    id: 'other',
-    icons: [
-      { name: 'tag', Icon: Tag },
-      { name: 'circle-dollar-sign', Icon: CircleDollarSign },
-    ],
-  },
+  { id: 'other', icons: ['tag', 'circle-dollar-sign', 'shapes'] },
 ];
 
-const ICONS_BY_NAME = new Map(ICON_GROUPS.flatMap((group) => group.icons.map(({ name, Icon }) => [name, Icon])));
-
-export const ICON_NAMES = [...ICONS_BY_NAME.keys()];
+export const ICON_NAMES = ICON_GROUPS.flatMap((group) => group.icons);
+const KNOWN = new Set(ICON_NAMES);
 
 // Shown when a category has no icon and its name gives no hint.
-export const GENERIC_ICON_NAME = 'tag';
+export const GENERIC_ICON_NAME = 'shapes';
 
-// Older categories store an emoji from the previous picker. They are shown as the matching line icon, so all icons
+// Older categories store an emoji from the previous picker. They are shown as the matching picture, so all of them
 // look the same; the stored value is not touched. Any other emoji is shown as it is.
 const EMOJI_TO_ICON: Record<string, string> = {
   '🍜': 'utensils', '🍔': 'utensils', '🍕': 'pizza', '☕': 'coffee', '🍺': 'beer', '🛒': 'shopping-basket', '🍎': 'apple', '🍰': 'utensils',
@@ -263,28 +116,26 @@ export function isEmojiIcon(icon?: string | null): icon is string {
   return Boolean(icon) && !/^[a-z0-9-]+$/.test(icon!);
 }
 
-// What to draw for a category: { Icon } for a line icon, or { emoji } for an emoji without a matching line icon.
-//   1. A name from the set. 2. An emoji of the old picker: its line icon. 3. Another emoji: itself.
+// What to draw for a category: the name of a picture (components/CategoryMark), or an emoji without a matching one.
+//   1. A name from the set. 2. An emoji of the old picker: its picture. 3. Another emoji: itself.
 //   4. No icon: a guess from the category name. A name the client does not know (a newer version) is treated the same.
 interface WithIcon {
   icon?: string | null;
   name?: string;
 }
-type Resolved = { Icon: LucideIcon; emoji?: undefined } | { Icon?: undefined; emoji: string };
-const iconNamed = (name: string) => ({ Icon: ICONS_BY_NAME.get(name) ?? Tag });
 
-export function resolveCategoryIcon({ icon, name }: WithIcon = {}): Resolved {
-  if (icon && ICONS_BY_NAME.has(icon)) return iconNamed(icon);
+export function resolveCategoryIcon({ icon, name }: WithIcon = {}): { picture: string; emoji?: undefined } | { picture?: undefined; emoji: string } {
+  if (icon && KNOWN.has(icon)) return { picture: icon };
   if (isEmojiIcon(icon)) {
     const mapped = EMOJI_TO_ICON[icon];
-    return mapped ? iconNamed(mapped) : { emoji: icon };
+    return mapped ? { picture: mapped } : { emoji: icon };
   }
-  return iconNamed(guessIconName(name));
+  return { picture: guessIconName(name) };
 }
 
 // The value the picker shows as selected: the icon name, also for an old emoji. Null for "Auto".
 export function selectedIconName(icon?: string | null) {
   if (!icon) return null;
-  if (ICONS_BY_NAME.has(icon)) return icon;
+  if (KNOWN.has(icon)) return icon;
   return EMOJI_TO_ICON[icon] ?? null;
 }

@@ -3,35 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { formatNumber, formatVnd, vndSymbol } from '../../utils/format.ts';
 import SrOnly from '../SrOnly/SrOnly.tsx';
 import styles from './Form.module.css';
+import SumKeys from './SumKeys.tsx';
 import { useAmountText } from './useAmountText.ts';
 
 interface AmountInputProps extends Omit<ComponentProps<'input'>, 'value' | 'onChange'> {
   value: string;
   onChange: (digits: string) => void;
   tone?: string;
-}
-
-// The number keys of a phone have none of these. The words are for a screen reader.
-const KEYS = [
-  { sign: '+', name: 'amount.plus' },
-  { sign: '−', name: 'amount.minus' },
-  { sign: '×', name: 'amount.times' },
-  { sign: '÷', name: 'amount.divided' },
-  { sign: 'k', name: 'amount.thousand' },
-] as const;
-
-// The keys for a sum, on a phone. A press does not take the focus away from the box.
-function SumKeys({ onKey }: { onKey: (sign: string) => void }) {
-  const { t } = useTranslation();
-  return (
-    <div className={styles.sumKeys} role="group" aria-label={t('amount.keys')}>
-      {KEYS.map(({ sign, name }) => (
-        <button key={sign} type="button" aria-label={t(name)} onPointerDown={(event) => event.preventDefault()} onClick={() => onKey(sign)}>
-          {sign}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 // The large box for an amount of money. value and onChange hold the digits only ("185000", '' while it is empty): VND has

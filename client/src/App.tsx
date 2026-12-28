@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from 'react';
-import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, Routes, Route, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute.tsx';
 import AdminRoute from './components/AdminRoute/AdminRoute.tsx';
@@ -8,15 +8,17 @@ import PageAnnouncer from './components/PageAnnouncer/PageAnnouncer.tsx';
 import PreferencesSync from './components/PreferencesSync/PreferencesSync.tsx';
 import SkipLink from './components/SkipLink/SkipLink.tsx';
 import TopProgress from './components/TopProgress/TopProgress.tsx';
+import { useAuth } from './context/AuthContext.tsx';
 import { layouts, pages, publicPages, withTexts } from './config/pages.ts';
 import { useCanonicalLink } from './hooks/useCanonicalLink.ts';
 import { useDaytime } from './hooks/useDaytime.ts';
+import { useTopOfPage } from './hooks/useTopOfPage.ts';
 import { needed } from './utils/codeLoading.ts';
 
 // Every page is its own file in the build, downloaded the first time its address opens (code splitting), or a moment before:
 // the menu gets a page ready while the mouse is on its way to the link (config/pages.ts).
 // The first page then loads only its own code.
-// So are the two layouts: a visitor does not download the sidebar. Each has a <Suspense> around its <Outlet />, so it stays on
+// So are the two layouts: a visitor does not download the menu. Each has a <Suspense> around its <Outlet />, so it stays on
 // screen while another page is downloading; the one below catches the layouts and the pages outside them.
 const page = <Props extends object>(load: () => Promise<{ default: ComponentType<Props> }>) => lazy(needed(load));
 const AppLayout = page(layouts.app);
@@ -33,10 +35,11 @@ const ReportsPage = page(pages['/reports'].load);
 const NotificationsPage = page(pages['/notifications'].load);
 const SettingsPage = page(pages['/settings'].load);
 const AdminPage = page(pages['/admin'].load);
-const AdminUsersPage = page(() => withTexts('admin', import('./pages/AdminUsersPage.tsx')));
 const WelcomePage = page(publicPages['/welcome'].load);
 const LoginPage = page(publicPages['/login'].load);
 const RegisterPage = page(publicPages['/register'].load);
+const ForgotPasswordPage = page(publicPages['/forgot-password'].load);
+const ResetPasswordPage = page(publicPages['/reset-password'].load);
 const StaticPage = page(() => withTexts('welcome', import('./pages/StaticPage.tsx')));
 const NotFoundPage = page(() => import('./pages/NotFoundPage.tsx'));
 // Every shared component in every state. The build of the live app does not have it: Vite writes the condition in as a constant.
@@ -48,6 +51,12 @@ function GoalsRedirect() {
   return <Navigate to={`/savings${search}`} replace />;
 }
 
+// Somebody who is signed in keeps the menu, wherever they have gone
+function LostLayout() {
+  const { user } = useAuth();
+  return user ? <AppLayout /> : <Outlet />;
+}
+
 export default function App() {
   // Everything below is drawn again when the language or the day changes: amounts, dates and "today" depend on them without
   // asking for them, and the components have forgotten what they had worked out (utils/compilerMemory.ts)
@@ -55,6 +64,7 @@ export default function App() {
   useDaytime();
   // The canonical link names the open page (search engines)
   useCanonicalLink();
+  useTopOfPage();
 
   return (
     <>
@@ -74,13 +84,15 @@ export default function App() {
 
           {ShowcasePage && <Route path="/showcase" element={<ShowcasePage />} />}
 
-          {/* Pages without the sidebar */}
+          {/* Pages in front of the app */}
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Route>
 
-          {/* Pages with the sidebar / top bar. They need a signed-in user. */}
+          {/* Pages with the menu. They need a signed-in user. */}
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<DashboardPage />} />
@@ -99,13 +111,16 @@ export default function App() {
               {/* Only for an admin; anybody else is sent to the Dashboard */}
               <Route element={<AdminRoute />}>
                 <Route path="/admin" element={<AdminPage />} />
-                <Route path="/admin/users" element={<AdminUsersPage />} />
+                {/* The accounts had a page of their own before */}
+                <Route path="/admin/users" element={<Navigate to="/admin" replace />} />
               </Route>
             </Route>
           </Route>
 
           {/* Any other address */}
-          <Route path="*" element={<NotFoundPage />} />
+          <Route element={<LostLayout />}>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
         </Routes>
       </Suspense>
     </>

@@ -1,0 +1,62 @@
+/* --number-size: as large as the place wants it. It gets smaller when it has too many digits for the window (--length: its width in
+   em), or when the browser draws all letters larger (--text-scale). */
+.number {
+  --fit: calc((100vw - var(--gutter) * 2) / var(--length, 1) / var(--text-scale, 1));
+  display: flex;
+  align-items: flex-start;
+  min-height: calc(var(--number-size) * 1.2); /* a number that has to be smaller keeps the line, so nothing below it moves */
+  margin: 0;
+  font-size: min(var(--number-size), var(--fit));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--letter-spacing-number);
+  white-space: nowrap;
+}
+
+.waiting {
+  height: 1lh;
+}
+
+/* The unit is small and stands at the top */
+.number small {
+  margin: 0.36em 0 0 0.1em;
+  font-size: 0.46em;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  letter-spacing: var(--letter-spacing-snug);
+}
+
+/* The heights are in lines and not in em: a line grows with letters that the browser draws larger, an em stays */
+.digits {
+  display: inline-flex;
+  align-items: flex-start;
+  height: 1lh;
+  overflow: hidden;
+  font-feature-settings: 'tnum' 0;
+}
+
+.reel {
+  display: block;
+  width: calc(var(--width) * var(--em-scale, 1));
+  transform: translateY(calc(var(--digit) * -1lh));
+}
+
+.reel b {
+  display: block;
+  height: 1lh;
+  font-weight: inherit;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reel {
+    animation: roll 1.1s var(--ease-settle) calc(var(--turn) * 38ms) backwards;
+    transition: transform 1.1s var(--ease-settle) calc(var(--turn) * 38ms);
+  }
+}
+
+@keyframes roll {
+  from {
+    transform: none;
+  }
+}

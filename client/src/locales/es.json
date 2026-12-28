@@ -1,17 +1,13 @@
 {
   "common": {
-    "actions": "Acciones",
     "amount": "Importe",
     "cancel": "Cancelar",
     "cannotUndo": "Esta acción no se puede deshacer.",
     "category": "Categoría",
     "close": "Cerrar",
-    "closeMessage": "Cerrar mensaje",
     "color": "Color",
-    "creating": "Creando…",
     "date": "Fecha",
     "delete": "Eliminar",
-    "deleteName": "Eliminar {{name}}",
     "deleting": "Eliminando…",
     "done": "Listo",
     "edit": "Editar",
@@ -24,7 +20,6 @@
     "name": "Nombre",
     "note": "Nota",
     "optional": "Opcional",
-    "preview": "Vista previa",
     "saveChanges": "Guardar cambios",
     "saving": "Guardando…",
     "selectName": "Seleccionar {{name}}",
@@ -41,12 +36,16 @@
     "notSaved": "Tu cambio no se ha guardado. {{reason}}",
     "showMore": "Mostrar {{count}} más",
     "net": "Ingresos menos gastos",
-    "total": "Total",
     "moreFor": "Más acciones para {{name}}",
     "yesterday": "Ayer",
     "chartNumbers": "Ver las cifras",
     "history": "Historial",
-    "refreshing": "Actualizando…"
+    "refreshing": "Actualizando…",
+    "add": "Añadir",
+    "save": "Guardar",
+    "notOpened": "No se pudo abrir esta parte",
+    "copied": "Copiado",
+    "notCopied": "No se pudo copiar. Selecciona el texto y cópialo a mano."
   },
   "nav": {
     "admin": "Administración",
@@ -62,40 +61,27 @@
     "settings": "Ajustes",
     "transactions": "Movimientos",
     "toWelcome": "Ir a la página de inicio",
-    "collapseSidebar": "Contraer la barra lateral",
-    "expandSidebar": "Expandir la barra lateral",
     "wallets": "Carteras",
-    "groups": {
-      "money": "Mi dinero",
-      "account": "Cuenta",
-      "daily": "Cada día",
-      "plans": "Planes",
-      "insight": "Entender"
-    },
     "debts": "Deudas",
     "more": "Más",
-    "quickAccess": "Acceso rápido"
-  },
-  "breadcrumb": {
-    "label": "Ruta de navegación",
-    "transactionDetails": "Detalles del movimiento",
-    "home": "Inicio",
-    "users": "Usuarios"
+    "quickAccess": "Acceso rápido",
+    "toDashboard": "Ledgerling, ir al panel",
+    "otherPages": "Otras páginas",
+    "openMore": "Otras páginas y ajustes"
   },
   "language": {
     "label": "Idioma"
   },
   "apiStatus": {
-    "checking": "Comprobando el servidor…",
-    "connected": "Servidor conectado",
     "unreachable": "Servidor no disponible",
-    "updating": "Actualizando…"
+    "updating": "El servidor está despertando. Cifras de las {{time}}."
   },
   "picker": {
     "nextMonth": "Mes siguiente",
     "nextYear": "Año siguiente",
     "previousMonth": "Mes anterior",
-    "previousYear": "Año anterior"
+    "previousYear": "Año anterior",
+    "yearName": "{{year}}"
   },
   "datePicker": {
     "clear": "Borrar",
@@ -131,7 +117,6 @@
     "teal": "Verde azulado"
   },
   "icons": {
-    "auto": "Automático",
     "groups": {
       "bills": "Facturas",
       "education": "Educación",
@@ -158,10 +143,8 @@
     "close": "Cerrar un cuadro de diálogo",
     "help": "Mostrar esta lista",
     "note": "Los atajos se ignoran mientras escribes en un campo.",
-    "quickAdd": "Añadir un movimiento rápidamente",
-    "search": "Buscar en tus movimientos",
+    "quickAdd": "Nueva anotación",
     "title": "Atajos de teclado",
-    "sidebar": "Contraer o expandir la barra lateral",
     "palette": "Abrir la búsqueda",
     "find": "Buscar un atajo",
     "none": "No hay ningún atajo para eso.",
@@ -181,107 +164,126 @@
   "errorPage": {
     "reload": "Recargar",
     "text": "Se ha producido un error inesperado. Suele arreglarse al recargar la página.",
-    "title": "Algo ha ido mal",
+    "title": "No se pudo abrir esta página",
     "card": "Esta tarjeta ha tenido un problema. El resto de la página sigue funcionando.",
     "notLoaded": "No se pudo cargar Ledgerling. Comprueba tu conexión y vuelve a intentarlo."
   },
   "notFound": {
     "goToDashboard": "Ir al panel",
-    "text": "La página que buscas no existe o se ha movido.",
-    "title": "Página no encontrada"
+    "text": "Esta página no está en el cuaderno.",
+    "title": "Perdido",
+    "otherPages": "O quizá buscabas esto"
   },
   "auth": {
     "createAccount": "Crear cuenta",
-    "createAnAccount": "Crea una cuenta",
-    "createYourAccount": "Crea tu cuenta",
+    "createYourAccount": "Abre tu cuaderno",
     "creatingAccount": "Creando la cuenta…",
     "email": "Correo electrónico",
     "enterName": "Introduce tu nombre.",
     "enterPassword": "Introduce tu contraseña.",
     "enterValidEmail": "Introduce un correo electrónico válido.",
-    "haveAccount": "¿Ya tienes una cuenta?",
+    "haveAccount": "Ya tengo cuenta",
     "logIn": "Iniciar sesión",
     "loggingIn": "Iniciando sesión…",
-    "loginSubtitle": "Inicia sesión para seguir controlando tus gastos.",
-    "newHere": "¿Nuevo en Ledgerling?",
     "password": "Contraseña",
     "passwordShort": "La contraseña debe tener al menos 8 caracteres.",
-    "pitchHeadline": "Sabe a dónde va tu dinero.",
-    "registerSubtitle": "Empieza a controlar tus ingresos y gastos.",
     "showPassword": "Mostrar contraseña",
     "welcomeBack": "Hola de nuevo",
     "passwordHint": "Al menos 8 caracteres",
-    "tryDemo": "Probar la demo"
+    "tryDemo": "Probar la demo",
+    "namePlaceholder": "Cómo quieres que te llamemos",
+    "emailPlaceholder": "tu@example.com",
+    "forgot": "Olvidé la contraseña",
+    "resetPassword": "Cambia tu contraseña",
+    "resetText": "Escribe el código de recuperación que guardaste al crear la cuenta.",
+    "linkText": "Un administrador te envió este enlace. Elige una contraseña nueva.",
+    "code": "Código de recuperación",
+    "enterCode": "Escribe tu código de recuperación.",
+    "newPassword": "Contraseña nueva",
+    "resetAndLogIn": "Cambiar y entrar",
+    "resetting": "Cambiando…",
+    "backToLogin": "Volver a iniciar sesión",
+    "haveCode": "Tengo un código de recuperación",
+    "keepCode": "Guarda bien este código",
+    "keepCodeText": "Si olvidas la contraseña, solo este código vuelve a abrir tu cuaderno. Se muestra una sola vez.",
+    "codeKept": "Ya guardé el código",
+    "copyCode": "Copiar el código",
+    "savePicture": "Guardar como imagen",
+    "codeNote": "Guarda esta imagen donde solo tú puedas verla.",
+    "noPicture": "No se pudo crear la imagen. Copia el código, por favor."
   },
   "dashboard": {
     "barLabel": "Gastos de los últimos 6 meses",
-    "budgetAlerts": "Alertas de presupuesto",
     "budgetsFailed": "No se han podido cargar los presupuestos.",
     "createBudget": "Crear un presupuesto",
     "createGoal": "Crear una meta de ahorro",
-    "donutLabel": "Gastos por categoría, total {{total}}",
-    "dueFirst": "Vencen antes",
-    "emptyText": "Añade tu primer ingreso o gasto y el panel se irá llenando.",
-    "expenseByMonth": "Gastos por mes",
-    "goalsDone": "Todas las metas de ahorro cumplidas",
+    "expenseByMonth": "Los últimos seis meses",
     "goalsFailed": "No se ha podido cargar el ahorro.",
     "goalsInvite": "Ahorra para lo que quieres. Crea una meta de ahorro, aparta dinero y sigue tu progreso aquí.",
-    "last6Months": "Últimos 6 meses",
     "loading": "Cargando el panel…",
-    "manageBudgets": "Gestionar presupuestos",
     "noBudgets": "Aún no hay presupuestos en {{month}}. Fija un límite mensual para una categoría y recibirás un aviso al 80 % y al superarlo.",
-    "noDeadline": "Sin fecha límite",
-    "noExpenses": "Sin gastos en {{month}}.",
-    "savingsGoals": "Ahorro",
-    "spendingByCategory": "Gastos por categoría",
-    "subtitle": "Así va {{month}}.",
-    "recent": "Movimientos recientes",
+    "savingsGoals": "Ahorrando para",
+    "recent": "Recién anotado",
     "recentFailed": "No se pudieron cargar los movimientos recientes.",
     "greeting": {
       "night": "Es tarde, {{name}}",
       "morning": "Buenos días, {{name}}",
       "afternoon": "Buenas tardes, {{name}}",
-      "evening": "Buenas noches, {{name}}"
+      "evening": "Buenas noches, {{name}}",
+      "new": "Hola, {{name}}",
+      "noon": "Hola, {{name}}"
     },
-    "notSpent": "Conservas el {{percent}} de los ingresos, ahorro incluido",
     "spentPart": "Gasto real",
-    "seeDebts": "Ver cada deuda",
-    "nothingPayable": "Ahora no debes nada.",
-    "nothingReceivable": "Ahora nadie te debe dinero.",
-    "openDebts": "Abrir Deudas",
     "chartView": "Ver por",
     "byDay": "Por día",
     "byMonth": "Por mes",
     "dailyLabel": "Gastos de cada día de {{month}}",
     "dayColumn": "{{day}}: {{total}} (gastado {{actual}}, ahorro {{saving}})",
     "dayNothing": "{{day}}: sin gastos",
-    "dayHint": "Elige un día para ver su total y sus movimientos.",
-    "dayEmpty": "No hubo gastos ese día.",
+    "dayEmpty": "Ni un đồng gastado.",
     "dayLoading": "Cargando los movimientos del día…",
     "dayFailed": "No se han podido cargar los movimientos de ese día.",
-    "dailyLoading": "Cargando el gráfico diario…",
     "dailyFailed": "No se ha podido cargar el gráfico diario.",
-    "closeDay": "Cerrar {{day}}",
     "budgetStatus": {
       "ok": "Bajo control",
       "over": "Presupuesto superado",
       "warning": "Cerca del límite"
     },
-    "expenseByDay": "Gastos por día",
+    "expenseByDay": "En qué días se fue el dinero",
     "dayOthers": "Otros movimientos del día (no suman en el total)",
     "now": {
       "available": "Disponible ahora",
       "payable": "Por pagar ahora",
       "receivable": "Por cobrar ahora"
     },
-    "manage": "Gestionar",
-    "attention": "Para revisar",
-    "dueSoon": "Vence pronto"
+    "dayList": "Movimientos de {{day}}",
+    "dayAhead": "Este día aún no ha llegado.",
+    "earnedMore": "Ganado de más",
+    "spentMore": "Gastado de más",
+    "no": {
+      "payable": "No debes nada",
+      "receivable": "Nadie te debe nada"
+    },
+    "setLimits": "Poner límites",
+    "endOf": "Final de {{month}}",
+    "seeGoals": "Ver las metas",
+    "moneyPlaces": "Dónde está el dinero",
+    "notYet": "Aún no llega",
+    "average": "Media",
+    "eachDay": "al día",
+    "eachMonth": "al mes",
+    "reminder": {
+      "label": "Sobre tu cuenta",
+      "later": "Más tarde",
+      "code": "Todavía no tienes código de recuperación. Sin él, olvidar la contraseña cierra tu cuaderno para siempre.",
+      "codeAction": "Crear un código",
+      "backup": "La última copia tiene más de un mes. Guarda una, por si acaso.",
+      "backupAction": "Descargar una copia"
+    }
   },
   "transactions": {
     "add": "Añadir movimiento",
     "added": "Movimiento añadido",
-    "allCategories": "Todas las categorías",
     "alreadyIn": "Ya está en {{name}}",
     "bulkActions": "Acciones en lote",
     "bulkDeleteQuestion_one": "¿Eliminar {{count}} movimiento?",
@@ -293,15 +295,12 @@
     "bulkMoved_one": "{{count}} movimiento pasado a {{name}}",
     "bulkMoved_other": "{{count}} movimientos pasados a {{name}}",
     "changeCategory": "Cambiar categoría",
-    "clearFilters": "Borrar filtros",
+    "clearFilters": "Quitar todo",
     "clearSearch": "Borrar búsqueda",
-    "clearSelection": "Quitar selección",
+    "clearSelection": "Dejar de elegir",
     "count_one": "{{count}} movimiento",
     "count_other": "{{count}} movimientos",
-    "deleteSelected": "Eliminar seleccionados",
     "deleted": "Movimiento eliminado",
-    "details": "Detalles del movimiento",
-    "edit": "Editar movimiento",
     "emptyText": "Añade tu primer ingreso o gasto de este mes.",
     "export": "Exportar CSV",
     "exporting": "Exportando…",
@@ -311,24 +310,15 @@
     "fromRule": "Creado por una regla",
     "loading": "Cargando movimientos…",
     "moveHint": "Al pasar a una categoría de ingresos, un gasto se convierte en ingreso, y viceversa.",
-    "moveTo_one": "Pasar {{count}} movimiento seleccionado a:",
-    "moveTo_other": "Pasar los {{count}} movimientos seleccionados a:",
-    "noMatch": "Ningún movimiento coincide con «{{q}}»",
-    "noMatchFilters": "Ningún movimiento coincide con estos filtros",
-    "noMatchFiltersText": "Prueba otro periodo, categoría o etiqueta, o añade un movimiento.",
-    "noMatchText": "Revisa la ortografía o prueba con otra palabra.",
+    "noMatch": "No se encontró nada",
+    "noMatchText": "Prueba otra palabra o quita algún filtro.",
     "noneInMonth": "Sin movimientos en {{month}}",
     "openDetails": "Abrir detalles de {{name}}",
     "recurringLabel": "Recurrente",
-    "rangeNote": "Mientras esté definido, el periodo sustituye al selector de mes.",
-    "removeTagFilter": "Quitar el filtro de etiqueta {{tag}}",
-    "save": "Guardar movimiento",
     "saveAsTemplate": "Guardar como plantilla",
-    "searchNotes": "Buscar en las notas",
     "selectAll": "Seleccionar todo",
-    "selectAllOnPage": "Seleccionar todo en esta página",
-    "selected_one": "{{count}} seleccionado",
-    "selected_other": "{{count}} seleccionados",
+    "selected_one": "{{count}} movimiento, {{amount}}",
+    "selected_other": "{{count}} movimientos, {{amount}}",
     "sort": {
       "highest": "Importe más alto",
       "lowest": "Importe más bajo",
@@ -336,42 +326,21 @@
       "oldest": "Más antiguos"
     },
     "sortLabel": "Orden",
-    "tagFilter": "Etiqueta: #{{tag}}",
     "templateFailed": "El movimiento se ha guardado, pero la plantilla no: {{reason}}",
-    "templateHint": "Guarda la categoría, el importe y la nota. La encontrarás en Añadir rápido.",
     "templateName": "Nombre de la plantilla",
     "templatePlaceholder": "Nombre de la plantilla (por defecto: la nota o la categoría)",
-    "templateSaved": "Plantilla guardada",
     "to": "Hasta",
-    "totalsNote": "Totales de todo {{month}} en VND, sea cual sea la búsqueda o categoría de abajo.",
     "undo": "Deshacer",
     "untilDate": "Hasta el {{date}}",
     "updated": "Movimiento actualizado",
     "debt": {
       "choose": "Elige la deuda a la que corresponde este pago.",
-      "interest": {
-        "repay": "Los intereses son un movimiento aparte: añádelos en Gastos › Banco.",
-        "collect": "Los intereses son un movimiento aparte: añádelos en Ingresos › Intereses."
-      },
-      "label": {
-        "repay": "Deuda por pagar",
-        "collect": "Préstamo por cobrar"
-      },
-      "left": "Como máximo {{amount}}: lo que queda de esta deuda.",
       "loadFailed": "No se han podido cargar tus deudas.",
       "loading": "Cargando tus deudas…",
-      "newDebt": "¿Pides o prestas dinero? <a>Crea la deuda en Deudas.</a>",
-      "none": {
-        "repay": "No tienes deudas que pagar. ¿Pediste dinero prestado? <a>Regístralo primero en Deudas</a>.",
-        "collect": "Ahora nadie te debe dinero. ¿Prestaste dinero? <a>Regístralo primero en Deudas</a>."
-      },
       "of": "Deuda",
       "openingOf": "Este movimiento abrió la deuda con {{person}}.",
-      "option": "{{person}} · quedan {{amount}}",
       "paymentOf": "Un pago de la deuda con {{person}}.",
-      "placeholder": "Elige una deuda",
-      "tooEarly": "Un pago no puede ser anterior al día de la deuda ({{date}}).",
-      "tooMuch": "El importe supera lo que queda ({{amount}})."
+      "tooEarly": "Un pago no puede ser anterior al día de la deuda ({{date}})."
     },
     "label": {
       "debt": "Deuda",
@@ -382,15 +351,9 @@
       "deposit": "Una línea de ahorro no se puede editar: elimínala y añádela de nuevo. Al eliminar esta, el dinero vuelve a estar disponible en la cartera.",
       "withdrawal": "Una línea de ahorro no se puede editar: elimínala y añádela de nuevo. Al eliminar este retiro, el dinero vuelve a la meta de ahorro."
     },
-    "savingNote": "Los gastos incluyen {{amount}} apartados para ahorrar.",
-    "results_one": "{{count}} resultado",
-    "results_other": "{{count}} resultados",
     "filters": "Filtros",
-    "activeFilters_one": "{{count}} filtro activo",
-    "activeFilters_other": "{{count}} filtros activos",
     "noteOf": "Nota de {{name}}",
     "amountOf": "Importe de {{name}}",
-    "selectDone": "Listo",
     "menu": {
       "open": "Ver los detalles",
       "note": "Cambiar la nota",
@@ -398,24 +361,39 @@
       "category": "Cambiar la categoría",
       "select": "Seleccionar"
     },
-    "files": "Importar y exportar",
-    "noMatchInMonth": "Solo se buscó en {{month}}. Prueba otra palabra o busca en todos los meses.",
-    "searchAllMonths": "Buscar en todos los meses"
+    "daySpent": "Gastado {{amount}}",
+    "dayNothing": "Sin gastos",
+    "mostSpent": "En lo que más se va",
+    "mostSpentIn": "En lo que más se fue en {{month}}",
+    "aside": "Gastos y archivos",
+    "kinds": {
+      "all": "Todo",
+      "expense": "Gastos",
+      "income": "Ingresos",
+      "saving": "Ahorro",
+      "debt": "Deudas"
+    },
+    "fromTo": "{{from}} a {{to}}",
+    "removeFilter": "Quitar el filtro {{filter}}",
+    "showResults": "Ver los resultados",
+    "searchExample": "Prueba café, Da Lat, 35.000",
+    "search": "Buscar movimientos",
+    "chooseRows": "Toca los movimientos uno a uno",
+    "clearAll": "Quitar todos los filtros",
+    "changeCategoryOf_one": "Cambiar la categoría de {{count}} movimiento",
+    "changeCategoryOf_other": "Cambiar la categoría de {{count}} movimientos",
+    "moneyIn": "Entró",
+    "moneyOut": "Salió"
   },
   "import": {
-    "action_one": "Importar {{count}} fila",
-    "action_other": "Importar {{count}} filas",
-    "allFine": "Todas las filas están bien.",
-    "browse": "busca en tus archivos",
+    "action_one": "Importar {{count}} movimiento",
+    "action_other": "Importar {{count}} movimientos",
     "change": "Elegir otro archivo",
     "dropNow": "Suelta para añadir el archivo",
-    "dropOr": "o",
-    "dropTitle": "Arrastra tu archivo CSV aquí",
+    "dropOr": "O suéltalo aquí. No se anota nada hasta que veas la vista previa.",
     "failedRows": "Filas no importadas",
     "failed_one": "{{count}} fila no se ha podido importar.",
     "failed_other": "{{count}} filas no se han podido importar.",
-    "file": "Archivo CSV",
-    "fileSize": "{{size}} KB",
     "found_one": "{{count}} fila encontrada.",
     "found_other": "{{count}} filas encontradas.",
     "hint": "Usa un archivo creado con Exportar CSV: Date, Type, Category, Amount, Currency, Note, Tags. Hasta {{max}} filas. Todas las categorías del archivo deben existir ya.",
@@ -425,43 +403,24 @@
     "noColumn": "El archivo no tiene la columna {{names}}. Usa un archivo exportado desde Ledgerling.",
     "noRows": "El archivo no tiene filas.",
     "preview": "Vista previa del archivo",
-    "ready": "Lista",
-    "row": "Fila",
     "rowNumber": "Fila {{row}}:",
     "skipped_one": "Se omitirá {{count}} fila con problemas.",
     "skipped_other": "Se omitirán {{count}} filas con problemas.",
-    "status": "Estado",
     "title": "Importar CSV",
     "tooBig": "Este archivo es demasiado grande. Elige un CSV exportado desde Ledgerling.",
     "tooManyRows": "El archivo tiene {{count}} filas. Puedes importar {{max}} como máximo cada vez.",
     "unreadable": "No se ha podido leer el archivo.",
-    "actionWithoutFile": "Importar",
-    "chooseFile": "Elegir un archivo CSV"
+    "chooseFile": "Elegir un archivo CSV",
+    "nothingYet": "No se anota nada hasta que veas la vista previa."
   },
   "quickAdd": {
-    "deleteTemplate": "Eliminar la plantilla {{name}}",
-    "filled": "Completado abajo. Cambia lo que quieras antes de guardar.",
-    "noAmount": "No se ha encontrado un importe en el texto. Escríbelo abajo.",
-    "noCategories": "Aún no hay categorías. <a>Crea una</a> primero.",
-    "placeholder": "café 35k #work · sueldo 15tr",
-    "templateDeleted": "Plantilla «{{name}}» eliminada",
-    "templateUsed": "«{{name}}» añadido",
-    "templates": "Plantillas",
-    "templatesHint": "Plantillas · un clic y se guarda",
-    "text": "Texto rápido",
-    "title": "Añadir rápido",
-    "tooltip": "Añadir rápido (N)",
-    "deleteQuestion": "¿Eliminar esta plantilla?",
-    "deleteText": "Los movimientos añadidos con ella se conservan.",
     "demoShared": "Esta es la demo compartida: todos pueden ver y cambiar lo que se anota aquí. Crea tu propia cuenta para tu dinero real."
   },
   "categories": {
     "added": "Categoría añadida",
-    "create": "Crear categoría",
     "deleteQuestion": "¿Eliminar esta categoría?",
     "deleted": "Categoría eliminada",
     "edit": "Editar categoría",
-    "editSubtitle": "Cambia el nombre, el color o el icono",
     "empty": {
       "debt": "Aún no hay categorías de deudas",
       "expense": "Aún no hay categorías de gastos",
@@ -473,106 +432,107 @@
       "income": "Crea una para ver de dónde viene tu dinero."
     },
     "loading": "Cargando categorías…",
-    "namePlaceholder": "p. ej., Café",
-    "namePreview": "Nombre de la categoría",
-    "new": "Nueva categoría",
-    "newSubtitle": "Nombre, tipo, color e icono",
-    "subtitle": "Agrupa tu dinero tal como piensas en él.",
-    "typeLabel": "Tipo de categoría",
-    "typeLocked": "El tipo no se puede cambiar después de crear la categoría, ni el de una categoría de deuda.",
     "updated": "Categoría actualizada",
-    "yours": "Tus categorías",
-    "kindLabel": "Funciona como",
-    "chooseKindOption": "Elige un tipo",
-    "chooseKind": "Elige cómo funciona esta categoría de deuda.",
-    "kindIntro": "Una categoría de deuda funciona como uno de los cuatro tipos: su dinero se mueve igual.",
     "kind": {
       "borrow": "Préstamo recibido",
       "collect": "Cobro de deuda",
       "lend": "Préstamo dado",
       "repay": "Pago de deuda"
     },
-    "kindHint": {
-      "borrow": "El dinero entra en la cartera y sube lo que falta por pagar. Se usa en Deudas.",
-      "collect": "El dinero vuelve a la cartera y baja lo que falta por cobrar. Se usa en Ingresos.",
-      "lend": "El dinero sale de la cartera y sube lo que falta por cobrar. Se usa en Deudas.",
-      "repay": "El dinero sale de la cartera y baja lo que falta por pagar. Se usa en Gastos."
-    },
-    "worksAs": "Funciona como: {{kind}}",
-    "system": "Predeterminada",
-    "systemHint": "Necesaria para las deudas: se puede renombrar, pero no eliminar.",
+    "worksAs": "Como {{kind}}",
+    "systemHint": "El cálculo de deudas la necesita, solo se puede cambiar el nombre.",
     "loadFailed": "No se pudieron cargar las categorías.",
-    "deleteText": "Solo se puede eliminar una categoría sin movimientos. Sus presupuestos y plantillas se eliminan con ella. Esta acción no se puede deshacer."
+    "deleteText": "Solo se puede eliminar una categoría sin movimientos. Sus presupuestos y plantillas se eliminan con ella. Esta acción no se puede deshacer.",
+    "count": "{{count}} categorías en tres grupos.",
+    "newOf": {
+      "expense": "Nueva categoría de gasto",
+      "income": "Nueva categoría de ingreso",
+      "debt": "Nueva categoría de deuda"
+    },
+    "example": {
+      "expense": "Transporte",
+      "income": "Venta de cosas usadas",
+      "debt": "Pago a plazos"
+    },
+    "worksLike": "Funciona como",
+    "debtText": "Las cuatro primeras son del cálculo de deudas: se renombran, no se borran.",
+    "debtNote": {
+      "lend": "Sale dinero, te deben",
+      "borrow": "Entra dinero, tú debes",
+      "collect": "Entra dinero, te deben menos",
+      "repay": "Sale dinero, debes menos"
+    }
   },
   "budgets": {
-    "add": "Añadir presupuesto",
+    "add": "Poner un límite",
     "added": "Presupuesto añadido",
     "allHaveBudget": "Todas las categorías de gastos ya tienen presupuesto en {{month}}. <a>Crea una categoría nueva</a> para añadir otro.",
     "copied_one": "{{count}} presupuesto copiado",
     "copied_other": "{{count}} presupuestos copiados",
     "copyFromLast": "Copiar del mes pasado",
     "copying": "Copiando…",
-    "count_one": "{{count}} presupuesto",
-    "count_other": "{{count}} presupuestos",
-    "deleteName": "Eliminar el presupuesto de {{name}}",
     "deleteQuestion": "¿Eliminar este presupuesto?",
     "deleteText": "Tus movimientos no se verán afectados. Esta acción no se puede deshacer.",
     "deleted": "Presupuesto eliminado",
-    "edit": "Editar presupuesto",
-    "editName": "Editar el presupuesto de {{name}}",
+    "edit": "Cambiar el límite",
     "emptyText": "Fija un límite mensual para una categoría de gastos y mantén tus gastos bajo control.",
     "left": "Quedan {{amount}}",
     "loading": "Cargando presupuestos…",
-    "monthlyLimit": "Límite mensual",
+    "monthlyLimit": "Límite de cada mes",
     "noneInMonth": "Sin presupuestos en {{month}}",
     "nothingToCopy": "No hay presupuestos que copiar en {{month}}",
     "overBy": "Excedido en {{amount}}",
     "percentUsed": "{{percent}} % usado",
-    "save": "Guardar presupuesto",
     "updated": "Presupuesto actualizado",
-    "totalLimit": "Presupuesto total",
-    "totalSpent": "Gastado",
-    "totalLeft": "Queda por gastar",
-    "forMonth": "Presupuesto para {{month}}"
+    "forMonth": "Presupuesto para {{month}}",
+    "within": "Queda dentro del límite",
+    "withinOf": "Queda dentro del límite de {{month}}",
+    "areOver_one": "{{names}} se ha pasado.",
+    "areOver_other": "{{names}} se han pasado.",
+    "noneOver": "Nada se ha pasado.",
+    "daysLeft_one": "Queda {{count}} día de este mes.",
+    "daysLeft_other": "Quedan {{count}} días de este mes.",
+    "limitsOf": "Límites de {{month}}",
+    "perDay": "De aquí a fin de mes, gastar menos de <b>{{amount}}</b> al día va bien.",
+    "notSet": "Sin límite todavía",
+    "notSetText": "Pulsa una categoría para ponerle un límite.",
+    "remove": "Quitar el límite",
+    "spentIn": "{{amount}} gastados en {{month}}"
   },
   "recurring": {
-    "active": "Activa: {{name}}",
-    "add": "Añadir regla",
+    "active": "Anotar {{name}} automáticamente",
+    "add": "Nueva",
     "added": "Regla añadida",
-    "count_one": "{{count}} regla",
-    "count_other": "{{count}} reglas",
     "deleteQuestion": "¿Eliminar esta regla?",
     "deleteText": "Los movimientos ya creados se conservarán.",
     "deleted": "Regla eliminada",
-    "edit": "Editar regla",
+    "edit": "Editar la recurrente",
     "editHint": "Los movimientos ya creados se quedan como están.",
     "emptyText": "Añade una vez tu alquiler, tu sueldo o tus suscripciones, y sus movimientos se crearán cuando toque.",
     "emptyTitle": "Aún no hay reglas recurrentes",
     "endAfterStart": "La fecha de fin debe ser posterior a la de inicio.",
     "endDate": "Fecha de fin (opcional)",
-    "ended": "Finalizada",
+    "ended": "terminada",
     "frequency": "Frecuencia",
     "lastDayHint": "En los meses más cortos, esta regla se ejecuta el último día del mes.",
     "loading": "Cargando reglas…",
     "monthly": "Mensual",
-    "nextRun": "Próxima ejecución",
-    "paused": "En pausa",
-    "save": "Guardar regla",
+    "paused": "en pausa",
     "startDate": "Fecha de inicio",
     "turnedOff": "Regla desactivada",
     "turnedOn": "Regla activada",
     "updated": "Regla actualizada",
-    "weekly": "Semanal"
+    "weekly": "Semanal",
+    "onCount_one": "{{count}} anotación automática.",
+    "onCount_other": "{{count}} anotaciones automáticas.",
+    "nearest": "La próxima es {{name}}, el {{date}}.",
+    "comingUp": "Próximamente",
+    "text": "Al llegar el día se anota solo.",
+    "nextOn": "el {{date}}"
   },
   "goals": {
-    "addMoney": "Añadir dinero",
-    "addTo": "Añadir al ahorro",
+    "addMoney": "Añadir",
     "added": "Meta de ahorro añadida",
-    "completed": "Cumplida",
-    "completedCount_one": "{{count}} cumplida",
-    "completedCount_other": "{{count}} cumplidas",
-    "count_one": "{{count}} meta de ahorro",
-    "count_other": "{{count}} metas de ahorro",
     "daysLeft_one": "Queda {{count}} día",
     "daysLeft_other": "Quedan {{count}} días",
     "daysOverdue_one": "{{count}} día de retraso",
@@ -587,71 +547,126 @@
     "deposit": "Depósito",
     "due": "Vence el {{date}}",
     "dueToday": "Vence hoy",
-    "edit": "Editar meta de ahorro",
-    "editHint": "El importe ahorrado no se cambia aquí. Usa Añadir dinero o Retirar.",
-    "emptyText": "Fija una meta para aquello por lo que ahorras, añade dinero y mira cómo crece tu progreso.",
-    "emptyTitle": "Aún no hay metas de ahorro",
+    "edit": "Editar la meta",
+    "emptyText": "Pon una meta y ahorra poco a poco.",
+    "emptyTitle": "Todavía no hay metas",
     "enterTarget": "Introduce un importe objetivo mayor que 0.",
     "entryDeleted": "Entrada eliminada",
-    "historyOf": "Historial de {{name}}",
     "historyTitle": "Historial · {{name}}",
     "loading": "Cargando el ahorro…",
     "loadingHistory": "Cargando historial…",
     "moneyAdded": "Dinero añadido",
-    "namePlaceholder": "p. ej., Portátil nuevo",
-    "new": "Nueva meta de ahorro",
-    "noHistory": "Aún no has añadido dinero. Usa Añadir dinero para empezar a ahorrar.",
+    "namePlaceholder": "Un viaje a Hue",
+    "new": "Nueva meta",
+    "noHistory": "Aún no has apartado nada. Pulsa «Añadir» para empezar.",
     "percentSaved": "{{percent}} % ahorrado",
     "perMonth": "Ahorra {{amount}} al mes para conseguirlo",
     "reached": "Meta cumplida",
-    "save": "Guardar meta",
     "savedOf": "{{saved}} ahorrados de {{target}}",
-    "target": "Importe objetivo",
     "toGo": "Faltan {{amount}}",
     "updated": "Meta de ahorro actualizada",
-    "withdraw": "Retirar",
-    "withdrawFrom": "Retirar del ahorro",
-    "withdrawMax": "Puedes retirar como máximo {{amount}}, lo que esta meta tiene apartado en la cartera.",
-    "withdrawMoney": "Retirar dinero",
+    "withdraw": "Sacar",
     "withdrawal": "Retirada",
     "withdrawn": "Dinero retirado",
-    "totalSaved": "Ahorrado hasta ahora",
-    "totalTarget": "Todas las metas juntas",
-    "addMoneyAny": "Apartar dinero",
     "chooseGoal": "Elige la meta de ahorro que recibe el dinero.",
-    "chooseGoalOption": "Elegir una meta de ahorro",
-    "receivingGoal": "Meta de ahorro que recibe el dinero",
-    "fromWallet": "Desde la cartera",
-    "backToWallet": "Vuelve a la cartera",
-    "walletAvailable": "{{name}} · {{amount}} disponible",
-    "walletHeld": "{{name}} · {{amount}} apartado",
-    "noWallet": "No hay ninguna cartera de la que sacar dinero. Añade primero una en la página Carteras.",
     "nothingToWithdraw": "Aquí aún no hay dinero apartado.",
-    "depositUpTo": "Se pueden apartar hasta {{amount}}.",
-    "withdrawUpTo": "Se pueden retirar hasta {{amount}}.",
-    "depositMax": "Puedes apartar como máximo {{amount}}, el dinero disponible en esta cartera.",
-    "depositHint": "El dinero sigue en la cartera, pero ya no está disponible. También se añade a tus gastos como línea de ahorro.",
     "inWallets": "Apartado en: {{list}}",
     "deleteEntryQuestion": "¿Eliminar esta entrada?",
     "deleteEntryText": "El importe ahorrado y los gastos se vuelven a calcular sin ella. Esta acción no se puede deshacer.",
     "depositNothing": "Esta cartera aún no tiene dinero, así que no puedes apartar nada. <a>Anota primero lo que tienes en Carteras</a>.",
-    "depositNothingShort": "Esta cartera aún no tiene nada que apartar."
+    "yours": "Tus metas",
+    "scenesText": "Cada meta tiene un paisaje, que cambia a medida que ahorras.",
+    "first": "Crear la primera meta",
+    "fromWhere": "De qué carteras sale el ahorro",
+    "what": "Para qué ahorras",
+    "howMuch": "Cuánto necesitas",
+    "create": "Crear la meta",
+    "delete": "Eliminar la meta",
+    "nameless": "Nombre de la meta",
+    "playAgain": "Ver cambiar el paisaje otra vez",
+    "chooseScene": "Elegir un paisaje",
+    "shareOf": "{{percent}} % de {{amount}}",
+    "scenes": {
+      "beach": {
+        "name": "Playa",
+        "grows": "El mar sube a medida que ahorras",
+        "full": "Lo lograste, el mar está azul"
+      },
+      "bay": {
+        "name": "Bahía de rocas",
+        "grows": "La niebla se va a medida que ahorras",
+        "full": "Lo lograste, el cielo está despejado"
+      },
+      "blossom": {
+        "name": "Cerezos en flor",
+        "grows": "Los árboles florecen uno a uno con tu dinero",
+        "full": "Lo lograste, todos los cerezos en flor"
+      },
+      "tea": {
+        "name": "Colinas de té",
+        "grows": "Las hileras reverdecen una a una",
+        "full": "Lo lograste, las colinas están verdes"
+      },
+      "snow": {
+        "name": "Montaña nevada",
+        "grows": "La nieve baja desde la cima",
+        "full": "Lo lograste, toda la montaña está blanca"
+      },
+      "lavender": {
+        "name": "Campo de flores",
+        "grows": "Las flores se abren hasta el horizonte",
+        "full": "Lo lograste, las colinas están moradas"
+      },
+      "city": {
+        "name": "Ciudad de noche",
+        "grows": "Las ventanas se encienden una a una",
+        "full": "Lo lograste, toda la ciudad está iluminada"
+      },
+      "autumn": {
+        "name": "Bosque de otoño",
+        "grows": "Los árboles cambian de color uno a uno",
+        "full": "Lo lograste, todas las hojas han cambiado"
+      },
+      "aurora": {
+        "name": "Aurora boreal",
+        "grows": "La aurora se extiende por el cielo",
+        "full": "Lo lograste, la aurora llena el cielo"
+      },
+      "pines": {
+        "name": "Bosque de pinos",
+        "grows": "Los pinos van cubriendo la colina",
+        "full": "Lo lograste, el bosque está completo"
+      },
+      "balloons": {
+        "name": "Dunas",
+        "grows": "El lago se llena y suben los globos",
+        "full": "Lo lograste, el cielo está lleno de globos"
+      },
+      "terraces": {
+        "name": "Terrazas de arroz",
+        "grows": "El arroz reverdece escalón a escalón",
+        "full": "Lo lograste, el arroz está dorado"
+      },
+      "hillside": {
+        "name": "Casa en la colina",
+        "grows": "El arroz reverdece escalón a escalón",
+        "full": "Lo lograste, el arroz está dorado"
+      },
+      "farmhouse": {
+        "name": "Casa entre los campos",
+        "grows": "El arroz reverdece escalón a escalón",
+        "full": "Lo lograste, el arroz está dorado"
+      }
+    }
   },
   "reports": {
     "averagePerDay": "Media por día, con lo ahorrado",
     "calendarOf": "Calendario de {{month}}",
-    "calendarTitle": "Calendario de gastos",
-    "change": "Cambio",
     "dailyChartLabel": "Gasto de cada día de {{month}}",
-    "dailyExpense": "Gasto diario",
     "dayNoSpending": "{{day}}: sin gastos",
     "daySpent": "{{day}}: gastado {{amount}}",
     "downFromLastMonth": "{{size}} menos que en el mismo periodo del mes pasado",
     "emptyText": "Añade tu primer ingreso o gasto y este informe se irá llenando.",
-    "expenseByTag": "Gastos por etiqueta",
-    "highestMonth": "Mes de mayor gasto:",
-    "incomeExpenseByMonth": "Ingresos y gastos por mes",
-    "largestExpense": "Mayor gasto",
     "less": "Menos",
     "loading": "Cargando informe…",
     "loadingCalendar": "Cargando calendario…",
@@ -664,35 +679,44 @@
     "noExpensesThisMonth": "Sin gastos",
     "noneInMonth": "Sin ingresos ni gastos en {{month}}",
     "noneInYear": "Sin ingresos ni gastos en {{year}}",
-    "noSpendDays": "Días sin gastos",
-    "noTags": "No se han usado etiquetas en los gastos de {{month}}.",
     "print": "Imprimir",
-    "quickFacts": "Datos rápidos",
-    "share": "Parte",
-    "spent": "Gastado",
-    "spentThisMonth": "Total de gastos del mes:",
-    "subtitle": {
-      "calendar": "Mira qué días gastaste más. Haz clic en un día para abrir sus movimientos.",
-      "monthly": "Así va {{month}} frente al mismo periodo del mes pasado.",
-      "yearly": "Ingresos y gastos de cada mes de {{year}}."
-    },
     "tabs": {
       "calendar": "Calendario",
-      "monthly": "Mensual",
-      "yearly": "Anual"
+      "monthly": "Mes",
+      "yearly": "Año"
     },
-    "topCategories": "Categorías principales",
     "topTags": "Etiquetas principales",
     "type": "Tipo de informe",
     "upFromLastMonth": "{{size}} más que en el mismo periodo del mes pasado",
     "vsLastMonth": "frente al mismo periodo del mes pasado",
     "whereMoneyWent": "A dónde fue el dinero",
     "yearlyChartLabel": "Ingresos y gastos de cada mes de {{year}}",
-    "expenseOf": "Gastos en {{year}}",
     "showEmptyMonths_one": "Mostrar {{count}} mes sin movimientos",
     "showEmptyMonths_other": "Mostrar {{count}} meses sin movimientos",
     "hideEmptyMonths_one": "Ocultar {{count}} mes sin movimientos",
-    "hideEmptyMonths_other": "Ocultar {{count}} meses sin movimientos"
+    "hideEmptyMonths_other": "Ocultar {{count}} meses sin movimientos",
+    "title": {
+      "monthly": "Los últimos seis meses",
+      "monthlyBefore": "Seis meses hasta este",
+      "yearly": "Doce meses",
+      "calendar": "Calendario de gastos"
+    },
+    "mostOfMonth": "{{category}} se llevó más, {{percent}} de lo gastado.",
+    "mostOfYear": "{{month}} fue el más caro, {{amount}}.",
+    "sixMonths": "Gastos de los seis meses hasta {{month}}",
+    "besideLastMonth": "Frente al mes pasado",
+    "wholeYear": "Todo el año",
+    "yearSpent": "Gastado en el año",
+    "yearEarned": "Ganado en el año",
+    "yearSaved": "Ahorrado",
+    "eachMonth": "Unos {{amount}} al mes",
+    "ofIncome": "{{percent}} de lo ganado",
+    "incomeMinusExpense": "Ingresos menos gastos",
+    "freeDays_one": "{{count}} día sin gastar un đồng.",
+    "freeDays_other": "{{count}} días sin gastar un đồng.",
+    "noFreeDays": "Gastos todos los días.",
+    "daySaved": "{{amount}} apartados",
+    "withSaving": "Con ahorro"
   },
   "insights": {
     "codes": {
@@ -714,7 +738,7 @@
     "goodNews": "Buenas noticias",
     "info": "Información",
     "loading": "Cargando análisis…",
-    "title": "Análisis",
+    "title": "Conviene saber",
     "warning": "Aviso"
   },
   "notifications": {
@@ -726,27 +750,25 @@
     "deleted": "Notificación eliminada",
     "emptyText": "Aquí aparecen los avisos de presupuesto, los ahorros completados, los movimientos recurrentes y tu resumen semanal.",
     "emptyTitle": "Estás al día",
-    "emptyUnreadText": "Todo está leído.",
-    "emptyUnreadTitle": "No hay notificaciones sin leer",
-    "filterAll": "Todas",
-    "filterLabel": "Mostrar",
-    "filterUnread": "Sin leer",
     "loading": "Cargando notificaciones…",
-    "markAllRead": "Marcar todas como leídas",
+    "markAllRead": "Marcar como leídas",
     "settings": {
-      "budget": "Presupuestos",
-      "budgetHint": "Un aviso al llegar al 80 % de un presupuesto y una alerta al superarlo",
-      "goals": "Ahorro",
-      "goalsHint": "Cuando alcanzas una meta de ahorro",
+      "budget": "Cerca del límite",
+      "budgetHint": "Al 80 % y al pasarse",
+      "goals": "Meta cumplida",
       "recurring": "Movimientos recurrentes",
-      "recurringHint": "Cuando se añaden movimientos recurrentes",
+      "recurringHint": "La noche antes del vencimiento",
       "weekly": "Resumen semanal",
-      "weeklyHint": "Lo que gastaste en los últimos 7 días, una vez por semana"
+      "weeklyHint": "Lo gastado en los últimos 7 días",
+      "entries": "Recordatorio para anotar",
+      "entriesHint": "Solo el día que se te olvide, hacia la hora que elijas",
+      "debts": "Deudas por devolver",
+      "debtsHint": "Tres días antes y el mismo día",
+      "monthly": "Resumen del mes",
+      "monthlyHint": "La mañana del día 1",
+      "quiet": "Horas de silencio",
+      "quietHint": "Nada entre las 22:00 y las 7:00"
     },
-    "settingsLink": "Ajustes de notificaciones",
-    "settingsSaved": "Ajustes guardados",
-    "settingsText": "Elige qué notificaciones recibes. Un tipo desactivado no se crea en absoluto.",
-    "settingsTitle": "Ajustes de notificaciones",
     "time": {
       "days": "hace {{count}} d",
       "hours": "hace {{count}} h",
@@ -760,8 +782,8 @@
         "title": "Presupuesto superado: {{category}}"
       },
       "budget_warning": {
-        "message": "{{category}} ha usado el {{percent}} de su presupuesto de {{month}} ({{spent}} de {{amount}}).",
-        "title": "Aviso de presupuesto: {{category}}"
+        "message": "{{spent}} gastados de {{amount}} en {{month}}.",
+        "title": "{{category}} ha usado el {{percent}} de su presupuesto"
       },
       "goal_completed": {
         "message": "Has ahorrado {{target}} para «{{goal}}». ¡Bien hecho!",
@@ -777,21 +799,84 @@
         "message_other": "Gastaste {{total}} en {{count}} movimientos en los últimos 7 días. Categoría principal: {{category}}.",
         "messageEmpty": "No gastaste nada en los últimos 7 días.",
         "title": "Tu semana en cifras"
+      },
+      "password_reset": {
+        "title": "Se cambió tu contraseña",
+        "message": "Volviste con un enlace de un administrador. Si no fuiste tú, cambia la contraseña ahora."
+      },
+      "entry_reminder": {
+        "title": "Hoy no has anotado nada",
+        "message": "Una línea antes de que se olvide, son unos segundos."
+      },
+      "recurring_due": {
+        "title": "Vence mañana: {{name}} {{amount}}",
+        "message_enough": "Hay suficiente en {{wallet}} para pagarlo.",
+        "message_short": "En {{wallet}} solo quedan {{available}} disponibles.",
+        "message_income": "El dinero irá a {{wallet}}."
+      },
+      "debt_due": {
+        "title_borrowSoon": "Quedan tres días para devolverle el dinero a {{person}}",
+        "title_borrowToday": "Hoy le devuelves el dinero a {{person}}",
+        "title_lendSoon": "{{person}} te paga en tres días",
+        "title_lendToday": "{{person}} te paga hoy",
+        "message": "Quedan {{amount}}."
+      },
+      "monthly_summary": {
+        "title": "Gastaste {{spent}} en {{month}}",
+        "message_less": "Son {{difference}} menos que el mes anterior.",
+        "message_more": "Son {{difference}} más que el mes anterior.",
+        "message_same": "Lo mismo que el mes anterior."
+      },
+      "test": {
+        "title": "Las notificaciones funcionan",
+        "message": "Así te avisa el teléfono, también con la app cerrada."
       }
     },
     "unread": "Sin leer",
-    "unreadCount_one": "{{count}} sin leer",
-    "unreadCount_other": "{{count}} sin leer",
-    "viewAll": "Ver todas las notificaciones"
+    "unreadCount_one": "{{count}} mensaje sin leer.",
+    "unreadCount_other": "{{count}} mensajes sin leer.",
+    "new": "Nuevas",
+    "earlier": "Anteriores",
+    "newElsewhere": "Las no leídas están en otra página.",
+    "allSeen": "Todo leído.",
+    "push": {
+      "title": "Notificaciones en el móvil",
+      "text": "El móvil las muestra solo, sin abrir la app.",
+      "test": "Probar una",
+      "entryHour": "Hora del recordatorio",
+      "hour": "{{hour}}:00",
+      "onThePhone": "En tu móvil",
+      "onThePhoneText": "El móvil te avisa a su hora, incluso con la app cerrada.",
+      "turnOn": "Activar notificaciones",
+      "turnOff": "Desactivar en este dispositivo",
+      "choose": "Elegir qué recibir",
+      "sent": "Enviada, aparecerá en unos segundos",
+      "refused": "El navegador no ha permitido las notificaciones",
+      "demo": "La demo es compartida, por eso solo muestra un ejemplo. Tu propia cuenta recibe notificaciones de verdad.",
+      "blocked": "Las notificaciones de Ledgerling están bloqueadas. Pulsa el icono junto a la dirección, o abre los ajustes de la app en tu dispositivo, y permite las notificaciones.",
+      "install": "En un iPhone, pulsa Compartir y luego Añadir a pantalla de inicio, y abre Ledgerling desde ahí para activar las notificaciones.",
+      "unsupported": "Este navegador no puede mostrar notificaciones, solo puedes ver un ejemplo.",
+      "example": {
+        "rent": "Alquiler",
+        "food": "Comida",
+        "friend": "Nam",
+        "trip": "Tres días en Da Lat"
+      },
+      "action": {
+        "entry": "Anotar ahora",
+        "recurring": "Ver este movimiento",
+        "budget": "Ver el presupuesto",
+        "debt": "Devolver",
+        "goal": "Ir a verlo",
+        "month": "Ver el informe"
+      }
+    }
   },
   "settings": {
-    "subtitle": "Tu perfil, la seguridad de tu cuenta y cómo se ve y se comporta Ledgerling.",
     "demoNote": "Estás usando la cuenta demo compartida. La contraseña, las sesiones y la eliminación de la cuenta no están disponibles aquí.",
     "profile": {
-      "title": "Perfil",
-      "text": "Tu nombre aparece en el menú.",
-      "emailHint": "Tu correo es con el que inicias sesión, por eso no se puede cambiar aquí.",
-      "saved": "Nombre actualizado"
+      "saved": "Nombre actualizado",
+      "name": "Nombre visible"
     },
     "password": {
       "title": "Contraseña",
@@ -820,11 +905,19 @@
     },
     "appearance": {
       "title": "Apariencia",
-      "text": "Elige un tema. Sistema sigue tu dispositivo.",
-      "theme": "Tema",
+      "theme": "Claro u oscuro",
       "light": "Claro",
       "dark": "Oscuro",
-      "system": "Sistema"
+      "system": "Sistema",
+      "daylight": "Paisaje de día",
+      "lights": {
+        "hour": "Según la hora",
+        "dawn": "Temprano",
+        "noon": "Mediodía",
+        "dusk": "Tarde"
+      },
+      "themeText": "En oscuro, todo el valle entra en la noche",
+      "daylightText": "Según la hora real, o siempre la misma luz"
     },
     "preferences": {
       "title": "Preferencias",
@@ -836,11 +929,16 @@
       "saved": "Preferencia guardada"
     },
     "data": {
-      "title": "Tus datos",
-      "text": "Descarga todo lo que tienes en Ledgerling en un único archivo JSON: perfil, carteras, transferencias, categorías, movimientos, presupuestos, reglas recurrentes, deudas, metas de ahorro y plantillas. Tu contraseña nunca se incluye.",
-      "download": "Descargar mis datos",
+      "title": "Datos",
+      "download": "Descargar una copia",
       "working": "Preparando…",
-      "done": "Tus datos se han descargado."
+      "import": "Traer un archivo",
+      "importText": "Un CSV de Ledgerling",
+      "export": "Sacar un archivo",
+      "exportText": "Se abre con Excel",
+      "backup": "Copia de seguridad",
+      "backupText": "Todo el cuaderno en un archivo",
+      "lastBackup": "La última, el {{date}}"
     },
     "danger": {
       "title": "Zona de peligro",
@@ -849,7 +947,8 @@
       "password": "Tu contraseña",
       "submit": "Eliminar mi cuenta",
       "deleting": "Eliminando…",
-      "deleted": "Tu cuenta se ha eliminado."
+      "deleted": "Tu cuenta se ha eliminado.",
+      "short": "Se pierde todo el cuaderno, para siempre"
     },
     "install": {
       "title": "Instalar la app",
@@ -858,67 +957,76 @@
       "manual": "Tu navegador no tiene botón de instalación. En iPhone o iPad: toca Compartir y luego Añadir a pantalla de inicio. En Android: abre el menú del navegador y elige Añadir a la pantalla de inicio.",
       "installed": "Ledgerling está instalada en este dispositivo."
     },
-    "menuLabel": "Secciones de ajustes",
     "sections": {
-      "profile": {
-        "label": "Perfil",
-        "description": "Tu avatar y tu nombre"
-      },
-      "security": {
-        "label": "Seguridad",
-        "description": "Contraseña y sesiones"
-      },
-      "appearance": {
-        "label": "Apariencia",
-        "description": "Claro, oscuro o como tu dispositivo"
-      },
-      "preferences": {
-        "label": "Preferencias",
-        "description": "El primer día de la semana"
-      },
-      "notifications": {
-        "label": "Notificaciones",
-        "description": "De qué quieres enterarte"
-      },
-      "app": {
-        "label": "Aplicación",
-        "description": "Instalar Ledgerling en este dispositivo"
-      },
-      "data": {
-        "label": "Datos",
-        "description": "Descargar todo lo que tienes aquí"
-      },
-      "danger": {
-        "label": "Zona de peligro",
-        "description": "Eliminar tu cuenta para siempre"
-      }
+      "profile": "Nombre y foto",
+      "security": "Contraseña y dispositivos",
+      "appearance": "Apariencia",
+      "preferences": "Primer día de la semana",
+      "notifications": "Notificaciones",
+      "data": "Datos y archivos",
+      "danger": "Eliminar la cuenta",
+      "app": "Instalar la app"
+    },
+    "account": "Cuenta",
+    "app": {
+      "title": "La aplicación",
+      "tour": "Recorrido",
+      "tourText": "Cuatro paradas cortas por la app",
+      "show": "Ver",
+      "shortcutsText": "Para quien prefiere el teclado",
+      "welcome": "Página de presentación",
+      "welcomeText": "El valle de la mañana a la noche"
+    },
+    "recovery": {
+      "text": "Para volver a entrar si olvidas la contraseña",
+      "make": "Crear un código nuevo",
+      "making": "Creando…",
+      "first": "Este código abre tu cuaderno si olvidas la contraseña. Escribe tu contraseña para crearlo.",
+      "replaces": "Con un código nuevo, el anterior deja de servir. Escribe tu contraseña para crearlo."
+    },
+    "restore": {
+      "title": "Restaurar una copia",
+      "text": "Recupera tu cuaderno desde un archivo",
+      "open": "Elegir una copia",
+      "choose": "Elegir un archivo de copia",
+      "reading": "Leyendo el archivo…",
+      "hint": "El archivo .json de Copia de seguridad. Nada cambia hasta que veas lo que contiene.",
+      "madeOn": "Copia del {{date}}",
+      "way": "Forma de restaurar",
+      "merge": "Combinar",
+      "replace": "Reemplazar todo",
+      "mergeText": "Solo añade lo que falta en el cuaderno. Todo lo que hay se queda.",
+      "replaceText": "Se borra todo el cuaderno y esta copia ocupa su lugar. No se puede deshacer.",
+      "nothingNew": "El cuaderno ya tiene todo lo de esta copia.",
+      "mergeNow": "Combinar con el cuaderno",
+      "replaceNow": "Borrar y reemplazar",
+      "working": "Restaurando…",
+      "done": "La copia se restauró",
+      "newOf": "{{added}} nuevos de {{total}}",
+      "transfers": "Transferencias",
+      "templates": "Plantillas"
     }
   },
   "avatar": {
-    "title": "Tu avatar",
-    "text": "Elige un avatar listo para usar o sube tu propia foto.",
-    "demoText": "La cuenta demo conserva un avatar fijo.",
+    "title": "Tu foto",
     "upload": "Subir foto",
-    "remove": "Quitar",
+    "remove": "Sin foto, usar la inicial del nombre",
     "saved": "Avatar actualizado",
     "removed": "Avatar eliminado",
     "groupsLabel": "Grupos de avatares",
-    "cropTitle": "Ajusta tu foto",
-    "cropHelp": "Arrastra la foto y usa el control deslizante para ampliar. El área redonda es tu avatar.",
-    "cropArea": "Área de recorte. Usa las flechas para mover la foto.",
+    "cropArea": "Tu foto: arrástrala para moverla, también con las flechas",
     "zoom": "Zoom",
     "usePhoto": "Usar esta foto",
-    "openProfile": "Tu perfil",
     "errors": {
       "type": "Elige una imagen JPG, PNG o WebP.",
       "tooBig": "Esta foto es demasiado grande. Elige una de menos de 12 MB.",
-      "unreadable": "No se pudo leer esta imagen. Prueba con otra."
+      "unreadable": "No se pudo abrir esta foto, prueba con un JPG o PNG."
     },
     "groups": {
-      "animals": "Animales",
-      "food": "Comida",
-      "nature": "Naturaleza",
-      "fun": "Diversión"
+      "scenes": "Paisajes",
+      "objects": "Objetos",
+      "drawings": "Dibujos",
+      "letters": "Letras"
     },
     "names": {
       "cat": "Gato",
@@ -952,13 +1060,46 @@
       "rocket": "Cohete",
       "alien": "Alienígena",
       "blob": "Gelatina",
-      "gamepad": "Mando de juego"
-    }
+      "gamepad": "Mando de juego",
+      "coin": "Moneda",
+      "piggy": "Hucha",
+      "wallet": "Cartera",
+      "compass": "Brújula",
+      "shield": "Escudo",
+      "bell": "Campana",
+      "rings": "Dos anillos",
+      "tiles": "Cuatro baldosas",
+      "coffee": "Café",
+      "plane": "Avión",
+      "sprout": "Brote",
+      "star": "Estrella",
+      "motorbike": "Moto",
+      "car": "Coche",
+      "bike": "Bicicleta",
+      "gamepad-2": "Mando",
+      "music": "Nota musical",
+      "clapperboard": "Cine",
+      "book-open": "Libro",
+      "graduation-cap": "Birrete",
+      "dumbbell": "Mancuerna",
+      "paw-print": "Huella",
+      "luggage": "Maleta",
+      "house": "Casa",
+      "coins": "Monedas",
+      "apple": "Manzana",
+      "pizza": "Pizza",
+      "utensils": "Bol de pho",
+      "beer": "Vaso de cerveza",
+      "train-front": "Tren",
+      "sofa": "Sofá",
+      "zap": "Rayo"
+    },
+    "change": "Cambiar la foto",
+    "letterColor": "Color {{number}}"
   },
   "admin": {
-    "subtitle": "Estadísticas del sitio y cuentas. Solo los administradores ven esta página.",
     "stats": {
-      "activeUsers": "Activos en los últimos 7 días",
+      "activeUsers": "Anotaron en los últimos 7 días",
       "label": "Totales del sitio",
       "totalTransactions": "Movimientos",
       "totalUsers": "Usuarios"
@@ -971,38 +1112,35 @@
       "transactionsLabel": "Gráfico de líneas: movimientos por día en los últimos 30 días"
     },
     "users": {
-      "title": "Usuarios",
+      "title": "Cuentas",
       "search": "Buscar por nombre o correo",
       "loading": "Cargando usuarios…",
       "count_one": "{{count}} usuario",
       "count_other": "{{count}} usuarios",
       "emptyTitle": "No se encontraron usuarios",
       "emptyText": "Ningún nombre ni correo coincide con «{{q}}».",
-      "columns": {
-        "name": "Nombre",
-        "email": "Correo",
-        "role": "Rol",
-        "status": "Estado",
-        "joined": "Registro",
-        "transactions": "Movimientos",
-        "actions": "Acciones"
-      },
       "roles": {
-        "user": "Usuario",
         "admin": "Administrador"
       },
       "statuses": {
-        "active": "Activo",
         "disabled": "Desactivado"
       },
       "you": "Tú",
       "disable": "Desactivar",
       "enable": "Activar",
-      "disableFor": "Desactivar a {{name}}",
-      "enableFor": "Activar a {{name}}",
       "noAction": "Esta cuenta no se puede modificar",
-      "pageText": "Busca una cuenta y desactívala o actívala.",
-      "manage": "Gestionar usuarios"
+      "pageText": "Toca a una persona para cambiar su contraseña, compartir el rol, bloquear o eliminar.",
+      "about": "{{email}}. Cuaderno abierto en {{date}}, {{entries}} anotaciones.",
+      "lock": "Bloquear la cuenta",
+      "lockText": "Sin acceso, el cuaderno se queda",
+      "signOut": "Perdió el móvil",
+      "signOutText": "Cerrar sesión en todos los dispositivos",
+      "signedOut": "Se cerró la sesión de {{name}} en todos los dispositivos",
+      "role": "Hacer administrador",
+      "roleText": "Abre esta página, como tú",
+      "delete": "Eliminar la cuenta",
+      "deleteText": "Se pierde todo el cuaderno, para siempre",
+      "onlyLook": "La cuenta demo es compartida: solo se puede mirar."
     },
     "dialog": {
       "disableText": "{{name}} se desconectará en todos los dispositivos y no podrá iniciar sesión hasta que vuelvas a activar la cuenta. Sus datos se conservan.",
@@ -1013,6 +1151,82 @@
       "enableTitle": "¿Activar esta cuenta?",
       "enabled": "{{name}} fue activado",
       "enabling": "Activando…"
+    },
+    "accounts_one": "{{count}} cuenta,",
+    "accounts_other": "{{count}} cuentas,",
+    "seenToday_one": "{{count}} persona entró hoy.",
+    "seenToday_other": "{{count}} personas entraron hoy.",
+    "link": {
+      "title": "Olvidó la contraseña",
+      "text": "Un enlace para cambiarla, de un solo uso",
+      "make": "Crear enlace",
+      "making": "Creando el enlace…",
+      "confirm": "Con este enlace {{name}} elige una contraseña nueva. Escribe la tuya para crearlo.",
+      "once": "Sirve una vez, durante 30 minutos. Envíalo solo a esta persona.",
+      "copy": "Copiar el enlace"
+    },
+    "role": {
+      "give": "Dar el rol de administrador",
+      "giveTitle": "¿Hacer administrador a esta persona?",
+      "giveText": "{{name}} abrirá esta página y podrá hacer todo como tú, salvo compartir el rol. Escribe tu contraseña para darlo.",
+      "giveDone": "{{name}} ya es administrador",
+      "take": "Quitar el rol de administrador",
+      "takeTitle": "¿Quitar el rol de administrador?",
+      "takeText": "{{name}} ya no podrá abrir esta página, desde este momento. Su cuaderno queda igual.",
+      "takeDone": "{{name}} ya no es administrador"
+    },
+    "delete": {
+      "title": "¿Eliminar esta cuenta?",
+      "text": "La cuenta de {{name}} y todo su cuaderno se pierden para siempre. Escribe tu contraseña para eliminarlos.",
+      "done": "Se eliminó la cuenta de {{name}}"
+    },
+    "message": {
+      "title": "Escribir a todos",
+      "write": "Escribir un mensaje",
+      "subject": "Título",
+      "subjectHint": "Qué hay de nuevo",
+      "text": "Mensaje",
+      "textHint": "Sé breve, la pantalla bloqueada muestra dos líneas",
+      "needsTitle": "Escribe un título.",
+      "needsText": "Escribe un mensaje.",
+      "send_one": "Enviar a {{count}} persona",
+      "send_other": "Enviar a {{count}} personas",
+      "sending": "Enviando…",
+      "sent": "El mensaje va en camino a todos"
+    },
+    "site": {
+      "title": "Todo el sitio",
+      "open": "Aceptar gente nueva",
+      "openText": "Si está apagado, solo entra quien ya tiene cuenta",
+      "messageText": "Aparece en la app y como notificación en el móvil",
+      "demo": "La demo",
+      "demoText": "Deja sus números como al principio",
+      "refresh": "Renovar",
+      "demoDone": "La demo se está renovando"
+    },
+    "storage": {
+      "title": "Almacenamiento",
+      "text": "Al 80 % ya no se crean cuentas nuevas.",
+      "used": "{{used}} MB de {{limit}} MB"
+    },
+    "log": {
+      "title": "Registro",
+      "text": "Todo lo que hace un administrador queda escrito.",
+      "loading": "Cargando el registro…",
+      "empty": "Nada todavía.",
+      "count_one": "{{count}} entrada",
+      "count_other": "{{count}} entradas",
+      "disabled": "Cuenta de {{person}} bloqueada",
+      "enabled": "Cuenta de {{person}} desbloqueada",
+      "signedOut": "Sesión de {{person}} cerrada en todos los dispositivos",
+      "linkMade": "Enlace de contraseña creado para {{person}}",
+      "deleted": "Cuenta de {{person}} eliminada",
+      "madeAdmin": "{{person}} es administrador",
+      "madeUser": "Rol de administrador quitado a {{person}}",
+      "opened": "Sitio abierto a gente nueva",
+      "closed": "Sitio cerrado a gente nueva",
+      "announced": "Mensaje a todos: {{person}}",
+      "demoRefreshed": "Demo renovada"
     }
   },
   "welcome": {
@@ -1133,27 +1347,28 @@
     }
   },
   "onboarding": {
-    "title": "Empieza con Ledgerling",
-    "subtitle": "Unos pasos rápidos y tu panel cobra vida.",
-    "progress": "{{done}} de {{total}} hechos",
+    "title": "Para empezar",
+    "subtitle": "El cuaderno está en blanco. Tres cosas y listo.",
     "done": "Hecho",
-    "todo": "Pendiente",
     "steps": {
       "transaction": {
-        "title": "Añade tu primer movimiento",
-        "text": "Registra un gasto o un ingreso."
+        "title": "Anota el primer movimiento",
+        "text": "Escribe 35k y sale 35.000đ.",
+        "action": "Anotar ya"
       },
       "budget": {
-        "title": "Fija un presupuesto",
-        "text": "Elige un límite mensual para una categoría."
+        "title": "Poner un límite a {{category}}",
+        "text": "Ledgerling te avisa cuando te acerques.",
+        "action": "Poner un límite"
       },
       "goal": {
         "title": "Crea una meta de ahorro",
         "text": "Ahorra para algo que quieres."
       },
       "wallet": {
-        "title": "¿Cuánto dinero tienes ahora?",
-        "text": "Abre Editar en tu cartera y escríbelo como saldo inicial, así la app sabe cuánto queda."
+        "title": "¿Cuánto tienes ahora?",
+        "text": "En el banco, en carteras digitales y en efectivo.",
+        "action": "Poner el saldo"
       }
     }
   },
@@ -1253,25 +1468,31 @@
     "DATABASE_UNAVAILABLE": "El servidor no puede acceder a sus datos en este momento. Inténtalo de nuevo en un momento.",
     "IDEMPOTENCY_KEY_INVALID": "La aplicación envió esto de forma incorrecta. Recarga la página e inténtalo de nuevo.",
     "IDEMPOTENCY_KEY_REUSED": "Esto ya se guardó con otros datos. Recarga la página y compruébalo.",
-    "VERSION_CONFLICT": "Esto se cambió mientras tanto en otro dispositivo. Revisa la última versión y vuelve a guardar."
+    "VERSION_CONFLICT": "Esto se cambió mientras tanto en otro dispositivo. Revisa la última versión y vuelve a guardar.",
+    "SCENE_INVALID": "Elige uno de los paisajes.",
+    "RECOVERY_FAILED": "El correo o el código de recuperación no es correcto.",
+    "RESET_LINK_INVALID": "Este enlace caducó o ya se usó.",
+    "BACKUP_INVALID": "Este archivo no es una copia de Ledgerling o está dañado.",
+    "BACKUP_TOO_NEW": "Esta copia se hizo con una versión más nueva de la app.",
+    "BACKUP_TOO_BIG": "Esta copia tiene más de lo que la app puede traer.",
+    "CANNOT_CHANGE_SELF": "No puedes hacer esto con tu propia cuenta.",
+    "ADMIN_PROTECTED": "Solo el propietario puede hacer esto con un administrador, y nadie con el propietario.",
+    "OWNER_ONLY": "Solo el propietario puede dar o quitar el rol de administrador.",
+    "REGISTRATION_CLOSED": "Por ahora no se aceptan cuentas nuevas. Vuelve más tarde.",
+    "STORAGE_FULL": "Por ahora no hay sitio para cuentas nuevas.",
+    "ANNOUNCEMENT_LIMIT": "Hoy ya se enviaron tres mensajes, el máximo de un día.",
+    "PUSH_ADDRESS_INVALID": "Este navegador no puede recibir notificaciones de Ledgerling.",
+    "DEVICE_NOT_FOUND": "Las notificaciones no están activadas en este dispositivo. Actívalas de nuevo."
   },
   "live": {
-    "live": "En directo",
-    "reconnecting": "Reconectando…",
-    "liveHint": "Los cambios de tus otros dispositivos aparecen aquí solos.",
-    "reconnectingHint": "Intentando conectar con el servidor. Los cambios de tus otros dispositivos aparecerán cuando vuelva."
+    "reconnecting": "Reconectando…"
   },
   "offline": {
-    "banner": "Estás sin conexión: se muestran los datos guardados",
-    "note": "Puedes seguir añadiendo, editando y borrando movimientos. Se enviarán cuando vuelvas a tener conexión.",
+    "banner": "Sin conexión, puedes seguir anotando.",
     "locked": "No disponible sin conexión",
     "debtWhy": "Un pago de deuda necesita conexión: lo que queda por pagar puede haber cambiado en otro dispositivo.",
     "transferWhy": "Una transferencia necesita conexión: lo que hay en las dos carteras puede haber cambiado en otro dispositivo.",
     "asleep": "Disponible en cuanto el servidor despierte"
-  },
-  "card": {
-    "collapse": "Contraer {{title}}",
-    "expand": "Expandir {{title}}"
   },
   "unsaved": {
     "title": "¿Salir sin guardar?",
@@ -1279,68 +1500,66 @@
     "stay": "Quedarme",
     "leave": "Salir"
   },
-  "userMenu": {
-    "label": "Cuenta",
-    "profile": "Perfil"
-  },
   "tour": {
-    "open": "Hacer el recorrido",
     "skip": "Omitir",
     "next": "Siguiente",
     "done": "Listo",
     "counter": "Paso {{step}} de {{total}}",
     "steps": {
       "quickAdd": {
-        "title": "Añadido rápido",
-        "text": "Añade un movimiento desde cualquier página con este botón. Prueba «café 35k #trabajo»."
+        "title": "Anotar algo",
+        "text": "Desde cualquier página, este botón sirve para anotar. Basta con “café 35k”."
       },
-      "dashboard": {
-        "title": "Panel",
-        "text": "Tu mes de un vistazo: ingresos, gastos, saldo y a dónde fue el dinero."
+      "savings": {
+        "title": "Apartar dinero",
+        "text": "Cada meta tiene su paisaje, que cambia con el ahorro."
       },
-      "budgets": {
-        "title": "Presupuestos",
-        "text": "Fija un límite por categoría. Recibes un aviso al 80 % y al superarlo."
+      "search": {
+        "title": "Encuéntralo todo",
+        "text": "Una página, algo del mes pasado, una persona o una cuenta como 120k/3."
       },
-      "reports": {
-        "title": "Informes",
-        "text": "Consulta un mes, un año entero o un calendario de tus gastos."
-      },
-      "settings": {
-        "title": "Ajustes",
-        "text": "Tu perfil, seguridad, tema, notificaciones y datos, cada uno en su sección."
-      },
-      "account": {
-        "title": "Tu cuenta",
-        "text": "Abre este menú para cambiar el tema, cerrar sesión o repetir este recorrido."
+      "more": {
+        "title": "Todo lo demás",
+        "text": "Presupuestos, informes, carteras, tu foto, claro u oscuro y cerrar sesión."
       }
     }
   },
   "commandPalette": {
     "open": "Buscar…",
     "title": "Buscar",
-    "placeholder": "Buscar o escribir «café 35k»",
+    "placeholder": "Busca una página, una acción, un movimiento",
     "searchLanguage": "Escribe un idioma",
     "results": "Resultados",
     "toggleTheme": "Cambiar el tema",
     "changeLanguage": "Cambiar el idioma",
     "searching": "Buscando en tus movimientos…",
     "searchFailed": "Ahora mismo no se puede buscar en tus movimientos.",
-    "noResults": "No se encontró nada.",
+    "noResults": "No se encontró nada",
     "groups": {
       "pages": "Páginas",
-      "actions": "Comandos",
+      "actions": "Hazlo ya",
       "transactions": "Movimientos",
       "languages": "Idiomas",
       "sum": "Resultado",
       "add": "Nuevo movimiento",
       "categories": "Categorías",
       "wallets": "Carteras",
-      "people": "Personas"
+      "people": "Personas",
+      "latest": "Recién anotado"
     },
     "addLine": "Añadir «{{note}}»",
     "useSum": "Añadir un movimiento",
-    "askCategory": "luego la categoría"
+    "askCategory": "luego la categoría",
+    "tryAnother": "Prueba otra palabra.",
+    "entry": {
+      "expense": "Anotar un gasto",
+      "income": "Anotar un ingreso",
+      "deposit": "Apartar dinero",
+      "repay": "Pagar una deuda",
+      "collect": "Cobrar una deuda",
+      "borrow": "Pedir prestado",
+      "lend": "Prestar dinero"
+    }
   },
   "session": {
     "title": "La sesión ha caducado",
@@ -1372,7 +1591,7 @@
       "lead": "Qué guarda Ledgerling sobre ti, en palabras sencillas.",
       "collect": {
         "title": "Qué se guarda",
-        "text": "Tu nombre, tu correo, tu avatar, una versión cifrada de tu contraseña (bcrypt, nunca la contraseña en sí) y todo lo que introduces: carteras, transferencias, movimientos, categorías, presupuestos, reglas, plantillas, deudas y metas de ahorro. No hay anuncios ni herramientas de analítica."
+        "text": "Tu nombre, tu correo, tu avatar, una copia cifrada en un solo sentido de tu contraseña y de tu código de recuperación (bcrypt, nunca los originales), el último día que usaste la app y todo lo que escribes: carteras, transferencias, movimientos, categorías, presupuestos, reglas, plantillas, deudas y metas de ahorro. No hay anuncios ni analítica. Si activas las notificaciones: la dirección que tu navegador da para ellas, el nombre del dispositivo y su idioma, hasta que las desactives o cierres sesión. Los mensajes pasan por el servicio de tu navegador, que no puede leerlos."
       },
       "where": {
         "title": "Dónde está",
@@ -1380,7 +1599,11 @@
       },
       "control": {
         "title": "Qué puedes hacer",
-        "text": "En Ajustes puedes descargar todos tus datos en un archivo y eliminar tu cuenta, lo que borra todo lo que le pertenece."
+        "text": "En Ajustes puedes descargar todos tus datos en un archivo, volver a traerlo, crear un código de recuperación nuevo y eliminar tu cuenta con todo lo que le pertenece."
+      },
+      "admins": {
+        "title": "Qué ve y qué puede hacer un administrador",
+        "text": "Un administrador ve tu nombre, tu correo, tu avatar, el último día que usaste la app y cuántos movimientos tienes, pero ningún movimiento. Puede crear un enlace para cambiar tu contraseña, cerrar tu sesión en todos los dispositivos, desactivar o eliminar tu cuenta y enviar un mensaje a todos. Cada una de estas acciones queda en un registro que se guarda un año."
       }
     },
     "terms": {
@@ -1392,7 +1615,7 @@
       },
       "data": {
         "title": "Tus datos",
-        "text": "Lo que introduces sigue siendo tuyo. Un administrador puede desactivar una cuenta que incumpla estos términos. Guarda una copia de lo importante: el servicio puede detenerse o reiniciarse algún día."
+        "text": "Lo que escribes sigue siendo tuyo. Un administrador puede desactivar o eliminar una cuenta que incumpla estas condiciones. Guarda una copia de lo importante: el servicio puede terminar o reiniciarse algún día."
       },
       "warranty": {
         "title": "Sin garantía",
@@ -1402,14 +1625,7 @@
   },
   "wallets": {
     "wallet": "Cartera",
-    "all": "Todas las carteras",
-    "yours": "Tus carteras",
-    "subtitle": "Dónde está tu dinero ahora mismo",
-    "totalAll": "Todas las carteras juntas",
-    "count_one": "{{count}} cartera",
-    "count_other": "{{count}} carteras",
     "loading": "Cargando carteras…",
-    "loadFailed": "No se pudieron cargar las carteras.",
     "new": "Nueva cartera",
     "edit": "Editar cartera",
     "save": "Guardar cartera",
@@ -1418,8 +1634,6 @@
     "deleted": "Cartera eliminada",
     "archived": "Cartera archivada",
     "restored": "Cartera de nuevo en uso",
-    "archiveName": "Archivar {{name}}",
-    "restoreName": "Volver a usar {{name}}",
     "type": {
       "label": "Tipo",
       "cash": "Efectivo",
@@ -1429,13 +1643,9 @@
     "namePlaceholder": "p. ej. Vietcombank",
     "initialBalance": "Saldo inicial",
     "initialHint": "El dinero de esta cartera antes de tu primer movimiento aquí.",
-    "defaultBadge": "Predeterminada",
     "defaultHint": "Un movimiento sin cartera llega aquí. Esta cartera no se puede archivar ni eliminar.",
     "archivedTitle": "Archivadas",
     "archivedHint": "Conservan su saldo y no reciben nuevos movimientos ni transferencias.",
-    "moneyIn": "Entra",
-    "moneyOut": "Sale",
-    "startedWith": "Inicio: {{amount}}",
     "deleteQuestion": "¿Eliminar esta cartera?",
     "transfer": {
       "open": "Transferir dinero",
@@ -1448,7 +1658,6 @@
       "needTwo": "Necesitas al menos dos carteras para transferir dinero.",
       "notCounted": "Una transferencia no es ingreso ni gasto: tus totales, presupuestos e informes no cambian.",
       "history": "Transferencias",
-      "historySubtitle": "Las más recientes primero",
       "empty": "Aún no hay transferencias.",
       "loading": "Cargando transferencias…",
       "loadFailed": "No se pudieron cargar las transferencias.",
@@ -1462,27 +1671,28 @@
     "available": "Disponible",
     "actual": "Saldo real",
     "saved": "Apartado",
-    "availableAll": "Disponible en todas las carteras",
     "over": {
       "saved": "Son {{over}} más de lo disponible en {{wallet}} ({{available}}), así que usa dinero apartado. Puedes guardarlo igualmente.",
       "empty": "Son {{over}} más de lo disponible en {{wallet}} ({{available}}), así que su saldo queda por debajo de cero. Puedes guardarlo igualmente.",
       "after": "Lo disponible en {{wallet}} ha quedado en negativo: {{available}}.",
       "unset": "{{wallet}} aún no tiene dinero anotado, así que su saldo será {{after}}. Puedes anotar lo que tienes en Carteras, ahora o más tarde."
     },
-    "others": "Otras carteras",
     "goesToDefault": "Los movimientos van a la cartera predeterminada: {{wallet}}.",
-    "actualByWallet": "Saldo real por cartera",
     "archive": "Archivar cartera",
     "archiving": "Archivando…",
     "inUseTitle": "Esta cartera no se puede eliminar",
     "inUseText": "Ya tiene movimientos o transferencias. Puedes archivarla: conserva su saldo y no recibe nada nuevo.",
     "inUseArchived": "Tiene movimientos o transferencias, así que se queda en el archivo.",
-    "restore": "Recuperar cartera"
+    "restore": "Recuperar cartera",
+    "accounts": "Carteras",
+    "latest": "Lo último",
+    "latestText": "Pulsa una tarjeta de arriba para ver solo esa cartera.",
+    "cameIn": "Entradas hasta ahora",
+    "wentOut": "Salidas hasta ahora"
   },
   "debts": {
     "added": "Deuda añadida",
     "borrowedOn": "Pedido el",
-    "collect": "Cobrar",
     "collected": "Cobrado {{amount}}",
     "collectedDone": "Dinero cobrado",
     "collectedShare": "{{percent}} % cobrado",
@@ -1491,42 +1701,14 @@
     "deleteText_one": "Se eliminarán la deuda y {{count}} movimiento, y los saldos de las carteras se calcularán de nuevo sin él. No se puede deshacer.",
     "deleteText_other": "Se eliminarán la deuda y sus {{count}} movimientos, y los saldos de las carteras se calcularán de nuevo sin ellos. No se puede deshacer.",
     "dueDate": "Vence",
-    "emptyText": "Anota el dinero que prestas o pides y cada pago, y mira lo que queda.",
-    "emptyTitle": "Aún no hay deudas",
-    "filter": {
-      "all": "Todas",
-      "label": "Mostrar",
-      "none": {
-        "all": "Aún no hay deudas.",
-        "open": "No hay deudas pendientes: todo está pagado.",
-        "settled": "Aún no hay deudas saldadas."
-      },
-      "open": "Pendientes",
-      "settled": "Saldadas"
-    },
     "form": {
       "amount": "Capital",
       "belowPaid": "El importe no puede ser menor que lo ya pagado ({{amount}}).",
-      "borrower": "Prestatario",
-      "dueDate": "Vencimiento (opcional)",
       "edit": "Editar deuda",
       "enterPerson": {
         "borrow": "Indica el prestamista.",
         "lend": "Indica el prestatario."
-      },
-      "kind": "Tipo",
-      "kindHint": {
-        "borrow": "El dinero entra en la cartera y sube lo que te queda por pagar.",
-        "lend": "El dinero sale de la cartera y sube lo que te queda por cobrar."
-      },
-      "kindLocked": "El tipo de una deuda no se puede cambiar.",
-      "lender": "Prestamista",
-      "newBorrow": "Pedir dinero prestado",
-      "newLend": "Prestar dinero",
-      "personPlaceholder": "p. ej. Anh Nam",
-      "save": "Guardar deuda",
-      "walletIn": "A la cartera",
-      "walletOut": "Desde la cartera"
+      }
     },
     "history": {
       "deleted": "Pago eliminado",
@@ -1538,25 +1720,16 @@
       "summaryLend": "{{paid}} cobrados de {{principal}}",
       "title": "Historial · {{name}}"
     },
-    "historyOf": "Historial de {{name}}",
     "kind": {
       "borrow": "Pedido prestado",
       "lend": "Prestado"
     },
-    "leftToCollect": "por cobrar",
-    "leftToPay": "por pagar",
     "lentOn": "Prestado el",
     "loading": "Cargando deudas…",
-    "newBorrow": "Pedir prestado",
-    "newLend": "Prestar",
     "paid": "Pagado {{amount}}",
     "paidShare": "{{percent}} % pagado",
     "payable": "Por pagar",
-    "payBack": "Pagar",
     "payment": {
-      "all": "Todo lo que queda ({{amount}})",
-      "amountCollect": "Importe cobrado",
-      "amountRepay": "Importe pagado",
       "chooseInterestCategory": "Elige una categoría para los intereses.",
       "interestCategory": "Categoría de los intereses",
       "interestFailed": "El pago se guardó, pero los intereses no: {{reason}}",
@@ -1565,19 +1738,31 @@
       "interestPaidNote": "Intereses pagados a {{person}}",
       "interestReceived": "Intereses recibidos (opcional)",
       "interestReceivedHint": "Se guarda como un ingreso aparte, no como parte de la deuda.",
-      "interestReceivedNote": "Intereses de {{person}}",
-      "titleCollect": "Cobrar a {{person}}",
-      "titleRepay": "Pagar a {{person}}"
+      "interestReceivedNote": "Intereses de {{person}}"
     },
     "receivable": "Por cobrar",
     "repaid": "Pago guardado",
     "status": {
-      "open": "Pendiente",
       "settled": "Saldada"
     },
-    "subtitle": "El dinero que pediste y prestaste, y lo que queda por pagar o por cobrar.",
     "updated": "Deuda actualizada",
-    "wallet": "Cartera"
+    "wallet": "Cartera",
+    "left": "pendiente",
+    "due": "Vence {{date}}",
+    "noDueDate": "Sin fecha",
+    "none": {
+      "borrow": "No debes nada a nadie",
+      "lend": "Nadie te debe nada"
+    },
+    "noneText": "Las nuevas aparecerán aquí.",
+    "columns": {
+      "borrow": "Debes",
+      "lend": "Te deben"
+    },
+    "settledLine": {
+      "borrow": "{{amount}} recibidos el {{date}}",
+      "lend": "{{amount}} prestados el {{date}}"
+    }
   },
   "amount": {
     "result": "Son {{amount}}. Pulsa Intro para usarlo.",
@@ -1594,15 +1779,14 @@
   "outbox": {
     "waiting": "Pendiente de enviar",
     "kept": "Guardado en este dispositivo. Se enviará en cuanto responda el servidor.",
-    "waitingOffline_one": "{{count}} cambio está guardado en este dispositivo y se enviará cuando vuelvas a tener conexión.",
-    "waitingOffline_other": "{{count}} cambios están guardados en este dispositivo y se enviarán cuando vuelvas a tener conexión.",
-    "waitingOnline_one": "{{count}} cambio guardado aquí, esperando al servidor",
-    "waitingOnline_other": "{{count}} cambios guardados aquí, esperando al servidor",
+    "waitingOffline_one": "Sin conexión. {{count}} anotación por enviar.",
+    "waitingOffline_other": "Sin conexión. {{count}} anotaciones por enviar.",
+    "waitingOnline_one": "{{count}} anotación por enviar",
+    "waitingOnline_other": "{{count}} anotaciones por enviar",
     "needsYou_one": "{{count}} cambio necesita tu decisión",
     "needsYou_other": "{{count}} cambios necesitan tu decisión",
     "logoutText_one": "{{count}} cambio aún no ha llegado al servidor. Si lo conservas en este dispositivo, se enviará la próxima vez que inicies sesión aquí.",
     "logoutText_other": "{{count}} cambios aún no han llegado al servidor. Si los conservas en este dispositivo, se enviarán la próxima vez que inicies sesión aquí.",
-    "needsYouText": "El servidor no los aceptó tal cual. No se ha sobrescrito nada.",
     "decide": "Revisar",
     "conflictText": "También se cambió en otro dispositivo. ¿Qué versión quieres conservar?",
     "mine": "En este dispositivo",
@@ -1624,5 +1808,108 @@
   "update": {
     "ready": "Hay una versión nueva",
     "now": "Actualizar"
+  },
+  "categoryBars": {
+    "share": "{{percent}} de lo gastado",
+    "more": "{{amount}} más que en los mismos días del mes pasado",
+    "less": "{{amount}} menos que en los mismos días del mes pasado",
+    "notBefore": "nada en los mismos días del mes pasado",
+    "same": "igual que en los mismos días del mes pasado"
+  },
+  "monthFacts": {
+    "left": "Sobra",
+    "missing": "Gastado de más",
+    "comparedTo": "Frente a {{month}}",
+    "less": "{{amount}} menos",
+    "more": "{{amount}} más",
+    "yearBefore": "El mismo mes de {{year}}"
+  },
+  "entry": {
+    "title": "Nueva anotación",
+    "edit": "Editar esta anotación",
+    "save": "Guardar",
+    "more": "Añadir detalles",
+    "line": "Escribe la frase entera",
+    "lineExample": {
+      "expense": "Escribe: café 35k ayer",
+      "income": "Escribe: sueldo 12tr hoy"
+    },
+    "groups": {
+      "expense": "Gasto",
+      "income": "Ingreso",
+      "saving": "Ahorro",
+      "debt": "Deuda"
+    },
+    "what": {
+      "saving": "Apartar o sacar",
+      "debt": "Qué ha pasado"
+    },
+    "kinds": {
+      "deposit": "Apartar",
+      "withdraw": "Sacar",
+      "borrow": "Pedir prestado",
+      "lend": "Prestar",
+      "repay": "Pagar deuda",
+      "collect": "Cobrar deuda"
+    },
+    "whichDebt": {
+      "repay": "A quién pagas",
+      "collect": "Quién te paga"
+    },
+    "noDebts": {
+      "repay": "No debes nada a nadie.",
+      "collect": "Nadie te debe nada."
+    },
+    "debtLeft": "quedan {{amount}}",
+    "payAll": "Todo lo que queda",
+    "takeAll": "Sacar todo",
+    "toGoal": "Para la meta",
+    "fromGoal": "De la meta",
+    "noGoals": "Aún no hay metas. <a>Crea una</a> primero.",
+    "fromWallet": "De la cartera",
+    "backToWallet": "De vuelta a la cartera",
+    "otherDay": "Otro",
+    "person": {
+      "borrow": "De quién",
+      "lend": "A quién"
+    },
+    "due": "Devolver antes del, opcional",
+    "noteExample": {
+      "expense": "Comida",
+      "income": "Sueldo de diciembre",
+      "other": "Para acordarte"
+    },
+    "repeat": {
+      "label": "Repetir",
+      "never": "No",
+      "weekly": "Cada semana",
+      "monthly": "Cada mes"
+    },
+    "repeatFailed": "Se guardó, pero no se repetirá: {{reason}}",
+    "left": "Disponible después",
+    "settles": "Así quedas en paz con {{person}}.",
+    "tooMuch": {
+      "debt": "Con {{person}} solo quedan {{amount}}. Los intereses se anotan aparte.",
+      "wallet": "{{wallet}} solo tiene {{amount}} disponibles.",
+      "goal": "Esta meta tiene {{amount}} de {{wallet}}."
+    },
+    "isDebt": "¿Es dinero prestado?",
+    "templates": "Plantillas · un toque guarda",
+    "templateUsed": "«{{name}}» añadido",
+    "templateDeleted": "Plantilla «{{name}}» eliminada",
+    "deleteTemplate": "Eliminar la plantilla {{name}}",
+    "deleteTemplateQuestion": "¿Eliminar esta plantilla?",
+    "deleteTemplateText": "Los movimientos añadidos con ella se conservan.",
+    "tooltip": "Nueva anotación (N)",
+    "settled": "Todo saldado con {{person}}"
+  },
+  "details": {
+    "debt": "Deuda, no cuenta en ingresos ni gastos",
+    "saving": "Ahorro, el saldo real no cambia"
+  },
+  "balances": {
+    "available": "para gastar tranquilo",
+    "saved": "guardado aparte",
+    "balance": "las dos cosas juntas"
   }
 }

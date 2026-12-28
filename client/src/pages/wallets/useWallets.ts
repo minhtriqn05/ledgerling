@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Transfer, Wallet } from '../../api/types.ts';
 import { updateWallet } from '../../api/wallets.ts';
@@ -6,6 +7,7 @@ import { changeIn, takeFromPages } from '../../data/patch.ts';
 import { allWallets, transfersOn } from '../../data/queries.ts';
 import { useAnswer, useChoices } from '../../data/useAnswer.ts';
 import { usePagedAnswer } from '../../data/usePagedAnswer.ts';
+import { NEAR, useOnScreen } from '../../hooks/useOnScreen.ts';
 import { useQuickChange } from '../../hooks/useQuickChange.ts';
 import { activeWallets } from '../../utils/wallets.ts';
 
@@ -15,15 +17,17 @@ export const archiving = ({ _id }: Pick<Wallet, '_id'>, archived: boolean) => ({
   show: () => changeIn<Wallet>(allWallets.key, _id, { archived }),
 });
 
-// The wallets, and one page of the transfers between them. active: the cards of the wallets in use. choices: those a transfer
-// can go between.
+// The wallets, and one page of the transfers between them. choices: those a transfer can go between. transfersPlace: the element the
+// transfers will be in. alone: with a single wallet there are none, as a wallet that money was moved to cannot be deleted.
 export function useWallets() {
   const { t } = useTranslation();
   const toast = useToast();
   const quickChange = useQuickChange();
   const wallets = useAnswer(allWallets);
-  const transfers = usePagedAnswer(transfersOn);
-  const active = activeWallets(wallets.data ?? []);
+  const alone = wallets.data?.length === 1;
+  const transfersPlace = useRef<HTMLDivElement>(null);
+  const near = useOnScreen(transfersPlace, NEAR);
+  const transfers = usePagedAnswer(transfersOn, { enabled: near && !alone && (wallets.data !== null || Boolean(wallets.error)) });
   const choices = activeWallets(useChoices(allWallets).data ?? []);
 
   async function setArchived(wallet: Wallet, archived: boolean) {
@@ -36,5 +40,5 @@ export function useWallets() {
   const showTransferGone = ({ _id }: Pick<Transfer, '_id'>) => takeFromPages(['transfers'], _id);
 
   const canTransfer = choices.length >= 2;
-  return { wallets, active, choices, canTransfer, transfers, showTransferGone, setArchived };
+  return { wallets, choices, alone, canTransfer, transfers, transfersPlace, showTransferGone, setArchived };
 }

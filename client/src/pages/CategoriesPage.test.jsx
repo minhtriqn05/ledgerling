@@ -1,11 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
-import { chooseOption } from '../test/chooseOption.js';
 import CategoriesPage from './CategoriesPage.tsx';
 import { markChanged } from '../data/changes.ts';
 import { createCategory, deleteCategory, getCategories, updateCategory } from '../api/categories.ts';
+import { renderInApp } from '../test/inApp.jsx';
 
 vi.mock('../api/categories.ts', () => ({
   getCategories: vi.fn(),
@@ -27,63 +26,83 @@ const LEND = debtCategory('d3', 'Lend', 'lend');
 const REPAY = debtCategory('d4', 'Repay debt', 'repay');
 const BANK_LOAN = debtCategory('d5', 'Bank loan', 'borrow', false);
 
-function renderPage() {
-  render(
-    <MemoryRouter>
-      <CategoriesPage />
-    </MemoryRouter>
-  );
+const renderPage = () => renderInApp(<CategoriesPage />, '/categories');
+// One of the three groups of the page
+const group = async (name) => within(await screen.findByRole('region', { name }));
+const namesIn = async (name) => (await group(name)).queryAllByTestId('category-tile').map((tile) => tile.querySelector('b').textContent);
+const form = (name) => screen.findByRole('dialog', { name });
+const press = async (name) => userEvent.click(await screen.findByRole('button', { name }));
+async function openCategory(name) {
+  const tile = (await screen.findAllByTestId('category-tile')).find((one) => within(one).queryByText(name));
+  await userEvent.click(tile);
+  return form('Edit category');
 }
 
-// A group in the switch above the cards, with its count: "Debt · 4"
-const findGroup = (group, count) =>
-  within(screen.getByRole('group', { name: 'Category type' })).findByRole('button', { name: `${group} · ${count}` });
-const openGroup = async (group, count) => userEvent.click(await findGroup(group, count));
-// The cards of the group that is shown
-const list = () => screen.getByRole('region', { name: 'Your categories' });
-const cardNames = () => within(list()).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
-// The type that is chosen in the form next to the cards
-const chosenType = () => within(screen.getByRole('group', { name: 'Type' })).getByRole('button', { pressed: true });
-
-// "Are you sure?" of the button on a card
+// "Are you sure?" of the button in the form
 const question = () => screen.queryByRole('dialog', { name: 'Delete this category?' });
 async function askToDelete(name) {
-  await userEvent.click(screen.getByRole('button', { name: `Delete ${name}` }));
-  return within(await screen.findByRole('dialog', { name: 'Delete this category?' }));
+  await openCategory(name);
+  await press('Delete');
+  return within(await form('Delete this category?'));
 }
 
-// The code of the question comes when it is asked
+// The code of the dialogs comes when one of them opens
 beforeAll(() => import('./categories/CategoryDialogs.tsx'), 60000);
 
 beforeEach(() => {
   vi.resetAllMocks();
+  localStorage.clear();
 });
 
 describe('CategoriesPage', () => {
-  it('keeps a category saved while the list was still on its way, and asks for the list again', async () => {
-    // The first list is slow: it arrives after the new category was saved, without it
-    let answerFirstList;
-    getCategories.mockReturnValueOnce(new Promise((resolve) => (answerFirstList = resolve)));
+  it('has three groups, Expense, Income and Debt, each with its own categories', async () => {
+    getCategories.mockResolvedValue([BORROW, COLLECT, LEND, REPAY, FOOD, GYM, SALARY]);
+    renderPage();
+    expect(await namesIn('Expense')).toEqual(['Food', 'Gym']);
+    expect(await namesIn('Income')).toEqual(['Salary']);
+    expect(await namesIn('Debt')).toEqual(['Borrow', 'Collect debt', 'Lend', 'Repay debt']);
+  });
+
+  it.each([
+    ['Expense', 'New expense category'],
+    ['Income', 'New income category'],
+    ['Debt', 'New debt category'],
+  ])('the button of a group starts a category of that group: %s', async (_group, title) => {
+    getCategories.mockResolvedValue([LEND, FOOD, SALARY]);
+    renderPage();
+    await press(`Add: ${title}`);
+    expect(await form(title)).toBeInTheDocument();
+    // The cursor waits in the form
+    await waitFor(() => expect(screen.getByLabelText('Name')).toHaveFocus());
+  });
+
+  it.each([
+    ['Expense', 'No expense categories yet', 'New expense category'],
+    ['Income', 'No income categories yet', 'New income category'],
+    ['Debt', 'No debt categories yet', 'New debt category'],
+  ])('an empty group says so and offers to start its first category: %s', async (name, title, button) => {
+    getCategories.mockResolvedValue([]);
+    renderPage();
+    const part = await group(name);
+    expect(part.getByRole('heading', { name: title })).toBeInTheDocument();
+    expect(part.getByRole('button', { name: `Add: ${button}` })).toBeInTheDocument();
+  });
+
+  it('a category saved while the list is asked for again is there once', async () => {
+    getCategories.mockResolvedValueOnce([FOOD]);
     getCategories.mockResolvedValue([FOOD, GYM]);
     createCategory.mockImplementation(async () => {
       markChanged(['categories']);
       return GYM;
     });
+    renderPage();
+    await press('Add: New expense category');
+    await userEvent.type(await screen.findByLabelText('Name'), 'Gym');
+    await press('Save');
 
-    render(
-      <MemoryRouter>
-        <CategoriesPage />
-      </MemoryRouter>
-    );
-    await userEvent.type(screen.getByLabelText('Name'), 'Gym');
-    await userEvent.click(screen.getByRole('button', { name: 'Create category' }));
     expect(toast.success).toHaveBeenCalledWith('Category added');
-
-    await act(async () => answerFirstList([FOOD]));
-
-    expect(await screen.findByRole('heading', { name: 'Food', level: 2 })).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Gym', level: 2 })).toBeInTheDocument();
-    expect(getCategories).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(getCategories).toHaveBeenCalledTimes(2));
+    expect(await namesIn('Expense')).toEqual(['Food', 'Gym']);
   });
 });
 
@@ -95,134 +114,75 @@ describe('CategoriesPage: while a category is being saved', () => {
     return (category) => act(async () => answer(category));
   }
 
-  it('turns to the group of the new category at once', async () => {
+  it('shows it in its group at once, in the order of the names', async () => {
     getCategories.mockResolvedValue([FOOD, SALARY]);
     slowCreate();
     renderPage();
-    await findGroup('Expense', 1);
-    await userEvent.type(screen.getByLabelText('Name'), 'Bonus');
-    await userEvent.click(within(screen.getByRole('group', { name: 'Type' })).getByRole('button', { name: 'Income' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Create category' }));
-
-    expect(await findGroup('Income', 2)).toHaveAttribute('aria-pressed', 'true');
-    expect(cardNames()).toEqual(['Bonus', 'Salary']);
+    await press('Add: New income category');
+    await userEvent.type(await screen.findByLabelText('Name'), 'Bonus');
+    await press('Save');
+    expect(await namesIn('Income')).toEqual(['Bonus', 'Salary']);
   });
 
   it('leaves the next form alone, which was opened and filled in meanwhile', async () => {
     getCategories.mockResolvedValue([FOOD]);
     const answer = slowCreate();
     renderPage();
-    await findGroup('Expense', 1);
-    await userEvent.type(screen.getByLabelText('Name'), 'Gym');
-    await userEvent.click(screen.getByRole('button', { name: 'Create category' }));
+    await press('Add: New expense category');
+    await userEvent.type(await screen.findByLabelText('Name'), 'Gym');
+    await press('Save');
 
-    await userEvent.click(screen.getByRole('button', { name: 'New category' }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Books');
+    await press('Add: New income category');
+    const next = within(await form('New income category'));
+    await userEvent.type(next.getByLabelText('Name'), 'Books');
     await answer(GYM);
     expect(toast.success).toHaveBeenCalledWith('Category added');
-    expect(screen.getByLabelText('Name')).toHaveValue('Books');
+    expect(next.getByLabelText('Name')).toHaveValue('Books');
   });
 });
 
-describe('CategoriesPage groups', () => {
-  it('has three groups, Expense, Income and Debt, each with its own categories', async () => {
-    getCategories.mockResolvedValue([BORROW, COLLECT, LEND, REPAY, FOOD, GYM, SALARY]);
+describe('CategoriesPage: debt categories', () => {
+  it('say what they do with the money, or which of the four they work like', async () => {
+    getCategories.mockResolvedValue([BANK_LOAN, LEND, { ...REPAY, name: 'Pay the bank' }]);
     renderPage();
-
-    // The page opens on the expenses
-    expect(await findGroup('Expense', 2)).toHaveAttribute('aria-pressed', 'true');
-    expect(cardNames()).toEqual(['Food', 'Gym']);
-
-    await openGroup('Income', 1);
-    expect(cardNames()).toEqual(['Salary']);
-
-    await openGroup('Debt', 4);
-    expect(cardNames()).toEqual(['Borrow', 'Collect debt', 'Lend', 'Repay debt']);
+    const debts = await group('Debt');
+    expect(debts.getByText('Money out, they owe you')).toBeInTheDocument();
+    expect(debts.getByText('Like Borrow')).toBeInTheDocument();
+    expect(debts.getByText('Like Repay debt')).toBeInTheDocument();
   });
 
-  it.each(['Expense', 'Income', 'Debt'])('"New category" starts one of the group that is shown: %s', async (group) => {
-    getCategories.mockResolvedValue([LEND, FOOD, SALARY]);
-    renderPage();
-    await openGroup(group, 1);
-
-    await userEvent.click(screen.getByRole('button', { name: 'New category' }));
-    expect(chosenType()).toHaveTextContent(group);
-    // The cursor waits in the form
-    expect(screen.getByLabelText('Name')).toHaveFocus();
-  });
-
-  it.each([
-    ['Expense', 'No expense categories yet'],
-    ['Income', 'No income categories yet'],
-    ['Debt', 'No debt categories yet'],
-  ])('an empty group says so and offers to start its first category: %s', async (group, title) => {
-    getCategories.mockResolvedValue([]);
-    renderPage();
-    await openGroup(group, 0);
-
-    expect(within(list()).getByRole('heading', { name: title })).toBeInTheDocument();
-    await userEvent.click(within(list()).getByRole('button', { name: 'New category' }));
-    expect(chosenType()).toHaveTextContent(group);
-  });
-});
-
-describe('CategoriesPage debt categories', () => {
-  it('asks how a new debt category works before it is saved', async () => {
+  it('adds one that works like another of the four', async () => {
     getCategories.mockResolvedValue([LEND]);
+    createCategory.mockResolvedValue(BANK_LOAN);
     renderPage();
-    await openGroup('Debt', 1);
-    await userEvent.click(screen.getByRole('button', { name: 'New category' }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Bank loan');
+    await press('Add: New debt category');
+    await userEvent.type(await screen.findByLabelText('Name'), 'Bank loan');
+    await userEvent.click(screen.getByRole('button', { name: 'Borrow' }));
+    await press('Save');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Create category' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Please choose how this debt category works.');
-    expect(createCategory).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['Borrow', 'borrow'],
-    ['Lend', 'lend'],
-    ['Repay debt', 'repay'],
-    ['Collect debt', 'collect'],
-  ])('adds a debt category that works as "%s"', async (option, debtKind) => {
-    getCategories.mockResolvedValue([LEND]);
-    createCategory.mockResolvedValue({ ...BANK_LOAN, debtKind });
-    renderPage();
-    await openGroup('Debt', 1);
-    await userEvent.click(screen.getByRole('button', { name: 'New category' }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Bank loan');
-    await chooseOption('Works as', option);
-    await userEvent.click(screen.getByRole('button', { name: 'Create category' }));
-
-    expect(createCategory).toHaveBeenCalledWith(expect.objectContaining({ name: 'Bank loan', type: 'debt', debtKind }));
+    expect(createCategory).toHaveBeenCalledWith(expect.objectContaining({ name: 'Bank loan', type: 'debt', debtKind: 'borrow' }));
     expect(toast.success).toHaveBeenCalledWith('Category added');
-    // It is in its group at once, in the order of the names
-    expect(await findGroup('Debt', 2)).toHaveAttribute('aria-pressed', 'true');
-    expect(cardNames()).toEqual(['Bank loan', 'Lend']);
+    expect(await namesIn('Debt')).toEqual(['Bank loan', 'Lend']);
   });
 
   it('renames a default one, and sends no type and no kind, because these cannot change', async () => {
     getCategories.mockResolvedValue([BORROW, LEND]);
     updateCategory.mockResolvedValue({ ...LEND, name: 'Loans to friends' });
     renderPage();
-    await openGroup('Debt', 2);
-
-    await userEvent.click(screen.getByRole('button', { name: 'Edit Lend' }));
+    await openCategory('Lend');
     await userEvent.clear(screen.getByLabelText('Name'));
     await userEvent.type(screen.getByLabelText('Name'), 'Loans to friends');
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await press('Save');
 
     expect(updateCategory).toHaveBeenCalledWith(LEND._id, { name: 'Loans to friends', color: LEND.color, icon: LEND.icon });
     expect(toast.success).toHaveBeenCalledWith('Category updated');
-    expect(cardNames()).toEqual(['Borrow', 'Loans to friends']);
+    expect(await namesIn('Debt')).toEqual(['Borrow', 'Loans to friends']);
   });
 
   it('deletes one that the user made, after a question', async () => {
     getCategories.mockResolvedValue([BANK_LOAN, LEND]);
     deleteCategory.mockResolvedValue({ _id: BANK_LOAN._id });
     renderPage();
-    await openGroup('Debt', 2);
-
     const asked = await askToDelete('Bank loan');
     expect(asked.getByText('Bank loan')).toBeInTheDocument();
     expect(asked.getByText(/This can't be undone\.$/)).toBeInTheDocument();
@@ -233,53 +193,44 @@ describe('CategoriesPage debt categories', () => {
 
     expect(deleteCategory).toHaveBeenCalledWith(BANK_LOAN._id);
     expect(toast.success).toHaveBeenCalledWith('Category deleted');
-    expect(await findGroup('Debt', 1)).toBeInTheDocument();
-    expect(cardNames()).toEqual(['Lend']);
+    expect(await namesIn('Debt')).toEqual(['Lend']);
   });
 
   it('keeps one after Cancel', async () => {
     getCategories.mockResolvedValue([BANK_LOAN, LEND]);
     renderPage();
-    await openGroup('Debt', 2);
-
     const asked = await askToDelete('Bank loan');
     await userEvent.click(asked.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(question()).not.toBeInTheDocument());
     expect(deleteCategory).not.toHaveBeenCalled();
-    expect(cardNames()).toEqual(['Bank loan', 'Lend']);
+    expect(await namesIn('Debt')).toEqual(['Bank loan', 'Lend']);
   });
 
-  it('takes the card away at once, so it cannot be deleted twice, and empties the form that was open for it', async () => {
+  it('takes it away at once, so it cannot be deleted twice', async () => {
     getCategories.mockResolvedValue([BANK_LOAN, LEND]);
     let answer;
     deleteCategory.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     renderPage();
-    await openGroup('Debt', 2);
-    await userEvent.click(screen.getByRole('button', { name: 'Edit Bank loan' }));
-    expect(screen.getByLabelText('Name')).toHaveValue('Bank loan');
-
     await userEvent.click((await askToDelete('Bank loan')).getByRole('button', { name: 'Delete' }));
-    expect(cardNames()).toEqual(['Lend']);
+    expect(await namesIn('Debt')).toEqual(['Lend']);
     expect(question()).not.toBeInTheDocument();
 
     await act(async () => answer({ _id: BANK_LOAN._id }));
     expect(deleteCategory).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText('Name')).toHaveValue('');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('keeps one that the API refuses to delete, and says why', async () => {
     getCategories.mockResolvedValue([BANK_LOAN, LEND]);
     deleteCategory.mockRejectedValue({ response: { data: { message: 'Category still has transactions', code: 'CATEGORY_IN_USE' } } });
     renderPage();
-    await openGroup('Debt', 2);
-
     await userEvent.click((await askToDelete('Bank loan')).getByRole('button', { name: 'Delete' }));
 
     expect(toast.error).toHaveBeenCalledWith(
       "This category still has transactions, so it can't be deleted yet. Move them to another category first."
     );
     expect(toast.success).not.toHaveBeenCalled();
-    // The card is as before
-    expect(cardNames()).toEqual(['Bank loan', 'Lend']);
+    // It is there as before
+    expect(await namesIn('Debt')).toEqual(['Bank loan', 'Lend']);
   });
 });

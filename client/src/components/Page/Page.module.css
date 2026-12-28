@@ -1,9 +1,59 @@
 .page {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-5);
 }
 
-.tight {
-  gap: var(--space-4);
+.noHead {
+  min-height: clamp(320px, 44svh, 420px);
+}
+
+.paper {
+  position: relative;
+  flex: 1;
+  padding: var(--paper-inset) var(--gutter) calc(var(--space-8) + var(--bottom-bar-height) * 0.6);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-surface);
+  box-shadow: 0 -26px 60px -30px color-mix(in srgb, var(--glass-ink) 55%, transparent);
+  animation: rise 0.85s var(--ease-settle) backwards;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(80px);
+  }
+}
+
+.inside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  max-width: var(--page-width);
+  margin: 0 auto;
+}
+
+@media (max-width: 700px) {
+  .noHead {
+    min-height: 286px;
+  }
+
+  .paper {
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+}
+
+@media print {
+  .page,
+  .paper {
+    display: block;
+    padding: 0;
+    box-shadow: none;
+    animation: none;
+    /* A row reaches past its words, for the ground it gets under the mouse. Paper has no such margin. */
+    overflow-x: clip;
+  }
+
+  .noHead {
+    display: none;
+  }
 }

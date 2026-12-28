@@ -1,59 +1,65 @@
-/* The height stays while the list gets shorter. It is no whole number of rows: half a row at the end says that there is more. */
 .list {
-  height: min(340px, 50vh);
-  margin: var(--space-3) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.group + .group {
+  margin-top: var(--space-4);
 }
 
 .option {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-height: 40px;
+  gap: var(--space-3h);
+  min-height: 64px;
+  margin: 0 calc(-1 * var(--space-3));
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-row);
   color: var(--color-text);
   cursor: pointer;
 }
 
-.option svg {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
+.option[aria-selected='true'] {
+  background: var(--color-surface-muted);
 }
 
-.active {
-  background: var(--color-surface-hover);
+.option > svg {
+  flex: none;
+  color: var(--color-text-secondary);
 }
 
-.active svg {
-  color: var(--color-primary-text);
-}
-
-.label {
+.words {
+  display: grid;
   flex: 1;
   min-width: 0;
+}
+
+.words b,
+.words small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.detail {
-  flex-shrink: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+.words b {
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
 }
 
-@media (max-width: 480px) {
-  .option {
-    flex-wrap: wrap;
-  }
+.words small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
 
-  .label {
-    flex-basis: calc(100% - 40px);
-  }
+.amount {
+  font-size: var(--font-size-row);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--letter-spacing-snug);
+  white-space: nowrap;
+}
 
-  .detail {
-    margin-left: var(--space-6);
-  }
+.amount[data-incoming] {
+  color: var(--color-income-text);
 }

@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TransactionList from './TransactionList.tsx';
-import BulkBar from './BulkBar.tsx';
+import SelectionBar from './SelectionBar.tsx';
 
 vi.mock('../../context/ToastContext.tsx', () => ({ useToast: () => ({ error: vi.fn() }) }));
 
 const food = { _id: 'c1', name: 'Food', color: '#F07D62', icon: '🍜' };
 const bills = { _id: 'c2', name: 'Bills', color: '#F19A52', icon: null };
-const base = { type: 'expense', amount: 100000, date: '2026-10-01T05:00:00.000Z', tags: [] };
+const base = { type: 'expense', currency: 'VND', amount: 100000, date: '2026-10-01T05:00:00.000Z', tags: [] };
 const rows = [
   { ...base, _id: 't1', category: food, note: 'Lunch' },
   { ...base, _id: 't2', category: bills, note: 'Rent' },
@@ -16,16 +16,16 @@ const rows = [
 ];
 
 function renderList(props = {}) {
-  const handlers = { onEdit: vi.fn(), onDelete: vi.fn(), onTagClick: vi.fn(), onToggle: vi.fn(), onToggleAll: vi.fn() };
-  render(<TransactionList transactions={rows} {...handlers} {...props} />);
+  const handlers = { onOpen: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), onTagClick: vi.fn(), onToggle: vi.fn() };
+  render(<TransactionList transactions={rows} month="2026-10" selecting {...handlers} {...props} />);
   return handlers;
 }
 
 const box = (name) => screen.getByRole('checkbox', { name });
 
 describe('TransactionList selection', () => {
-  it('has no checkboxes when selection is not used', () => {
-    render(<TransactionList transactions={rows} onEdit={vi.fn()} onDelete={vi.fn()} onTagClick={vi.fn()} />);
+  it('has no checkboxes until somebody starts to choose rows', () => {
+    renderList({ selecting: false });
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
   });
 
@@ -34,8 +34,7 @@ describe('TransactionList selection', () => {
     expect(box('Select Lunch')).toBeInTheDocument();
     expect(box('Select Rent')).toBeInTheDocument();
     expect(box('Select Food')).toBeInTheDocument(); // t3 has no note
-    // One for each row and the one for all of them
-    expect(screen.getAllByRole('checkbox')).toHaveLength(4);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
   });
 
   it('ticks the rows that are in selectedIds', () => {
@@ -44,10 +43,13 @@ describe('TransactionList selection', () => {
     expect(box('Select Lunch')).not.toBeChecked();
   });
 
-  it('calls onToggle with the id of the row that was clicked', async () => {
-    const { onToggle } = renderList();
+  it('calls onToggle with the id of the row whose box or name was pressed, and opens nothing', async () => {
+    const { onToggle, onOpen } = renderList();
     await userEvent.click(box('Select Rent'));
-    expect(onToggle).toHaveBeenCalledWith('t2', false);
+    expect(onToggle).toHaveBeenLastCalledWith('t2', false);
+    await userEvent.click(screen.getByRole('button', { name: 'Open details of Lunch' }));
+    expect(onToggle).toHaveBeenLastCalledWith('t1');
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it('with Shift it asks for every row up to that one, on the box and on the row', async () => {
@@ -60,72 +62,72 @@ describe('TransactionList selection', () => {
     expect(onToggle).toHaveBeenLastCalledWith('t1', true);
   });
 
-  it('a phone gets a button that brings the boxes', async () => {
-    const onSelecting = vi.fn();
-    renderList({ onSelecting });
-    await userEvent.click(screen.getByRole('button', { name: 'Select' }));
-    expect(onSelecting).toHaveBeenCalledWith(true);
+  it('the menu of a row begins to choose with that row', async () => {
+    const { onToggle } = renderList({ selecting: false });
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for Rent' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Select' }));
+    expect(onToggle).toHaveBeenCalledExactlyOnceWith('t2');
   });
 
-  it('the select-all box asks to select every row', async () => {
-    const { onToggleAll } = renderList();
-    await userEvent.click(box('Select all on this page'));
-    expect(onToggleAll).toHaveBeenCalledWith(true);
+  it('a row that is still being saved has no box', () => {
+    renderList({ transactions: [{ ...rows[0], _id: 'new-1', saving: true }, rows[1]] });
+    expect(screen.getAllByRole('checkbox')).toEqual([box('Select Rent')]);
   });
 
-  it('the select-all box is checked when every row is selected, and asks to clear', async () => {
-    const { onToggleAll } = renderList({ selectedIds: new Set(['t1', 't2', 't3']) });
-    const all = box('Select all on this page');
-    expect(all).toBeChecked();
-    expect(all.indeterminate).toBe(false);
-
-    await userEvent.click(all);
-    expect(onToggleAll).toHaveBeenCalledWith(false);
-  });
-
-  it('the select-all box is checked without a row that is still being saved', () => {
-    const added = { ...base, _id: 'new-1', category: food, note: 'Tea', saving: true };
-    renderList({ transactions: [added, ...rows], selectedIds: new Set(['t1', 't2', 't3']) });
-    expect(box('Select all on this page')).toBeChecked();
-  });
-
-  it('the select-all box shows a dash when only some rows are selected', () => {
-    renderList({ selectedIds: new Set(['t1']) });
-    const all = box('Select all on this page');
-    expect(all).not.toBeChecked();
-    expect(all.indeterminate).toBe(true);
-  });
-
-  it('shows an icon tile on every row, never the first letter, also for a category without an icon', () => {
+  it('shows a picture on every row, never the first letter, also for a category without an icon', () => {
     renderList();
     const marks = screen.getAllByTestId('category-mark');
     expect(marks).toHaveLength(rows.length);
-    marks.forEach((mark) => expect(mark.querySelector('svg')).toBeInTheDocument());
+    marks.forEach((mark) => expect(mark).toHaveAttribute('data-picture'));
     expect(screen.queryByText('B')).not.toBeInTheDocument(); // Bills has no icon
   });
 });
 
-describe('BulkBar', () => {
-  function renderBar() {
-    const handlers = { onChangeCategory: vi.fn(), onDelete: vi.fn(), onClear: vi.fn() };
-    render(<BulkBar count={3} {...handlers} />);
-    return handlers;
+describe('SelectionBar', () => {
+  function renderBar(ids, shown = rows) {
+    const handlers = { onChangeCategory: vi.fn(), onDelete: vi.fn() };
+    const selection = { ids: new Set(ids), toggleAll: vi.fn(), clear: vi.fn() };
+    render(<SelectionBar rows={shown} selection={selection} {...handlers} />);
+    return { ...handlers, ...selection };
   }
+  const button = (name) => screen.getByRole('button', { name });
 
-  it('says how many rows are selected', () => {
-    renderBar();
-    expect(screen.getByText('3 selected')).toBeInTheDocument();
+  it('says how many rows are selected and how much they are', () => {
+    renderBar(['t1', 't2']);
+    expect(screen.getByRole('status')).toHaveTextContent('2 entries, 200,000 ₫');
+  });
+
+  it('counts a row in another currency, but not its amount', () => {
+    renderBar(['t1', 'usd'], [...rows, { ...rows[0], _id: 'usd', currency: 'USD', amount: 10 }]);
+    expect(screen.getByRole('status')).toHaveTextContent('2 entries, 100,000 ₫');
+  });
+
+  it('offers nothing to do before the first row is ticked', () => {
+    renderBar([]);
+    expect(screen.getByRole('status')).toHaveTextContent('Touch the entries one by one');
+    expect(button('Change category')).toBeDisabled();
+    expect(button('Delete')).toBeDisabled();
   });
 
   it('has the three actions', async () => {
-    const { onChangeCategory, onDelete, onClear } = renderBar();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Change category' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    const { onChangeCategory, onDelete, clear } = renderBar(['t1']);
+    await userEvent.click(button('Change category'));
+    await userEvent.click(button('Delete'));
+    await userEvent.click(button('Stop selecting'));
 
     expect(onChangeCategory).toHaveBeenCalledTimes(1);
     expect(onDelete).toHaveBeenCalledTimes(1);
-    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(clear).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['some rows are ticked: it ticks all of them', ['t1'], rows, true],
+    ['every row is ticked: it clears them', ['t1', 't2', 't3'], rows, false],
+    ['a row that is still being saved does not count', ['t1', 't2', 't3'], [{ ...rows[0], _id: 'new-1', saving: true }, ...rows], false],
+  ])('"Select all" when %s', async (_when, ids, shown, asksFor) => {
+    const { toggleAll } = renderBar(ids, shown);
+    expect(button('Select all')).toHaveAttribute('aria-pressed', String(!asksFor));
+    await userEvent.click(button('Select all'));
+    expect(toggleAll).toHaveBeenCalledExactlyOnceWith(asksFor);
   });
 });

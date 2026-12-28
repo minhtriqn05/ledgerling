@@ -46,7 +46,7 @@ function categoriesWith(categories: CategoryTotal[], expenses: Change[]) {
   const totals = new Map(categories.map((category) => [category.categoryId, category]));
   for (const change of expenses) {
     const { _id, name, color, icon } = change.row.category;
-    const before = totals.get(_id) ?? { categoryId: _id, name, color, icon, type: 'expense' as const, total: 0 };
+    const before = totals.get(_id) ?? { categoryId: _id, name, color, icon, type: 'expense' as const, total: 0, previousTotal: 0 };
     totals.set(_id, { ...before, total: before.total + amountOf(change) });
   }
   return [...totals.values()].filter(({ total }) => total !== 0).sort((a, b) => b.total - a.total);

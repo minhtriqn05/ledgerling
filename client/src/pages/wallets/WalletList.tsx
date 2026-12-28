@@ -1,72 +1,71 @@
 import { useTranslation } from 'react-i18next';
 import type { Wallet } from '../../api/types.ts';
 import type { Dialogs } from '../../hooks/useDialogs.ts';
+import Button from '../../components/Button/Button.tsx';
 import CardGrid from '../../components/CardGrid/CardGrid.tsx';
-import ErrorState from '../../components/ErrorState/ErrorState.tsx';
-import LoadingState from '../../components/LoadingState/LoadingState.tsx';
+import PageSection from '../../components/PageSection/PageSection.tsx';
+import LatestMoves from './LatestMoves.tsx';
 import TransferHistory from './TransferHistory.tsx';
 import WalletCard from './WalletCard.tsx';
-import styles from './WalletList.module.css';
+import WalletSection from './WalletSection.tsx';
+import WalletTools from './WalletTools.tsx';
 import type { useWallets } from './useWallets.ts';
 
-const CARD_WIDTH = '300px';
-
-interface WalletCardsProps {
-  wallets: Wallet[];
-  setArchived: (wallet: Wallet, archived: boolean) => void;
+interface WalletListProps {
+  data: ReturnType<typeof useWallets>;
   onOpen: Dialogs['open'];
 }
 
-function WalletCards({ wallets, setArchived, onOpen }: WalletCardsProps) {
-  return (
-    <CardGrid items={wallets} minWidth={CARD_WIDTH}>
-      {(wallet) => (
-        <WalletCard
-          wallet={wallet}
-          onEdit={() => onOpen('form', { wallet })}
-          onArchive={() => setArchived(wallet, true)}
-          onRestore={() => setArchived(wallet, false)}
-          onDelete={() => onOpen('delete', { wallet })}
-        />
-      )}
-    </CardGrid>
-  );
-}
-
-// The wallets in use, the transfers between them, and the archived wallets; before that the loading or the error state.
-// There is no empty state: every user has at least the Cash wallet.
+// The accounts in use, what moved last, the transfers between them, and the archived accounts.
 // data: what useWallets gives. onOpen(name, what) opens one of the dialogs of the page (WalletDialogs.tsx).
-export default function WalletList({ data, onOpen }: { data: ReturnType<typeof useWallets>; onOpen: Dialogs['open'] }) {
+export default function WalletList({ data, onOpen }: WalletListProps) {
   const { t } = useTranslation();
-  const { wallets, active, canTransfer, transfers, setArchived } = data;
-
-  if (wallets.loading) return <LoadingState skeleton="cards" minWidth={CARD_WIDTH} height="324px">{t('wallets.loading')}</LoadingState>;
-  if (wallets.error) return <ErrorState message={wallets.error} onRetry={wallets.reload} />;
-
-  // Neither loading nor failed: the wallets are there
-  const archived = wallets.data!.filter((wallet) => wallet.archived);
+  const { wallets, canTransfer, transfers, transfersPlace, alone, setArchived } = data;
+  const archived = wallets.data?.filter((wallet) => wallet.archived) ?? [];
+  const toolsOf = (wallet: Wallet) => (
+    <WalletTools
+      wallet={wallet}
+      onEdit={() => onOpen('form', { wallet })}
+      onArchive={() => setArchived(wallet, true)}
+      onRestore={() => setArchived(wallet, false)}
+      onDelete={() => onOpen('delete', { wallet })}
+    />
+  );
 
   return (
     <>
-      <WalletCards wallets={active} setArchived={setArchived} onOpen={onOpen} />
-
+      <WalletSection
+        title={t('wallets.accounts')}
+        wallets={wallets}
+        toolsOf={toolsOf}
+        actions={
+          <>
+            {/* With one account there is nothing to transfer between; the part with the transfers says so (TransferHistory.tsx) */}
+            {canTransfer && (
+              <Button size="sm" variant="secondary" icon="transfer" onClick={() => onOpen('transfer')}>
+                {t('wallets.transfer.open')}
+              </Button>
+            )}
+            <Button needsNetwork size="sm" variant="secondary" icon="plus" disabled={!wallets.data} onClick={() => onOpen('form', { wallet: null })}>
+              {t('wallets.new')}
+            </Button>
+          </>
+        }
+      />
+      <LatestMoves />
       <TransferHistory
         state={transfers}
+        place={transfersPlace}
+        alone={alone}
         canTransfer={canTransfer}
-        onPage={transfers.setPage}
         onDelete={(transfer) => onOpen('deleteTransfer', { transfer })}
       />
-
       {archived.length > 0 && (
-        <section className={styles.archived} aria-labelledby="wallets-archived">
-          <div>
-            <h2 id="wallets-archived" className={styles.title}>
-              {t('wallets.archivedTitle')}
-            </h2>
-            <p className={styles.hint}>{t('wallets.archivedHint')}</p>
-          </div>
-          <WalletCards wallets={archived} setArchived={setArchived} onOpen={onOpen} />
-        </section>
+        <PageSection title={t('wallets.archivedTitle')} text={t('wallets.archivedHint')}>
+          <CardGrid items={archived} minWidth="330px">
+            {(wallet) => <WalletCard wallet={wallet}>{toolsOf(wallet)}</WalletCard>}
+          </CardGrid>
+        </PageSection>
       )}
     </>
   );

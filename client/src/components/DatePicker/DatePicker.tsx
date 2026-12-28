@@ -1,7 +1,8 @@
-import { useId, useRef, type FocusEvent, type KeyboardEvent } from 'react';
+import { useId, useRef, type ComponentProps, type FocusEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays } from 'lucide-react';
 import { formatDate } from '../../utils/format.ts';
+import Chip from '../Chip/Chip.tsx';
+import Icon from '../Icon.tsx';
 import PickerButton from '../Popover/PickerButton.tsx';
 import Popover from '../Popover/Popover.tsx';
 import Calendar from './Calendar.tsx';
@@ -17,17 +18,46 @@ interface DatePickerProps {
   clearable?: boolean;
   disabled?: boolean;
   className?: string;
+  chip?: { label: string; chosen: boolean };
   'aria-describedby'?: string;
+}
+
+interface TriggerProps extends Omit<ComponentProps<'button'>, 'value'> {
+  chip: DatePickerProps['chip'];
+  open: boolean;
+  value: string;
+}
+
+// What opens the calendar: a field with the day in it, or a chip in a row of chips
+function Trigger({ chip, open, value, ...rest }: TriggerProps) {
+  const { t } = useTranslation();
+  if (chip) {
+    return (
+      <Chip {...rest} chosen={chip.chosen} aria-expanded={open} data-value={value}>
+        <Icon name="calendar" size={17} />
+        {chip.label}
+      </Chip>
+    );
+  }
+  return (
+    <PickerButton {...rest} className={styles.trigger} open={open} value={value}>
+      <span className={styles.icon}>
+        <Icon name="calendar" size={18} />
+      </span>
+      <span className={value ? undefined : styles.placeholder}>{value ? formatDate(value) : t('datePicker.placeholder')}</span>
+    </PickerButton>
+  );
 }
 
 // A date field drawn by Ledgerling instead of the browser's <input type="date">.
 // The button shows the day in the user's language ("25 Oct 2026"); a click opens a month calendar under it.
 // value / onChange use "YYYY-MM-DD" ('' = no date), like the input it replaces. min / max limit the days.
+// chip: it stands in a row of chips instead, with these words, and looks chosen when the day is one of its own.
 // clearable adds a "Clear" button for optional dates.
 // Keyboard in the calendar: arrows move by a day or a week, Home / End go to the start / end of the week,
 // Page Up / Page Down change the month, Enter picks, Escape closes.
 export default function DatePicker({
-  id, value, onChange, min, max, clearable = false, disabled = false, className = '', 'aria-describedby': describedBy,
+  id, value, onChange, min, max, clearable = false, disabled = false, className = '', chip, 'aria-describedby': describedBy,
 }: DatePickerProps) {
   const { t } = useTranslation();
   const ownId = useId();
@@ -61,20 +91,17 @@ export default function DatePicker({
 
   return (
     <div className={`${styles.picker} ${className}`}>
-      <PickerButton
+      <Trigger
         ref={triggerRef}
         id={id ?? ownId}
-        className={styles.trigger}
-        aria-describedby={describedBy}
-        aria-haspopup="dialog"
+        chip={chip}
         open={open}
         value={value}
         disabled={disabled}
+        aria-describedby={describedBy}
+        aria-haspopup="dialog"
         onClick={open ? close : openCalendar}
-      >
-        <CalendarDays size={18} className={styles.icon} aria-hidden="true" />
-        <span className={value ? undefined : styles.placeholder}>{value ? formatDate(value) : t('datePicker.placeholder')}</span>
-      </PickerButton>
+      />
 
       {/* onMouseDown: a click on the calendar keeps the keyboard focus where it is */}
       <Popover

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canChangeStatus, nextStatus, toChartData } from './admin.ts';
+import { canChange, nextStatus, toChartData } from './admin.ts';
 
 describe('toChartData', () => {
   it('keeps the count and adds a short and a long label', () => {
@@ -19,17 +19,23 @@ describe('toChartData', () => {
   });
 });
 
-describe('canChangeStatus', () => {
-  const me = 'a1';
+describe('canChange', () => {
+  const me = { _id: 'a1' };
 
   it('allows a normal user who is not me', () => {
-    expect(canChangeStatus({ _id: 'u2', role: 'user', status: 'active' }, me)).toBe(true);
-    expect(canChangeStatus({ _id: 'u3', role: 'user', status: 'disabled' }, me)).toBe(true);
+    expect(canChange({ _id: 'u2', role: 'user', status: 'active' }, me, false)).toBe(true);
+    expect(canChange({ _id: 'u3', role: 'user', status: 'disabled' }, me, false)).toBe(true);
   });
 
   it('refuses me and every admin', () => {
-    expect(canChangeStatus({ _id: me, role: 'admin', status: 'active' }, me)).toBe(false);
-    expect(canChangeStatus({ _id: 'a2', role: 'admin', status: 'active' }, me)).toBe(false);
+    expect(canChange({ _id: 'a1', role: 'admin', status: 'active' }, me, false)).toBe(false);
+    expect(canChange({ _id: 'a2', role: 'admin', status: 'active' }, me, false)).toBe(false);
+  });
+
+  it('lets the owner change another admin, and nobody the owner or the demo', () => {
+    expect(canChange({ _id: 'a2', role: 'admin' }, me, true)).toBe(true);
+    expect(canChange({ _id: 'a2', role: 'admin', isOwner: true }, me, true)).toBe(false);
+    expect(canChange({ _id: 'd1', role: 'user', isDemo: true }, me, true)).toBe(false);
   });
 });
 

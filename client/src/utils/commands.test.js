@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterCommands, normalizeText, pageCommands, transactionPath } from './commands.ts';
+import { filterCommands, normalizeText, pageCommands } from './commands.ts';
 
 const t = (key) => key;
 const commands = (...labels) => labels.map((label) => ({ id: label, label }));
@@ -67,18 +67,5 @@ describe('pageCommands', () => {
     expect(list).not.toContain('/settings/security');
     expect(list).not.toContain('/settings/danger');
     expect(list).toContain('/settings/profile');
-  });
-});
-
-describe('transactionPath', () => {
-  it('opens the day of the transaction in Vietnam time, filtered by its note', () => {
-    // 20:00 UTC on the 14th is already the 15th in Vietnam
-    expect(transactionPath({ date: '2026-10-14T20:00:00.000Z', note: 'Cà phê & bánh' })).toBe(
-      `/transactions?from=2026-10-15&to=2026-10-15&q=${encodeURIComponent('Cà phê & bánh').replace(/%20/g, '+')}`
-    );
-  });
-
-  it('has no filter by note when there is none', () => {
-    expect(transactionPath({ date: '2026-10-14T05:00:00.000Z', note: '' })).toBe('/transactions?from=2026-10-14&to=2026-10-14');
   });
 });

@@ -24,6 +24,8 @@ export type MonthlyReport = Schemas['MonthlyReport'];
 export type YearlyReport = Schemas['YearlyReport'];
 export type AdminStats = Schemas['AdminStats'];
 export type AdminUser = Schemas['AdminUser'];
+export type AdminSite = Schemas['AdminSite'];
+export type AdminLogEntry = Schemas['AdminLogEntry'];
 
 export type Route = keyof Routes;
 export type AnswerOf<R extends Route> = Routes[R]['data'];

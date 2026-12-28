@@ -1,0 +1,21 @@
+.facts {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.facts p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3h);
+  margin: 0;
+}
+
+.facts strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.late {
+  color: var(--color-expense-text);
+}

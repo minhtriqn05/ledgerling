@@ -1,0 +1,56 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  min-height: 76px;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.row:first-child {
+  border-top: none;
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+}
+
+.words b {
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.words small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.row > :not(.words) {
+  flex-shrink: 0;
+}
+
+.row[data-wide='choice'] > :not(.words) {
+  flex: 0 1 330px;
+}
+
+.row[data-wide='field'] > :not(.words) {
+  width: min(220px, 48vw);
+}
+
+@media (max-width: 700px) {
+  .row[data-wide='choice'] {
+    flex-wrap: wrap;
+  }
+
+  .row[data-wide='choice'] > :not(.words) {
+    flex: 1 1 100%;
+  }
+}

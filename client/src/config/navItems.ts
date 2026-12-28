@@ -1,42 +1,33 @@
+import type { ObjectName } from '../components/GlassObject/objects.ts';
 import type { IconName } from '../components/Icon.tsx';
 
-// The main navigation. To add a page to the menu, add one line here (and its <Route> in App.tsx).
-// labelKey is the translation key of its text, icon a name from components/Icon.tsx.
-// group: the block of the menu it belongs to (nav.groups.<group>). letter: opens the page after G. The letters that a page uses
-// alone (N J K E X) are not among them.
-export type NavGroup = 'daily' | 'money' | 'plans' | 'insight' | 'account';
-
+// The pages of the app. To add one to the menus, add one line here (and its <Route> in App.tsx).
+// labelKey is the translation key of its text, icon a name from components/Icon.tsx, object the glass thing that stands for it.
+// place: 'bar' is always in reach, also in the bar of a phone; 'menu' only in the menu of a wide screen. More has the rest.
+// letter: opens the page after G. The letters that a page uses alone (N J K E X) are not among them.
 export interface NavItem {
   labelKey: string;
   path: string;
   icon: IconName;
-  group: NavGroup;
+  object: ObjectName;
   letter: string;
+  place?: 'bar' | 'menu';
   adminOnly?: boolean;
 }
 
 export const navItems: NavItem[] = [
-  { labelKey: 'nav.dashboard', path: '/', letter: 'd', icon: 'dashboard', group: 'daily' },
-  { labelKey: 'nav.transactions', path: '/transactions', letter: 't', icon: 'transactions', group: 'daily' },
-  { labelKey: 'nav.wallets', path: '/wallets', letter: 'w', icon: 'wallet', group: 'money' },
-  // Savings goals ("Tiết kiệm"). The page lived at /goals before; App.tsx sends that address here.
-  { labelKey: 'nav.goals', path: '/savings', letter: 's', icon: 'piggyBank', group: 'money' },
-  { labelKey: 'nav.debts', path: '/debts', letter: 'o', icon: 'debt', group: 'money' },
-  { labelKey: 'nav.budgets', path: '/budgets', letter: 'b', icon: 'gauge', group: 'plans' },
-  { labelKey: 'nav.recurring', path: '/recurring', letter: 'a', icon: 'repeat', group: 'plans' },
-  { labelKey: 'nav.reports', path: '/reports', letter: 'r', icon: 'reports', group: 'insight' },
-  { labelKey: 'nav.categories', path: '/categories', letter: 'c', icon: 'categories', group: 'account' },
-  { labelKey: 'nav.notifications', path: '/notifications', letter: 'i', icon: 'bell', group: 'account' },
-  { labelKey: 'nav.settings', path: '/settings', letter: 'p', icon: 'settings', group: 'account' },
-  // adminOnly: the menu shows it only to an account with role 'admin' (the route itself is guarded by AdminRoute)
-  { labelKey: 'nav.admin', path: '/admin', letter: 'm', icon: 'shield', adminOnly: true, group: 'account' },
+  { labelKey: 'nav.dashboard', path: '/', letter: 'd', icon: 'dashboard', object: 'coin', place: 'bar' },
+  { labelKey: 'nav.transactions', path: '/transactions', letter: 't', icon: 'transactions', object: 'arrows', place: 'bar' },
+  // The page lived at /goals before; App.tsx sends that address here.
+  { labelKey: 'nav.goals', path: '/savings', letter: 's', icon: 'piggyBank', object: 'piggy', place: 'bar' },
+  { labelKey: 'nav.debts', path: '/debts', letter: 'o', icon: 'debt', object: 'rings', place: 'menu' },
+  { labelKey: 'nav.budgets', path: '/budgets', letter: 'b', icon: 'gauge', object: 'jar', place: 'menu' },
+  { labelKey: 'nav.reports', path: '/reports', letter: 'r', icon: 'reports', object: 'bars', place: 'menu' },
+  { labelKey: 'nav.wallets', path: '/wallets', letter: 'w', icon: 'wallet', object: 'wallet' },
+  { labelKey: 'nav.recurring', path: '/recurring', letter: 'a', icon: 'repeat', object: 'loop' },
+  { labelKey: 'nav.categories', path: '/categories', letter: 'c', icon: 'categories', object: 'tiles' },
+  { labelKey: 'nav.notifications', path: '/notifications', letter: 'i', icon: 'bell', object: 'bell' },
+  { labelKey: 'nav.settings', path: '/settings', letter: 'p', icon: 'settings', object: 'gear' },
+  // adminOnly: only an account with role 'admin' sees it (the route itself is guarded by AdminRoute)
+  { labelKey: 'nav.admin', path: '/admin', letter: 'm', icon: 'shield', object: 'shield', adminOnly: true },
 ];
-
-// The groups that can be folded, from the things of every day to the ones of now and then. The pages about the account
-// stand below them and always show.
-export const foldableGroups: NavGroup[] = ['daily', 'money', 'plans', 'insight'];
-
-// The open page, or a page below it (/admin/users belongs to /admin). "/" is only itself.
-export function isOpenPage(path: string, pathname: string) {
-  return pathname === path || (path !== '/' && pathname.startsWith(`${path}/`));
-}

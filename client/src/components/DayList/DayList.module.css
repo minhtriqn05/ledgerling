@@ -1,0 +1,86 @@
+.day {
+  display: flex;
+  flex-direction: column;
+  max-height: 352px;
+  padding: var(--space-4h) var(--space-4h) var(--space-3);
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  scrollbar-width: thin;
+}
+
+.day[data-plain] {
+  max-height: 372px;
+  padding: var(--space-3) var(--space-4h);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-muted);
+}
+
+.day h3 {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-row);
+  letter-spacing: var(--letter-spacing-snug);
+}
+
+.day strong {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25;
+  letter-spacing: var(--letter-spacing-number);
+}
+
+.day h4 {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.day p {
+  margin: 0;
+  padding: var(--space-2) 0;
+  color: var(--color-text-secondary);
+}
+
+.day ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day li button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2h);
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.day li span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day li b {
+  letter-spacing: var(--letter-spacing-snug);
+}
+
+.day li b[data-tone='income'] {
+  color: var(--color-income-text);
+}
+
+.failed {
+  display: grid;
+  justify-items: start;
+}

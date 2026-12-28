@@ -103,6 +103,9 @@ export function withoutLater(entries: Entry[], id: string) {
 export const abandoned = (entries: Entry[]) =>
   entries.map((entry): Entry => (entry.state === 'sending' ? { ...entry, state: 'waiting', tried: true, late: true } : entry));
 
+// What a page left behind when it was closed too early (leftBehind.ts). The device may have got it all the same.
+export const withLeft = (entries: Entry[], left: Entry[]) => [...entries, ...left.filter(({ id }) => !entries.some((entry) => entry.id === id))];
+
 // The list as it is read from the device at the start
 export const reopened = (entries: Entry[]) => abandoned(entries).map((entry): Entry => ({ ...entry, late: true }));
 

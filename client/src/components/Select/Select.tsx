@@ -1,5 +1,5 @@
 import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import Icon from '../Icon.tsx';
 import { useOptionInView } from '../Listbox/useOptionInView.ts';
 import PickerButton from '../Popover/PickerButton.tsx';
 import OptionList, { type FlatOption, type SelectOption } from './OptionList.tsx';
@@ -65,16 +65,14 @@ export default function Select<Value extends string>({
   const selectedIndex = flat.findIndex((option) => option.value === value);
   const selected = flat[selectedIndex];
 
-  function change(index: number) {
-    const next = flat[index];
-    if (next && next.value !== value) onChange(next.value);
-  }
-
   const picker = useOptionPicker({
     count: flat.length,
     selectedIndex,
     find: (text, from) => findByText(flat, text, from),
-    onChoose: change,
+    onChoose: (index) => {
+      const next = flat[index];
+      if (next && next.value !== value) onChange(next.value);
+    },
   });
   const activeId = picker.open && picker.active >= 0 ? `${listId}-${picker.active}` : undefined;
   useOptionInView(activeId);
@@ -100,7 +98,7 @@ export default function Select<Value extends string>({
         <span className={value === '' ? styles.placeholder : undefined} lang={selected?.short ? undefined : selected?.lang}>
           {selected?.short ?? selected?.label}
         </span>
-        {showChevron && <ChevronDown size={16} className={styles.chevron} aria-hidden="true" />}
+        {showChevron && <span className={styles.chevron}><Icon name="chevronDown" size={16} /></span>}
       </PickerButton>
       <OptionList anchorRef={triggerRef} id={listId} labelledBy={triggerId} options={flat} selectedIndex={selectedIndex} picker={picker} />
     </div>

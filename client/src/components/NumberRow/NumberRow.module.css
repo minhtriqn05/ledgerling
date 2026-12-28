@@ -1,0 +1,51 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5) clamp(var(--space-4), 3vw, var(--space-7));
+}
+
+.row > * {
+  --number-size: clamp(25px, 2.6vw, 38px);
+  display: block;
+  container-type: inline-size;
+  min-width: 0;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.row > * > span:first-child {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-semibold);
+}
+
+.row strong {
+  display: block;
+  min-height: calc(var(--number-size) * 1.24); /* a number that has to be smaller keeps the line, so nothing below it moves */
+  line-height: 1.24;
+}
+
+.row strong[data-tone='income'] {
+  color: var(--color-income-text);
+}
+
+.row small {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.row small b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 960px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

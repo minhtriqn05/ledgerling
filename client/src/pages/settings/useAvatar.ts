@@ -1,62 +1,60 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Avatar, User } from '../../api/types.ts';
 import { removeAvatar, setAvatar } from '../../api/users.ts';
-import { getErrorMessage } from '../../api/client.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useToast } from '../../context/ToastContext.tsx';
 import { useRequest } from '../../hooks/useRequest.ts';
 import { MAX_SOURCE_BYTES, isAcceptedImage } from '../../utils/avatarImage.ts';
+import { useAvatarCrop } from './useAvatarCrop.ts';
 
-// The avatar of the signed-in user and the ways to change it: a ready-made one is saved the moment it is clicked, a photo is
-// cropped in a dialog first, and it can be removed. The menu changes at once because the saved user goes into AuthContext.
-export function useAvatar() {
+// What is picked in the avatar sheet: a ready-made one, or a photo that is being cropped (file). Nothing is saved before "Use this
+// picture". Every place that shows the avatar changes at once then, because the saved user goes into AuthContext.
+export function useAvatar(user: User, onDone: () => void) {
   const { t } = useTranslation();
-  // Settings is only for somebody who is signed in, so there is a user
-  const { user, updateUser } = useAuth();
+  const { updateUser } = useAuth();
   const toast = useToast();
-  const { busy, error, setError, run } = useRequest();
-  const [next, setNext] = useState<Avatar | null>(null); // the avatar that is being saved, null while the old one is being removed
-  const [file, setFile] = useState<File | null>(null); // the photo that is being cropped
+  const { busy, error, setError, run } = useRequest({ leaves: true });
+  const [picked, setPicked] = useState<Avatar | null>(user.avatar ?? null);
+  const [file, setFile] = useState<File | null>(null);
+  const [wrong, setWrong] = useState(''); // why the file cannot be used
 
-  function change(avatar: Avatar | null, request: () => Promise<User>, message: string) {
-    setNext(avatar);
+  const refuse = useCallback((why: 'type' | 'tooBig' | 'unreadable') => {
+    setFile(null);
+    setWrong(why);
+  }, []);
+  const crop = useAvatarCrop(file, useCallback(() => refuse('unreadable'), [refuse]));
+
+  function pick(avatar: Avatar | null, photo: File | null) {
+    setPicked(avatar);
+    setFile(photo);
+    setWrong('');
+    setError('');
+  }
+  const choose = (id: string) => pick({ type: 'preset', value: id }, null);
+
+  function openFile(chosen: File) {
+    if (!isAcceptedImage(chosen)) return refuse('type');
+    if (chosen.size > MAX_SOURCE_BYTES) return refuse('tooBig');
+    pick(picked, chosen);
+  }
+
+  function send(request: () => Promise<User>, message: string) {
     run(async () => {
       updateUser(await request());
       toast.success(message);
+      onDone();
     });
   }
 
-  function choose(id: string) {
-    if (user!.avatar?.type === 'preset' && user!.avatar.value === id) return;
-    const avatar: Avatar = { type: 'preset', value: id };
-    change(avatar, () => setAvatar(avatar), t('avatar.saved'));
+  function save() {
+    if (!file) return picked ? send(() => setAvatar(picked), t('avatar.saved')) : onDone();
+    const value = crop.picture();
+    if (!value) return refuse('unreadable');
+    send(() => setAvatar({ type: 'upload', value }), t('avatar.saved'));
   }
 
-  const remove = () => change(null, removeAvatar, t('avatar.removed'));
+  const remove = () => send(removeAvatar, t('avatar.removed'));
 
-  function openFile(picked: File) {
-    if (!isAcceptedImage(picked)) return setError(t('avatar.errors.type'));
-    if (picked.size > MAX_SOURCE_BYTES) return setError(t('avatar.errors.tooBig'));
-    setError('');
-    setFile(picked);
-  }
-
-  const closeFile = () => setFile(null);
-
-  // Called by the crop dialog with the finished 256x256 picture. The dialog shows the text of a thrown error.
-  async function savePhoto(dataUrl: string) {
-    try {
-      updateUser(await setAvatar({ type: 'upload', value: dataUrl }));
-    } catch (err) {
-      throw new Error(getErrorMessage(err), { cause: err });
-    }
-    closeFile();
-    toast.success(t('avatar.saved'));
-  }
-
-  // The preview shows the new avatar while the request is still on its way, so a click feels instant
-  const shown = busy ? next : user!.avatar;
-
-  return { shown, busy, error, choose, remove, file, openFile, closeFile, savePhoto };
+  return { picked, file, crop, busy, error: wrong ? t(`avatar.errors.${wrong}`) : error, choose, openFile, save, remove };
 }

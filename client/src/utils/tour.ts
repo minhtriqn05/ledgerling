@@ -1,18 +1,14 @@
 // The guided tour: its steps and where the card goes. The component is components/Tour/Tour.tsx.
-// target: the element it points at (data-tour in MenuGroup, UserMenu and QuickAddButton). text: the keys tour.steps.<id>.title and .text.
-// inMenu: on a phone that element is inside the menu panel, which opens for this step.
+// target: the element it points at (data-tour in the menu and the bar of a phone). text: the keys tour.steps.<id>.title and .text.
 export interface TourStep {
   id: string;
   target: string;
-  inMenu?: boolean;
 }
 export const TOUR_STEPS: TourStep[] = [
   { id: 'quickAdd', target: 'quick-add' },
-  { id: 'dashboard', target: 'nav:/', inMenu: true },
-  { id: 'budgets', target: 'nav:/budgets', inMenu: true },
-  { id: 'reports', target: 'nav:/reports', inMenu: true },
-  { id: 'settings', target: 'nav:/settings', inMenu: true },
-  { id: 'account', target: 'account', inMenu: true },
+  { id: 'savings', target: 'nav:/savings' },
+  { id: 'search', target: 'search' },
+  { id: 'more', target: 'more' },
 ];
 
 // This browser has seen the tour (or skipped it), so it does not start by itself again

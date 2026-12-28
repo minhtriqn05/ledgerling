@@ -1,59 +1,49 @@
-/* The table scrolls inside the dialog. */
-.preview {
-  max-height: 320px;
-  overflow: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--font-size-xs);
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3h);
+  min-height: 64px;
+  padding: var(--space-2) 0;
 }
 
-.table th {
-  position: sticky;
-  top: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface-muted);
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-semibold);
-  text-align: left;
-  white-space: nowrap;
+.line[data-wrong] > :not(.words) {
+  opacity: 0.4;
 }
 
-.table td {
-  padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--color-border);
-  white-space: nowrap;
+.words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
 }
 
-.table .alignRight {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.note {
-  max-width: 160px;
+.words b {
   overflow: hidden;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.muted {
-  color: var(--color-text-muted);
+.words small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
-/* A row with a problem: tinted, and the message says what is wrong (color is never the only signal). */
-.badRow td {
-  background: var(--color-danger-soft);
+.words .problem {
+  color: var(--color-expense-text);
+  font-weight: var(--font-weight-semibold);
 }
 
-.problem {
-  color: var(--color-danger-text);
-  font-weight: var(--font-weight-medium);
-}
-
-.ok {
-  color: var(--color-income-text);
+.amount {
+  font-size: var(--font-size-row);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--letter-spacing-snug);
+  white-space: nowrap;
 }

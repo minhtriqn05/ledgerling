@@ -1,50 +1,81 @@
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { createBudget, updateBudget } from '../../api/budgets.ts';
-import type { Budget } from '../../api/types.ts';
+import type { Budget, Category } from '../../api/types.ts';
 import { seenVersion } from '../../api/versions.ts';
 import { budgetsInOrder } from '../../data/order.ts';
 import { savedIn } from '../../data/patch.ts';
 import { budgetsOf } from '../../data/queries.ts';
 import { useSave } from '../../hooks/useSave.ts';
-import { formatMonth } from '../../utils/vnDate.ts';
-import CategoryChip from '../../components/CategoryChip/CategoryChip.tsx';
-import AmountField from '../../components/Form/AmountField.tsx';
-import CategoryChips from '../../components/Form/CategoryChips.tsx';
+import { formatVnd } from '../../utils/format.ts';
+import { formatMonth, formatMonthName } from '../../utils/vnDate.ts';
+import CategoryMark from '../../components/CategoryMark/CategoryMark.tsx';
+import Chip, { ChipRow } from '../../components/Chip/Chip.tsx';
+import BigAmount from '../../components/Form/BigAmount.tsx';
 import FieldGroup from '../../components/Form/FieldGroup.tsx';
 import FormDialog from '../../components/Form/FormDialog.tsx';
 import Hint from '../../components/Form/Hint.tsx';
 import WaitForCategories from '../../components/Form/WaitForCategories.tsx';
+import styles from './BudgetFormDialog.module.css';
 import { useFreeCategories } from './useFreeCategories.ts';
 
+const STEPS = [500_000, 1_000_000, 2_000_000];
+
 interface BudgetFormDialogProps {
-  budget: Budget | null | undefined;
+  budget?: Budget | null;
   month: string;
+  category?: Category; // chosen from the start
   onSaved: (budget: Budget) => void;
+  onDelete?: () => void; // only for a budget that exists
   onClose: () => void;
 }
 
-interface BudgetCategoryProps {
-  budget: Budget | null | undefined;
+// The category of a budget that exists cannot change. While it is being chosen, the ones that have no budget yet are offered.
+function BudgetCategory({ budget }: { budget: Budget }) {
+  const { t } = useTranslation();
+  const { category, spent, month } = budget;
+  return (
+    <div className={styles.category}>
+      <CategoryMark category={category} size={58} />
+      <div>
+        <b>{category.name}</b>
+        <small>{t('budgets.spentIn', { month: formatMonthName(month), amount: formatVnd(spent) })}</small>
+      </div>
+    </div>
+  );
+}
+
+interface CategoryChoiceProps {
   month: string;
   categories: ReturnType<typeof useFreeCategories>;
   chosenId: string;
-  onChoose: ComponentProps<typeof CategoryChips>['onSelect'];
+  onChoose: (id: string) => void;
   disabled: boolean;
 }
 
-// The category cannot change after the budget is created
-function BudgetCategory({ budget, month, categories, chosenId, onChoose, disabled }: BudgetCategoryProps) {
-  if (budget) return <CategoryChip category={budget.category} selected />;
+function CategoryChoice({ month, categories, chosenId, onChoose, disabled }: CategoryChoiceProps) {
+  const { t } = useTranslation();
   const choices = categories.data ?? [];
-  if (choices.length > 0) return <CategoryChips categories={choices} selectedId={chosenId} onSelect={onChoose} disabled={disabled} />;
+  if (choices.length === 0) {
+    return (
+      <WaitForCategories answer={categories}>
+        <Hint>
+          <Trans i18nKey="budgets.allHaveBudget" values={{ month: formatMonth(month) }} components={{ a: <Link to="/categories" /> }} />
+        </Hint>
+      </WaitForCategories>
+    );
+  }
   return (
-    <WaitForCategories answer={categories}>
-      <Hint>
-        <Trans i18nKey="budgets.allHaveBudget" values={{ month: formatMonth(month) }} components={{ a: <Link to="/categories" /> }} />
-      </Hint>
-    </WaitForCategories>
+    <FieldGroup name="categoryId" label={t('common.category')} hideLabel>
+      <ChipRow>
+        {choices.map(({ _id, name }) => (
+          <Chip key={_id} chosen={_id === chosenId} disabled={disabled} onClick={() => onChoose(_id)}>
+            {name}
+          </Chip>
+        ))}
+      </ChipRow>
+    </FieldGroup>
   );
 }
 
@@ -52,10 +83,10 @@ function BudgetCategory({ budget, month, categories, chosenId, onChoose, disable
 // The page mounts it only while it is open, so the fields start from the props each time.
 // month: the one of the budget. The page can show another one before it is saved. onSaved(budget) receives the budget returned
 // by the API.
-export default function BudgetFormDialog({ budget, month, onSaved, onClose }: BudgetFormDialogProps) {
+export default function BudgetFormDialog({ budget, month, category, onSaved, onDelete, onClose }: BudgetFormDialogProps) {
   const { t } = useTranslation();
   const isEdit = Boolean(budget);
-  const [categoryId, setCategoryId] = useState('');
+  const [categoryId, setCategoryId] = useState(category?._id ?? '');
   const [amount, setAmount] = useState(budget ? String(budget.amount) : ''); // digits only
   const { saving, away, save } = useSave(onSaved);
   const categories = useFreeCategories(month);
@@ -85,27 +116,24 @@ export default function BudgetFormDialog({ budget, month, onSaved, onClose }: Bu
       saving={saving}
       away={away}
       problems={problems}
-      submitLabel={isEdit ? t('common.saveChanges') : t('budgets.save')}
+      submitLabel={t('entry.save')}
       canSubmit={isEdit || choices.length > 0}
       onSubmit={handleSubmit}
+      onDelete={isEdit ? onDelete : undefined}
+      deleteLabel={t('budgets.remove')}
       onClose={onClose}
     >
-      <Hint>{t('budgets.forMonth', { month: formatMonth(month) })}</Hint>
-      <FieldGroup name="categoryId" label={t('common.category')}>
-        <BudgetCategory
-          budget={budget}
-          month={month}
-          categories={categories}
-          chosenId={categoryId}
-          onChoose={setCategoryId}
-          disabled={saving}
-        />
-      </FieldGroup>
-      <AmountField
+      {budget ? (
+        <BudgetCategory budget={budget} />
+      ) : (
+        <CategoryChoice month={month} categories={categories} chosenId={categoryId} onChoose={setCategoryId} disabled={saving} />
+      )}
+      <BigAmount
         name="amount"
         label={t('budgets.monthlyLimit')}
-        tone="expense"
-        data-autofocus={isEdit ? '' : undefined}
+        steps={STEPS}
+        disabled={saving}
+        data-autofocus={isEdit || category ? '' : undefined}
         value={amount}
         onChange={setAmount}
       />

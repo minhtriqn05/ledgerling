@@ -1,0 +1,80 @@
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list a {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3h);
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-row);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background 0.18s;
+}
+
+.list a > :first-child {
+  grid-row: span 3;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.line b {
+  overflow: hidden;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+}
+
+.line b + b {
+  flex: none;
+  letter-spacing: var(--letter-spacing-snug);
+}
+
+.track {
+  display: block;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-hover);
+  forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
+}
+
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--chart-highlight-to), var(--chart-highlight-from));
+  transform-origin: 0 50%;
+  animation: grow 0.9s var(--ease-settle) calc(var(--turn) * 55ms) backwards;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.list small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* It goes to a line of its own as a whole, and is only broken where even that is too narrow */
+.list small span {
+  display: inline-block;
+}
+
+@media (hover: hover) {
+  .list a:hover {
+    background: var(--color-surface-muted);
+  }
+}

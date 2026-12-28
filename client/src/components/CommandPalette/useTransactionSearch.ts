@@ -5,11 +5,11 @@ import type { Transaction } from '../../api/types.ts';
 // Wait this long after the last key before asking the API, so one request is sent per word and not per letter
 const SEARCH_DELAY_MS = 250;
 const MIN_SEARCH_LENGTH = 2;
-const MAX_RESULTS = 5;
+const MAX_RESULTS = 8;
 // "All time" for the search: the API looks at the current month without a date
 const SEARCH_FROM = '2000-01-01';
 
-// The transactions whose note holds the text: { items, loading, failed }
+// The transactions that hold the text, in their note, category, tags, wallet or amount: { items, loading, failed }
 export function useTransactionSearch(query: string) {
   const wanted = query.trim();
   const [state, setState] = useState<{ wanted: string; items: Transaction[]; failed: boolean }>({ wanted: '', items: [], failed: false });

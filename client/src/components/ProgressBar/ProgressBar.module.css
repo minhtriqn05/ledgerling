@@ -1,8 +1,8 @@
 .track {
-  height: 10px;
-  overflow: hidden;
+  position: relative;
+  height: 14px;
   border-radius: var(--radius-full);
-  background: var(--pattern-track);
+  background: var(--color-surface-hover);
   forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
 }
 
@@ -14,5 +14,25 @@
   display: block;
   height: 100%;
   border-radius: var(--radius-full);
-  background: var(--tone);
+  background: linear-gradient(90deg, var(--chart-highlight-to), var(--chart-highlight-from));
+  transform-origin: 0 50%;
+  animation: grow 0.9s var(--ease-settle) backwards;
+}
+
+.track[data-tone='warning'] .bar {
+  background: linear-gradient(90deg, var(--color-warning), var(--chart-saved));
+}
+
+.track[data-tone='expense'] .bar {
+  background: linear-gradient(90deg, var(--color-expense), color-mix(in srgb, var(--color-expense) 70%, var(--glass-light)));
+}
+
+.track[data-tone='debt'] .bar {
+  background: var(--gradient-debt);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
 }

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-// A yes/no remembered on this device: the collapsed sidebar, a collapsed card, "the tour was seen".
+// A yes/no remembered on this device: a chart by day or by month, "the tour was seen".
 // Stored as '1' or '0'. Without localStorage (private mode, blocked storage) it still works until the page is closed.
 function read(key: string, fallback: boolean) {
   try {
@@ -19,7 +19,7 @@ function write(key: string, value: boolean) {
   }
 }
 
-// const [collapsed, setCollapsed] = useStoredBoolean('ledgerling.sidebarCollapsed');
+// const [seen, setSeen] = useStoredBoolean('ledgerling.tourSeen');
 // setCollapsed takes a value or a function of the old value, like useState.
 export function useStoredBoolean(key: string, fallback = false) {
   const [value, setValue] = useState(() => read(key, fallback));

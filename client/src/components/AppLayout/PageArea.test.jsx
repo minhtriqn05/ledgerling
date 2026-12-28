@@ -28,9 +28,9 @@ it('a page that fails leaves the menu alone, and the next page opens as usual', 
       </Routes>
     </MemoryRouter>
   );
-  expect(screen.getByRole('heading', { name: 'Something went wrong', level: 1 })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'This page did not open', level: 1 })).toBeInTheDocument();
 
   await act(async () => screen.getByRole('link', { name: 'Budgets' }).click());
   expect(screen.getByRole('heading', { name: 'Budgets of December', level: 1 })).toBeInTheDocument();
-  expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
+  expect(screen.queryByText('This page did not open')).not.toBeInTheDocument();
 });

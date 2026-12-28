@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DebtHistoryDialog from './DebtHistoryDialog.tsx';
 import { getDebt } from '../../api/debts.ts';
@@ -25,12 +25,12 @@ const firstPayment = makeEntry('t2', 'repay', 'Repay debt', { amount: 1500000, d
 const secondPayment = makeEntry('t3', 'repay', 'Repay debt', { amount: 500000, date: '2026-12-09T05:00:00.000Z', wallet: bank, note: 'After payday' });
 
 // The debt of the card (no history) and the one that GET /debts/:id returns, newest transaction first
-const debt = { _id: 'd1', kind: 'borrow', person: 'Anh Nam', principal: 5000000, paid: 2000000, remaining: 3000000, status: 'open' };
+const debt = { _id: 'd1', kind: 'borrow', person: 'Anh Nam', principal: 5000000, paid: 2000000, remaining: 3000000, status: 'open', date: '2026-12-01T05:00:00.000Z', dueDate: '2026-12-20T05:00:00.000Z', wallet: cash, note: 'Motorbike repair' };
 const fullDebt = { ...debt, history: [secondPayment, firstPayment, opening] };
 const afterDelete = { ...debt, paid: 1500000, remaining: 3500000, history: [firstPayment, opening] };
 
 function renderDialog(props = {}) {
-  const handlers = { onClose: vi.fn() };
+  const handlers = { onEdit: vi.fn(), onDelete: vi.fn(), onClose: vi.fn() };
   render(<DebtHistoryDialog debt={debt} {...handlers} {...props} />);
   return handlers;
 }
@@ -59,7 +59,7 @@ describe('DebtHistoryDialog', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading history…');
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -83,6 +83,34 @@ describe('DebtHistoryDialog', () => {
     expect(within(rows[2]).getByText('Borrowed')).toBeInTheDocument();
     expect(within(rows[2]).getByText('1 Dec 2026 · Cash · Motorbike repair')).toBeInTheDocument();
     expect(within(rows[2]).getByText('+5,000,000 ₫')).toBeInTheDocument();
+  });
+
+  it('says what the debt is: its days, its wallet and its note, and leaves out what it does not have', async () => {
+    getDebt.mockResolvedValueOnce(fullDebt).mockResolvedValueOnce({ ...fullDebt, _id: 'd3', dueDate: null, wallet: null, note: '' });
+    const fact = (label) => screen.queryByText(label, { selector: 'dt' })?.nextElementSibling;
+    renderDialog();
+    await screen.findAllByRole('listitem');
+    expect(fact('Borrowed on')).toHaveTextContent('1 Dec 2026');
+    expect(fact('Due')).toHaveTextContent('20 Dec 2026');
+    expect(fact('Wallet')).toHaveTextContent('Cash');
+    expect(fact('Note')).toHaveTextContent('Motorbike repair');
+
+    cleanup();
+    renderDialog({ debt: { ...debt, _id: 'd3' } });
+    await screen.findAllByRole('listitem');
+    expect(fact('Borrowed on')).toBeInTheDocument();
+    for (const name of ['Due', 'Wallet', 'Note']) expect(fact(name)).toBeUndefined();
+  });
+
+  it('leads to the form and to the question before the whole debt is deleted', async () => {
+    getDebt.mockResolvedValue(fullDebt);
+    const { onEdit, onDelete } = renderDialog();
+    await screen.findAllByRole('listitem');
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(onEdit).toHaveBeenCalledOnce();
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(onDelete).toHaveBeenCalledOnce();
+    expect(deleteTransaction).not.toHaveBeenCalled();
   });
 
   it('shows a lent debt the other way round: the money went out and comes back in', async () => {
@@ -159,7 +187,7 @@ describe('DebtHistoryDialog', () => {
     await act(async () => answer({ _id: 't3' }));
     await waitFor(() => expect(question()).not.toBeInTheDocument());
     expect(deleteButton('1,500,000')).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeEnabled();
   });
 
   it('takes the deleted payment out of the list at once, before the new history is there', async () => {

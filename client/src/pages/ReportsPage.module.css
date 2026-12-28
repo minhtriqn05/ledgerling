@@ -1,8 +1,9 @@
-/* On paper the report stands closer to the title than the gap of the page, and its number cards stay in one row */
-@media print {
-  .panel {
-    margin-top: calc(var(--space-4) - var(--space-5));
+.print {
+  justify-self: center;
+}
 
-    --card-columns: repeat(3, minmax(0, 1fr));
+@media print {
+  .print {
+    display: none;
   }
 }

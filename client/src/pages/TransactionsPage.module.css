@@ -1,34 +1,22 @@
-/* The filters, the list and the details beside each other (the page looks at its own width, not at that of the window) */
-.panes {
+.columns {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 372px;
   align-items: start;
-  gap: var(--space-4);
+  gap: var(--column-gap);
 }
 
-/* Both stay while the list scrolls, under the bar at the top */
-.aside {
-  position: sticky;
-  top: calc(var(--topbar-height) + var(--frame-gap) + var(--space-2));
-  max-height: calc(100vh - var(--topbar-height) - 3 * var(--frame-gap));
-  overflow-y: auto;
-}
-
-.details {
-  gap: var(--space-4);
-}
-
-/* Without the light of the other cards: the rows and the names of the days cover it with their own color */
 .book {
-  background: var(--color-surface);
+  min-width: 0;
 }
 
-@media print {
-  .panes {
-    display: block;
+@media (max-width: 1180px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 300px;
   }
+}
 
-  .aside {
-    display: none;
+@media (max-width: 960px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

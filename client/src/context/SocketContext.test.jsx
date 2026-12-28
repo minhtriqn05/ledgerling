@@ -20,7 +20,9 @@ vi.mock('socket.io-client', () => ({
         handlers[event] = handler;
       },
       fire: (event, payload) => handlers[event]?.(payload),
+      connected: false,
       connect: vi.fn(),
+      emit: vi.fn(),
       close: vi.fn(),
     };
     sockets.push(socket);
@@ -253,6 +255,21 @@ describe('SocketProvider', () => {
     act(() => vi.advanceTimersByTime(5000));
     expect(sockets[0].connect).toHaveBeenCalledTimes(1);
     expect(expireSession).not.toHaveBeenCalled();
+  });
+
+  it('says which device this is while somebody looks at the app, so that it gets no message beside it', async () => {
+    localStorage.setItem('ledgerling.pushDevice', 'device-1');
+    const looks = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    await renderProvider();
+    sockets[0].connected = true;
+    act(() => sockets[0].fire('connect'));
+    expect(sockets[0].emit).toHaveBeenLastCalledWith('device', 'device-1');
+
+    looks.mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(sockets[0].emit).toHaveBeenLastCalledWith('device', null);
+    looks.mockRestore();
+    localStorage.clear();
   });
 
   it('does nothing without a provider', () => {

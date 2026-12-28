@@ -1,16 +1,7 @@
-/* Open / Settled / All, above the cards; it scrolls sideways on a narrow phone instead of breaking the page */
-.toolbar {
-  display: flex;
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-/* Nothing in the chosen filter */
-.none {
+.list {
+  display: grid;
+  gap: var(--space-3h);
   margin: 0;
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-  color: var(--color-text-secondary);
-  text-align: center;
+  padding: 0;
+  list-style: none;
 }
