@@ -6,6 +6,8 @@ import { addDays, currentMonth, isoWeekKey, todayInVietnam } from "../../core/ti
 import { api, auth, findCategory, fundCash, registerUser } from "../../../tests/helpers.js";
 
 const MONTH = currentMonth();
+// What a new account starts with
+const ALL = { entries: true, recurring: true, debts: true, budget: true, goals: true, weekly: true, monthly: false, quiet: true, entryHour: 21 };
 
 // A new user with their Food (expense), Salary (income) and Home (expense) categories
 async function newUser() {
@@ -146,7 +148,7 @@ describe("notifications: switches", () => {
     const user = await newUser();
     const res = await setPreferences(user, { budget: false });
     expect(res.status).toBe(200);
-    expect(res.body.data.preferences.notifications).toEqual({ budget: false, goals: true, recurring: true, weekly: true });
+    expect(res.body.data.preferences.notifications).toEqual({ ...ALL, budget: false });
 
     await postBudget(user, user.food);
     await postTransaction(user, user.food, 1200000);
@@ -198,7 +200,7 @@ describe("notifications: switches", () => {
   it("is on for every switch of a new account, and /auth/me shows it", async () => {
     const user = await registerUser();
     const me = await api().get("/api/auth/me").set(auth(user.token));
-    expect(me.body.data.preferences.notifications).toEqual({ budget: true, goals: true, recurring: true, weekly: true });
+    expect(me.body.data.preferences.notifications).toEqual(ALL);
   });
 
   it("treats an account without the field (made before this phase) as all on", async () => {
@@ -219,9 +221,9 @@ describe("notifications: switches", () => {
       [{ notifications: "off" }, "Notifications must be an object"],
       [{ notifications: [true] }, "Notifications must be an object"],
       [{ notifications: { budget: "no" } }, 'Notification setting "budget" must be true or false'],
-      [{ notifications: { sound: true } }, "Notifications can only have budget, goals, recurring, weekly"],
+      [{ notifications: { sound: true } }, "Notifications can only have entries, recurring, debts, budget, goals, weekly, monthly, quiet, entryHour"],
       // theme became a valid preference in the settings phase, so an unknown field is used here
-      [{ notifications: { budget: false }, sound: "on" }, "Only notifications, theme, weekStartsOn, language can be changed"],
+      [{ notifications: { budget: false }, sound: "on" }, "Only notifications, theme, daylight, weekStartsOn, language can be changed"],
     ];
     for (const [body, message] of bad) {
       const res = await api().patch("/api/users/me/preferences").set(auth(user.token)).send(body);
@@ -229,7 +231,7 @@ describe("notifications: switches", () => {
       expect(res.body.message).toBe(message);
     }
     const me = await api().get("/api/auth/me").set(auth(user.token));
-    expect(me.body.data.preferences.notifications).toEqual({ budget: true, goals: true, recurring: true, weekly: true });
+    expect(me.body.data.preferences.notifications).toEqual(ALL);
   });
 });
 
