@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { openDemo } from './helpers/account.js';
+import { keepTheCode, openDemo } from './helpers/account.js';
 import { API_URL } from './helpers/servers.js';
 
 // Pages are loaded when they are opened, and the API sends security headers.
 
 // The build puts the code of the charts in a file whose name it chooses itself, so a script is recognised by its text: the
-// card of a point has the name "data-chart-card" (components/Chart/ChartCard.tsx).
+// number over the columns has the name "spending-total" (components/Chart/SpendingBars.tsx).
 function watchChartCode(page) {
   const found = [];
   const reads = [];
@@ -14,7 +14,7 @@ function watchChartCode(page) {
     reads.push(
       response
         .text()
-        .then((text) => text.includes('data-chart-card') && found.push(response.url()))
+        .then((text) => text.includes('spending-total') && found.push(response.url()))
         .catch(() => {})
     );
   });
@@ -48,7 +48,7 @@ test('the Login page does not wait for the code of the charts, the Dashboard nee
 
   // The Dashboard of an account with transactions opens, and only now the code of its charts is downloaded
   await openDemo(page);
-  await expect(page.getByRole('slider').first()).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toBeVisible();
   expect((await chartScripts()).length).toBeGreaterThan(0);
 });
 
@@ -59,13 +59,14 @@ test('pages opened by their address are downloaded on demand and show their cont
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('secret123');
   await page.getByRole('button', { name: 'Create account' }).click();
+  await keepTheCode(page);
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 
   // Straight to another page by its address: its code is downloaded, then it shows
   await page.goto('/categories');
   await expect(page.getByRole('heading', { name: 'Categories' })).toBeVisible();
   await page.goto('/this-page-does-not-exist');
-  await expect(page.getByText('404')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lost', level: 1 })).toBeVisible();
 });
 
 test('the API answers with security headers and without X-Powered-By', async ({ request }) => {

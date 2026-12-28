@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { openDemo } from './helpers/account.js';
-import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { goTo } from './helpers/device.js';
 import { waitUntilStill } from './helpers/still.js';
 
-// What makes the app feel like one: where things go when something opens, what a screen reader hears, what comes on paper
+// What makes the app feel like one: where a title goes when its page opens, what a screen reader hears, what comes on paper
 
 const carried = (page) => page.evaluate(() => window.carried);
 
@@ -24,33 +24,50 @@ async function watchTransitions(page) {
   });
 }
 
-test('the amount of a row goes to the details, and the title of a card to its page', async ({ page }, testInfo) => {
+test('the title of a part of the Dashboard goes to the top of the page it leads to', async ({ page }) => {
   await watchTransitions(page);
   await openDemo(page);
+  // Once there and back: a page whose code is still on its way when somebody presses simply opens
+  await goTo(page, 'Transactions');
+  await goTo(page, 'Dashboard');
+  await waitUntilStill(page);
 
-  const card = page.locator('[data-card]').filter({ has: page.getByRole('heading', { name: 'Recent transactions' }) });
-  await card.getByRole('button', { name: 'View all' }).click();
+  await page.getByRole('region', { name: 'Just added' }).getByRole('button', { name: 'View all' }).click();
   await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
-  await expect.poll(() => carried(page)).toEqual([[['Recent transactions'], ['Transactions']]]);
-
-  const row = page.getByTestId('transaction-row').nth(2);
-  const amount = await row.locator('[data-hue]').first().textContent();
-  await row.getByRole('button', { name: /details/i }).click();
-  await expect(page.locator('[data-details-amount]')).toHaveText(amount);
-  await expect.poll(() => carried(page)).toHaveLength(2);
-  expect((await carried(page))[1][0]).toEqual([amount]);
+  // The head of that page begins with the month
+  const month = new Date().toLocaleString('en-US', { month: 'long', timeZone: 'Asia/Ho_Chi_Minh' });
+  await expect.poll(() => carried(page)).toEqual([[['Just added'], [month]]]);
 
   // Nothing keeps the name, or the next one would not move
   await expect(page.locator('[style*="view-transition-name"]')).toHaveCount(0);
-  if (!isPhone(testInfo)) return;
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+// Safari once stopped drawing words over a moving picture after a long scroll: the element was there, its letters were not
+test('the numbers over the landscape are still drawn after a scroll to the end and back', { tag: '@smoke' }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openDemo(page);
+  for (const [path, name] of [['/', 'Dashboard'], ['/savings', 'Savings']]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+    await waitUntilStill(page);
+    const numbers = page.locator('[data-number], [data-balance] dd');
+    await expect(numbers.first()).toBeInViewport();
+    const drawn = async () => Promise.all((await numbers.all()).slice(0, 3).map((number) => number.screenshot()));
+    const before = await drawn();
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(numbers.first()).not.toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await waitUntilStill(page);
+    const after = await drawn();
+    expect(before.length).toBeGreaterThan(1);
+    expect(after.map((image, i) => image.equals(before[i])), path).toEqual(before.map(() => true));
+  }
 });
 
 test('a screen reader hears the name of the page that opens', async ({ page }) => {
   await openDemo(page);
-  await openMenuIfNeeded(page);
-  await page.getByRole('navigation').getByRole('link', { name: 'Wallets' }).first().click();
+  await goTo(page, 'Wallets');
   await expect(page.getByTestId('page-name')).toHaveText('Wallets · Ledgerling');
 });
 

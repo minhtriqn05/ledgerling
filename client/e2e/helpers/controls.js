@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { isPhone } from './device.js';
 
 // Helpers for the form controls Ledgerling draws itself (components/Select and components/DatePicker).
 // They are used like a person would: open, then click.
@@ -35,18 +36,25 @@ export function dateField(scope, label) {
   return scope.getByLabel(label, { exact: true });
 }
 
-// The filters above the list of transactions. On a phone they are behind a button, and closed again after a reload.
-export async function showFilters(page) {
-  await expect(page.getByLabel('Search notes')).toBeVisible();
-  const button = page.getByRole('button', { name: /^Filters/ });
-  if ((await button.isVisible()) && (await button.getAttribute('aria-expanded')) === 'false') await button.click();
+// The sheet with every filter of the Transactions page. What is chosen in it works at once.
+export async function openFilters(page) {
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  const filters = page.getByRole('dialog', { name: 'Filters' });
+  await expect(filters).toBeVisible();
+  return filters;
 }
 
-// "Import" and "Export" of the Transactions page: on a phone they are in the menu behind one button
-export async function chooseFileAction(page, name) {
-  const menu = page.getByRole('button', { name: 'Import and export' });
-  await expect(menu.or(page.getByRole('button', { name })).first()).toBeVisible();
-  if (!(await menu.isVisible())) return page.getByRole('button', { name }).click();
-  await menu.click();
-  return page.getByRole('menuitem', { name }).click();
+// Saving the list in a file and bringing one in: beside the list of Transactions on a wide screen, in Settings on a phone
+export const openPageWithFiles = (page, testInfo) => page.goto(isPhone(testInfo) ? '/settings' : '/transactions');
+
+export async function openImport(page, testInfo) {
+  await openPageWithFiles(page, testInfo);
+  await page.getByRole('button', { name: 'Import CSV' }).click();
+  return page.getByRole('dialog', { name: 'Import CSV' });
+}
+
+export async function closeFilters(page) {
+  const filters = page.getByRole('dialog', { name: 'Filters' });
+  await filters.getByRole('button', { name: 'See the results' }).click();
+  await expect(filters).toBeHidden();
 }

@@ -17,14 +17,14 @@ const browserGlobals = names([
   'URL', 'URLSearchParams', 'Blob', 'File', 'FileReader', 'FormData', 'Image', 'ImageData', 'Event', 'CustomEvent',
   'KeyboardEvent', 'MouseEvent', 'StorageEvent', 'Element', 'HTMLElement', 'HTMLInputElement', 'HTMLDialogElement', 'Node', 'Storage',
   'Response', 'DOMException', 'DOMParser',
-  'DOMRect', 'DOMMatrix', 'getComputedStyle',
+  'DOMRect', 'DOMMatrix', 'WebGL2RenderingContext', 'getComputedStyle',
   'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval',
   'queueMicrotask', 'structuredClone', 'matchMedia', 'performance', 'crypto', 'caches', 'AbortController',
   'ResizeObserver', 'IntersectionObserver', 'MutationObserver', 'PerformanceObserver', 'OffscreenCanvas', 'createImageBitmap',
   'TextEncoder', 'TextDecoder', 'atob', 'btoa', 'screen', 'scrollTo', 'innerWidth', 'innerHeight',
 ]);
 // What Node.js gives the scripts, the config files and the Playwright tests
-const nodeGlobals = names(['process', 'console', 'Buffer', 'URL', 'setTimeout', 'clearTimeout']);
+const nodeGlobals = names(['process', 'console', 'Buffer', 'URL', 'AbortSignal', 'setTimeout', 'clearTimeout']);
 
 export default ts.config(
   { ignores: ['dist/', 'dist-e2e/', 'coverage/', 'playwright-report/', 'test-results/', 'dev-dist/', 'node_modules/'] },
@@ -80,7 +80,7 @@ export default ts.config(
     rules: { 'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }] },
   },
   {
-    files: ['e2e/**', 'scripts/**', '*.config.js', 'pwa-assets.config.js'],
+    files: ['e2e/**', 'scripts/**', 'api/**', '*.config.js'],
     languageOptions: { globals: { ...browserGlobals, ...nodeGlobals } },
   }
 );

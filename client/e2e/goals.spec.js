@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { apiCall, register } from './helpers/account.js';
 import { dateField, pickDate } from './helpers/controls.js';
-import { openMenuIfNeeded } from './helpers/device.js';
+import { goTo } from './helpers/device.js';
+import { amountIn, entrySheet, rowsWith, save } from './helpers/entry.js';
 
 // A day in Vietnam time: 0 = today, 30 = in 30 days
 function dayFromToday(offset) {
@@ -16,93 +17,114 @@ async function fundCash(page, amount) {
 
 // Creates a savings goal on the Savings page
 async function addGoal(page, { name, target, deadline }) {
-  await page.getByRole('button', { name: 'New savings goal' }).first().click();
-  const dialog = page.getByRole('dialog', { name: 'New savings goal' });
-  await dialog.getByLabel('Name').fill(name);
-  await dialog.getByLabel('Target amount').fill(String(target));
+  await page.getByRole('button', { name: 'New goal' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New goal' });
+  await dialog.getByLabel('What you are saving for').fill(name);
+  await dialog.getByLabel('How much you need').fill(String(target));
   if (deadline) await pickDate(dialog, 'Deadline (optional)', deadline);
-  await dialog.getByRole('button', { name: 'Save goal' }).click();
+  await dialog.getByRole('button', { name: 'Create the goal' }).click();
   await expect(dialog).toBeHidden();
   // The card is there before the API has answered, and nothing in it can be pressed until then
   await expect(page.locator('main [data-saving]')).toHaveCount(0);
 }
 
-// The card of one goal (each card is a list item)
-const cardOf = (page, name) => page.locator('main').getByRole('listitem').filter({ has: page.getByRole('heading', { name }) });
+// The card of one goal
+const cardOf = (page, name) => page.getByTestId('goal-card').filter({ has: page.getByRole('heading', { name }) });
 
-// Adds (or withdraws) money in the dialog opened from the card
-async function moveMoney(page, name, { mode, amount, note }) {
-  const card = cardOf(page, name);
-  await card.getByRole('button', { name: mode === 'add' ? 'Add money' : 'Withdraw', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: mode === 'add' ? 'Add money' : 'Withdraw money' });
-  await dialog.getByLabel('Amount').fill(String(amount));
-  if (note) await dialog.getByLabel('Note').fill(note);
-  await dialog.getByRole('button', { name: mode === 'add' ? 'Add to savings' : 'Withdraw from savings' }).click();
-  await expect(dialog).toBeHidden();
+// A press on the card shows the rest there is to know about it
+async function openHistory(page, name) {
+  await cardOf(page, name).getByRole('button', { name, exact: true }).click();
+  const history = page.getByRole('dialog', { name: `History · ${name}` });
+  await expect(history).toBeVisible();
+  return history;
 }
 
-test('create a goal → add money → the progress grows → saving the rest shows Completed', { tag: '@smoke' }, async ({ page }, testInfo) => {
+// The same, closed again: `check` gets the open one
+async function lookInto(page, name, check) {
+  const history = await openHistory(page, name);
+  await check(history);
+  await history.getByRole('button', { name: 'Close' }).click();
+  await expect(history).toBeHidden();
+}
+
+// Adds money, or takes some out, in the sheet opened from the card
+async function moveMoney(page, name, { mode, amount, note }) {
+  await cardOf(page, name).getByRole('button', { name: mode === 'add' ? 'Add' : 'Take out', exact: true }).click();
+  const sheet = entrySheet(page);
+  await amountIn(sheet).fill(String(amount));
+  if (note) {
+    await sheet.getByText('Add details').click();
+    await sheet.getByLabel('Note').fill(note);
+  }
+  await save(sheet);
+}
+
+test('create a goal → add money → the progress grows → saving the rest completes it', { tag: '@smoke' }, async ({ page }, testInfo) => {
   test.setTimeout(90000);
   await register(page, testInfo, 'flow');
   await fundCash(page, 5000000);
 
   // 1. An empty page, opened from the menu
-  await openMenuIfNeeded(page);
-  await page.getByRole('link', { name: 'Savings', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Savings', level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'No savings goals yet' })).toBeVisible();
+  await goTo(page, 'Savings');
+  await expect(page.getByRole('heading', { name: 'No goals yet' })).toBeVisible();
 
   // 2. The form explains itself when something is missing
-  await page.getByRole('button', { name: 'New savings goal' }).first().click();
-  const dialog = page.getByRole('dialog', { name: 'New savings goal' });
-  await dialog.getByRole('button', { name: 'Save goal' }).click();
+  await page.getByRole('button', { name: 'Create the first goal' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New goal' });
+  const create = dialog.getByRole('button', { name: 'Create the goal' });
+  await create.click();
   await expect(dialog.getByText('Please enter a name.')).toBeVisible();
-  await dialog.getByLabel('Name').fill('Laptop');
-  await dialog.getByLabel('Target amount').fill('1000000');
+  await dialog.getByLabel('What you are saving for').fill('Laptop');
+  await dialog.getByLabel('How much you need').fill('1000000');
   await pickDate(dialog, 'Deadline (optional)', dayFromToday(0));
-  await dialog.getByRole('button', { name: 'Save goal' }).click();
+  await create.click();
   await expect(dialog.getByText('The deadline must be after today.')).toBeVisible();
 
-  // 3. A valid goal: it starts at 0% with the deadline, the days left and the monthly line
+  // 3. A valid goal: it starts at 0%, and the details have the deadline, the days left and the monthly line
   await pickDate(dialog, 'Deadline (optional)', dayFromToday(45));
-  await dialog.getByRole('button', { name: 'Save goal' }).click();
+  await create.click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText('Savings goal added')).toBeVisible();
 
   const card = cardOf(page, 'Laptop');
   const bar = card.getByRole('progressbar');
   await expect(bar).toHaveAttribute('aria-valuenow', '0');
-  await expect(card.getByText(/1,000,000\s₫ to go/)).toBeVisible();
-  await expect(card.getByText('45 days left')).toBeVisible();
-  // 45 days = 2 months → 500,000 a month
-  await expect(card.getByText(/Save 500,000\s₫ per month to reach it/)).toBeVisible();
-  await expect(card.getByText('Completed', { exact: true })).toBeHidden();
-  // Nothing saved yet, nothing to withdraw
-  await expect(card.getByRole('button', { name: 'Withdraw', exact: true })).toBeDisabled();
+  await expect(card.getByText(/^0% of 1,000,000\s₫$/)).toBeVisible();
+  await lookInto(page, 'Laptop', async (history) => {
+    await expect(history.getByText(/1,000,000\s₫ to go/)).toBeVisible();
+    await expect(history.getByText('45 days left')).toBeVisible();
+    // 45 days = 2 months → 500,000 a month
+    await expect(history.getByText(/Save 500,000\s₫ per month to reach it/)).toBeVisible();
+  });
+  // Nothing saved yet, nothing to take out
+  await expect(card.getByRole('button', { name: 'Take out', exact: true })).toBeDisabled();
 
   // 4. Add money: the bar and the numbers follow
   await moveMoney(page, 'Laptop', { mode: 'add', amount: 400000, note: 'Bonus' });
   await expect(page.getByText('Money added')).toBeVisible();
   await expect(bar).toHaveAttribute('aria-valuenow', '40');
-  await expect(card.getByText(/600,000\s₫ to go/)).toBeVisible();
-  await expect(card.getByText('40%')).toBeVisible();
-  // 600,000 left, 2 months → 300,000 a month
-  await expect(card.getByText(/Save 300,000\s₫ per month to reach it/)).toBeVisible();
+  await expect(card.getByText(/^40% of 1,000,000\s₫$/)).toBeVisible();
+  await lookInto(page, 'Laptop', async (history) => {
+    await expect(history.getByText(/600,000\s₫ to go/)).toBeVisible();
+    // 600,000 left, 2 months → 300,000 a month
+    await expect(history.getByText(/Save 300,000\s₫ per month to reach it/)).toBeVisible();
+  });
 
   // 5. Take some out: the bar goes down
   await moveMoney(page, 'Laptop', { mode: 'withdraw', amount: 100000 });
   await expect(page.getByText('Money withdrawn')).toBeVisible();
   await expect(bar).toHaveAttribute('aria-valuenow', '30');
 
-  // 6. Save the rest: Completed, a full bar, and the goal stays after a reload
+  // 6. Save the rest: a full bar, the landscape says that it is done, and it stays so after a reload
   await moveMoney(page, 'Laptop', { mode: 'add', amount: 700000 });
   await expect(bar).toHaveAttribute('aria-valuenow', '100');
-  await expect(card.getByText('Completed', { exact: true })).toBeVisible();
-  await expect(card.getByText('Goal reached')).toBeVisible();
-  await expect(card.getByText(/per month/)).toBeHidden();
+  await expect(card.getByText(/^You made it, /)).toBeVisible();
+  await lookInto(page, 'Laptop', async (history) => {
+    await expect(history.getByText('Goal reached')).toBeVisible();
+    await expect(history.getByText(/per month/)).toHaveCount(0);
+  });
   await page.reload();
-  await expect(cardOf(page, 'Laptop').getByText('Completed', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^1 savings goal · 1 completed$/)).toBeVisible();
+  await expect(card.getByText(/^You made it, /)).toBeVisible();
 
   // 7. The money is still in the wallet, but only the rest of it can be used
   await page.goto('/wallets');
@@ -120,23 +142,18 @@ test('money set aside is a savings line in the expenses, at most the available m
 
   // 1. More than the available money is refused in the dialog
   await page.goto('/savings');
-  await cardOf(page, 'Trip').getByRole('button', { name: 'Add money', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add money' });
-  await expect(dialog.getByText(/^Up to 1,000,000\s₫ can be set aside\.$/)).toBeVisible();
-  await dialog.getByLabel('Amount').fill('1000001');
-  await dialog.getByRole('button', { name: 'Add to savings' }).click();
-  await expect(dialog.getByText(/You can set aside at most 1,000,000\s₫/)).toBeVisible();
-  await dialog.getByLabel('Amount').fill('300000');
-  await dialog.getByRole('button', { name: 'Add to savings' }).click();
-  await expect(dialog).toBeHidden();
+  await cardOf(page, 'Trip').getByRole('button', { name: 'Add', exact: true }).click();
+  const sheet = entrySheet(page);
+  await amountIn(sheet).fill('1000001');
+  await expect(sheet.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await expect(sheet.getByText(/^Cash only has 1,000,000\s₫ available\.$/)).toBeVisible();
+  await amountIn(sheet).fill('300000');
+  await save(sheet);
 
   // 2. The list has a line for it, with its label and a note written by the app, and it counts in the expense of the month
   await page.goto('/transactions');
-  const lines = page.locator('table, ul').filter({ visible: true });
-  await expect(lines.getByText(/^Saved 300,000\s₫ for Trip$/)).toBeVisible();
-  // Its label stands alone in the table, and before the day on a phone ("Savings · 25 Dec")
-  await expect(lines.getByText(/^Savings( ·|$)/).first()).toBeVisible();
-  await expect(page.getByText(/The expense includes 300,000\s₫ set aside for savings\./)).toBeVisible();
+  await expect(rowsWith(page, /Saved 300,000\s₫ for Trip/)).toContainText('Savings · Cash');
+  await expect(page.getByTestId('month-expense')).toHaveText(/300,000\s₫/);
 
   // 3. Taking a part back lowers the expense and gives the money back to the wallet
   await page.goto('/savings');
@@ -147,7 +164,7 @@ test('money set aside is a savings line in the expenses, at most the available m
   await expect(page.getByTestId('stat-expense-saving')).toHaveText(/^200,000\s₫$/);
   await expect(page.getByTestId('stat-expense-actual')).toHaveText(/^0\s₫$/);
   await expect(page.getByTestId('stat-available')).toHaveText(/^800,000\s₫$/);
-  await expect(page.getByTestId('stat-actual')).toHaveText(/^1,000,000\s₫$/);
+  await expect(page.getByTestId('stat-balance')).toHaveText(/^1,000,000\s₫$/);
 });
 
 test('an old link to /goals opens the Savings page', async ({ page }, testInfo) => {
@@ -157,7 +174,7 @@ test('an old link to /goals opens the Savings page', async ({ page }, testInfo) 
   await expect(page.getByRole('heading', { name: 'Savings', level: 1 })).toBeVisible();
 });
 
-test('a withdrawal cannot be bigger than the saved money, and a mistake can be deleted from the history', async ({ page }, testInfo) => {
+test('taking out cannot be more than the saved money, and a mistake can be deleted from the history', async ({ page }, testInfo) => {
   test.setTimeout(90000);
   await register(page, testInfo, 'history');
   await fundCash(page, 5000000);
@@ -169,21 +186,20 @@ test('a withdrawal cannot be bigger than the saved money, and a mistake can be d
   await moveMoney(page, 'Trip', { mode: 'add', amount: 500000, note: 'Gift' });
   await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
 
-  // 1. Asking for more than is saved is refused in the dialog, and nothing changes
-  await card.getByRole('button', { name: 'Withdraw', exact: true }).click();
-  const withdrawDialog = page.getByRole('dialog', { name: 'Withdraw money' });
-  await withdrawDialog.getByLabel('Amount').fill('600000');
-  await withdrawDialog.getByRole('button', { name: 'Withdraw from savings' }).click();
-  await expect(withdrawDialog.getByText(/You can withdraw at most 500,000\s₫/)).toBeVisible();
-  await withdrawDialog.getByRole('button', { name: 'Cancel' }).click();
-  await expect(withdrawDialog).toBeHidden();
+  // 1. Asking for more than is saved is refused in the sheet, and nothing changes
+  await card.getByRole('button', { name: 'Take out', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Take out' });
+  await amountIn(sheet).fill('600000');
+  await expect(sheet.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await expect(sheet.getByText(/^This goal has 500,000\s₫ from Cash\.$/)).toBeVisible();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toBeHidden();
   await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
 
   // 2. Take 400,000 out; the history lists both entries, newest first
   await moveMoney(page, 'Trip', { mode: 'withdraw', amount: 400000 });
   await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '5');
-  await card.getByRole('button', { name: 'History of Trip' }).click();
-  const history = page.getByRole('dialog', { name: /History/ });
+  const history = await openHistory(page, 'Trip');
   await expect(history.getByText(/100,000\s₫ saved of 2,000,000\s₫/)).toBeVisible();
   const rows = history.getByRole('listitem');
   await expect(rows).toHaveCount(2);
@@ -212,13 +228,13 @@ test('a withdrawal cannot be bigger than the saved money, and a mistake can be d
   await history.getByRole('button', { name: /Delete deposit of 500,000/ }).click();
   await confirmDelete();
   await expect(question).toBeHidden();
-  await expect(history.getByText('No money added yet. Use Add money to start saving.')).toBeVisible();
+  await expect(history.getByText(/^Nothing set aside yet\./)).toBeVisible();
 
   // 5. The card behind shows the new numbers
-  await history.getByRole('button', { name: 'Done', exact: true }).click();
+  await history.getByRole('button', { name: 'Close' }).click();
   await expect(history).toBeHidden();
   await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
-  await expect(card.getByRole('button', { name: 'Withdraw', exact: true })).toBeDisabled();
+  await expect(card.getByRole('button', { name: 'Take out', exact: true })).toBeDisabled();
 });
 
 test('edit a goal, see completed goals move to the end, then delete a goal', async ({ page }, testInfo) => {
@@ -231,47 +247,49 @@ test('edit a goal, see completed goals move to the end, then delete a goal', asy
   await addGoal(page, { name: 'Bike', target: 3000000, deadline: dayFromToday(90) });
 
   // 1. The nearest deadline comes first
-  const names = page.locator('main').getByRole('heading', { level: 2 });
+  const names = page.getByTestId('goal-card').getByRole('heading', { level: 3 });
   await expect(names).toHaveText(['Phone', 'Bike']);
 
   // 2. Edit: the form starts from the goal; the saved amount is not part of it
   await cardOf(page, 'Bike').getByRole('button', { name: 'Edit Bike' }).click();
-  const editDialog = page.getByRole('dialog', { name: 'Edit savings goal' });
-  await expect(editDialog.getByLabel('Name')).toHaveValue('Bike');
-  await expect(editDialog.getByLabel('Target amount')).toHaveValue('3,000,000');
+  const editDialog = page.getByRole('dialog', { name: 'Edit the goal' });
+  await expect(editDialog.getByLabel('What you are saving for')).toHaveValue('Bike');
+  await expect(editDialog.getByLabel('How much you need')).toHaveValue('3,000,000');
   await expect(dateField(editDialog, 'Deadline (optional)')).toHaveAttribute('data-value', dayFromToday(90));
-  await editDialog.getByLabel('Name').fill('Electric bike');
-  await editDialog.getByLabel('Target amount').fill('4000000');
-  await editDialog.getByRole('button', { name: 'Save changes' }).click();
+  await editDialog.getByLabel('What you are saving for').fill('Electric bike');
+  await editDialog.getByLabel('How much you need').fill('4000000');
+  await editDialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(editDialog).toBeHidden();
   await expect(page.getByText('Savings goal updated')).toBeVisible();
-  await expect(cardOf(page, 'Electric bike').getByText(/\/ 4,000,000\s₫$/)).toBeVisible();
+  await expect(cardOf(page, 'Electric bike').getByText(/^0% of 4,000,000\s₫$/)).toBeVisible();
 
   // 3. Completing the first goal moves it to the end of the list
   await moveMoney(page, 'Phone', { mode: 'add', amount: 800000 });
-  await expect(cardOf(page, 'Phone').getByText('Completed', { exact: true })).toBeVisible();
+  await expect(cardOf(page, 'Phone').getByText(/^You made it, /)).toBeVisible();
   await expect(names).toHaveText(['Electric bike', 'Phone']);
 
   // 4. Delete asks first and says what happens to the history: Cancel keeps it, Delete removes it
-  await cardOf(page, 'Electric bike').getByRole('button', { name: 'Delete Electric bike' }).click();
+  await cardOf(page, 'Electric bike').getByRole('button', { name: 'Edit Electric bike' }).click();
+  await editDialog.getByRole('button', { name: 'Delete the goal' }).click();
   const deleteDialog = page.getByRole('dialog', { name: 'Delete this savings goal?' });
   await expect(deleteDialog.getByText(/The savings goal and its history will be deleted/)).toBeVisible();
   await deleteDialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(deleteDialog).toBeHidden();
   await expect(cardOf(page, 'Electric bike')).toBeVisible();
 
-  await cardOf(page, 'Electric bike').getByRole('button', { name: 'Delete Electric bike' }).click();
+  await cardOf(page, 'Electric bike').getByRole('button', { name: 'Edit Electric bike' }).click();
+  await editDialog.getByRole('button', { name: 'Delete the goal' }).click();
   await deleteDialog.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('Savings goal deleted')).toBeVisible();
   await expect(names).toHaveText(['Phone']);
 });
 
-test('the Dashboard shows the 2 unfinished goals with the nearest deadlines', async ({ page }, testInfo) => {
+test('the Dashboard shows the goals with the nearest deadlines first, and at most six', async ({ page }, testInfo) => {
   test.setTimeout(90000);
   await register(page, testInfo, 'dashboard');
   await fundCash(page, 5000000);
 
-  // The Dashboard only shows its cards when the month has a transaction
+  // The Dashboard shows its parts once something was written down
   const categories = await apiCall(page, 'GET', '/categories');
   const food = categories.find((c) => c.name === 'Food');
   await apiCall(page, 'POST', '/transactions', { categoryId: food._id, amount: 50000 });
@@ -284,20 +302,19 @@ test('the Dashboard shows the 2 unfinished goals with the nearest deadlines', as
   await apiCall(page, 'POST', `/goals/${done._id}/contributions`, { amount: 1000000 });
   await apiCall(page, 'POST', `/goals/${middle._id}/contributions`, { amount: 250000 });
 
-  await page.goto('/');
-  const cards = page.locator('main [data-card]', { has: page.getByRole('heading', { name: 'Savings', exact: true }) });
-  const soon = cards.getByRole('progressbar', { name: 'Soon' });
-  await expect(soon).toBeVisible();
-  await expect(soon).toHaveAttribute('aria-valuenow', '0');
-  await expect(cards.getByRole('progressbar', { name: 'Middle' })).toHaveAttribute('aria-valuenow', '25');
-  await expect(cards.getByText('10 days left')).toBeVisible();
-  // Only 2 goals, and not the completed one
-  await expect(cards.getByRole('progressbar')).toHaveCount(2);
-  await expect(cards.getByText('Far away')).toBeHidden();
-  await expect(cards.getByText('Already done')).toBeHidden();
+  for (const [name, days] of [['Later', 200], ['Much later', 300], ['Last', 400]]) await apiCall(page, 'POST', '/goals', goalInput(name, days));
 
-  // "View all" opens the Savings page
-  await cards.getByRole('button', { name: 'View all' }).click();
+  await page.goto('/');
+  const cards = page.getByRole('region', { name: 'Saving for' }).getByTestId('goal-card');
+  const names = cards.getByRole('heading', { level: 3 });
+  await expect(names).toHaveText(['Soon', 'Middle', 'Far away', 'Later', 'Much later', 'Last']);
+  await expect(cards.getByRole('progressbar', { name: 'Soon' })).toHaveAttribute('aria-valuenow', '0');
+  await expect(cards.getByRole('progressbar', { name: 'Middle' })).toHaveAttribute('aria-valuenow', '25');
+
+  // The rest is on the Savings page, the completed one at the end
+  await page.getByRole('button', { name: 'See the goals' }).click();
   await expect(page.getByRole('heading', { name: 'Savings', level: 1 })).toBeVisible();
-  await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(['Soon', 'Middle', 'Far away', 'Already done']);
+  await expect(page.getByTestId('goal-card').getByRole('heading', { level: 3 })).toHaveText([
+    'Soon', 'Middle', 'Far away', 'Later', 'Much later', 'Last', 'Already done',
+  ]);
 });

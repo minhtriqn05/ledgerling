@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { bell } from './helpers/device.js';
+import { addEntry, openEntry, rowsWith } from './helpers/entry.js';
 import { API_URL } from './helpers/servers.js';
 
 // Two browsers (two devices), one account. No reload anywhere in this file: every change has to arrive by itself.
@@ -37,6 +39,7 @@ function today() {
 }
 
 test('a transaction added in browser 1 appears in browser 2 without a reload, and the dashboard follows', { tag: '@smoke' }, async ({ browser, request, baseURL }, testInfo) => {
+  test.slow(); // three browsers
   const account = await newAccount(request);
   const options = { baseURL, ...testInfo.project.use };
   const first = await openDevice(browser, account, '/transactions', options);
@@ -44,18 +47,12 @@ test('a transaction added in browser 1 appears in browser 2 without a reload, an
   const dashboard = await openDevice(browser, account, '/', options);
 
   // Browser 1 adds it through the page
-  await first.page.getByRole('button', { name: 'Add transaction' }).first().click();
-  const dialog = first.page.getByRole('dialog', { name: 'Add transaction' });
-  await dialog.getByLabel('Amount').fill('77000');
-  await dialog.getByRole('button', { name: 'Food' }).click();
-  await dialog.getByLabel('Note').fill('Synced lunch');
-  await dialog.getByRole('button', { name: 'Save transaction' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(first.page.getByText('Synced lunch').filter({ visible: true })).toBeVisible();
+  await addEntry(first.page, { amount: 77000, category: 'Food', note: 'Synced lunch' });
+  await expect(rowsWith(first.page, 'Synced lunch')).toHaveCount(1);
 
   // Browser 2 and the dashboard of a third one get it by themselves
-  await expect(second.page.getByText('Synced lunch').filter({ visible: true })).toBeVisible({ timeout: 5000 });
-  await expect(dashboard.page.locator('article', { hasText: 'Expense' }).first()).toContainText('77,000', { timeout: 5000 });
+  await expect(rowsWith(second.page, 'Synced lunch')).toHaveCount(1, { timeout: 5000 });
+  await expect(dashboard.page.getByTestId('stat-expense')).toContainText('77,000', { timeout: 5000 });
 
   await Promise.all([first.context.close(), second.context.close(), dashboard.context.close()]);
 });
@@ -65,8 +62,7 @@ test('a live refresh leaves an open dialog and what was typed in it alone', asyn
   const { context, page } = await openDevice(browser, account, '/transactions', { baseURL, ...testInfo.project.use });
   const food = await foodCategory(request, account.token);
 
-  await page.getByRole('button', { name: 'Add transaction' }).first().click();
-  const dialog = page.getByRole('dialog', { name: 'Add transaction' });
+  const dialog = await openEntry(page);
   await dialog.getByLabel('Note').fill('Still typing');
 
   await request.post(`${API_URL}/transactions`, {
@@ -90,7 +86,7 @@ test('the bell counts a new notification at once', async ({ browser, request, ba
   await request.post(`${API_URL}/transactions`, { headers, data: { categoryId: food._id, amount: 90000, date: today() } });
 
   // Far quicker than the poll of one minute
-  await expect(page.getByRole('button', { name: /notifications/i }).first()).toContainText('1', { timeout: 5000 });
+  await expect(bell(page, 1)).toBeVisible({ timeout: 5000 });
   await context.close();
 });
 

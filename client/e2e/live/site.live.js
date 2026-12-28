@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { goTo } from '../helpers/device.js';
+import { addEntry, rowsWith } from '../helpers/entry.js';
 import { LIVE_API_URL, LIVE_APP_URL } from '../helpers/live.js';
 
 // npm run test:e2e:live (playwright.live.config.js): the deployed site. Read-only checks first, then the main flow with
@@ -104,19 +106,12 @@ test('main flow: a temporary account logs in, adds an expense, sees it on the Da
     await page.getByRole('button', { name: 'Log in' }).click();
     await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Transactions' }).click();
-    await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
-    await page.getByRole('button', { name: 'Add transaction' }).first().click();
-    const dialog = page.getByRole('dialog', { name: 'Add transaction' });
-    await dialog.getByLabel('Amount').fill('185000');
-    await dialog.getByRole('button', { name: 'Food' }).click();
-    await dialog.getByLabel('Note').fill('Live smoke lunch');
-    await dialog.getByRole('button', { name: 'Save transaction' }).click();
-    await expect(dialog).toBeHidden();
-    await expect(page.getByText('Live smoke lunch').filter({ visible: true })).toBeVisible();
+    await goTo(page, 'Transactions');
+    await addEntry(page, { amount: 185000, category: 'Food', note: 'Live smoke lunch' });
+    await expect(rowsWith(page, 'Live smoke lunch')).toHaveCount(1);
 
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' }).click();
-    await expect(page.locator('article', { hasText: 'Total Expense' })).toContainText('185,000');
+    await goTo(page, 'Dashboard');
+    await expect(page.getByTestId('stat-expense')).toContainText('185,000');
   } finally {
     // Always deleted, also when a step above failed
     const deleted = await request.delete(`${LIVE_API_URL}/users/me`, {

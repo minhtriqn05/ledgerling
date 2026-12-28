@@ -2,34 +2,11 @@ import { expect, test } from '@playwright/test';
 import { openDemo } from './helpers/account.js';
 import { speakLongTexts } from './helpers/longTexts.js';
 import { PAGES } from './helpers/pages.js';
+import { cutWords, sideways } from './helpers/room.js';
 import { waitUntilStill } from './helpers/still.js';
 
 // Every page with texts that are 40% longer: nothing makes the page scroll sideways, and no button, tab or title is cut or
 // leaves its box. The narrow width is also what somebody sees who has enlarged the page to 200% on a small laptop.
-
-const sideways = (page) => page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth);
-
-// Words somebody has to read whole. A line that ends in "..." on purpose is not one of them. A small button is larger for a finger
-// than it looks (an empty ::after): only its words count, not that.
-const cutWords = (page) =>
-  page.evaluate(() => {
-    function wordsLeave(element) {
-      const frame = element.getBoundingClientRect();
-      const words = document.createTreeWalker(element, window.NodeFilter.SHOW_TEXT);
-      const range = document.createRange();
-      while (words.nextNode()) {
-        if (!words.currentNode.textContent.trim()) continue;
-        range.selectNodeContents(words.currentNode);
-        if ([...range.getClientRects()].some(({ left, right }) => left < frame.left - 1 || right > frame.right + 1)) return true;
-      }
-      return false;
-    }
-    return [...document.querySelectorAll('button, h1, h2, h3, th, label, [role="tab"]')]
-      .filter((element) => element.checkVisibility({ visibilityProperty: true }) && element.textContent.trim())
-      .filter((element) => getComputedStyle(element).textOverflow !== 'ellipsis' && getComputedStyle(element).display !== 'inline')
-      .filter((element) => element.scrollWidth > element.clientWidth + 1 && wordsLeave(element))
-      .map((element) => `${element.tagName} "${element.textContent.trim().slice(0, 60)}" ${element.scrollWidth} > ${element.clientWidth}`);
-  });
 
 async function expectRoom(page) {
   await waitUntilStill(page);
@@ -42,7 +19,7 @@ async function expectRoom(page) {
   expect(await sideways(page), 'the page scrolls sideways at 320px').toBeLessThanOrEqual(1);
 }
 
-for (const path of ['/welcome', '/login', '/register']) {
+for (const path of ['/welcome', '/login', '/register', '/forgot-password', '/reset-password']) {
   test(`${path} has room for texts that are 40% longer`, async ({ page }) => {
     await page.goto('/about');
     const files = await speakLongTexts(page);

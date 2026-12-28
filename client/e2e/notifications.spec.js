@@ -1,15 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { apiCall, register } from './helpers/account.js';
+import { bell } from './helpers/device.js';
+import { addEntry } from './helpers/entry.js';
 
 // Adds an expense in the Food category (today, so it falls in the month the budget is in).
 async function addFoodExpense(page, amount) {
   await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Add transaction' }).first().click();
-  const dialog = page.getByRole('dialog', { name: 'Add transaction' });
-  await dialog.getByLabel('Amount').fill(String(amount));
-  await dialog.getByRole('button', { name: 'Food' }).click();
-  await dialog.getByRole('button', { name: 'Save transaction' }).click();
-  await expect(dialog).toBeHidden();
+  await addEntry(page, { amount, category: 'Food' });
 }
 
 // Reloads the Transactions page and waits for its heading, not only for the bell: the bell belongs to the frame of the
@@ -24,11 +21,11 @@ async function reloadTransactions(page) {
 // Creates a budget in the current month on the Budgets page.
 async function addFoodBudget(page, amount) {
   await page.goto('/budgets');
-  await page.getByRole('button', { name: 'Add budget' }).first().click();
-  const dialog = page.getByRole('dialog', { name: 'Add budget' });
+  await page.getByRole('button', { name: 'Set a limit' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Set a limit' });
   await dialog.getByRole('button', { name: 'Food' }).click();
-  await dialog.getByLabel('Monthly limit').fill(String(amount));
-  await dialog.getByRole('button', { name: 'Save budget' }).click();
+  await dialog.getByLabel('Limit each month').fill(String(amount));
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toBeHidden();
 }
 
@@ -38,9 +35,15 @@ async function unreadOnServer(page) {
   return (await apiCall(page, 'GET', '/notifications/unread-count')).count;
 }
 
-// The bell. Its name says how many notifications are unread: "Notifications, 2 unread", or just "Notifications".
-const bell = (page, unread) =>
-  page.getByRole('button', { name: unread === undefined ? 'Notifications' : `Notifications, ${unread} unread`, exact: true });
+// Presses a switch of the settings and waits until the server has the choice
+async function savedWith(page, press) {
+  const saved = page.waitForResponse((response) => response.request().method() === 'PATCH' && response.ok());
+  await press();
+  await saved;
+}
+
+// A notification, with its text
+const message = (page, words) => page.locator('main').getByRole('listitem').filter({ hasText: words });
 
 test('budget passes 80% → the bell shows 1 → open it → mark as read; each level notifies only once', { tag: '@smoke' }, async ({ page }, testInfo) => {
   test.setTimeout(120000);
@@ -57,23 +60,20 @@ test('budget passes 80% → the bell shows 1 → open it → mark as read; each 
   await addFoodExpense(page, 100000);
   await expect(bell(page, 1)).toBeVisible();
 
-  // 3. Open it: the warning is first, in plain words
+  // 3. It opens the page of the notifications: the warning is there, in plain words. The user has transactions by now, so opening the
+  //    list has made this week's summary too: 2 unread.
   await bell(page, 1).click();
-  const dropdown = page.getByRole('dialog', { name: 'Notifications' });
-  await expect(dropdown.getByText('Budget warning: Food')).toBeVisible();
-  await expect(dropdown.getByText(/Food has used 80% of its .* budget/)).toBeVisible();
-  await expect(dropdown.getByText('Just now').first()).toBeVisible();
-
-  // 4. Opening the list made this week's summary (the user has transactions), so there are 2 unread now
-  await expect(dropdown.getByText('Your week in numbers')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Notifications', level: 1 })).toBeVisible();
+  const fresh = page.getByRole('region', { name: 'New' });
+  await expect(fresh.getByRole('listitem').filter({ hasText: 'Food has used 80% of its budget' })).toContainText(/ spent of .*Just now/);
+  await expect(message(page, 'Your week in numbers')).toBeVisible();
   await expect(bell(page, 2)).toBeVisible();
 
-  // 5. Mark all as read: the badge goes away
-  await dropdown.getByRole('button', { name: 'Mark all as read' }).click();
+  // 4. Mark them as read: the number on the bell goes away, and they are no longer new
+  await page.getByRole('button', { name: 'Mark as read' }).click();
   await expect(bell(page)).toBeVisible();
-  await expect(dropdown.getByRole('button', { name: 'Mark all as read' })).toBeDisabled();
-  await page.keyboard.press('Escape');
-  await expect(dropdown).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Mark as read' })).toHaveCount(0);
+  await expect(message(page, 'Food has used 80% of its budget')).toBeVisible();
 
   // 6. More spending below 100% does not notify again (80% was already reported)
   await addFoodExpense(page, 50000);
@@ -91,7 +91,7 @@ test('budget passes 80% → the bell shows 1 → open it → mark as read; each 
 
   // 8. Click the notification: it goes to the Budgets page of that month and is marked as read
   await bell(page, 1).click();
-  await page.getByRole('dialog', { name: 'Notifications' }).getByRole('button', { name: /Over budget: Food/ }).click();
+  await page.getByRole('button', { name: /^Over budget: Food/ }).click();
   await expect(page).toHaveURL(/\/budgets\?month=\d{4}-\d{2}$/);
   await expect(page.getByRole('heading', { name: 'Budgets', level: 1 })).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Food' })).toBeVisible();
@@ -108,14 +108,13 @@ test('a switch that is off creates no notification of that kind', async ({ page 
   await page.goto('/notifications');
   await expect(page.getByRole('heading', { name: 'Notifications', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: "You're all caught up" })).toBeVisible();
-  await page.getByRole('button', { name: 'Notification settings' }).click();
+  await page.goto('/settings/notifications');
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
-  const budgetSwitch = page.getByRole('switch', { name: /^Budgets/ });
+  const budgetSwitch = page.getByRole('switch', { name: 'Close to a limit' });
   await expect(budgetSwitch).toBeChecked();
 
-  // 2. Turn Budgets off
-  await budgetSwitch.uncheck();
-  await expect(page.getByText('Settings saved')).toBeVisible();
+  // 2. Turn the limits off
+  await savedWith(page, () => budgetSwitch.uncheck());
   await expect(budgetSwitch).not.toBeChecked();
 
   // 3. Spending 90% of a budget now says nothing, even after a reload
@@ -125,28 +124,27 @@ test('a switch that is off creates no notification of that kind', async ({ page 
   await reloadTransactions(page);
   await expect(bell(page)).toBeVisible();
 
-  // 4. The choice is kept after a reload; turn Budgets on again. The Notifications page is opened first: listing
+  // 4. The choice is kept after a reload; turn the limits on again. The Notifications page is opened first: listing
   //    the notifications is what makes this week's summary.
   await page.goto('/notifications');
   await expect(page.getByText('Your week in numbers')).toBeVisible();
   await page.goto('/settings/notifications');
   await expect(budgetSwitch).not.toBeChecked();
-  await budgetSwitch.check();
+  // The switch moves at once; the server has to have the choice before the next step reloads the page, because a reload cancels a
+  // request that is still on its way
+  await savedWith(page, () => budgetSwitch.check());
   await expect(budgetSwitch).toBeChecked();
-  // The switch moves at once; wait for the server to have the choice (like step 2), because the next step reloads the
-  // page, and a reload cancels a request that is still on its way
-  await expect(page.getByText('Settings saved')).toBeVisible();
 
   // 5. Now the next expense reports the level that is already passed. The bell says 2: opening the Notifications
   //    page in step 4 listed them, which made this week's summary (the user had transactions by then).
   await addFoodExpense(page, 10000);
   await expect(bell(page, 2)).toBeVisible();
   await page.goto('/notifications');
-  await expect(page.getByText('Budget warning: Food')).toBeVisible();
+  await expect(page.getByText('Food has used 91% of its budget')).toBeVisible();
   await expect(page.getByText('Your week in numbers')).toBeVisible();
 });
 
-test('the Notifications page: pages of 10, unread filter, open, delete, mark all as read', async ({ page }, testInfo) => {
+test('the Notifications page: pages of 10, open one, delete one, mark all as read', async ({ page }, testInfo) => {
   test.setTimeout(120000);
   await register(page, testInfo, 'page');
 
@@ -160,21 +158,20 @@ test('the Notifications page: pages of 10, unread filter, open, delete, mark all
 
   // 1. Newest first, 10 per page
   await page.goto('/notifications');
-  await expect(page.getByText('12 notifications')).toBeVisible();
-  await expect(page.getByText('Page 1 of 2')).toBeVisible();
-  await expect(page.getByText(/^Savings goal reached: Goal \d+$/)).toHaveCount(10);
-  await expect(page.getByText('Savings goal reached: Goal 12')).toBeVisible();
-  await expect(page.getByText('12 unread')).toBeVisible();
+  await expect(page.getByText('Page 1 of 2 · 12 notifications')).toBeVisible();
+  await expect(message(page, /Savings goal reached: Goal \d+/)).toHaveCount(10);
+  await expect(message(page, 'Savings goal reached: Goal 12')).toBeVisible();
+  await expect(page.getByText('12 unread messages.')).toBeVisible();
   await expect(bell(page, 12)).toBeVisible();
 
   // 2. The second page has the 2 oldest
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Page 2 of 2')).toBeVisible();
-  await expect(page.getByText(/^Savings goal reached: Goal \d+$/)).toHaveCount(2);
-  await expect(page.getByText('Savings goal reached: Goal 1', { exact: true })).toBeVisible();
+  await expect(message(page, /Savings goal reached: Goal \d+/)).toHaveCount(2);
+  await expect(message(page, /Savings goal reached: Goal 1(?!\d)/)).toBeVisible();
 
   // 3. Open one: it goes to its link and counts down
-  await page.getByRole('button', { name: /Savings goal reached: Goal 1 / }).click();
+  await page.getByRole('button', { name: /^Savings goal reached: Goal 1 / }).click();
   await expect(page).toHaveURL(/\/savings$/);
   await expect(bell(page, 11)).toBeVisible();
 
@@ -182,17 +179,16 @@ test('the Notifications page: pages of 10, unread filter, open, delete, mark all
   await page.goto('/notifications');
   await page.getByRole('button', { name: 'Delete notification: Savings goal reached: Goal 12' }).click();
   await expect(page.getByText('Notification deleted')).toBeVisible();
-  await expect(page.getByText('11 notifications')).toBeVisible();
+  await expect(page.getByText('Page 1 of 2 · 11 notifications')).toBeVisible();
   await expect(bell(page, 10)).toBeVisible();
 
-  // 5. Mark all as read, then the Unread filter has nothing
-  await page.getByRole('button', { name: 'Mark all as read' }).first().click();
+  // 5. Mark all as read, also those of the other page: nothing is new any more
+  await page.getByRole('button', { name: 'Mark as read' }).click();
   await expect(page.getByText('All notifications marked as read')).toBeVisible();
   await expect(bell(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Unread', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'No unread notifications' })).toBeVisible();
-
-  // 6. All shows them again
-  await page.getByRole('button', { name: 'All', exact: true }).click();
-  await expect(page.getByText('11 notifications')).toBeVisible();
+  await expect(page.getByText('All read.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'New' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Page 2 of 2 · 11 notifications')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'New' })).toHaveCount(0);
 });

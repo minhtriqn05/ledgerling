@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { openDemo } from './helpers/account.js';
-import { isPhone } from './helpers/device.js';
+import { entrySheet } from './helpers/entry.js';
 
-// The whole app can be used with the keyboard: a dialog, the drawer and the command palette keep the focus inside
+// The whole app can be used with the keyboard: every sheet and the search keep the focus inside
 // while they are open, Escape closes them, and the focus goes back to what opened them (not to the top of the page).
 
 // Presses Tab many times and says whether the focus ever reached something of the page behind the open dialog.
@@ -23,13 +23,11 @@ async function focusStaysIn(page, dialog) {
 test('a dialog keeps the focus, Escape closes it, and the focus goes back to its button', async ({ page }) => {
   await openDemo(page);
   await page.goto('/transactions');
-  const add = page.getByRole('button', { name: 'Add transaction' }).first();
-  // The button waits for the list to load (a disabled button cannot take the focus)
-  await expect(add).toBeEnabled();
+  const add = page.getByRole('button', { name: 'New entry', exact: true }).filter({ visible: true });
   await add.focus();
   await page.keyboard.press('Enter');
 
-  const dialog = page.getByRole('dialog', { name: 'Add transaction' });
+  const dialog = entrySheet(page);
   await expect(dialog).toBeVisible();
   expect(await focusStaysIn(page, dialog)).toBe(true);
 
@@ -38,26 +36,25 @@ test('a dialog keeps the focus, Escape closes it, and the focus goes back to its
   await expect(add).toBeFocused();
 });
 
-test('the drawer of a transaction keeps the focus, and Escape gives it back to the row', async ({ page }) => {
+test('the details of a transaction keep the focus, and Escape gives it back to the row', async ({ page }) => {
   await openDemo(page);
   await page.goto('/transactions');
   const open = page.getByRole('button', { name: /^Open details of/ }).first();
   await open.focus();
   await page.keyboard.press('Enter');
 
-  const drawer = page.getByRole('dialog').filter({ hasText: 'Transaction details' });
-  await expect(drawer).toBeVisible();
-  expect(await focusStaysIn(page, drawer)).toBe(true);
+  const details = page.getByRole('dialog');
+  await expect(details).toBeVisible();
+  expect(await focusStaysIn(page, details)).toBe(true);
 
   await page.keyboard.press('Escape');
-  await expect(drawer).toBeHidden();
+  await expect(details).toBeHidden();
   await expect(open).toBeFocused();
 });
 
-test('the command palette keeps the focus in its search box, and Escape gives it back', async ({ page }, testInfo) => {
-  test.skip(isPhone(testInfo), 'the search button is inside the menu on a phone');
+test('the search keeps the focus in its box, and Escape gives it back', async ({ page }) => {
   await openDemo(page);
-  const search = page.getByRole('button', { name: /Search/ }).first();
+  const search = page.getByTestId('menu').getByRole('button', { name: 'Search…' });
   await search.focus();
   await page.keyboard.press('Enter');
 
