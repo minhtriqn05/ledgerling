@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 // The build makes a file of its own for every piece that several pages use, so one page asked for about 100 small files, and
 // only starting those requests held back the first screen. The pieces of our own code that many pages share are therefore put
 // into one file. What the very first download needs is left where it is: that download may not grow (size-check.js).
-const OWN_CODE = /[\\/]src[\\/](components|hooks|utils|data|api|context|config)[\\/]|[\\/]lucide-react[\\/]/;
+const OWN_CODE = /[\\/]src[\\/](components|hooks|utils|data|api|context|config)[\\/]/;
 const START = resolve(import.meta.dirname, '../src/main.tsx');
 const SHARED_BY = 4;
 // The charts are shared too, and get a file of their own: the Login page has none and does not wait for them

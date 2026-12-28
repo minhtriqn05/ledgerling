@@ -1,65 +1,93 @@
-/* The picture fills the box it stands in, which has position: relative and cuts its corners. Before it has come, the box
-   shows the shade of the hour: the text on it is readable from the first moment. */
+/* It stands still behind the page, and the paper slides over it. --head-height: how high the head of the page is, which grows with
+   the size of the letters (components/Page). */
 .scene {
-  position: absolute;
-  inset: 0;
+  position: fixed;
   z-index: 0;
+  inset: 0 0 auto;
+  height: max(clamp(500px, 72svh, 760px), var(--head-height, 0px));
   overflow: hidden;
-  background: var(--shade);
+  background: var(--color-hero-base);
 }
 
-.scene[data-light='night'] {
-  --shade: var(--scene-night);
-}
-
-.scene[data-light='dawn'] {
-  --shade: var(--scene-dawn);
-}
-
-.scene[data-light='noon'] {
-  --shade: var(--scene-noon);
-}
-
-.scene[data-light='dusk'] {
-  --shade: var(--scene-dusk);
+.full {
+  height: 100lvh;
 }
 
 .scene img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 60% 40%;
+  object-position: 50% 30%;
+  opacity: 0;
+  transform: scale(1.09);
+  transition: opacity 0.75s, transform 1.6s var(--ease-settle);
 }
 
-.scene::after {
-  content: '';
+.full img {
+  object-position: 50% 50%;
+}
+
+.scene img[data-shown] {
+  opacity: 1;
+  transform: scale(1.005);
+}
+
+.scene .morning {
+  transform: scale(1.005);
+  transition: opacity 1s linear;
+}
+
+/* For the words: by day it multiplies the colors instead of laying a fog over them, so the picture stays clear */
+.shade,
+.sky {
   position: absolute;
   inset: 0;
+  mix-blend-mode: var(--scene-blend);
 }
 
-.left::after {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--shade) 88%, transparent) 0%,
-    color-mix(in srgb, var(--shade) 74%, transparent) 38%,
-    transparent 78%
-  );
+.shade {
+  background: radial-gradient(ellipse 78% 70% at 0 58%, var(--scene-shade-1), var(--scene-shade-2) 50%, var(--scene-clear) 84%);
 }
 
-.below::after {
-  background: linear-gradient(0deg, color-mix(in srgb, var(--shade) 86%, transparent) 0%, transparent 62%);
+.sky {
+  background: linear-gradient(var(--scene-top-1), var(--scene-top-2) 13%, var(--scene-clear) 32%);
 }
 
-/* On a phone the text goes over the whole width, and its smallest lines stand at the foot */
-@media (max-width: 767px) {
-  .left::after {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--shade) 72%, transparent) 0%,
-      color-mix(in srgb, var(--shade) 66%, transparent) 50%,
-      color-mix(in srgb, var(--shade) 78%, transparent) 100%
-    );
+/* With a mouse the valley goes slower than the paper. The words never hang on the scroll: Safari on an iPhone would lose them. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .scene:not(.full) {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 760px;
+    }
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(0, -300px, 0);
+  }
+}
+
+@media (max-width: 700px) {
+  .scene:not(.full) {
+    height: max(clamp(400px, 62svh, 560px), var(--head-height, 0px));
+  }
+
+  .shade {
+    background: radial-gradient(ellipse 165% 56% at 0 60%, var(--scene-shade-1), var(--scene-shade-2) 58%, var(--scene-clear) 94%);
+  }
+
+  .sky {
+    background: linear-gradient(var(--scene-top-1), var(--scene-top-2) 15%, var(--scene-clear) 34%);
+  }
+
+  /* The slope of the budgets has its water on the right */
+  .scene[data-scene^='slope'] img {
+    object-position: 68% 30%;
   }
 }
 

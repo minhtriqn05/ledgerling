@@ -2,16 +2,13 @@
 // Draws the rice terraces of the welcome page: one valley at different hours, and a map of it that tells the page how far
 // away every point is (red) and where the water is (green). The same options always give the same pictures.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import sharp from 'sharp';
 import { LAND_BYTES, LAND_ROWS } from './terraces/land.mjs';
 import { inBlocks, openPool } from './terraces/pool.mjs';
 import { sizeOf, VIEWS } from './terraces/views.mjs';
-
-// The library that writes the pictures comes with the one that makes the icons of the app (npm run generate-pwa-assets)
-const sharp = createRequire(import.meta.resolve('@vite-pwa/assets-generator'))('sharp');
 
 // The page loads these over a phone connection. Quality goes down in steps until a picture fits.
 const MOST_BYTES = 180_000;
