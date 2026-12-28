@@ -49,7 +49,7 @@ the database design and the React app are all built from scratch and deployed on
 - [Performance](#performance) · [Accessibility](#accessibility) · [Security](#security) · [Internationalization](#internationalization)
 - [Deployment](#deployment) · [CI/CD](#cicd)
 - [Project structure](#project-structure)
-- [Roadmap](#roadmap)
+- [Known limits](#known-limits)
 - [Author](#author) · [Acknowledgements](#acknowledgements) · [License](#license)
 
 More detail lives in [docs/](docs/README.md): architecture, database, API, testing and deployment.
@@ -59,7 +59,8 @@ More detail lives in [docs/](docs/README.md): architecture, database, API, testi
 1. Open **https://ledgerling-ten.vercel.app**.
 2. Click **Try the demo**. No sign-up: you land in a shared account with four months of sample data
    (transactions, budgets, savings, debts, wallets, recurring rules, notifications).
-3. Look around: add a transaction with `N`, open the command palette with `Ctrl+K`, switch the theme or the language.
+3. Look around: write something down with `N`, open the search with `Ctrl+K`, change the light over the valley, the theme or
+   the language.
 
 > [!NOTE]
 > The API runs on Render's free plan, which sleeps after 15 minutes without visitors. The first request can then take
@@ -81,6 +82,9 @@ data, click **Create a free account** and make one (a name, an email and a passw
   the server answers, each exactly once.
 - **<!-- facts:languages -->8<!-- /facts --> languages.** <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. Dates and numbers follow
   the language through `Intl`; the API sends stable error codes and the app translates them.
+- **It tells you by itself.** Notifications on the phone or the computer, also while the app is closed (Web Push, without any
+  paid service): a budget that is nearly used up, a debt that is due, an evening without an entry. Eight switches, quiet hours,
+  and the words are in the language of each device.
 - **Budgets and insights.** Monthly budgets per expense category with a warning from 80% and an alert above 100%,
   monthly and yearly reports, a spending calendar and tips built from simple rules (no black box).
 - **Recurring transactions.** Weekly or monthly rules create real transactions when they are due, and a partial unique
@@ -88,11 +92,13 @@ data, click **Create a free account** and make one (a name, an email and a passw
 - **Wallets and transfers.** Cash, bank and e-wallet balances are worked out from the transactions and transfers on
   every read, so they can never drift from the history.
 - **Savings and debts.** Money set aside for a savings goal stays in its wallet but no longer counts as available, so
-  every wallet shows its actual balance and what is available. Money you borrow or lend moves a wallet too, but it never
+  every wallet shows its actual balance and what is available. Each goal is a landscape that grows with the money in it. Money you borrow or lend moves a wallet too, but it never
   counts as income or expense.
-- **Admin and sessions.** Role-based Admin page, disabling an account, and "log out of all devices" through a token
-  version stored in every JWT.
-- **Tested end to end.** <!-- facts:unit.tests -->3,348<!-- /facts --> unit and API tests, <!-- facts:chrome.tests -->592<!-- /facts --> Playwright tests on Chrome (desktop and phone), the main flows
+- **An account that is not lost.** A forgotten password is replaced with a recovery code, without any mail service; a session
+  lasts 90 days and renews itself; the whole book fits into one file and can be brought back, all of it or nothing.
+- **Admin with limits.** The owner and the admins they appoint look after accounts and the site. Every step is in a log nobody can
+  change, and nobody sees the single amounts of somebody else.
+- **Tested end to end.** <!-- facts:unit.tests -->3,442<!-- /facts --> unit and API tests, <!-- facts:chrome.tests -->606<!-- /facts --> Playwright tests on Chrome (desktop and phone), the main flows
   again on Firefox and iPhone Safari, axe accessibility checks in both themes, CI on every pull request and every push
   to `main`, and a live smoke test after every deploy.
 
@@ -102,13 +108,13 @@ data, click **Create a free account** and make one (a name, an email and a passw
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/transactions-dark-1440.jpg">
-  <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: month totals for income, expense and income minus expense, a search box, filters by category, wallet, sort and date range, and a list of transactions with category chips, tags and amounts">
+  <img src="docs/screenshots/transactions-1440.jpg" alt="Transactions page: the valley with a village behind the title, what was spent in the month, a search box and filters, and the transactions under the name of their day with a picture, a note, tags and an amount">
 </picture>
 
-- Income and expense transactions with a category, a wallet, a note, up to 5 tags and a date. The same form pays a debt
-  back or collects one. A "month" follows Vietnam time (UTC+7); amounts are whole VND.
+- One sheet for everything that happens to money: expense, income, set aside, take back, borrow, lend, pay back and collect.
+  With a category, a wallet, a note, up to 5 tags and a date. A "month" follows Vietnam time (UTC+7); amounts are whole VND.
 - Search, sort, filters (month, date range, category, wallet, tag) and pagination; the filters stay in the URL.
-- Categories in three groups (expense, income and debt), each with a color and an icon. A new account starts with 19 of
+- Categories in three groups (expense, income and debt), each with a picture of its own. A new account starts with 19 of
   them, named in the language of the app. A category that still has transactions or recurring rules cannot be deleted;
   the four default debt categories can be renamed but never deleted.
 - Wallets (cash, bank, e-wallet) with live balances, transfers between them and archiving. Each one shows the money
@@ -116,17 +122,19 @@ data, click **Create a free account** and make one (a name, an email and a passw
 - CSV export and import (up to 500 rows: good rows are saved, bad rows are listed with the reason).
 
 <details>
-<summary>More screenshots: transaction details, categories, wallets</summary>
+<summary>More screenshots: a new entry, transaction details, categories, wallets</summary>
 
 <br>
 
-![Transaction details drawer: amount, category, wallet, date, tags and note of one transaction, with edit and delete buttons](docs/screenshots/transaction-drawer-1440.jpg)
+![The entry sheet over the Dashboard: a large amount, eight kinds of entry to choose from, and chips for the category, the wallet and the day](docs/screenshots/new-entry-1440.jpg)
 
-![Categories page: a tab for each group, one card per category with its icon, and the form for a new category with a color and an icon picker](docs/screenshots/categories-1440.jpg)
+![The details of a transaction on a sheet: amount, category, wallet, day, tags and note, with the buttons to edit and delete it](docs/screenshots/transaction-details-1440.jpg)
+
+![Categories page: the expense, income and debt categories, each with a picture of its own](docs/screenshots/categories-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/wallets-dark-1440.jpg">
-  <img src="docs/screenshots/wallets-1440.jpg" alt="Wallets page: the cash, bank and e-wallet cards with their balances and the transfers between them">
+  <img src="docs/screenshots/wallets-1440.jpg" alt="Wallets page: the cash, bank and e-wallet, each on a picture of its own with what can be used, what is set aside and the actual balance, and the transfers between them">
 </picture>
 
 </details>
@@ -135,12 +143,12 @@ data, click **Create a free account** and make one (a name, an email and a passw
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/budgets-dark-1440.jpg">
-  <img src="docs/screenshots/budgets-1440.jpg" alt="Budgets page: total budget, spent and left to spend for the month, and one card per category with a progress bar">
+  <img src="docs/screenshots/budgets-1440.jpg" alt="Budgets page: what is left of the month's budget, and one row per category with a bar in green, gold or coral, the fullest first">
 </picture>
 
 - Budgets per expense category and month, with a warning from 80% of the limit and an alert above 100%; copy last
   month's budgets in one click.
-- Savings goals with deposits, withdrawals and a history. The money stays in its wallet but is no longer available
+- Savings goals with deposits, withdrawals and a history, each as one of fourteen landscapes that fill with life as the money grows. The money stays in its wallet but is no longer available
   there: at most the available money can be set aside, and a goal can never go below zero. Each deposit is also a
   savings line in the expenses, shown apart from what was really spent. Spending more than what is available stays
   possible, with a warning in the form first.
@@ -154,16 +162,16 @@ data, click **Create a free account** and make one (a name, an email and a passw
 
 <br>
 
-![Recurring page: the rules with their amount, how often they run, the next run date and an on/off switch](docs/screenshots/recurring-1440.jpg)
+![Recurring page: the rules with their amount, how often they run, the next day and a switch](docs/screenshots/recurring-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/goals-dark-1440.jpg">
-  <img src="docs/screenshots/goals-1440.jpg" alt="Savings page: the savings goals with a progress bar, the saved and target amounts, the deadline and the Add money and Withdraw buttons">
+  <img src="docs/screenshots/goals-1440.jpg" alt="Savings page: each goal is a landscape that grows with the money in it, with the saved and the target amount">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/debts-dark-1440.jpg">
-  <img src="docs/screenshots/debts-1440.jpg" alt="Debts page: what is still to pay back and to collect in total, and one card per debt with the person, the original amount, what was paid, what is left and the due date">
+  <img src="docs/screenshots/debts-1440.jpg" alt="Debts page: two columns, what is to pay back and what is to collect, with a card per person that shows what is left, what is paid and the due date">
 </picture>
 
 </details>
@@ -172,17 +180,18 @@ data, click **Create a free account** and make one (a name, an email and a passw
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark-1440.jpg">
-  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: the money available in all wallets with the actual balance and what is set aside, the total income and total expense of the month, what is still to pay and to collect, the expense chart and the wallets">
+  <img src="docs/screenshots/dashboard-1440.jpg" alt="Dashboard: rice terraces in the light of the hour, a glass coin beside the money that can be used, then the income and expense of the month, what is to pay and to collect, and the spending of each day">
 </picture>
 
-- Dashboard: the money available now, the income and the expense of the month, what is still to pay and to collect, your
-  wallets, the state of every budget, the savings goals that are due first and rule-based insights.
+- Dashboard: the money available now, the income and the expense of the month, what is still to pay and to collect, the
+  state of every budget, what was written down last, the savings goals and the wallets.
 - Expense chart by month or by day: the chart by day shows what was spent and what was set aside, and a click on a day
   lists its transactions.
-- Reports: a monthly report compared with the same days of the month before, a yearly report and a calendar of spending per day;
-  printable.
-- In-app notifications for budgets, savings goals, recurring transactions and a weekly summary; each kind can be turned
-  off.
+- Reports: a monthly report compared with the same days of the month before, with rule-based insights, a yearly report and a
+  calendar of spending per day; printable.
+- Notifications in the app and on the device, also while the app is closed: budgets, full savings goals, recurring
+  transactions the evening before and when they are written, debts three days before and on their day, an evening without an
+  entry, and a summary of the week and the month. Each kind has a switch, and from 22:00 to 7:00 it is quiet.
 
 <details>
 <summary>More screenshots: reports, calendar, notifications</summary>
@@ -191,17 +200,17 @@ data, click **Create a free account** and make one (a name, an email and a passw
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reports-monthly-dark-1440.jpg">
-  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and income minus expense compared with the same days of last month, the average per day, the days without an expense, the largest expense, the chart by day and the insights">
+  <img src="docs/screenshots/reports-monthly-1440.jpg" alt="Monthly report: income, expense and what is left of the month, the spending of each day over a thin line of the month before, and the categories">
 </picture>
 
-![Yearly report: income and expense of the twelve months of the year](docs/screenshots/reports-yearly-1440.jpg)
+![Yearly report: income and expense of the twelve months as pairs of columns](docs/screenshots/reports-yearly-1440.jpg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reports-calendar-dark-1440.jpg">
-  <img src="docs/screenshots/reports-calendar-1440.jpg" alt="Spending calendar: the days of the month with what was spent on each">
+  <img src="docs/screenshots/reports-calendar-1440.jpg" alt="Spending calendar: the days of the month, a deeper green the more was spent on a day">
 </picture>
 
-![Notifications page: the list of notifications, newest first](docs/screenshots/notifications-1440.jpg)
+![Notifications page: the new ones, the earlier ones, and the switch for messages on this device](docs/screenshots/notifications-1440.jpg)
 
 </details>
 
@@ -211,38 +220,43 @@ data, click **Create a free account** and make one (a name, an email and a passw
 - Select several rows to move them to another category or to delete them (the app asks first). After deleting a single
   transaction, **Undo** is there for 5 seconds.
 - The transactions are a book: rows under the name of their day, with its sum. Change the note, the amount or the category in the
-  row, choose several with Shift, and see the details beside the list on a wide screen.
-- Command palette (`Ctrl+K`): pages, commands, transactions, categories and people. `coffee 35k` adds an expense and `350000/3`
+  row, and choose several with Shift.
+- One search (`Ctrl+K`): pages, commands, transactions, categories and people. `coffee 35k` adds an expense and `350000/3`
   is worked out; every amount field understands `45k+30k` too.
 - The keyboard does everything: `N` new transaction, `J` `K` through the list, `E` change, `G` and a letter for a page, `?` for
-  the whole list. A right click opens the same menu as the three dots.
+  the whole list. A right click on a row or a card opens what can be done with it.
 
 <details>
-<summary>Screenshot: command palette</summary>
+<summary>Screenshot: the search</summary>
 
 <br>
 
-![Command palette opened with Ctrl+K over the Dashboard: a search field and the list of pages](docs/screenshots/command-palette-1440.jpg)
+![The search opened with Ctrl+K over the Dashboard: a field, the kinds of entry and the latest transactions](docs/screenshots/search-1440.jpg)
 
 </details>
 
 ### Account, devices and admin
 
-- Profile with a ready-made avatar or your own photo (cropped in the browser), password change, log out of all devices,
-  theme (light, dark, system), first day of the week, language, data export (JSON) and account deletion.
-- Real-time sync between devices; as an installed app it opens and takes new transactions without a network.
+- Profile with a ready-made picture or your own photo (moved, zoomed and cut in the browser), password change, log out of all
+  other devices, theme (light, dark, system), the light over the valley, first day of the week, language and account deletion.
+- Recovery code: 16 letters and digits, shown once. With it a new password can be set when the old one is forgotten; the
+  server keeps only a hash of it. Without the code, an admin can give out a link that works once, for 30 minutes.
+- Backup: the whole book as one JSON file. Bringing it back shows first what is in it, then adds to the book or replaces it.
+- Real-time sync between devices; as an installed app it opens and takes new transactions without a network. The step back of
+  the phone closes an open sheet before it leaves the page.
 - Public landing page at `/welcome` that tells one day of money, from night to night, over a valley of rice terraces. **Try the demo** opens the app
   at once with sample numbers, also while the free server still sleeps.
-- Admin page (role `admin`): site statistics, the list of accounts, disabling and enabling an account.
+- Admin page (role `admin`): site statistics and how full the database is, the list of accounts (disable, log out everywhere,
+  a link for a new password, delete, appoint admins), new people on or off, a message to everybody, and the log.
 
 <details>
 <summary>More screenshots: settings, admin, other languages</summary>
 
 <br>
 
-![Settings page: the sections Profile, Appearance, Preferences, Notifications, App and Data, and the profile form with the avatar, name and email](docs/screenshots/settings-1440.jpg)
+![Settings page: the photo and the name, then the theme, the light over the valley, the language, the notifications and the data on one page](docs/screenshots/settings-1440.jpg)
 
-![Admin page: the number of users, active users and transactions, line charts of new users and transactions over the last 30 days, and a link to manage users](docs/screenshots/admin-1440.jpg)
+![Admin page: how many people and transactions there are, how full the database is, the list of accounts, the switches for the whole site and the log](docs/screenshots/admin-1440.jpg)
 
 ![The Dashboard in German](docs/screenshots/dashboard-de-1440.jpg)
 
@@ -252,7 +266,7 @@ data, click **Create a free account** and make one (a name, an email and a passw
 
 ### On a phone
 
-The places a thumb needs are at the bottom. Dialogs follow the finger, a row can be pulled to the side to change or delete it, a
+The places a thumb needs are at the bottom. Sheets follow the finger, a row can be pulled to the side to change or delete it, a
 long press selects, and a chart takes the whole screen when the phone is turned.
 
 <p>
@@ -271,7 +285,7 @@ dark theme.
 
 | Part | Technology |
 |------|------------|
-| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) <br> CSS Modules with design tokens, React Compiler, i18next, lucide-react, motion, vite-plugin-pwa |
+| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_8-646cff?logo=vite&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_7-ca4245?logo=reactrouter&logoColor=white) ![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-ff4154?logo=reactquery&logoColor=white) <br> CSS Modules with design tokens, React Compiler, i18next, motion, vite-plugin-pwa |
 | **Backend** | ![Node.js](https://img.shields.io/badge/Node.js_24-5fa04e?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white) ![Swagger](https://img.shields.io/badge/Swagger-85ea2d?logo=swagger&logoColor=black) <br> TypeScript run directly by Node.js, REST API, zod, JWT + bcryptjs, helmet, express-rate-limit, compression, pino, swagger-ui-express |
 | **Database** | ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47a248?logo=mongodb&logoColor=white) ![Mongoose](https://img.shields.io/badge/Mongoose_9-880000?logo=mongoose&logoColor=white) |
 | **Realtime** | ![Socket.IO](https://img.shields.io/badge/Socket.IO_4-010101?logo=socketdotio&logoColor=white) on the same server as the API |
@@ -320,7 +334,7 @@ nothing has to be waited for, the real-time flow, offline mode and i18n are expl
 
 ### Data model
 
-The database has <!-- facts:collections -->17<!-- /facts --> collections; every document except a user belongs to one user through `userId`. Fields, indexes and the reasons
+The database has <!-- facts:collections -->22<!-- /facts --> collections; every document except a user belongs to one user through `userId`. Fields, indexes and the reasons
 behind them: [docs/database.md](docs/database.md).
 
 <!-- facts:erd-short -->
@@ -349,7 +363,15 @@ erDiagram
     GOAL ||--o{ CONTRIBUTION : "holds (embedded)"
     WALLET |o--o{ CONTRIBUTION : "sets money aside"
     WALLET |o--o{ RECURRING_RULE : "pays or receives"
+    USER ||--o{ ADMIN_LOG : does
+    USER |o--o{ USER : "makes an admin"
 
+    ADMIN_LOG {
+        ObjectId adminId FK
+        string action "disabled | enabled | signedOut | linkMade | deleted | madeAdmin | madeUser | opened | closed | announced | demoRefreshed"
+        string admin
+        string person
+    }
     BUDGET {
         ObjectId userId FK
         ObjectId categoryId FK
@@ -381,6 +403,7 @@ erDiagram
         number savedAmount
         date deadline
         string color
+        string scene "beach | bay | blossom | tea | snow | lavender | city | autumn | aurora | pines | balloons | terraces | hillside | farmhouse"
         number version
     }
     CONTRIBUTION {
@@ -391,7 +414,7 @@ erDiagram
     }
     NOTIFICATION {
         ObjectId userId FK
-        string type "budget_warning | budget_over | goal_completed | recurring_created | weekly_summary"
+        string type "budget_warning | budget_over | goal_completed | recurring_created | weekly_summary | entry_reminder | recurring_due | debt_due | monthly_summary | password_reset | announcement"
         string title
         string message
         string link
@@ -451,11 +474,15 @@ erDiagram
         string name
         string email UK
         string passwordHash
+        string recoveryHash
         object avatar
         number tokenVersion
         string role "user | admin"
+        ObjectId adminBy FK
         string status "active | disabled"
         number dataVersion
+        string seenOn
+        date lastBackupAt
         object preferences
     }
     WALLET {
@@ -481,7 +508,7 @@ conventions, error codes, pagination and `curl` examples are in [docs/api.md](do
 answer in [docs/api-plan.md](docs/api-plan.md).
 
 <details>
-<summary><b>All <!-- facts:endpoints.count -->80<!-- /facts --> endpoints</b> (click to open)</summary>
+<summary><b>All <!-- facts:endpoints.count -->97<!-- /facts --> endpoints</b> (click to open)</summary>
 
 <!-- facts:endpoints -->
 
@@ -494,6 +521,8 @@ answer in [docs/api-plan.md](docs/api-plan.md).
 | POST | `/auth/demo` | – | Sign in to the shared demo account |
 | GET | `/auth/me` | JWT | The current user |
 | POST | `/auth/logout-all` | JWT | Log out of all devices (not for the demo) |
+| POST | `/auth/reset-password` | – | Choose a new password with the recovery code |
+| POST | `/auth/reset-with-link` | – | Choose a new password with a link from an admin |
 | GET | `/categories` | JWT | List my categories (`?type=`) |
 | POST | `/categories` | JWT | Create a category |
 | GET | `/categories/:id` | JWT | One category |
@@ -561,12 +590,27 @@ answer in [docs/api-plan.md](docs/api-plan.md).
 | DELETE | `/users/me/avatar` | JWT | Remove my avatar (not for the demo) |
 | PATCH | `/users/me/preferences` | JWT | Theme, first day of the week, language, notifications |
 | GET | `/users/me/export` | JWT | Download all my data as JSON |
+| POST | `/users/me/recovery-code` | JWT | Make a new recovery code |
+| POST | `/users/me/import` | JWT | Bring a copy of my data back in |
 | GET | `/admin/stats` | Admin | Numbers for the Admin page |
 | GET | `/admin/users` | Admin | List the accounts, newest first |
 | PATCH | `/admin/users/:id/status` | Admin | Disable or enable an account |
+| GET | `/admin/log` | Admin | What the admins did, newest first |
+| POST | `/admin/users/:id/logout` | Admin | Log somebody out of every device |
+| POST | `/admin/users/:id/reset-link` | Admin | Make a link for a new password |
+| PATCH | `/admin/users/:id/role` | Admin | Make somebody an admin, or take the role away |
+| DELETE | `/admin/users/:id` | Admin | Delete an account with everything in it |
+| GET | `/admin/site` | Admin | Settings of the site and room in the database |
+| PATCH | `/admin/site` | Admin | Let new people in, or not |
+| POST | `/admin/announcements` | Admin | Send a message to everybody |
+| POST | `/admin/demo` | Admin | Make the demo account as it was at first |
 | GET | `/lookups` | JWT | Several of my lists that fill the choices of a form, with one request |
 | GET | `/dashboard` | JWT | Everything the dashboard shows of a month, with one request |
 | GET | `/ready` | – | Check that the database answers too |
+| GET | `/push/key` | JWT | The public key a browser needs to say yes to the messages of this server |
+| PUT | `/push/devices` | JWT | Send my notifications to this device |
+| DELETE | `/push/devices/:id` | JWT | Send nothing more to this device |
+| POST | `/push/devices/:id/test` | JWT | Send a message to this device to try it out |
 
 <!-- /facts -->
 
@@ -617,7 +661,8 @@ npm run dev
 
 - `npm run seed` only touches the documents of the demo user (`demo@example.com`), so it is safe to run again; it moves
   the sample dates up to today. Without it, **Try the demo** answers 503 `DEMO_UNAVAILABLE`.
-- An admin is made from the terminal only (no route can do it): `npm run make-admin -- you@example.com` in `server/`.
+- The owner of the site is made from the terminal only (no route can do it): `npm run make-admin -- you@example.com` in
+  `server/`. The owner can make other people admins in the app.
 
 ### Environment variables
 
@@ -630,7 +675,6 @@ npm run dev
 | `MONGODB_URI` | yes | `mongodb+srv://user:password@cluster0.example.mongodb.net/ledgerling` | The database connection string |
 | `JWT_SECRET` | yes | `change-me-to-a-long-random-string` | Signs the tokens |
 | `CLIENT_URL` | yes | `http://localhost:5173` | App addresses allowed by CORS and Socket.IO, comma-separated |
-| `JWT_EXPIRES_IN` | no | `7d` (default) | How long a token is valid: `12h`, `7d`, `60m` ... |
 | `PORT` | no | `4000` | Port of the API (Render sets its own) |
 | `NODE_ENV` | no | `production` | On Render; hides database validation details in errors |
 | `DEMO_PASSWORD` | for `npm run seed` | `demo-password-123` | Password of the demo account, at least 6 characters |
@@ -641,7 +685,7 @@ npm run dev
 <!-- /facts -->
 
 The server refuses to start, with a message naming the variable, when `MONGODB_URI`, `JWT_SECRET` or `CLIENT_URL` is
-missing or `JWT_EXPIRES_IN` is not a valid duration.
+missing.
 
 **client/.env** (copy of [client/.env.example](client/.env.example))
 
@@ -697,7 +741,6 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 | client | `npm run test:e2e:chromium` | Every browser test on Chrome, desktop and phone |
 | client | `npm run test:e2e:smoke` | The `@smoke` tests on Firefox and WebKit |
 | client | `npm run test:e2e:live` | Checks the deployed site with one temporary account |
-| client | `npm run generate-pwa-assets` | Makes the icons of the installed app |
 | client | `npm run i18n:check` | Every key present in every language |
 | client | `npm run og-image` | Makes the picture of a shared link |
 | client | `npm run terraces` | Draws the rice terraces of the landing page again |
@@ -708,16 +751,16 @@ missing or `JWT_EXPIRES_IN` is not a valid duration.
 
 ## Testing
 
-| Kind | Tools | Result (<!-- facts:measured.date -->26 December 2026<!-- /facts -->) |
+| Kind | Tools | Result (<!-- facts:measured.date -->28 December 2026<!-- /facts -->) |
 |------|-------|--------------------------|
-| API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1,044<!-- /facts --> tests** in <!-- facts:server.files -->62<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
-| API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->93.9%<!-- /facts --> lines, <!-- facts:server.branches -->91.2%<!-- /facts --> branches** (the run fails below 80%) |
-| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2,304<!-- /facts --> tests** in <!-- facts:client.files -->223<!-- /facts --> files |
-| Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->88%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->95%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->99.4%<!-- /facts --> (fails below 60% / 80%) |
-| End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->559<!-- /facts --> passed, <!-- facts:chrome.skipped -->33<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->75<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
-| Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page (the signed-in ones in both themes), the user menu, the form of a transaction, the drawer, the tour and the command palette |
+| API tests | Vitest, Supertest, mongodb-memory-server | **<!-- facts:server.tests -->1,197<!-- /facts --> tests** in <!-- facts:server.files -->73<!-- /facts --> files: every route, ownership (404 for another user's ids), validation, Vietnam time, money cross-checks, concurrency, indexes, and the docs against the code |
+| API coverage | @vitest/coverage-v8 | **<!-- facts:server.lines -->94.7%<!-- /facts --> lines, <!-- facts:server.branches -->91.3%<!-- /facts --> branches** (the run fails below 80%) |
+| Client unit tests | Vitest, React Testing Library, jsdom | **<!-- facts:client.tests -->2,245<!-- /facts --> tests** in <!-- facts:client.files -->228<!-- /facts --> files |
+| Client coverage | @vitest/coverage-v8 | **<!-- facts:client.lines -->89.8%<!-- /facts --> lines**; `src/utils` <!-- facts:client.utils -->94.5%<!-- /facts -->, `src/hooks` <!-- facts:client.hooks -->98.1%<!-- /facts --> (fails below 60% / 80%) |
+| End-to-end | Playwright on the production build | **<!-- facts:chrome.passed -->570<!-- /facts --> passed, <!-- facts:chrome.skipped -->36<!-- /facts --> skipped** (phone-only or desktop-only) on Chrome desktop + Pixel 7; **<!-- facts:smoke.passed -->79<!-- /facts --> passed** `@smoke` tests on Firefox + iPhone 14 Safari |
+| Accessibility | axe-core in Playwright | **0 serious or critical issues** on every page (the signed-in ones in both themes), the entry sheet, the details of a transaction, the tour and the search |
 | Live | Playwright against the deployed site | health, Swagger, the app and its headers, the demo, the rate limit and the main flow with one temporary account that is deleted at the end |
-| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,306<!-- /facts --> keys |
+| Static | ESLint, `i18n:check` | 0 warnings on both sides; <!-- facts:languages -->8<!-- /facts --> languages × <!-- facts:keys -->1,515<!-- /facts --> keys |
 
 The end-to-end tests start their own API with an in-memory database, so they never touch Atlas. How each suite is
 organised and how to run one file: [docs/testing.md](docs/testing.md).
@@ -725,7 +768,7 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 ## Performance
 
 - Every page is a file of its own, and so are the dialogs, the charts, the movements, the real-time connection and every
-  language but English. They come when they are needed or when the browser has nothing else to do: the first page needs about **<!-- facts:build.firstLoad -->190 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
+  language but English. They come when they are needed or when the browser has nothing else to do: the first page needs about **<!-- facts:build.firstLoad -->200 kB<!-- /facts --> of gzip JavaScript** (down from 370 kB).
 - The answers of the API are kept, in memory and on the device (TanStack Query, IndexedDB; searches and the Admin pages in
   memory only). They are asked for again when something changed them, or after ten minutes (30 seconds without the live
   connection). The Dashboard is one request instead of six, and at most 15 MongoDB commands instead of 50.
@@ -734,8 +777,8 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 - `npm run perf` measures all of it in a real browser with 5,000 transactions: [docs/testing.md](docs/testing.md).
 - The API compresses its answers (gzip), and every list and check reads through an index
   (`server/src/core/db/indexes.test.js` checks the main queries with `explain()`).
-- Lighthouse, first visit of the production build (<!-- facts:lighthouse.date -->26 December 2026<!-- /facts -->): performance on desktop is **<!-- facts:lighthouse.welcome.desktop -->99<!-- /facts -->** for `/welcome` and
-  **<!-- facts:lighthouse.dashboard.desktop -->91<!-- /facts -->** for the Dashboard; on a throttled phone it is **<!-- facts:lighthouse.welcome.phone -->92–98<!-- /facts -->** and **<!-- facts:lighthouse.dashboard.phone -->61–81<!-- /facts -->**.
+- Lighthouse, first visit of the production build (<!-- facts:lighthouse.date -->28 December 2026<!-- /facts -->): performance on desktop is **<!-- facts:lighthouse.welcome.desktop -->100<!-- /facts -->** for `/welcome` and
+  **<!-- facts:lighthouse.dashboard.desktop -->98<!-- /facts -->** for the Dashboard; on a throttled phone it is **<!-- facts:lighthouse.welcome.phone -->98–99<!-- /facts -->** and **<!-- facts:lighthouse.dashboard.phone -->69–75<!-- /facts -->**.
   `/welcome` is HTML from the server already, the Dashboard is drawn by JavaScript. These are the lowest of three runs, and
   on a phone the lowest and the highest. Accessibility, Best Practices and SEO are **100**.
 
@@ -751,7 +794,9 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 
 ## Security
 
-- Passwords hashed with bcrypt; a login takes the same time whether the email exists or not.
+- Passwords and recovery codes hashed with bcrypt; a login and a forgotten password take the same time and answer the same whether
+  the email exists or not. Five wrong recovery codes in 15 minutes, and it is over for a while.
+- A session lasts 90 days from its last use.
 - JWT with an expiry and a token version: a new password, "log out of all devices" or a disabled account makes every
   older token invalid and closes its real-time connections.
 - Every route validates its input and drops unknown fields; MongoDB operators in a body or query are refused; body sizes
@@ -760,13 +805,17 @@ organised and how to run one file: [docs/testing.md](docs/testing.md).
 - helmet headers, a CORS allow-list, rate limits per address (20 wrong logins, 60 new accounts and 3,000 requests in 15
   minutes: enough for a whole class on one Wi-Fi), and no stack trace in an error answer.
 - A log out, a session that expired and a changed password count in every open tab of the browser at once.
+- An admin sees how much an account holds, never what. Deleting, appointing and giving out a link ask for the admin's password
+  again, the owner cannot be touched by anybody, and every step is in the log.
+- Messages go only to the four services of the browsers (Google, Mozilla, Microsoft, Apple), encrypted for the one device; the
+  private key of the server is kept encrypted.
 - CSV exports are protected against formula injection; uploaded photos are checked by their real file type.
 - Report a problem privately: [SECURITY.md](SECURITY.md).
 
 ## Internationalization
 
 - The app speaks <!-- facts:languages -->8<!-- /facts --> languages: <!-- facts:languages.names -->English, Tiếng Việt, Français, Deutsch, Español, 中文（简体）, 日本語, 한국어<!-- /facts -->. English is the default and the source of the others.
-- i18next; a first visit is in English. The choice is kept in `localStorage` and in the user's preferences, and
+- i18next; a first visit follows the language of the device when it is one of these, otherwise it is in English. The choice is kept in `localStorage` and in the user's preferences, and
   `<html lang>` follows it. Chinese, Japanese and Korean switch to a system font of that script.
 - Dates and numbers go through `Intl` (`client/src/utils/format.ts`); amounts stay in VND, written `2.000.000đ` in
   Vietnamese and `2,000,000 ₫` in English.
@@ -807,22 +856,23 @@ ledgerling/
 │   ├── e2e/            Playwright tests (e2e/live/ checks the deployed site)
 │   ├── public/         icons, share image, robots.txt
 │   ├── scripts/        i18n check, site address, share image
-│   └── src/
-│       ├── api/        every call to the API (one small layer on fetch)
-│       ├── data/       every answer that is kept: the questions, what a write changes, the copy on the device
-│       ├── components/ shared UI: Button, Modal, Drawer, Select, DatePicker, Tour ...
-│       ├── config/     navigation, breadcrumbs, settings sections
-│       ├── context/    auth, theme, toasts, breadcrumbs, real-time socket, unsaved changes
-│       ├── hooks/      reusable React hooks
-│       ├── i18n/       i18next set-up
-│       ├── locales/    en.json (source) and its translations
-│       ├── pages/      one file or folder per page
-│       ├── styles/     palette, tokens, parts: every color, font and space
-│       ├── utils/      formatting, Vietnam dates, CSV, quick add parser ...
-│       ├── assets/     the avatars, the fonts and the pictures of the landing page
-│       ├── test/       set-up of the unit tests
-│       ├── demo/       the demo of the landing page, which works before the server is awake
-│       └── outbox/     what was entered without a connection, until the server has it
+│   ├── src/
+│   │   ├── api/        every call to the API (one small layer on fetch)
+│   │   ├── data/       every answer that is kept: the questions, what a write changes, the copy on the device
+│   │   ├── components/ shared UI: Page, Scene, Entry, Button, Modal, Select, DatePicker, Tour ...
+│   │   ├── config/     navigation, the questions of every page, settings sections
+│   │   ├── context/    auth, theme, toasts, real-time socket, unsaved changes
+│   │   ├── hooks/      reusable React hooks
+│   │   ├── i18n/       i18next set-up
+│   │   ├── locales/    en.json (source) and its translations
+│   │   ├── pages/      one file or folder per page
+│   │   ├── styles/     palette, tokens, parts: every color, font and space
+│   │   ├── utils/      formatting, Vietnam dates, CSV, quick add parser ...
+│   │   ├── assets/     the avatars, the fonts and the pictures of the landing page
+│   │   ├── test/       set-up of the unit tests
+│   │   ├── demo/       the demo of the landing page, which works before the server is awake
+│   │   └── outbox/     what was entered without a connection, until the server has it
+│   └── api/            the function that wakes the API up for the reminders
 ├── server/             Express API
 │   ├── src/
 │   │   ├── scripts/    make-admin
@@ -836,13 +886,13 @@ ledgerling/
 
 <!-- /facts -->
 
-## Roadmap
+## Known limits
 
-- More currencies with exchange rates (today every amount is VND).
-- Rate limits shared between server instances (they live in memory now).
-- Deleting a category and creating a transaction for it at the same moment on two devices can leave one orphan
-  transaction; a MongoDB transaction across the two collections would close that gap.
-- Email features: password reset and a weekly summary by email.
+- Every amount is VND; there are no other currencies.
+- The API is made for one server at a time: rate limits are counted in its memory.
+- It runs on free plans. After 15 minutes without visitors the server sleeps, so a notification can come up to an hour after its
+  time, and the database holds 0.5 GB: from 80% on, no new accounts are taken in until there is room again.
+- On an iPhone notifications only reach the app after it was added to the home screen; that is a rule of iOS.
 
 Questions and ideas are welcome in [Issues](https://github.com/minhtriqn05/ledgerling/issues); see
 [CONTRIBUTING.md](CONTRIBUTING.md) first.
@@ -866,9 +916,9 @@ Questions and ideas are welcome in [Issues](https://github.com/minhtriqn05/ledge
 - [React Bits](https://reactbits.dev), [GSAP](https://gsap.com) and [Lenis](https://lenis.dev): their
   demos were the inspiration for the motion of the landing page. The app itself animates with `motion` and CSS; none of
   these three is bundled.
-- Icons: [Lucide](https://lucide.dev) (ISC license). Fonts: [Manrope](https://fonts.google.com/specimen/Manrope) and
-  [Newsreader](https://fonts.google.com/specimen/Newsreader), kept in the project with their SIL Open Font License
-  ([Manrope](client/src/assets/fonts/manrope-OFL.txt), [Newsreader](client/src/assets/fonts/newsreader-OFL.txt)).
+- Icons: most of the line icons are drawn like those of [Lucide](https://lucide.dev) (ISC license). Font:
+  [Manrope](https://fonts.google.com/specimen/Manrope), kept in the project with its
+  [SIL Open Font License](client/src/assets/fonts/manrope-OFL.txt).
 - Badges by [Shields.io](https://shields.io). The logo is drawn by hand as SVG for this project
   ([docs/brand](docs/brand/README.md)).
 

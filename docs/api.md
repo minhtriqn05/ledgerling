@@ -8,7 +8,7 @@
 | Full reference | [api-plan.md](api-plan.md): every endpoint with its query, body, answers and errors |
 | Postman | [postman/ledgerling.postman_collection.json](postman/ledgerling.postman_collection.json) |
 
-The <!-- facts:endpoints.count -->80<!-- /facts --> endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
+The <!-- facts:endpoints.count -->97<!-- /facts --> endpoints are listed in the [README](../README.md#api-overview). This page explains the rules they all share.
 
 ## Conventions
 
@@ -32,7 +32,8 @@ The <!-- facts:endpoints.count -->80<!-- /facts --> endpoints are listed in the 
 1. `POST /auth/register` (`name`, `email`, `password`) or `POST /auth/login` (`email`, `password`) answers
    `{ token, user }`. `POST /auth/demo` signs in to the shared demo account without a password.
 2. Send the token on every protected route: `Authorization: Bearer <token>`.
-3. The token is a JWT with the user id, an expiry (`JWT_EXPIRES_IN`, 7 days by default) and the user's `tokenVersion`.
+3. The token is a JWT with the user id, an expiry 90 days later and the user's `tokenVersion`. When it is older than a day, the answer of any
+   request holds a new one in the header `X-New-Token`, so somebody who opens the app at least once in three months never logs in again.
    The server compares it with the user in the database, so a new password, **log out of all devices**, a disabled or a deleted
    account make every older token answer 401 `TOKEN_INVALID` at once.
 4. Admin routes (`/admin/*`) also need the `admin` role (else 403 `FORBIDDEN`). The demo account cannot change its

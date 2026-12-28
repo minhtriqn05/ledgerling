@@ -8,6 +8,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- The app stands in the same valley as the landing page: photos of rice terraces in the light of the hour behind the head of every page,
+  a glass thing for each, pictures of its own for categories, wallets, goals and notifications, and one sheet of paper for the rest.
+  Settings has a choice for the light, and a new account follows the light or dark theme of the device.
+- One sheet for everything that is written down: expense, income, set aside, take back, borrow, lend, pay back and collect.
+- Each savings goal is one of fourteen landscapes that grow with the money in it.
+- Notifications on the phone and the computer, also while the app is closed, in the language of each device: an evening without an entry,
+  a recurring transaction the evening before, a debt three days before and on its day, a summary of the month, and everything the
+  app already told. Eight switches, quiet from 22:00 to 7:00, and a button that sends one to try.
+- A recovery code of 16 letters and digits replaces a forgotten password, without a mail service. An admin can give out a link that works
+  once, for 30 minutes.
+- A backup of the whole book in one file, and the way back: first what is in it, then add or replace, all of it or nothing.
+- The Admin page can log an account out everywhere, delete it, appoint admins, stop taking in new people, write to everybody and refresh
+  the demo; it shows how full the database is and keeps a log for a year. There is one owner, whom nobody can touch.
+- An Android app (an APK that opens the site over the whole screen), and the page that proves both belong together.
+- A first visit is in the language of the device when it is one of the eight.
+- API: 17 more endpoints for all of this (81 to 97 in `docs/api-plan.md`).
+
 - Debts: money you borrow or lend, with the person, the amount, the wallet, the day, a due date and a note. A debt is paid
   back or collected in as many payments as needed, on the Debts page or in the transaction form, never more than what is
   left, and it is settled by itself when nothing is left. Interest is a transaction of its own. Debt transactions move the
@@ -27,16 +44,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   totals of the filtered month along.
 - A recurring rule can have a wallet of its own. Without one it uses the default wallet, as before. When its wallet is archived or
   deleted, it goes on in the default one.
-- A new look: the terraced rice fields in the light of the hour behind the head of the Dashboard and beside the login, one big
-  number instead of six cards, and pictures of the app's own for empty lists, the 404 and a server that is waking up.
-- Transactions as a book: rows under the name of their day with its sum, filters and details beside the list on a wide screen,
-  the note, the amount and the category changed in the row, a range chosen with Shift.
+- One big number at the top of the Dashboard instead of six cards, and a night that turns into morning while the server wakes up.
+- Transactions as a book: rows under the name of their day with its sum, the note, the amount and the category changed in the row, a range chosen with Shift.
 - The keyboard: J and K go through the list, E, X and Delete change a row, G and a letter opens a page. `?` lists all keys, with
   a search.
-- The command palette also finds categories, wallets and people. "coffee 35k" adds an expense, "350000/3" is worked out.
+- The search also finds categories, wallets and people. "coffee 35k" adds an expense, "350000/3" is worked out.
 - Every amount field works out sums such as `45k+30k`.
 - A right click on a row or a card opens the menu that the three dots open.
-- On a phone: a bar at the bottom with the five places a thumb needs, dialogs that follow the finger, rows that can be pulled to
+- On a phone: sheets that follow the finger, rows that can be pulled to
   the side, a long press that selects, a pull that refreshes the installed app, and charts over the whole screen when the phone
   is turned.
 - Charts can be read with the arrow keys and a finger, compare with the period before, and have their numbers as a table.
@@ -69,10 +84,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The menu is one line at the top that floats while the page scrolls; on a phone the bar at the bottom has the four pages of every day,
+  the plus, and "More" for the rest.
+- The settings stand on one page. Old addresses still lead to their part.
+- A session lasts 90 days and renews itself, instead of ending after seven.
+- The logo always turns, except with reduced motion.
+- The app draws its icons itself. The library for them and one of the two fonts are gone.
+- When the database is 80% full no new accounts are taken in; everybody else goes on as before.
+
 - The app is written in TypeScript too, and knows the answers of the API from its description: a change on one side that the other
   does not follow fails the CI.
 - The charts are drawn by the app itself instead of a library, which makes the pages with charts lighter.
-- The menu has groups that fold, and the texts of the landing page and the admin page are only downloaded there.
+- The texts of the landing page and the admin page are only downloaded there.
 - The theme changes from its button like a coin that grows, in under half a second.
 - An amount never breaks into two lines; a long one gets smaller.
 - A new account is first asked how much money it has, so its balance does not start below zero, and its first steps stay on the
@@ -119,8 +142,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   about a quarter faster.
 - The fonts are files of the app instead of Google Fonts, and the pictures of the landing page are WebP. No other website is
   asked for anything.
-- Lights, glows and the coin of the logo stand still inside the app; they move on the public pages only. A page no longer fades
-  in, and a finger leaves nothing lit behind.
+- A page no longer fades in, and a finger leaves nothing lit behind.
 - Forms, dialogs, cards, lists and charts are built from one set of shared parts, and the keyboard focus looks the same
   everywhere.
 - A month that is still running is compared with the same days of the month before, in the report and in the insights, no longer
@@ -139,6 +161,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   server was started again.
 - A new transaction whose answer got lost with the network, and that was edited or deleted before the network came back, kept its old
   amount or came back.
+- A transaction was lost when the page was closed in the moment after "Save", before the browser had written it down.
+- An entry was on screen twice, and counted twice, when the page was opened again before the app had heard that it was saved.
+- A key such as Ctrl+K did nothing when it was pressed in the very moment a page came up.
 - A new transaction whose answer got lost could be edited over what another device had made of it meanwhile, without a question.
 - What was being saved while its page was left was offered again as a draft, although the server had it.
 - Two devices could write over each other's amount, day or wallet of a debt.
@@ -148,7 +173,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Small buttons and links were hard to hit with a finger. Everything that can be pressed now takes a touch of 44 pixels.
 - Long words, as in French or German, made the page wider than a phone of 320 pixels.
 - The month in the head of the Dashboard could not be read over a bright sky.
-- On a tablet the open menu took a third of the screen. It starts folded there now.
 - When the files of the app do not arrive, the page tries once more by itself and then says what happened, with a button to try again.
   Before, it stayed blank.
 - Links inside a sentence, such as "Create one first", had no text and could not be clicked.
@@ -175,7 +199,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - An error in one page, or a chart whose code could not be downloaded, replaced the whole app with an error screen. Now the
   menu and everything else stay, and only the missing part says so.
 - A change made on another device in the moment the app was opening was not shown until the next change.
-- The names of the wallets above the list were cut to one letter on a tablet with the sidebar open.
+- The names of the wallets above the list were cut to one letter on a tablet.
 - The three first steps of an empty Dashboard can be pressed anywhere, not only on their titles.
 - A monthly rule that was moved to a later day of the month added its transaction twice in that month.
 - The CSV import read `35.000` as 35, and Quick add `2.350k` as 2,350. Foreign amounts of an import are shown in their own

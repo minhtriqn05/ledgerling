@@ -73,7 +73,8 @@ or deleting the account. A device with an old token is then refused with `TOKEN_
   on Render the address is the `CF-Connecting-IP` header that Cloudflare writes, which a visitor cannot send himself;
   without it, the third address from the right of `X-Forwarded-For`, `trust proxy` = 3; IPv6 counts per /56 block):
   in 15 minutes 3,000 requests to `/api` (`/api/health` is free), 20 refused `POST /auth/login` (one that succeeds does not
-  count), 60 `POST /auth/register` and 200 `POST /auth/demo`. Everybody on one Wi-Fi has the same address, so a whole class
+  count), 60 `POST /auth/register`, 200 `POST /auth/demo`, 20 refused `POST /auth/reset-with-link` and 5 refused
+  `POST /auth/reset-password` (these also per email). Everybody on one Wi-Fi has the same address, so a whole class
   has room. More gets 429 `RATE_LIMITED`. A JSON body can be at most 100 kB (300 kB for `POST /transactions/import`, 200 kB for `PATCH /users/me/avatar`); a bigger one gets 413 `PAYLOAD_TOO_LARGE`.
 - **Input safety**: a body key that starts with `$` or contains `.`, or a query key that starts with `$` or contains `[`
   (for example `?month[$ne]=x`), gets 400 `INVALID_INPUT`. Besides that, every route turns each field into the type it
@@ -91,7 +92,7 @@ or deleting the account. A device with an old token is then refused with `TOKEN_
 | 304 | Nothing has changed since the `ETag` you sent |
 | 400 | Invalid input (validation failed, unknown field value, bad format, body that is not valid JSON → `"Invalid JSON body"`) |
 | 401 | Missing/invalid/expired token (also a token made before the password changed or "log out of all devices", or of a deleted account), wrong email or password at login |
-| 403 | Signed in but not allowed: not an admin on `/api/admin/*` (`FORBIDDEN`), a disabled account at login (`ACCOUNT_DISABLED`), an admin trying to disable himself or another admin, or the demo account changing its password, avatar, logging out of all devices or deleting itself (`DEMO_READ_ONLY`) |
+| 403 | Signed in but not allowed: not an admin on `/api/admin/*` (`FORBIDDEN`), a disabled account at login (`ACCOUNT_DISABLED`), an admin trying to do something to themselves, to the owner or to another admin, somebody new while the site is closed (`REGISTRATION_CLOSED`) or full (`STORAGE_FULL`), or the demo account changing its password, avatar, logging out of all devices or deleting itself (`DEMO_READ_ONLY`) |
 | 404 | Not found, belongs to another user, malformed `:id` in the URL, or unknown route (`"Route not found"`) |
 | 409 | Duplicate (email, category name, budget of the same category and month, two transactions of one recurring rule on the same date) or conflict (category still has transactions or recurring rules, a system category, a debt opening with payments, a savings line that is changed in Transactions), a change made on an older version (`VERSION_CONFLICT`), an `Idempotency-Key` that was used for another request |
 | 413 | JSON body bigger than 100 kB (300 kB for the CSV import, 200 kB for an avatar photo), or a photo bigger than 120 kB → `PAYLOAD_TOO_LARGE` |
@@ -109,13 +110,13 @@ All of them, each with its status, are in `server/src/core/errors.ts`; a wrong v
 
 | Status | Codes |
 |--------|-------|
-| 400 | `VALIDATION_ERROR`, `INVALID_JSON`, `NAME_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_INVALID`, `PASSWORD_REQUIRED`, `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `CURRENT_PASSWORD_REQUIRED`, `NEW_PASSWORD_TOO_SHORT`, `PASSWORD_UNCHANGED`, `WRONG_PASSWORD`, `TYPE_INVALID`, `TYPE_LOCKED`, `COLOR_INVALID`, `ICON_INVALID`, `CATEGORY_REQUIRED`, `AMOUNT_INVALID`, `CURRENCY_INVALID`, `NOTE_TOO_LONG`, `DATE_INVALID`, `TAG_INVALID`, `TOO_MANY_TAGS`, `MONTH_INVALID`, `BUDGET_EXPENSE_ONLY`, `END_BEFORE_START`, `TARGET_INVALID`, `DEADLINE_IN_PAST`, `WITHDRAW_TOO_MUCH`, `DEPOSIT_IN_USE`, `IMPORT_TOO_MANY_ROWS`, `IMPORT_TYPE_INVALID`, `STATUS_INVALID`, `INVALID_INPUT`, `INVALID_AVATAR`, `INVALID_AVATAR_IMAGE`, `WALLET_TYPE_INVALID`, `WALLET_BALANCE_INVALID`, `TRANSFER_SAME_WALLET`, `CATEGORY_NOT_ALLOWED`, `IDEMPOTENCY_KEY_INVALID`, `DEBT_KIND_INVALID`, `DEBT_REQUIRED`, `DEBT_KIND_MISMATCH`, `PAYMENT_TOO_MUCH`, `PAYMENT_BEFORE_DEBT`, `DEBT_BELOW_PAID`, `DUE_BEFORE_DATE`, `SAVING_TOO_MUCH` |
+| 400 | `VALIDATION_ERROR`, `INVALID_JSON`, `NAME_REQUIRED`, `NAME_TOO_LONG`, `EMAIL_INVALID`, `PASSWORD_REQUIRED`, `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `CURRENT_PASSWORD_REQUIRED`, `NEW_PASSWORD_TOO_SHORT`, `PASSWORD_UNCHANGED`, `WRONG_PASSWORD`, `TYPE_INVALID`, `TYPE_LOCKED`, `COLOR_INVALID`, `ICON_INVALID`, `CATEGORY_REQUIRED`, `AMOUNT_INVALID`, `CURRENCY_INVALID`, `NOTE_TOO_LONG`, `DATE_INVALID`, `TAG_INVALID`, `TOO_MANY_TAGS`, `MONTH_INVALID`, `BUDGET_EXPENSE_ONLY`, `END_BEFORE_START`, `TARGET_INVALID`, `SCENE_INVALID`, `DEADLINE_IN_PAST`, `WITHDRAW_TOO_MUCH`, `DEPOSIT_IN_USE`, `IMPORT_TOO_MANY_ROWS`, `IMPORT_TYPE_INVALID`, `STATUS_INVALID`, `INVALID_INPUT`, `INVALID_AVATAR`, `INVALID_AVATAR_IMAGE`, `WALLET_TYPE_INVALID`, `WALLET_BALANCE_INVALID`, `TRANSFER_SAME_WALLET`, `CATEGORY_NOT_ALLOWED`, `IDEMPOTENCY_KEY_INVALID`, `DEBT_KIND_INVALID`, `DEBT_REQUIRED`, `DEBT_KIND_MISMATCH`, `PAYMENT_TOO_MUCH`, `PAYMENT_BEFORE_DEBT`, `DEBT_BELOW_PAID`, `DUE_BEFORE_DATE`, `SAVING_TOO_MUCH`, `RECOVERY_FAILED`, `RESET_LINK_INVALID`, `BACKUP_INVALID`, `BACKUP_TOO_NEW`, `PUSH_ADDRESS_INVALID` |
 | 401 | `TOKEN_MISSING`, `TOKEN_INVALID`, `INVALID_CREDENTIALS` |
-| 403 | `FORBIDDEN`, `ACCOUNT_DISABLED`, `CANNOT_DISABLE_SELF`, `CANNOT_DISABLE_ADMIN`, `DEMO_READ_ONLY` |
-| 404 | `USER_NOT_FOUND`, `ROUTE_NOT_FOUND`, `CATEGORY_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `BUDGET_NOT_FOUND`, `RULE_NOT_FOUND`, `GOAL_NOT_FOUND`, `CONTRIBUTION_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `NOTIFICATION_NOT_FOUND`, `WALLET_NOT_FOUND`, `TRANSFER_NOT_FOUND`, `DEBT_NOT_FOUND` |
+| 403 | `FORBIDDEN`, `ACCOUNT_DISABLED`, `CANNOT_DISABLE_SELF`, `CANNOT_DISABLE_ADMIN`, `CANNOT_CHANGE_SELF`, `ADMIN_PROTECTED`, `OWNER_ONLY`, `REGISTRATION_CLOSED`, `STORAGE_FULL`, `DEMO_READ_ONLY` |
+| 404 | `USER_NOT_FOUND`, `ROUTE_NOT_FOUND`, `CATEGORY_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `BUDGET_NOT_FOUND`, `RULE_NOT_FOUND`, `GOAL_NOT_FOUND`, `CONTRIBUTION_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `NOTIFICATION_NOT_FOUND`, `WALLET_NOT_FOUND`, `TRANSFER_NOT_FOUND`, `DEBT_NOT_FOUND`, `DEVICE_NOT_FOUND` |
 | 409 | `EMAIL_TAKEN`, `CATEGORY_EXISTS`, `CATEGORY_IN_USE`, `CATEGORY_HAS_RULES`, `CATEGORY_LOCKED`, `BUDGET_EXISTS`, `WALLET_EXISTS`, `WALLET_ARCHIVED`, `WALLET_IN_USE`, `WALLET_DEFAULT_LOCKED`, `DEBT_HAS_PAYMENTS`, `TRANSACTION_LOCKED`, `SAVINGS_IN_SELECTION`, `LOCKED_IN_SELECTION`, `DUPLICATE_VALUE`, `VERSION_CONFLICT`, `IDEMPOTENCY_KEY_REUSED` |
-| 413 | `PAYLOAD_TOO_LARGE` |
-| 429 | `RATE_LIMITED` |
+| 413 | `PAYLOAD_TOO_LARGE`, `BACKUP_TOO_BIG` |
+| 429 | `RATE_LIMITED`, `ANNOUNCEMENT_LIMIT` |
 | 500 | `INTERNAL_ERROR` |
 | 503 | `DEMO_UNAVAILABLE`, `DATABASE_UNAVAILABLE` |
 | other 4xx | `REQUEST_ERROR` |
@@ -198,7 +199,7 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | 29 | GET | `/api/goals` | Yes | List my savings goals with progress (no history) |
 | 30 | POST | `/api/goals` | Yes | Create a goal |
 | 31 | GET | `/api/goals/:id` | Yes | Get one goal with its contribution history |
-| 32 | PUT | `/api/goals/:id` | Yes | Replace name, target, deadline and color |
+| 32 | PUT | `/api/goals/:id` | Yes | Replace name, target, deadline, color and scene |
 | 33 | DELETE | `/api/goals/:id` | Yes | Delete a goal and its history |
 | 34 | POST | `/api/goals/:id/contributions` | Yes | Add money (amount > 0) or withdraw money (amount < 0) |
 | 35 | DELETE | `/api/goals/:id/contributions/:contributionId` | Yes | Delete a contribution entered by mistake |
@@ -217,7 +218,7 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | 48 | PATCH | `/api/notifications/read-all` | Yes | Mark all my notifications as read |
 | 49 | PATCH | `/api/notifications/:id/read` | Yes | Mark one notification as read |
 | 50 | DELETE | `/api/notifications/:id` | Yes | Delete a notification |
-| 51 | PATCH | `/api/users/me/preferences` | Yes | Change theme, first day of the week, language and the notification switches |
+| 51 | PATCH | `/api/users/me/preferences` | Yes | Change theme, light of the scenes, first day of the week, language and the notification switches |
 | 52 | PATCH | `/api/users/me` | Yes | Change my name |
 | 53 | PATCH | `/api/users/me/password` | Yes | Change my password (logs out the other devices, returns a new token) |
 | 54 | POST | `/api/auth/logout-all` | Yes | Log out of all devices (returns a new token for this one) |
@@ -244,7 +245,24 @@ The tables below list the `message` of each endpoint; the matching code is in th
 | 76 | DELETE | `/api/debts/:id` | Yes | Delete a debt and every transaction of it |
 | 77 | GET | `/api/stats/daily` | Yes | The expense of every day of a month, spent and set aside (`?month=&currency=`) |
 | 78 | GET | `/api/dashboard` | Yes | Everything the Dashboard shows of a month (`?month=`) |
-| 79 | GET | `/api/lookups` | Yes | Several of my lists that fill the choices of a form (`?lists=categories,wallets,templates,tags`) |
+| 81 | POST | `/api/auth/reset-password` | No | Choose a new password with the recovery code |
+| 82 | POST | `/api/auth/reset-with-link` | No | Choose a new password with a link from an admin |
+| 83 | POST | `/api/users/me/recovery-code` | Yes | Make a new recovery code (password needed) |
+| 84 | POST | `/api/users/me/import` | Yes | Bring a copy of my data back in: look first, then merge or replace |
+| 85 | GET | `/api/admin/site` | Admin | Settings of the site and room in the database |
+| 86 | PATCH | `/api/admin/site` | Admin | Let new people in, or not |
+| 87 | POST | `/api/admin/announcements` | Admin | Send a message to everybody (at most 3 a day) |
+| 88 | POST | `/api/admin/demo` | Admin | Make the demo account as it was at first |
+| 89 | GET | `/api/admin/log` | Admin | What the admins did (`?page=&limit=`) |
+| 90 | POST | `/api/admin/users/:id/logout` | Admin | Log somebody out of every device |
+| 91 | POST | `/api/admin/users/:id/reset-link` | Admin | Make a link for a new password (password of the admin needed) |
+| 92 | PATCH | `/api/admin/users/:id/role` | Owner | Make somebody an admin, or take the role away (password needed) |
+| 93 | DELETE | `/api/admin/users/:id` | Admin | Delete an account with everything in it (password needed) |
+| 94 | GET | `/api/push/key` | Yes | The public key a browser needs to say yes to the messages of the server |
+| 95 | PUT | `/api/push/devices` | Yes | Send my notifications to this device, also while the app is closed |
+| 96 | DELETE | `/api/push/devices/:id` | Yes | Send nothing more to this device |
+| 97 | POST | `/api/push/devices/:id/test` | Yes | Send a message to this device to try it out |
+| 79 | GET | `/api/lookups` | Yes | Several of my lists that fill the choices of a form (`?lists=categories,wallets,templates,tags`), also with the numbers of a month (`summary`) |
 
 Every protected route (Auth = Yes) can also return **401** (`"Not authorized, token missing"` /
 `"Not authorized, invalid token"`) and every route can return **500** (`"Internal server error"`).
@@ -319,14 +337,17 @@ Auth: no.
       "_id": "6720a1b2c3d4e5f601234567",
       "name": "Minh Tri",
       "email": "tri@example.com",
+      "hasRecoveryCode": true,
       "createdAt": "2026-10-27T03:00:00.000Z",
       "updatedAt": "2026-10-27T03:00:00.000Z"
-    }
+    },
+    "recoveryCode": "7KQM-X2RT-9BHW-C4NE"
   },
   "meta": { "unreadNotifications": 0, "hasTransactions": false }
 }
 ```
-`passwordHash` is never returned. `meta` is what the app shows before anything else is loaded: the number on the bell, and
+`passwordHash` is never returned. `recoveryCode` opens the account when its password is forgotten (endpoint 81); only this
+answer shows it, the server keeps its hash. `meta` is what the app shows before anything else is loaded: the number on the bell, and
 whether the Dashboard opens with its charts or with the first steps of an account without a single transaction.
 
 **Errors**
@@ -334,6 +355,7 @@ whether the Dashboard opens with its charts or with the first steps of an accoun
 | Code | message |
 |------|---------|
 | 400 | `"Name is required"`, `"Name must be at most 50 characters"`, `"Email is invalid"`, `"Password must be at least 8 characters"`, `"Password must be at most 72 characters"` |
+| 403 | `"New accounts are not accepted at the moment"` (`REGISTRATION_CLOSED`: an admin closed the site), `"There is no room for new accounts at the moment"` (`STORAGE_FULL`: the database is 80% full) |
 | 409 | `"Email is already registered"` |
 
 A new account also gets its Cash wallet and 19 default categories: 9 for expenses (Food, Clothing, Weddings & funerals,
@@ -359,6 +381,36 @@ Auth: no.
 | 401 | `"Invalid email or password"` (same message for unknown email and wrong password) |
 | 403 | `"Account disabled"` (`ACCOUNT_DISABLED`): the password is right but an admin disabled the account. The password is checked first, so someone who does not know it cannot find out that an account is disabled |
 
+### 81. POST /api/auth/reset-password
+Auth: no. For somebody who has forgotten the password and kept the recovery code.
+
+**Body**
+```json
+{ "email": "tri@example.com", "code": "7KQM-X2RT-9BHW-C4NE", "newPassword": "a-better-secret" }
+```
+The code is read in capitals or small letters, with or without dashes and spaces.
+
+**200** – same shape as register: the token of this device, and the next `recoveryCode`, because the one that was used is gone.
+Every other device is logged out.
+
+**Errors**
+
+| Code | message |
+|------|---------|
+| 400 | `"The email or the recovery code is wrong"` (`RECOVERY_FAILED`): the same answer, after the same time, for an unknown email, an account that never made a code and a wrong code; `"Email is invalid"`, `"Password must be at least 8 characters"`, `"Password must be at most 72 characters"` |
+| 403 | `"Account disabled"` (only with the right code) |
+| 429 | After 5 wrong tries in 15 minutes, for one email or from one address |
+
+### 82. POST /api/auth/reset-with-link
+Auth: no. The app has the address `/reset-password#token`: what stands behind the `#` never reaches a server on the way.
+
+**Body** `{ "token": "Vq3k...", "newPassword": "a-better-secret" }`
+
+**200** – as endpoint 81. The owner of the account finds a notification (`password_reset`) that a link of an admin was used.
+
+**Errors**: 400 `"This link has expired or was already used"` (`RESET_LINK_INVALID`: it works once and for 30 minutes, and a newer
+link takes its place), or a password that is too short or too long; 403 `"Account disabled"`.
+
 ### 60. POST /api/auth/demo
 Auth: no. No body. Signs in to the shared demo account (`demo@example.com`) without a password: this is the "Try the demo" button of the
 landing page. The account is made by `cd server && npm run seed` (see below). 200 requests per 15 minutes and address.
@@ -376,8 +428,8 @@ The demo account is full of sample data (22 categories with icons, 25-40 transac
 counted back from the day of the seed and never in the future; budgets of the current month with Food over 100% and two over 80%;
 four recurring rules (Salary, Rent and Spotify monthly, tutoring weekly) that make their own transactions; three savings goals at
 different stages, three debts (one of them settled), three wallets with transfers, three templates, tags and a few notifications).
-Its visitors share it, so each keeps the theme and the language of their own device: `PATCH /users/me/preferences` (51) does
-not save these two for it, and the server writes in the language of `X-Language`.
+Its visitors share it, so each keeps the theme, the light and the language of their own device: `PATCH /users/me/preferences` (51) does
+not save these three for it, and the server writes in the language of `X-Language`.
 Everything else works as for any user, except three actions
 that would lock out the next visitor or destroy the account. They answer **403** `"Not available in the demo account"` (`DEMO_READ_ONLY`):
 `PATCH /users/me/password` (53), `POST /auth/logout-all` (54), `DELETE /users/me` (56), and `PATCH` / `DELETE /users/me/avatar` (61, 62): the demo account keeps one fixed avatar (`panda`).
@@ -402,7 +454,8 @@ Auth: yes. No body.
     "role": "user",
     "status": "active",
     "preferences": {
-      "theme": "dark",
+      "theme": "system",
+      "daylight": "hour",
       "weekStartsOn": "monday",
       "notifications": { "budget": true, "goals": true, "recurring": true, "weekly": true }
     },
@@ -590,19 +643,20 @@ Auth: yes.
 | `from` | `2026-10-01` | `YYYY-MM-DD`, first day included, from 00:00 +07:00 |
 | `to` | `2026-10-31` | `YYYY-MM-DD`, last day included (until 00:00 +07:00 of the next day) |
 | `type` | `expense` | `income` \| `expense` \| `debt` |
+| `kind` | `saving` | `expense` \| `income` \| `saving` \| `debt`: like `type`, but the savings lines are a kind of their own and no expenses |
 | `categoryId` | `6720b1b2...` | only transactions of this category. Another user's category: 404 `CATEGORY_NOT_FOUND` |
 | `walletId` | `6720f1b2...` | only transactions of this wallet; the default wallet also has the ones saved before wallets existed. Another user's wallet: 404 `WALLET_NOT_FOUND` |
 | `tag` | `work` | only transactions that have this tag; one tag, upper case is converted to lower case |
-| `q` | `lunch` | search in `note`, ignores upper / lower case; trimmed, empty is ignored, max 100 characters |
+| `q` | `lunch` | search in the note, the tags, the names of the category and the wallet, and the digits of the amount; ignores upper / lower case and accents; trimmed, empty is ignored, max 100 characters |
 | `sort` | `-amount` | `date`, `-date` (default), `amount`, `-amount` (`-` = descending) |
 | `page` | `2` | whole number ≥ 1, default `1` |
 | `limit` | `20` | whole number 1–100, default `20` |
 | `totals` | `true` | adds `meta.totals`, the numbers of the whole month whatever the other filters are; not with `from` / `to` (400) |
-| `days` | `true` | adds `meta.days`: for each day of this page, what came in minus what went out |
+| `days` | `true` | adds `meta.days`: for each day of this page, what came in minus what went out, and what was spent |
 
 - `month` cannot be sent together with `from` / `to` (400). `from` alone has no end, `to` alone has no start.
 - All the filters are combined (AND).
-- `q` is matched as plain text: `(` or `.` are not regex syntax. Accents are not ignored (`an` does not find `ăn`).
+- `q` is matched as plain text: `(` or `.` are not regex syntax. Accents are ignored: `an` finds `ăn`.
 - Ties keep a fixed order so pages never overlap: `-date` = date, createdAt, `_id` descending (the old order);
   `date` = the same ascending; `amount` / `-amount` = amount, then date and `_id` descending.
 - `meta.totalPages` = `Math.ceil(total / limit)`, `0` when nothing matches. A page after the last one returns `data: []`.
@@ -617,7 +671,7 @@ Auth: yes.
 ```
 With `totals=true`, `meta` also has `"totals": { "month": "2026-10", "totalIncome": 21500000, "totalExpense": 13600000,
 "actualExpense": 11600000, "savingExpense": 2000000, "balance": 7900000 }`: the same numbers as endpoint 15.
-With `days=true` it has `"days": [ { "day": "2026-10-25", "net": -45000 } ]`, newest first. A sum covers the whole day under the
+With `days=true` it has `"days": [ { "day": "2026-10-25", "net": -45000, "spent": 45000 } ]`, newest first. A sum covers the whole day under the
 same filters, also when the day goes on on the next page.
 
 **Errors** (400)
@@ -823,11 +877,11 @@ Auth: yes. Data for the dashboard cards and charts, computed with MongoDB aggreg
     "savingExpense": 2000000,
     "balance": 7900000,
     "expenseByCategory": [
-      { "categoryId": "6720b1b2c3d4e5f601234568", "name": "Ăn uống", "color": "#F07D62", "icon": "utensils", "type": "expense", "total": 4800000 },
-      { "categoryId": "6720b1b2c3d4e5f601234571", "name": "Nhà cửa", "color": "#5D7FD8", "icon": "house", "type": "expense", "total": 3200000 },
-      { "categoryId": "6720b1b2c3d4e5f601234572", "name": "Trang phục", "color": "#7D8CE8", "icon": "shirt", "type": "expense", "total": 2300000 },
-      { "categoryId": "6720b1b2c3d4e5f601234573", "name": "Tiết kiệm", "color": "#3DB383", "icon": "piggy-bank", "type": "saving", "total": 2000000 },
-      { "categoryId": "6720b1b2c3d4e5f601234574", "name": "Hưởng thụ", "color": "#22ADA3", "icon": "clapperboard", "type": "expense", "total": 1300000 }
+      { "categoryId": "6720b1b2c3d4e5f601234568", "name": "Ăn uống", "color": "#F07D62", "icon": "utensils", "type": "expense", "total": 4800000, "previousTotal": 4100000 },
+      { "categoryId": "6720b1b2c3d4e5f601234571", "name": "Nhà cửa", "color": "#5D7FD8", "icon": "house", "type": "expense", "total": 3200000, "previousTotal": 3200000 },
+      { "categoryId": "6720b1b2c3d4e5f601234572", "name": "Trang phục", "color": "#7D8CE8", "icon": "shirt", "type": "expense", "total": 2300000, "previousTotal": 900000 },
+      { "categoryId": "6720b1b2c3d4e5f601234573", "name": "Tiết kiệm", "color": "#3DB383", "icon": "piggy-bank", "type": "saving", "total": 2000000, "previousTotal": 2000000 },
+      { "categoryId": "6720b1b2c3d4e5f601234574", "name": "Hưởng thụ", "color": "#22ADA3", "icon": "clapperboard", "type": "expense", "total": 1300000, "previousTotal": 1500000 }
     ],
     "byMonth": [
       { "month": "2026-05", "income": 18500000, "expense": 12100000, "saving": 1000000 },
@@ -846,7 +900,8 @@ Auth: yes. Data for the dashboard cards and charts, computed with MongoDB aggreg
 - `totalExpense` = `actualExpense` (really spent) + `savingExpense` (money set aside for savings goals in the month, minus
   what was taken back). Debt transactions are in none of these numbers.
 - `expenseByCategory`: expense categories and the savings category (`type: "saving"`), sorted by `total` descending (then
-  name). A category whose month adds up to 0 or less is left out.
+  name). A category whose month adds up to 0 or less is left out. `previousTotal` is the same category in the days of the month
+  before that this month is compared with: a running month with its first days, a month that is over with the whole one.
 - `accounts` is the money now, whatever the month: `balance`, `saved` and `available` of all the wallets together, and what
   is still to pay back (`payable`, open borrow debts) and to collect (`receivable`, open lend debts).
 - `hasTransactions` is `false` only for an account without a single transaction, of any kind and in any month. The app then
@@ -891,14 +946,16 @@ read (`server/src/modules/ledger/books.ts`), and no transaction is added up for 
 
 ### 79. GET /api/lookups
 Auth: yes. The lists that fill the choices of a form or a filter, with one request. `?lists=` is required: one or more of
-`categories`, `wallets`, `templates` and `tags`, with a comma between them.
+`categories`, `wallets`, `templates`, `tags` and `summary`, with a comma between them. `?month=` (`YYYY-MM`, default: the current
+month) is the month of `summary`.
 
-**200** – only the lists that were asked for, each exactly the `data` of its own endpoint (5, 63, 39, 23):
+**200** – only the lists that were asked for, each exactly the `data` of its own endpoint (5, 63, 39, 23, 15):
 ```json
 { "success": true, "data": { "categories": [ { "_id": "...", "name": "Food", "type": "expense" } ], "tags": [ { "tag": "work", "count": 12 } ] } }
 ```
 
-**Errors**: 400 `"Lists must be one or more of categories, wallets, templates, tags"`.
+**Errors**: 400 `"Lists must be one or more of categories, wallets, templates, tags, summary"`,
+`"Month must be in YYYY-MM format"`.
 
 ---
 
@@ -1182,9 +1239,10 @@ Auth: yes.
 
 **Body**
 ```json
-{ "name": "New laptop", "targetAmount": 20000000, "deadline": "2027-03-31", "color": "#4A9FE3" }
+{ "name": "New laptop", "targetAmount": 20000000, "deadline": "2027-03-31", "color": "#4A9FE3", "scene": "bay" }
 ```
-`deadline` is optional; when it is sent it must be **after today** (Vietnam time).
+`deadline` is optional; when it is sent it must be **after today** (Vietnam time). `scene` is optional: the landscape that grows with
+the goal, one of the names in [erd.md](erd.md). A goal without one gets a landscape from its id in the app.
 
 **201** – the goal with `savedAmount` 0 and no contributions.
 
@@ -1192,14 +1250,15 @@ Auth: yes.
 
 | Code | message |
 |------|---------|
-| 400 | `"Name is required"`, `"Name must be at most 60 characters"`, `"Target amount must be a whole number greater than 0"`, `"Deadline must be a date in YYYY-MM-DD format"`, `"Deadline must be after today"`, `"Color must be a hex code like #FF7043"` |
+| 400 | `"Name is required"`, `"Name must be at most 60 characters"`, `"Target amount must be a whole number greater than 0"`, `"Deadline must be a date in YYYY-MM-DD format"`, `"Deadline must be after today"`, `"Color must be a hex code like #FF7043"`, `"Scene must be one of the landscapes of the app"` |
 
 ### 31. GET /api/goals/:id
 Auth: yes. **200** – the goal with its `contributions`, newest first (same day: the last added first).
 **Errors**: 404 `"Goal not found"` (does not exist, malformed id, or belongs to another user).
 
 ### 32. PUT /api/goals/:id
-Auth: yes. Same body as POST. It replaces `name`, `targetAmount`, `deadline` and `color`: a missing `deadline` removes it.
+Auth: yes. Same body as POST. It replaces `name`, `targetAmount`, `deadline` and `color`: a missing `deadline` removes it. A missing `scene`
+keeps the one there is: a version of the app without landscapes must not take it away.
 `savedAmount` and the history are not changed (a `savedAmount` in the body is ignored). The deadline is **not** checked
 against today here, so a goal whose deadline has passed can still be edited.
 
@@ -1500,8 +1559,8 @@ Auth: yes. Query: `year=YYYY` (1970-2100, default: the current year in Vietnam t
     "year": 2025,
     "currency": "VND",
     "months": [
-      { "month": "2025-01", "income": 0, "expense": 0, "balance": 0, "previousExpense": 0 },
-      { "month": "2025-10", "income": 21500000, "expense": 1250000, "balance": 20250000, "previousExpense": 980000 }
+      { "month": "2025-01", "income": 0, "expense": 0, "saving": 0, "balance": 0, "previousExpense": 0 },
+      { "month": "2025-10", "income": 21500000, "expense": 1250000, "saving": 500000, "balance": 20250000, "previousExpense": 980000 }
     ],
     "totals": { "income": 39500000, "expense": 2430000, "balance": 37070000 },
     "topExpenseMonth": { "month": "2025-10", "expense": 1250000 }
@@ -1509,7 +1568,8 @@ Auth: yes. Query: `year=YYYY` (1970-2100, default: the current year in Vietnam t
 }
 ```
 (`months` is shortened here: it always has 12 entries, January first, and a month without transactions has 0.
-`previousExpense` is the expense of the same month a year before.)
+`previousExpense` is the expense of the same month a year before, `saving` what was set aside minus what was taken
+back in the month: it is part of `expense`.)
 `topExpenseMonth` is the month with the most expense (the earlier month when two are equal), or `null` when the whole
 year has no expenses.
 
@@ -1678,12 +1738,18 @@ In-app notifications. They are created by the server when something happens, nev
 | `goal_completed` | `goals` | A deposit makes `savedAmount` reach `targetAmount` | `/savings` | `goalName`, `targetAmount` |
 | `recurring_created` | `recurring` | A pass of the recurring rules created transactions (one notification for the whole pass) | `/transactions` | `count` |
 | `weekly_summary` | `weekly` | `GET /api/notifications` finds no summary in the last 7 days and the user has at least one transaction that is not a savings line | `/reports` | `total`, `count`, `topCategory`, `from`, `to` (last 7 days, Vietnam time) |
+| `entry_reminder` | `entries` | Nothing was written down today. At the hour in `notifications.entryHour` (19, 20 or 21), only for somebody with a device below; after three evenings on which the app was not opened it stops | `/?quickAdd=1` | none |
+| `recurring_due` | `recurring` | A recurring rule is due tomorrow (at 20:00) | `/recurring` | `which` (`enough`, `short`, `income`), `name`, `amount`, `wallet`, `available` |
+| `debt_due` | `debts` | An open debt is due in three days or today (at 7:00) | `/debts` | `which` (`borrowSoon`, `borrowToday`, `lendSoon`, `lendToday`), `person`, `amount`, `due` |
+| `monthly_summary` | `monthly` (off at first) | The 1st of a month (at 7:00) | `/reports?month=YYYY-MM` | `which` (`less`, `more`, `same`), `month`, `spent`, `difference` |
+| `password_reset` | none | Somebody came back with a link from an admin | `` | none |
+| `announcement` | none | An admin wrote to everybody | `` | none |
 
 - Each event notifies **once**: the notification has a `dedupeKey` (unique per user, not sent to the client), for example
   `budget:<budgetId>:2026-10:80` or `weekly:2026-W44` (ISO week, Vietnam time). The database refuses a second one.
 - A kind the user turned off in `PATCH /api/users/me/preferences` is not created at all (nothing is stored for it).
 - Only VND expenses count towards a budget, like on the Budgets page. Income and other currencies never notify.
-- There is no cron job. The weekly summary is created by the list route; `unread-count` creates nothing, and the app asks for it every minute only while it has no live connection.
+- The reminders are looked for when the server starts and every 10 minutes while it is awake, in Vietnam time. One that is more than three hours late is left out. The weekly summary is created by the list route; `unread-count` creates nothing, and the app asks for it every minute only while it has no live connection.
 - Creating a notification never makes the request that caused it fail.
 - `title` and `message` are English text for people reading the API. The app builds its own text, in the user's language,
   from `type` + `params`.
@@ -1740,30 +1806,73 @@ Auth: yes. **200** – `{ "success": true, "data": { "_id": "..." } }`. **Errors
 
 ---
 
+## Push messages
+
+The devices that show the notifications also while the app is closed (Web Push). Every notification that is created goes to all
+devices of the user, but for one on which the app is open right now, in the language of the device. With the switch `quiet` on,
+nothing goes out between 22:00 and 7:00 (Vietnam time): it waits until 7:00. A device that the push service does not know any more
+is forgotten. Raising the `tokenVersion` of a user (a new password, "log out of all devices", an admin) signs out the devices too.
+
+### 94. GET /api/push/key
+Auth: yes. **200** – `{ "success": true, "data": { "publicKey": "BJ3x..." } }`. The pair of keys is made by the server the first time
+and kept in the database, the private one sealed.
+
+### 95. PUT /api/push/devices
+Auth: yes, not for the demo account. Safe to repeat: the app sends it each time it is opened on a device that said yes. A user
+has at most 10 devices; one more takes the place of the one that has not been used for the longest time. An address that
+belonged to somebody else on the same device changes hands.
+
+**Body**
+```json
+{
+  "endpoint": "https://fcm.googleapis.com/fcm/send/...",
+  "keys": { "p256dh": "BNcR...", "auth": "tBHI..." },
+  "name": "Chrome · Android",
+  "language": "vi"
+}
+```
+**200** – `{ "success": true, "data": { "_id": "...", "name": "Chrome · Android" } }`.
+
+**Errors**: 400 `PUSH_ADDRESS_INVALID` (only https addresses of the push services of Google, Mozilla, Microsoft and Apple are
+taken), `VALIDATION_ERROR`; 403 `DEMO_READ_ONLY`.
+
+### 96. DELETE /api/push/devices/:id
+Auth: yes. Logging out in the app does it too. **200** – `{ "success": true, "data": { "_id": "..." } }`. **Errors**: 404 `DEVICE_NOT_FOUND`
+(also a malformed id or a device of another user).
+
+### 97. POST /api/push/devices/:id/test
+Auth: yes. No body. Sends a real message, at most one every 5 seconds. **200** – `{ "success": true, "data": { "sent": true } }`.
+**Errors**: 404 `DEVICE_NOT_FOUND`.
+
+---
+
 ## Users
 
 ### 51. PATCH /api/users/me/preferences
 Auth: yes. Changes only the fields that are sent; the others keep their value. At least one field. An account made before
-these fields existed counts as theme `dark`, week on `monday`, no language and all notification switches on.
+these fields existed counts as theme `system`, light `hour`, week on `monday`, no language and all notification switches on but `monthly`.
 
 **Body** (any of them)
 ```json
 { "theme": "dark", "weekStartsOn": "sunday", "language": "vi", "notifications": { "budget": false } }
 ```
 - `theme`: `light`, `dark` or `system` (follows the device). The app applies it at once and keeps a copy in localStorage.
+- `daylight`: the light over the scenes of the app: `hour` (default, follows the clock), `dawn`, `noon` or `dusk`. The dark
+  theme always shows the night.
 - `weekStartsOn`: `monday` or `sunday`. The calendar in Reports starts its weeks on that day.
 - `language`: one of `en`, `vi`, `fr`, `de`, `es`, `zh-CN`, `ja`, `ko`. Signing in on another device opens the app in it.
-- The demo account does not save `theme` and `language`: they stay on the device of the visitor (the answer is 200 as usual).
-- `notifications`: switches `budget`, `goals`, `recurring`, `weekly` (booleans), at least one.
+- The demo account does not save `theme`, `daylight` and `language`: they stay on the device of the visitor (the answer is 200 as usual).
+- `notifications`: at least one of the switches `entries`, `recurring`, `debts`, `budget`, `goals`, `weekly`, `monthly`, `quiet` (booleans) and
+  `entryHour` (19, 20 or 21): about when the app asks for what was not written down.
 
 **200** – `data` is the user (same as `GET /api/auth/me`), for example
-`"preferences": { "theme": "dark", "weekStartsOn": "sunday", "language": "vi", "notifications": { "budget": false, "goals": true, "recurring": true, "weekly": true } }`.
+`"preferences": { "theme": "dark", "daylight": "hour", "weekStartsOn": "sunday", "language": "vi", "notifications": { "entries": true, "recurring": true, "debts": true, "budget": false, "goals": true, "weekly": true, "monthly": false, "quiet": true, "entryHour": 21 } }`.
 
 **Errors**
 
 | Code | message |
 |------|---------|
-| 400 | `"Nothing to update"`, `"Only notifications, theme, weekStartsOn, language can be changed"`, `"Theme must be one of light, dark, system"`, `"weekStartsOn must be one of monday, sunday"`, `"Language must be one of en, vi, fr, de, es, zh-CN, ja, ko"`, `"Notifications must be an object"`, `"Notifications can only have budget, goals, recurring, weekly"`, `"Notification setting \"budget\" must be true or false"` |
+| 400 | `"Nothing to update"`, `"Only notifications, theme, daylight, weekStartsOn, language can be changed"`, `"Theme must be one of light, dark, system"`, `"Daylight must be one of hour, dawn, noon, dusk"`, `"weekStartsOn must be one of monday, sunday"`, `"Language must be one of en, vi, fr, de, es, zh-CN, ja, ko"`, `"Notifications must be an object"`, `"Notifications can only have entries, recurring, debts, budget, goals, weekly, monthly, quiet, entryHour"`, `"entryHour must be one of 19, 20, 21"`, `"Notification setting \"budget\" must be true or false"` |
 
 ### 52. PATCH /api/users/me
 Auth: yes. Changes the name. Any other field in the body (email, role...) is ignored.
@@ -1796,7 +1905,8 @@ asked gets a new token and stays signed in (the app uses this for "Log out of al
 
 ### 55. GET /api/users/me/export
 Auth: yes. No body. Everything the user owns, in one document. The app saves `data` as `ledgerling-data-YYYY-MM-DD.json`.
-It never contains the password hash, the token version or any `userId`. Transactions, budgets, recurring rules and templates
+`version` is the shape of the file; endpoint 84 reads it again. Settings shows when the last copy was made (`lastBackupAt`).
+It never contains the password hash, the hash of the recovery code, the token version or any `userId`. Transactions, budgets, recurring rules and templates
 show their category as `category: { _id, name, type }`.
 
 **200**
@@ -1804,6 +1914,7 @@ show their category as `category: { _id, name, type }`.
 {
   "success": true,
   "data": {
+    "version": 1,
     "exportedAt": "2026-10-31T03:00:00.000Z",
     "profile": { "_id": "...", "name": "Minh Tri", "email": "tri@example.com", "preferences": {} },
     "categories": [],
@@ -1863,6 +1974,39 @@ Auth: yes. Always changes the avatar of the signed-in user (a user id in the bod
 Auth: yes. Removes the avatar; the app shows the first letter of the name on a color. Removing an avatar that is not there is fine.
 **200** – `data` is the user without `avatar`. **Errors**: 401, 403 `DEMO_READ_ONLY`.
 
+### 83. POST /api/users/me/recovery-code
+Auth: yes, not the demo account. **Body** `{ "password": "secret123" }`.
+
+**200** – `{ "success": true, "data": { "recoveryCode": "7KQM-X2RT-9BHW-C4NE" } }`. Only this answer shows it. The code from before stops
+working. **Errors**: 400 `PASSWORD_REQUIRED`, `WRONG_PASSWORD`; 403 `DEMO_READ_ONLY`.
+
+### 84. POST /api/users/me/import
+Auth: yes, not the demo account. Reads the `data` of endpoint 55 again, also in another account. The body may have up to 25 MB; who
+asks is checked before it is read.
+
+**Body**
+```json
+{ "mode": "merge", "preview": true, "backup": { "version": 1, "exportedAt": "2026-10-31T03:00:00.000Z", "...": "..." } }
+```
+- `mode`: `merge` adds what is missing here and changes nothing that is there. `replace` first deletes everything the account holds
+  (not the account itself).
+- `preview`: `true` works everything out and saves nothing, so the numbers it answers are the ones that come out afterwards.
+
+Everything gets a new id that follows from the old one and the account. So the same file brought in twice adds nothing the second
+time, and a file can never reach the documents of somebody else. The values and what they say about each other are checked (a
+payment is not more than its debt, savings match their goal, every category and wallet is there). All of it is saved, or nothing.
+
+**200** – `data` is `{ exportedAt, inFile, added }`; the last two count `transactions`, `wallets`, `categories`, `budgets`, `debts`,
+`goals`, `recurringRules`, `templates` and `transfers`.
+
+**Errors**
+
+| Code | message |
+|------|---------|
+| 400 | `"This file is not a backup of Ledgerling, or it is damaged"` (`BACKUP_INVALID`), `"This backup was made by a newer version of the app"` (`BACKUP_TOO_NEW`), `"Mode must be merge or replace"` |
+| 403 | `DEMO_READ_ONLY` |
+| 413 | `"This backup holds more than the app can bring in"` (`BACKUP_TOO_BIG`: more than 50,000 transactions or 2,000 of something else), `PAYLOAD_TOO_LARGE` |
+
 ## Admin
 
 Every `/api/admin/*` route needs a token **and** `role: "admin"`: no token = **401**, a normal user = **403** `FORBIDDEN`
@@ -1870,12 +2014,14 @@ Every `/api/admin/*` route needs a token **and** `role: "admin"`: no token = **4
 most a minute, so a changed role applies after the next login, or within that minute.
 An admin never sees the content of a user's transactions, only how many there are, and never a password hash.
 
-The first admin is made by hand, because no route can change a role:
-`cd server && npm run make-admin -- tri@example.com` (it uses the database in `server/.env`; the account must exist, and the person logs in again afterwards).
+The owner of the site is made by hand: `cd server && npm run make-admin -- tri@example.com` (it uses the database in `server/.env`;
+the account must exist, and the person logs in again afterwards). The owner can give the role to others (endpoint 92). No admin, not
+even a second owner, can disable, log out, delete, change or make a link for the owner; other admins are out of reach for everybody
+but the owner; the demo account can only be looked at. What an admin does is written into a log (endpoint 89).
 
 ### 57. GET /api/admin/stats
 Auth: admin. No body. Counts only. Days are Vietnam days (UTC+7): the last 30, today included, oldest first, and a day without anything is `0`.
-"Active" = the user added at least one transaction in the last 7 days.
+"Active" = the user added at least one transaction in the last 7 days; `seenToday` counts who opened the app today.
 
 **200**
 ```json
@@ -1883,6 +2029,7 @@ Auth: admin. No body. Counts only. Days are Vietnam days (UTC+7): the last 30, t
   "success": true,
   "data": {
     "totalUsers": 42,
+    "seenToday": 3,
     "activeUsers7d": 17,
     "totalTransactions": 3150,
     "newUsersPerDay": [{ "date": "2026-10-02", "count": 0 }, "... 28 more ...", { "date": "2026-10-31", "count": 3 }],
@@ -1910,7 +2057,10 @@ Auth: admin. Newest accounts first.
       "name": "Minh Tri",
       "email": "tri@example.com",
       "role": "user",
+      "isOwner": false,
+      "isDemo": false,
       "status": "active",
+      "seenOn": "2026-10-31",
       "createdAt": "2026-10-27T03:00:00.000Z",
       "transactionCount": 128
     }
@@ -1936,3 +2086,64 @@ Enabling does not give old tokens back: the user logs in again.
 | 400 | `"Status must be one of active, disabled"` (`STATUS_INVALID`) |
 | 403 | `"You cannot disable your own account"` (`CANNOT_DISABLE_SELF`), `"You cannot disable another admin"` (`CANNOT_DISABLE_ADMIN`) |
 | 404 | `"User not found"` (`USER_NOT_FOUND`; also for a malformed id) |
+
+### 90. POST /api/admin/users/:id/logout
+Auth: admin. No body. For a phone that is lost: raises the token version of the user. **200** – the user in the shape of endpoint 58.
+**Errors** of 90 to 93: 403 `"You cannot do this to your own account"` (`CANNOT_CHANGE_SELF`), `"Only the owner can do this to an admin, and
+nobody to the owner"` (`ADMIN_PROTECTED`), `DEMO_READ_ONLY`; 404 `USER_NOT_FOUND`. 91 to 93 also ask for the password of the admin:
+400 `PASSWORD_REQUIRED`, `WRONG_PASSWORD`.
+
+### 91. POST /api/admin/users/:id/reset-link
+Auth: admin. **Body** `{ "password": "..." }` (of the admin).
+
+**200** – `{ "success": true, "data": { "token": "Vq3k...", "expiresAt": "2026-10-31T03:30:00.000Z" } }`. The app makes the address
+`/reset-password#token` of it, for the admin to send. The server keeps only the hash of the token. It works once, for 30 minutes
+(endpoint 82), and a new one takes the place of the one before.
+
+### 92. PATCH /api/admin/users/:id/role
+Auth: the owner. **Body** `{ "role": "admin", "password": "..." }` (`"user"` takes the role away). It applies to the next request of that
+user. **200** – the user in the shape of endpoint 58. **Errors**: also 403 `"Only the owner can give or take the role"` (`OWNER_ONLY`).
+
+### 93. DELETE /api/admin/users/:id
+Auth: admin. **Body** `{ "password": "..." }`. Deletes the account and everything in it, like endpoint 56. It cannot be undone.
+**200** – `{ "success": true, "data": { "deleted": true } }`.
+
+### 85. GET /api/admin/site
+Auth: admin.
+
+**200**
+```json
+{
+  "success": true,
+  "data": {
+    "isOwner": true,
+    "registrationOpen": true,
+    "storage": { "used": 155000000, "limit": 500000000, "percent": 31, "full": false },
+    "people": 6,
+    "announcementsLeft": 3
+  }
+}
+```
+`storage` is the size of the documents and their indexes, remembered for ten minutes. From 80 percent on, `full` is `true` and nobody
+new can register; everybody who has an account goes on as before. `people` is who a message to all would reach.
+
+### 86. PATCH /api/admin/site
+Auth: admin. **Body** `{ "registrationOpen": false }`. **200** – as endpoint 85. **Errors**: 400 `"registrationOpen must be true or false"`.
+
+### 87. POST /api/admin/announcements
+Auth: admin. **Body** `{ "title": "Something new", "text": "Your book can now be saved as one file." }` (1–60 and 1–240 characters).
+
+**202** – as endpoint 85. Everybody gets it as a notification (`announcement`, no switch turns it off) a moment later, once; disabled
+accounts and the demo get none. **Errors**: 400 for a text that is missing or too long, 429 `"At most 3 messages a day"` (`ANNOUNCEMENT_LIMIT`).
+
+### 88. POST /api/admin/demo
+Auth: admin. No body. **202** – as endpoint 85. The demo account gets its first data again, counted back from today; who looks at it
+stays signed in.
+
+### 89. GET /api/admin/log
+Auth: admin. `page` and `limit` as in endpoint 58. The newest first; an entry is kept for a year, and no route changes or deletes one.
+
+**200** – `data` is an array like
+`[{ "_id": "...", "action": "linkMade", "admin": "Minh Tri", "person": "Thu Mai", "createdAt": "2026-10-31T03:00:00.000Z" }]`. `action` is one of
+`disabled`, `enabled`, `signedOut`, `linkMade`, `deleted`, `madeAdmin`, `madeUser`, `opened`, `closed`, `announced`, `demoRefreshed`.
+`person` is the name of the account, or the title of a message.

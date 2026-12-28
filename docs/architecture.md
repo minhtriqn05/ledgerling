@@ -192,6 +192,13 @@ by the next server when this one stops.
 **Jobs.** Work that nobody waits for stands in a small queue in the database (`core/jobs/jobs.ts`). One runs at a time, and a server
 that falls asleep in the middle leaves its job to the next one.
 
+**Push messages.** A phone tells its owner something while the app is closed (Web Push, `modules/push/`). Every new notification goes
+from the event `notified` to one job per device, except to a device on which the app is open right now (the socket says so).
+The reminders (`modules/reminders/`) look for what is due when the server wakes up and every ten minutes after that; the
+`dedupeKey` of a notification makes looking twice harmless. A free server falls asleep, so Vercel wakes it four times a day
+(`client/api/wake.js` and the `crons` in `client/vercel.json`): at about 7:00, 19:00, 20:00 and 21:00 in Vietnam. On the device,
+`client/public/push-sw.js` is a part of the service worker: it shows the message and opens its page.
+
 ## How money is counted
 
 The transactions and the transfers are the truth. Their sums are kept per month in the **ledger** (`modules/ledger/`,
@@ -262,8 +269,10 @@ own way:
 - **Transactions can be written without the server** (`client/src/outbox`). A new, changed or deleted one is an entry in IndexedDB before
   anything is sent. `overlay.ts` lays the waiting entries over every kept answer, so lists, balances and budgets count them at
   once; `sender.ts` sends them one after the other, in the order in which they were made, as soon as the server answers.
+  A page that is closed before IndexedDB has the entry leaves it in `localStorage`, and the next start takes it from there (`leftBehind.ts`).
 - **Nothing is saved twice.** A new transaction carries a `clientId` the server knows for good, an edit the `version` it was made on. When the
-  answer to a request gets lost, the same entry goes again and the server says what it already has.
+  answer to a request gets lost, the same entry goes again and the server says what it already has. Until then the list knows by the
+  `clientId` that both are one row.
 - **Another device was faster.** An edit made on an older version stays on the device and is asked about: keep mine or take theirs.
 - Everything else (budgets, savings, debts, transfers) needs the server: while offline an `OfflineBanner` is shown and those buttons say why
   they are locked (`useOnline`).
@@ -296,8 +305,8 @@ remembers which ones it has had.
 ## Internationalization
 
 - `client/src/i18n/index.ts` sets up i18next with `react-i18next`. It reads the choice from `localStorage`
-  (`ledgerling.language`), never the language of the browser. The signed-in user's preference is applied when the app opens, so the choice
-  follows the account across devices.
+  (`ledgerling.language`). A device where nobody has chosen yet gets its own language when it is one of the eight, otherwise English.
+  The signed-in user's preference is applied when the app opens, so the choice follows the account across devices.
 - `en.json` is part of the main bundle; the other languages are separate files loaded the first time they are
   chosen, which keeps the first page small.
 - `<html lang>` follows the language, and `:lang(zh-CN)`, `:lang(ja)`, `:lang(ko)` switch to a system font of that script. The
@@ -320,8 +329,8 @@ remembers which ones it has had.
 | `src/context/` | Auth (token, user, session expired), theme, socket, toasts, unsaved changes |
 | `src/hooks/` | `useDialogs`, `useSave` (a form that closes at once), `useQuickChange`, `useModal`, `useOnline`, `useHotkeys`, `useTour` ... |
 | `src/pages/` | One page per route, each a file of its own that is downloaded when it opens |
-| `src/components/` | Shared UI written by hand: Form (its fields, and what is wrong with them), Button, Modal, ConfirmDialog, Drawer, Select, DatePicker, Switch, Toast, CommandPalette, Tour ... |
-| `src/config/` | `navItems.ts` (menu), `pages.ts` (the code and the questions of each page), breadcrumbs, the sections of Settings |
+| `src/components/` | Shared UI written by hand: Form (its fields, and what is wrong with them), Button, Modal, ConfirmDialog, Select, DatePicker, Switch, Toast, CommandPalette, Tour ... |
+| `src/config/` | `navItems.ts` (menu), `pages.ts` (the code and the questions of each page), the sections of Settings |
 | `src/styles/palette.css`, `tokens.css`, `parts.css` | Every color, font, corner, shadow and space as CSS variables, in three layers; `scripts/design-check.js` finds a value that stands anywhere else |
 | `src/utils/` | Formatting, Vietnam dates, CSV, the quick-add parser, loading code when it is needed |
 
@@ -353,9 +362,11 @@ leads to `/welcome` and every other page to `/login`.
 | `/notifications` | `NotificationsPage` | Alerts about budgets, savings and recurring rules |
 | `/settings/:section?` | `SettingsPage` | Profile, security, appearance, the first day of the week, notifications, the app, data and deleting the account |
 | `/admin` | `AdminPage` | Statistics of the whole app, for the admin role only |
-| `/admin/users` | `AdminUsersPage` | The accounts, for the admin role only |
+| `/admin/users` | `Navigate` | The accounts, for the admin role only |
 | `*` | `NotFoundPage` | Any other address |
 | `/showcase` | `ShowcasePage` | Every shared component in every state; not part of the build of the live site |
+| `/forgot-password` | `ForgotPasswordPage` | A new password with the recovery code |
+| `/reset-password` | `ResetPasswordPage` | A new password with a link from an admin |
 
 <!-- /facts -->
 
