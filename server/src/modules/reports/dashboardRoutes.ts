@@ -32,12 +32,12 @@ export const lookupRoutes: RouteGroup = {
       "/",
       {
         summary: "Several of my lists that fill the choices of a form, with one request",
-        description: "Each list is exactly the `data` of its own route (GET /categories, /wallets, /templates, /tags). Only the lists that were asked for are in the answer.",
+        description: "Each list is exactly the `data` of its own route (GET /categories, /wallets, /templates, /tags, and `summary` of GET /stats/summary for `month`). Only the lists that were asked for are in the answer.",
         query: whichLists,
         answer: Lookups,
-        errors: ["VALIDATION_ERROR"],
+        errors: ["VALIDATION_ERROR", "MONTH_INVALID"],
       },
-      ({ userId, query }) => getLookups(userId, query.lists)
+      ({ userId, query }) => getLookups(userId, query.lists, query.month)
     ),
   ],
 };

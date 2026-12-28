@@ -1,9 +1,5 @@
 .page {
-  animation: page-in var(--duration-fast) var(--ease-out);
-}
-
-@keyframes page-in {
-  from {
-    transform: translateY(6px);
-  }
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }

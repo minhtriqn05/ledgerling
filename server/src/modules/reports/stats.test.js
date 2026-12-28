@@ -66,6 +66,20 @@ describe("GET /api/stats/summary", () => {
     expect(res.body.data.expenseByCategory[0].color).toMatch(/^#[0-9A-Fa-f]{6}$/);
   });
 
+  it("says what each category was in the same days of the month before, as the monthly report does", async () => {
+    const { token } = await registerUser();
+    for (const [name, amount, date] of [["Food", 70000, "2026-09-12"], ["Food", 90000, "2026-10-12"], ["Home", 1000000, "2026-10-05"]]) {
+      const category = await findCategory(token, name);
+      await api().post("/api/transactions").set(auth(token)).send({ categoryId: category._id, amount, date: `${date}T05:00:00.000Z` }).expect(201);
+    }
+    const summary = await api().get("/api/stats/summary?month=2026-10").set(auth(token));
+    const report = await api().get("/api/reports/monthly?month=2026-10").set(auth(token));
+
+    const previousOf = (rows) => Object.fromEntries(rows.map(({ name, previousTotal }) => [name, previousTotal]));
+    expect(previousOf(summary.body.data.expenseByCategory)).toEqual({ Home: 0, Food: 70000 });
+    expect(previousOf(report.body.data.topCategories)).toEqual(previousOf(summary.body.data.expenseByCategory));
+  });
+
   it("returns 6 months for the chart, oldest first, with 0 for empty months", async () => {
     const res = await api().get("/api/stats/summary?month=2026-10").set(auth(user.token));
 

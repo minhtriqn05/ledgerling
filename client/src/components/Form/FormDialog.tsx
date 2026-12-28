@@ -9,7 +9,6 @@ import { useOnline } from '../../hooks/useOnline.ts';
 import Form from './Form.tsx';
 import Hint from './Hint.tsx';
 import type { FieldProblems } from './useField.ts';
-import styles from './Form.module.css';
 
 interface FormDialogProps {
   title: string;
@@ -23,17 +22,19 @@ interface FormDialogProps {
   whyNetwork?: string;
   onSubmit: () => void;
   onDelete?: () => void;
+  deleteLabel?: string;
   onClose: () => void;
   children: ReactNode;
 }
 
-// The frame of every dialog that is a form: the fields, Cancel and the button that saves. In a low window the fields scroll
-// between the title and the buttons.
+// The frame of every dialog that is a form: the fields and the button that saves; the cross in its title closes it. In a low
+// window the fields scroll between the title and the buttons.
 // saving and away come from useSave (hooks/useSave.ts). problems and onSubmit: see Form.
 // needsNetwork: false when what it saves can wait on the device (outbox/). whyNetwork: said while there is none, for a form that
-// somebody may well open then. canSubmit: false while there is nothing to save. onDelete adds a Delete button on the left, away from the others.
+// somebody may well open then. canSubmit: false while there is nothing to save. onDelete adds a button on the left that deletes what is
+// edited (deleteLabel: its words).
 export default function FormDialog({
-  title, saving, away, problems, submitLabel, submitIcon, canSubmit = true, needsNetwork = true, whyNetwork, onSubmit, onDelete, onClose, children,
+  title, saving, away, problems, submitLabel, submitIcon, canSubmit = true, needsNetwork = true, whyNetwork, onSubmit, onDelete, deleteLabel, onClose, children,
 }: FormDialogProps) {
   const { t } = useTranslation();
   const online = useOnline();
@@ -45,15 +46,12 @@ export default function FormDialog({
           {whyNetwork && needsNetwork && !online && <Hint>{whyNetwork}</Hint>}
           {children}
         </ModalBody>
-        <DialogActions className={styles.actions}>
+        <DialogActions>
           {onDelete && (
-            <Button needsNetwork={needsNetwork} variant="danger" className={styles.deleteButton} onClick={onDelete} disabled={saving}>
-              {t('common.delete')}
+            <Button needsNetwork={needsNetwork} variant="danger" onClick={onDelete} disabled={saving}>
+              {deleteLabel ?? t('common.delete')}
             </Button>
           )}
-          <Button variant="secondary" onClick={onClose} disabled={saving}>
-            {t('common.cancel')}
-          </Button>
           <Button needsNetwork={needsNetwork} type="submit" icon={submitIcon} disabled={saving || !canSubmit}>
             {saving ? t('common.saving') : submitLabel}
           </Button>

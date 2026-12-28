@@ -36,31 +36,45 @@ export interface Room {
   window: number;
 }
 
-// The upper edge of a band (-1: the ground) at a place from 0 to 1 along it
-function edgeAt(band: number, along: number, at: number, { width, height, left, window }: Room) {
-  const high = (band + 1) / MONTH.length;
-  const fieldX = -left + between(-0.04, 1.04, along) * window;
-  const bumps = band < 0 ? 0 : (0.055 * waves(along * 3.1 + high * 1.3, 2) + 0.03 * waves(along * 6.2, band * 1.7)) * (1 - 0.35 * high);
-  const fieldY = height * (1.02 - 0.5 * high + bumps - 0.12 * Math.abs(along - 0.46) ** 1.6 * high);
+const PLACES = Array.from({ length: POINTS }, (_, index) => index / (POINTS - 1));
 
+// A place on the upper edge of a band (-1: the ground) as a field
+function inTheField(band: number, along: number, { height, left, window }: Room) {
+  const high = (band + 1) / MONTH.length;
+  const bumps = band < 0 ? 0 : (0.055 * waves(along * 3.1 + high * 1.3, 2) + 0.03 * waves(along * 6.2, band * 1.7)) * (1 - 0.35 * high);
+  return {
+    x: -left + between(-0.04, 1.04, along) * window,
+    y: height * (1.02 - 0.5 * high + bumps - 0.12 * Math.abs(along - 0.46) ** 1.6 * high),
+  };
+}
+
+// The same place in the chart
+function inTheChart(band: number, along: number, { width, height }: Room) {
   const day = along * (DAYS - 1);
   const [before, after] = [Math.floor(day), Math.min(DAYS - 1, Math.floor(day) + 1)];
   let sum = 0;
   for (let below = 0; below <= band; below += 1) sum += between(UP_TO[below]![before]!, UP_TO[below]![after]!, day - before);
   // Each point stands in the middle of the place its day has on the axis (components/Chart/Plot.tsx)
-  const dataX = ((day + 0.5) / DAYS) * width;
-  const dataY = height * (1 - sum / TOP);
-
-  // The upper bands settle a little later than the lower ones
-  return [between(fieldX, dataX, ease(0, 1, at)), between(fieldY, dataY, ease(0, 1, clamp(at * 1.35 - high * 0.35)))] as const;
+  return { x: ((day + 0.5) / DAYS) * width, y: height * (1 - sum / TOP) };
 }
 
-const rounded = ([x, y]: readonly [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+// The outlines of the bands in a room, from the lowest to the highest. Both ends of the way of every point are worked out here, once;
+// what comes back only mixes them, so it is quick enough for every frame of a scroll.
+export function bandsIn(room: Room) {
+  // One edge more than bands: the ground is the first
+  const edges = [-1, ...MONTH.keys()].map((band) => ({
+    high: (band + 1) / MONTH.length,
+    points: PLACES.map((along) => [inTheField(band, along, room), inTheChart(band, along, room)] as const),
+  }));
 
-// The outline of a band: along its upper edge, and back along the one of the band below
-export function bandPath(band: number, at: number, room: Room) {
-  const places = Array.from({ length: POINTS }, (_, index) => index / (POINTS - 1));
-  const upper = places.map((along) => rounded(edgeAt(band, along, at, room)));
-  const lower = places.map((along) => rounded(edgeAt(band - 1, along, at, room))).reverse();
-  return `M${[...upper, ...lower].join('L')}Z`;
+  return (at: number) => {
+    const across = ease(0, 1, at);
+    const drawn = edges.map(({ high, points }) => {
+      // The upper bands settle a little later than the lower ones
+      const up = ease(0, 1, clamp(at * 1.35 - high * 0.35));
+      return points.map(([field, data]) => `${between(field.x, data.x, across).toFixed(1)} ${between(field.y, data.y, up).toFixed(1)}`);
+    });
+    // Along the upper edge of a band, and back along the one of the band below
+    return MONTH.map((_, band) => `M${[...drawn[band + 1]!, ...[...drawn[band]!].reverse()].join('L')}Z`);
+  };
 }

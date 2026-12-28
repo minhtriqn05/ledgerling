@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeEntry } from '../../outbox/entry.ts';
 import { changeOutbox, closeOutbox, waitingEntries } from '../../outbox/outbox.ts';
 import LogoutDialog from './LogoutDialog.tsx';
-import OutboxNotice from './OutboxNotice.tsx';
 import ProblemsDialog from './ProblemsDialog.tsx';
 
 vi.mock('../../outbox/device.ts', () => ({ changeOnDevice: async (_owner, change) => change?.(waitingEntries()) ?? waitingEntries() }));
@@ -23,60 +22,12 @@ const conflict = () => ({
 });
 
 const waitWith = (...entries) => act(() => changeOutbox(() => entries));
-function network(isThere) {
-  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(isThere);
-  act(() => window.dispatchEvent(new Event(isThere ? 'online' : 'offline')));
-}
 
 beforeEach(() => localStorage.setItem('ledgerling.cacheOwner', 'me'));
 afterEach(() => {
   act(closeOutbox);
   vi.restoreAllMocks();
   localStorage.clear();
-});
-
-describe('OutboxNotice', () => {
-  const OFFLINE = "You're offline – showing saved data";
-
-  it('says what can still be done without a network, and goes away again', () => {
-    render(<OutboxNotice onDecide={() => {}} />);
-    expect(screen.queryByText(OFFLINE)).not.toBeInTheDocument();
-    network(false);
-    expect(screen.getByRole('status')).toHaveTextContent(`${OFFLINE}You can still add, edit and delete transactions.`);
-    network(true);
-    expect(screen.queryByText(OFFLINE)).not.toBeInTheDocument();
-  });
-
-  it('goes away when the network is back even if the browser fires no online event', () => {
-    vi.useFakeTimers();
-    try {
-      render(<OutboxNotice onDecide={() => {}} />);
-      network(false);
-      expect(screen.getByText(OFFLINE)).toBeInTheDocument();
-      // Firefox can do this for a page that was loaded while offline
-      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
-      act(() => vi.advanceTimersByTime(2000));
-      expect(screen.queryByText(OFFLINE)).not.toBeInTheDocument();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('counts what is only on this device', async () => {
-    render(<OutboxNotice onDecide={() => {}} />);
-    network(false);
-    await waitWith(added(), added());
-    expect(screen.getByRole('status')).toHaveTextContent('2 changes are safe on this device');
-  });
-
-  it('asks for a decision about what the API did not take', async () => {
-    const onDecide = vi.fn();
-    render(<OutboxNotice onDecide={onDecide} />);
-    await waitWith(added({ state: 'refused' }));
-    expect(screen.getByRole('status')).toHaveTextContent('1 change needs your decision');
-    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
-    expect(onDecide).toHaveBeenCalledOnce();
-  });
 });
 
 describe('ProblemsDialog', () => {

@@ -1,15 +1,15 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import { placeTourCard, type TourStep } from '../../utils/tour.ts';
 
-// Where the element of a step is, or null when it is not on screen
+// Where the element of a step is, or null when it is not on screen. The menu and the bar of a phone both have some of them, and only
+// one of the two shows.
 function findTarget(step: TourStep) {
-  const rect = document.querySelector(`[data-tour="${step.target}"]`)?.getBoundingClientRect();
-  return rect && rect.width > 0 && rect.height > 0 ? rect : null;
+  const places = [...document.querySelectorAll(`[data-tour="${step.target}"]`)].map((element) => element.getBoundingClientRect());
+  return places.find(({ width, height }) => width > 0 && height > 0) ?? null;
 }
 
 // spot: where the element of the step is (or null); place: where the card next to it goes (null before the first measure).
-// menuOpen: the state of the phone menu, because the element only has its place once the menu is open.
-export function useTourPlace(step: TourStep, menuOpen: boolean, cardRef: RefObject<HTMLDivElement | null>) {
+export function useTourPlace(step: TourStep, cardRef: RefObject<HTMLDivElement | null>) {
   const [spot, setSpot] = useState<DOMRect | null>(null);
   const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
 
@@ -26,7 +26,7 @@ export function useTourPlace(step: TourStep, menuOpen: boolean, cardRef: RefObje
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [step, menuOpen, cardRef]);
+  }, [step, cardRef]);
 
   return { spot, place };
 }

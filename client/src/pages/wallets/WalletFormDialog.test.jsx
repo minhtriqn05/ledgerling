@@ -23,6 +23,28 @@ beforeEach(() => {
   updateWallet.mockResolvedValue({ _id: 'w1' });
 });
 
+describe('WalletFormDialog: what came in and went out', () => {
+  const wallet = { _id: 'w1', name: 'Bank', type: 'bank', color: '#000005', initialBalance: 1000000, income: 500000, expense: 100000, transfersIn: 50000, transfersOut: 300000 };
+  const fact = (label) => screen.getByText(label, { selector: 'dt' }).nextElementSibling;
+
+  it('counts transfers and the money of debts', () => {
+    renderDialog({ ...wallet, debtIn: 2000000, debtOut: 700000 });
+    expect(fact('Money in so far')).toHaveTextContent('+2,550,000 ₫');
+    expect(fact('Money out so far')).toHaveTextContent('−1,100,000 ₫');
+  });
+
+  it('shows no plus or minus sign on nothing', () => {
+    renderDialog({ ...wallet, income: 0, expense: 0, transfersIn: 0, transfersOut: 0 });
+    expect(fact('Money in so far').textContent).toMatch(/^0/);
+    expect(fact('Money out so far').textContent).toMatch(/^0/);
+  });
+
+  it('has none for a new wallet', () => {
+    renderDialog();
+    expect(screen.queryByText('Money in so far')).not.toBeInTheDocument();
+  });
+});
+
 describe('WalletFormDialog', () => {
   it('creates a wallet with what was filled in', async () => {
     const { onSaved } = renderDialog();

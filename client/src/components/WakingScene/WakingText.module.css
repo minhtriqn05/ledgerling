@@ -1,27 +1,29 @@
-.waking {
-  /* Its room is always there, so nothing moves when it comes */
-  min-height: 52px;
-  color: var(--color-text-secondary);
-  text-align: center;
+/* Empty it takes no room, and it stands below the buttons: what has been pressed does not move when it comes */
+.waking:not(:has(span)) {
+  position: absolute;
 }
 
 .waking p {
   margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-note);
+  text-align: center;
 }
 
 .line {
   display: block;
-  height: 2px;
+  height: 4px;
   margin-top: var(--space-2);
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: var(--color-border);
+  background: var(--color-surface-hover);
 }
 
 .line > span {
   display: block;
   height: 100%;
-  background: var(--color-primary-text);
+  border-radius: var(--radius-full);
+  background: var(--gradient-saved);
   transform-origin: left;
   transition: transform 1s linear;
 }

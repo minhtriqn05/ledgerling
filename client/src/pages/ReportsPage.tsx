@@ -1,55 +1,64 @@
+import type { ComponentType, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { reportOfMonth, reportOfYear } from '../data/queries.ts';
-import { useAnswer, useShown } from '../data/useAnswer.ts';
-import { formatMonth } from '../utils/vnDate.ts';
+import { currentMonth } from '../utils/vnDate.ts';
+import Button from '../components/Button/Button.tsx';
+import MonthPicker from '../components/MonthPicker/MonthPicker.tsx';
 import Page from '../components/Page/Page.tsx';
 import PageHeader from '../components/PageHeader/PageHeader.tsx';
-import MonthPicker from '../components/MonthPicker/MonthPicker.tsx';
+import PageSection from '../components/PageSection/PageSection.tsx';
+import SegmentedControl from '../components/SegmentedControl/SegmentedControl.tsx';
 import YearPicker from '../components/YearPicker/YearPicker.tsx';
-import Button from '../components/Button/Button.tsx';
-import MonthlyTab from './reports/MonthlyTab.tsx';
-import YearlyTab from './reports/YearlyTab.tsx';
-import CalendarTab from './reports/CalendarTab.tsx';
-import ReportTabs from './reports/ReportTabs.tsx';
-import { useReportParams, type ReportTab } from './reports/useReportParams.ts';
+import CalendarTab, { CalendarWords } from './reports/CalendarTab.tsx';
+import MonthlyTab, { MonthChart, MonthWords } from './reports/MonthlyTab.tsx';
+import YearlyTab, { YearChart, YearWords } from './reports/YearlyTab.tsx';
+import { TABS, useReportParams, type ReportTab } from './reports/useReportParams.ts';
 import styles from './ReportsPage.module.css';
 
-// The period of the report on screen, which stays there while that of another period is on its way. The tab below asks the same
-// question, so this costs no request. The month and the year have a memory of their own: a change of tab changes neither.
-function useShownPeriod({ tab, month, year }: { tab: ReportTab; month: string; year: string }) {
-  const yearly = tab === 'yearly';
-  const ofMonth = useAnswer(reportOfMonth(month), { keepPrevious: true, enabled: !yearly });
-  const ofYear = useAnswer(reportOfYear(year), { keepPrevious: true, enabled: yearly });
-  return { month: useShown(month, ofMonth.changing), year: useShown(year, ofYear.changing) };
+interface Report {
+  Words: ComponentType<{ period: string }>; // below the period, in the head
+  Chart: ComponentType<{ period: string }>; // in the first part of the page, beside the three tabs
+  Rest?: ComponentType<{ period: string }>;
 }
+const REPORTS: Record<ReportTab, Report> = {
+  monthly: { Words: MonthWords, Chart: MonthChart, Rest: MonthlyTab },
+  yearly: { Words: YearWords, Chart: YearChart, Rest: YearlyTab },
+  calendar: { Words: CalendarWords, Chart: CalendarTab },
+};
 
-// Reports with three tabs: Monthly, Yearly and Calendar. On paper only the title and the report are left.
+// The reports: a month, a year or a calendar. The switch between them stays where it is, and what it changes stands around it.
+// On paper only the period and the report are left.
 export default function ReportsPage() {
   const { t } = useTranslation();
   const { tab, month, year, selectTab, changePeriod } = useReportParams();
-  const shown = useShownPeriod({ tab, month, year });
-  const subtitle = t(`reports.subtitle.${tab}`, { month: formatMonth(shown.month), year: shown.year });
+  const { Words, Chart, Rest } = REPORTS[tab];
+  const period = tab === 'yearly' ? year : month;
+  const picker: ReactNode =
+    tab === 'yearly' ? (
+      <YearPicker year={year} onChange={(next) => changePeriod({ year: next })} />
+    ) : (
+      <MonthPicker month={month} onChange={(next) => changePeriod({ month: next })} />
+    );
+  const sixMonths = tab === 'monthly' && month !== currentMonth();
 
   return (
-    <Page>
-      <PageHeader icon="reports" title={t('nav.reports')} subtitle={subtitle}>
-        {tab === 'yearly' ? (
-          <YearPicker year={year} onChange={(nextYear) => changePeriod({ year: nextYear })} />
-        ) : (
-          <MonthPicker month={month} onChange={(nextMonth) => changePeriod({ month: nextMonth })} />
-        )}
-        <Button variant="secondary" icon="print" onClick={() => window.print()}>
-          {t('reports.print')}
-        </Button>
-      </PageHeader>
-
-      <ReportTabs selected={tab} onSelect={selectTab} />
-
-      <div id="reports-panel" className={styles.panel} role="tabpanel" aria-labelledby={`reports-tab-${tab}`}>
-        {tab === 'monthly' && <MonthlyTab month={month} />}
-        {tab === 'yearly' && <YearlyTab year={year} />}
-        {tab === 'calendar' && <CalendarTab month={month} />}
-      </div>
+    <Page head={<PageHeader object="bars" title={t('nav.reports')} lead={picker} subtitle={<Words period={period} />} />}>
+      <PageSection
+        title={t(sixMonths ? 'reports.title.monthlyBefore' : `reports.title.${tab}`)}
+        actions={
+          <SegmentedControl
+            label={t('reports.type')}
+            options={TABS.map((id) => ({ value: id, label: t(`reports.tabs.${id}`) }))}
+            value={tab}
+            onChange={selectTab}
+          />
+        }
+      >
+        <Chart key={period} period={period} />
+      </PageSection>
+      {Rest && <Rest period={period} />}
+      <Button variant="secondary" icon="print" className={styles.print} onClick={() => window.print()}>
+        {t('reports.print')}
+      </Button>
     </Page>
   );
 }

@@ -14,8 +14,8 @@ describe('groupByDay', () => {
   });
 
   it('takes the sum of a day from the API, and has none until it is there', () => {
-    const groups = groupByDay(rows, '-date', [{ day: '2026-10-01', net: -5000 }]);
-    expect(groups.map(({ net }) => net)).toEqual([undefined, -5000]);
+    const groups = groupByDay(rows, '-date', [{ day: '2026-10-01', spent: 5000 }]);
+    expect(groups.map(({ spent }) => spent)).toEqual([undefined, 5000]);
   });
 
   it('is one group without a day when the amount decides the order', () => {

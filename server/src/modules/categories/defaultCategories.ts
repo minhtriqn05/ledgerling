@@ -29,7 +29,7 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
     names: { en: "Clothing", vi: "Trang phục", fr: "Vêtements", de: "Kleidung", es: "Ropa", "zh-CN": "服饰", ja: "衣服", ko: "의류" },
   },
   {
-    key: "occasions", type: "expense", color: "#F19A52", icon: "gift",
+    key: "occasions", type: "expense", color: "#F19A52", icon: "red-envelope",
     names: {
       en: "Weddings & funerals", vi: "Hiếu hỉ", fr: "Mariages et deuils", de: "Hochzeiten & Trauerfälle",
       es: "Bodas y funerales", "zh-CN": "婚丧礼金", ja: "冠婚葬祭", ko: "경조사",
@@ -44,7 +44,7 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
     names: { en: "Home", vi: "Nhà cửa", fr: "Logement", de: "Wohnen", es: "Hogar", "zh-CN": "住房", ja: "住まい", ko: "주거" },
   },
   {
-    key: "leisure", type: "expense", color: "#22ADA3", icon: "clapperboard",
+    key: "leisure", type: "expense", color: "#22ADA3", icon: "popcorn",
     names: { en: "Entertainment", vi: "Hưởng thụ", fr: "Loisirs", de: "Freizeit", es: "Ocio", "zh-CN": "休闲娱乐", ja: "娯楽", ko: "여가" },
   },
   {
@@ -59,7 +59,7 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
     names: { en: "Bank", vi: "Ngân hàng", fr: "Banque", de: "Bank", es: "Banco", "zh-CN": "银行", ja: "銀行", ko: "은행" },
   },
   {
-    key: "otherExpense", type: "expense", color: "#7D8CE8", icon: "tag",
+    key: "otherExpense", type: "expense", color: "#7D8CE8", icon: "shapes",
     names: { en: "Other", vi: "Khác", fr: "Autre", de: "Sonstiges", es: "Otros", "zh-CN": "其他", ja: "その他", ko: "기타" },
   },
   // Income
@@ -68,7 +68,7 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
     names: { en: "Salary", vi: "Lương", fr: "Salaire", de: "Gehalt", es: "Salario", "zh-CN": "工资", ja: "給料", ko: "급여" },
   },
   {
-    key: "bonus", type: "income", color: "#F19A52", icon: "trending-up",
+    key: "bonus", type: "income", color: "#F19A52", icon: "star",
     names: { en: "Bonus", vi: "Thưởng", fr: "Prime", de: "Bonus", es: "Bonificación", "zh-CN": "奖金", ja: "ボーナス", ko: "보너스" },
   },
   {
@@ -79,18 +79,18 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
     },
   },
   {
-    key: "interest", type: "income", color: "#4A9FE3", icon: "coins",
+    key: "interest", type: "income", color: "#4A9FE3", icon: "percent",
     names: { en: "Interest", vi: "Tiền lãi", fr: "Intérêts", de: "Zinsen", es: "Intereses", "zh-CN": "利息", ja: "利息", ko: "이자" },
   },
   {
-    key: "savingsInterest", type: "income", color: "#22ADA3", icon: "piggy-bank",
+    key: "savingsInterest", type: "income", color: "#22ADA3", icon: "sprout",
     names: {
       en: "Savings interest", vi: "Lãi tiết kiệm", fr: "Intérêts d'épargne", de: "Sparzinsen", es: "Intereses de ahorro",
       "zh-CN": "储蓄利息", ja: "預金利息", ko: "예금 이자",
     },
   },
   {
-    key: "otherIncome", type: "income", color: "#5D7FD8", icon: "wallet",
+    key: "otherIncome", type: "income", color: "#5D7FD8", icon: "shapes",
     names: {
       en: "Other Income", vi: "Khác", fr: "Autres revenus", de: "Sonstige Einnahmen", es: "Otros ingresos",
       "zh-CN": "其他收入", ja: "その他の収入", ko: "기타 수입",
@@ -98,22 +98,22 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
   },
   // Debt (system: renamed but never deleted)
   {
-    key: "lend", type: "debt", debtKind: "lend", system: true, color: "#F19A52", icon: "hand-coins",
+    key: "lend", type: "debt", debtKind: "lend", system: true, color: "#F19A52", icon: "arrow-out",
     names: { en: "Lend", vi: "Cho vay", fr: "Prêt accordé", de: "Verliehen", es: "Préstamo dado", "zh-CN": "借出", ja: "貸したお金", ko: "빌려준 돈" },
   },
   {
-    key: "borrow", type: "debt", debtKind: "borrow", system: true, color: "#4A9FE3", icon: "banknote",
+    key: "borrow", type: "debt", debtKind: "borrow", system: true, color: "#4A9FE3", icon: "arrow-in",
     names: { en: "Borrow", vi: "Đi vay", fr: "Emprunt", de: "Geliehen", es: "Préstamo recibido", "zh-CN": "借入", ja: "借りたお金", ko: "빌린 돈" },
   },
   {
-    key: "collect", type: "debt", debtKind: "collect", system: true, color: "#3DB383", icon: "coins",
+    key: "collect", type: "debt", debtKind: "collect", system: true, color: "#3DB383", icon: "arrow-in",
     names: {
       en: "Collect debt", vi: "Thu nợ", fr: "Remboursement reçu", de: "Rückzahlung erhalten", es: "Cobro de deuda",
       "zh-CN": "收回欠款", ja: "返済を受ける", ko: "빚 회수",
     },
   },
   {
-    key: "repay", type: "debt", debtKind: "repay", system: true, color: "#F07D62", icon: "credit-card",
+    key: "repay", type: "debt", debtKind: "repay", system: true, color: "#F07D62", icon: "arrow-out",
     names: { en: "Repay debt", vi: "Trả nợ", fr: "Remboursement", de: "Rückzahlung", es: "Pago de deuda", "zh-CN": "还款", ja: "返済", ko: "빚 상환" },
   },
   // The hidden category of the savings lines

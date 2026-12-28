@@ -81,7 +81,7 @@ describe('HistoryDialog', () => {
     const { onClose } = renderDialog();
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading history…');
-    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -89,7 +89,7 @@ describe('HistoryDialog', () => {
     getGoal.mockResolvedValue(withHistory(0, []));
     renderDialog();
 
-    expect(await screen.findByText('No money added yet. Use Add money to start saving.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing set aside yet. Press “Add” to start.')).toBeInTheDocument();
     expect(screen.getByText('0 ₫ saved of 2,000,000 ₫')).toBeInTheDocument();
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
   });
@@ -100,7 +100,7 @@ describe('HistoryDialog', () => {
     renderDialog();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server. Please try again.');
-    expect(screen.queryByText(/No money added yet/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nothing set aside yet/)).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Deposit')).toBeInTheDocument();
@@ -155,7 +155,7 @@ describe('HistoryDialog: deleting an entry', () => {
     renderDialog();
 
     await deleteEntry(DELETE_DEPOSIT);
-    expect(await screen.findByText('No money added yet. Use Add money to start saving.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing set aside yet. Press “Add” to start.')).toBeInTheDocument();
   });
 
   it.each([

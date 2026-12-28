@@ -6,8 +6,9 @@ import { LANGUAGE_CODES } from "../../core/languages.ts";
 import { Budget } from "../budgets/budgetSchema.ts";
 import { CATEGORY_TYPES } from "../categories/Category.ts";
 import { Category } from "../categories/categorySchema.ts";
+import { ENTRY_HOURS, SWITCHES, type Switch } from "../notifications/switches.ts";
 import { PRESET_AVATAR_IDS, checkPhoto, type PresetAvatarId } from "./avatars.ts";
-import { THEMES, WEEK_STARTS } from "./User.ts";
+import { DAYLIGHTS, THEMES, WEEK_STARTS } from "./User.ts";
 
 // ----- What a request may send -----
 
@@ -55,28 +56,35 @@ function only<Shape extends z.ZodRawShape>(shape: Shape, unknown: string, notAnO
     .refine((body) => Object.keys(body).length > 0, NOTHING);
 }
 
-const SWITCHES = {
+const SWITCH_TEXTS: Record<Switch, string> = {
+  entries: "In the evening, when nothing was written down that day (only on a device that gets push messages)",
+  recurring: "A recurring entry is due tomorrow, and when it was written down",
+  debts: "A debt is due in three days, and on the day itself",
   budget: "Budget warnings (80%) and over-budget alerts (100%)",
   goals: "A savings goal was reached",
-  recurring: "Recurring transactions were added",
   weekly: "The weekly summary",
-} as const;
-type Switch = keyof typeof SWITCHES;
+  monthly: "On the morning of the 1st, what the month before has cost",
+  quiet: "Push messages between 22:00 and 7:00 wait until 7:00",
+};
+const NAMES = Object.keys(SWITCHES) as Switch[];
 const switches = Object.fromEntries(
-  Object.entries(SWITCHES).map(([key, description]) => [
+  NAMES.map((key) => [
     key,
-    z.boolean(say("VALIDATION_ERROR", `Notification setting "${key}" must be true or false`)).optional().meta({ description }),
+    z.boolean(say("VALIDATION_ERROR", `Notification setting "${key}" must be true or false`)).optional().meta({ description: SWITCH_TEXTS[key] }),
   ])
 ) as Record<Switch, z.ZodOptional<z.ZodBoolean>>;
+const entryHour = z.literal(ENTRY_HOURS, say("VALIDATION_ERROR", `entryHour must be one of ${ENTRY_HOURS.join(", ")}`));
+const notificationSettings = { ...switches, entryHour: entryHour.optional().meta({ description: "At about which hour of the evening, Vietnam time" }) };
 
 export const newPreferences = only(
   {
-    notifications: only(switches, `Notifications can only have ${Object.keys(SWITCHES).join(", ")}`, "Notifications must be an object").optional(),
+    notifications: only(notificationSettings, `Notifications can only have ${Object.keys(notificationSettings).join(", ")}`, "Notifications must be an object").optional(),
     theme: oneOf("Theme", THEMES).optional().meta({ description: "system follows the device" }),
+    daylight: oneOf("Daylight", DAYLIGHTS).optional().meta({ description: "The light over the scenes of the app: hour follows the clock" }),
     weekStartsOn: oneOf("weekStartsOn", WEEK_STARTS).optional().meta({ description: "The first column of the calendar in Reports" }),
     language: language.optional().meta({ description: "The app opens in this language on every device" }),
   },
-  "Only notifications, theme, weekStartsOn, language can be changed",
+  "Only notifications, theme, daylight, weekStartsOn, language can be changed",
   "Nothing to update"
 );
 
@@ -104,23 +112,31 @@ export const User = z
       example: false,
     }),
     preferences: z.strictObject({
-      theme: z.enum(THEMES).meta({ example: "dark" }),
+      theme: z.enum(THEMES).meta({ example: "system" }),
+      daylight: z.enum(DAYLIGHTS).meta({ example: "hour" }),
       weekStartsOn: z.enum(WEEK_STARTS).meta({ example: "monday" }),
       language: z.enum(LANGUAGE_CODES).optional().meta({ description: "Absent until the user picks one", example: "vi" }),
       notifications: z
-        .strictObject({ budget: flag, goals: flag, recurring: flag, weekly: flag })
-        .meta({ description: "false = that kind of notification is never created. All true by default." }),
+        .strictObject({ ...(Object.fromEntries(NAMES.map((key) => [key, flag])) as Record<Switch, typeof flag>), entryHour: entryHour.meta({ example: 21 }) })
+        .meta({ description: "false = that kind of notification is never created. All true by default, only monthly is false." }),
     }),
+    hasRecoveryCode: z.boolean().meta({ description: "false: nothing opens this account when its password is forgotten. The app offers to make a code.", example: true }),
+    lastBackupAt: dateField.optional().meta({ description: "When all data was downloaded the last time" }),
     createdAt: dateField,
     updatedAt: dateField,
   })
   .meta({ id: "User" });
+
+export const newRecoveryCode = z.strictObject({
+  recoveryCode: z.string().meta({ description: "Shown once: only its hash is kept", example: "7KQM-X2RT-9BHW-C4NE" }),
+});
 
 export const deletedAccount = z.strictObject({ deleted: z.literal(true) });
 
 // Everything a user owns. The lists hold the same documents as their own routes, but not what is worked out from them.
 const anything = z.array(z.looseObject({ _id: idField }));
 export const Export = z.strictObject({
+  version: z.literal(1).meta({ description: "The shape of this file. POST /users/me/import reads it." }),
   exportedAt: z.iso.datetime(),
   profile: User,
   // With the one the app makes for the savings lines, which no other route shows

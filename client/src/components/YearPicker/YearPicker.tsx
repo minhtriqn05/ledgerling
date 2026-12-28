@@ -8,7 +8,7 @@ export default function YearPicker({ year, onChange }: { year: string; onChange:
   const number = Number(year);
   return (
     <PeriodPicker
-      name={year}
+      name={t('picker.yearName', { year })}
       previousLabel={t('picker.previousYear')}
       nextLabel={t('picker.nextYear')}
       isFirst={number <= MIN_YEAR}

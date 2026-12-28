@@ -1,0 +1,139 @@
+.menu {
+  position: fixed;
+  z-index: 6;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: min(1332px, 100% - 2 * var(--gutter) + 30px);
+  padding: var(--space-2);
+  padding-left: var(--space-4);
+  border-radius: var(--radius-full);
+  color: var(--scene-text);
+  translate: -50% 0;
+  transition: width 0.6s var(--ease-settle), background 0.3s, color 0.3s, box-shadow 0.3s;
+}
+
+.menu > * {
+  flex: none;
+}
+
+.menu:not([data-floating]) .name,
+.menu:not([data-floating]) .pages {
+  text-shadow: var(--scene-glow);
+}
+
+/* Over the paper it is a pill of paper itself */
+.menu[data-floating] {
+  width: min(1140px, 100% - 28px);
+  background: var(--color-menu);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2h);
+  min-height: var(--touch-size);
+  margin-right: auto;
+  color: inherit;
+  font-size: var(--font-size-row);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-display);
+  text-decoration: none;
+}
+
+.menu[data-tight='2'] .name > span:last-child {
+  display: none;
+}
+
+.pages {
+  display: flex;
+  margin-right: var(--space-2);
+}
+
+.page {
+  padding: var(--space-2h) var(--space-3);
+  border-radius: var(--radius-full);
+  color: inherit;
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.round {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-size);
+  height: var(--touch-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s, transform var(--duration-fast) var(--ease-settle);
+}
+
+.page[aria-current],
+.round[aria-current] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.menu[data-floating] .page[aria-current],
+.menu[data-floating] .round[aria-current] {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.person {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  box-shadow: 0 0 0 2.5px var(--color-hero-text-soft);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-settle);
+}
+
+.round:active,
+.person:active {
+  opacity: 1;
+  transform: scale(0.96);
+}
+
+@media (hover: hover) {
+  .page:not([aria-current]):hover,
+  .round:not([aria-current]):hover {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+}
+
+@media (max-width: 1180px) {
+  .page {
+    padding-inline: var(--space-2);
+  }
+}
+
+@media (max-width: 960px) {
+  .menu,
+  .menu[data-floating] {
+    width: calc(100% - 20px);
+    padding-left: var(--space-3);
+  }
+
+  .pages {
+    display: none;
+  }
+}
+
+@media print {
+  .menu {
+    display: none;
+  }
+}

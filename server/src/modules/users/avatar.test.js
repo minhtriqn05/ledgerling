@@ -4,7 +4,7 @@ import { AVATAR_GROUPS, PRESET_AVATAR_IDS } from "./avatars.ts";
 import { AVATAR_GROUPS as CLIENT_GROUPS } from "../../../../client/src/utils/avatarCatalog.ts";
 import { api, auth, registerUser } from "../../../tests/helpers.js";
 
-// Avatars: 32 ready-made ones (the id is stored) or an uploaded photo (a small data URL is stored).
+// Avatars: ready-made ones (the id is stored) or an uploaded photo (a small data URL is stored).
 
 const patchAvatar = (token, body) => api().patch("/api/users/me/avatar").set(auth(token)).send(body);
 const deleteAvatar = (token) => api().delete("/api/users/me/avatar").set(auth(token));
@@ -27,10 +27,11 @@ beforeAll(async () => {
 });
 
 describe("the list of ready-made avatars", () => {
-  it("has 32 different ids in four groups of 8", () => {
-    expect(Object.keys(AVATAR_GROUPS)).toEqual(["animals", "food", "nature", "fun"]);
-    expect(PRESET_AVATAR_IDS).toHaveLength(32);
-    expect(new Set(PRESET_AVATAR_IDS).size).toBe(32);
+  it("has four groups, and no id twice", () => {
+    expect(Object.keys(AVATAR_GROUPS)).toEqual(["scenes", "objects", "drawings", "letters"]);
+    expect(AVATAR_GROUPS.drawings).toHaveLength(32);
+    expect(PRESET_AVATAR_IDS).toHaveLength(86);
+    expect(new Set(PRESET_AVATAR_IDS).size).toBe(86);
   });
 
   it("is the same list as the one the client draws", () => {

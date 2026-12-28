@@ -1,0 +1,104 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3h);
+  width: calc(100% + 2 * var(--space-3));
+  min-height: 64px;
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-row);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.16s var(--ease-settle);
+}
+
+.line:active {
+  transform: scale(0.96);
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.words b {
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.about {
+  overflow-x: clip; /* only sideways: a finger finds a tag also a little above and below it */
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+}
+
+.about i {
+  color: var(--color-primary-text);
+  font-style: normal;
+  font-weight: var(--font-weight-semibold);
+}
+
+.sign,
+.waiting {
+  margin-left: var(--space-1);
+  white-space: nowrap;
+}
+
+.sign svg,
+.waiting svg {
+  vertical-align: -2px;
+}
+
+.waiting {
+  color: var(--color-warning-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.waiting svg {
+  margin-right: 3px;
+}
+
+.amount {
+  font-size: var(--font-size-row);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--letter-spacing-snug);
+  white-space: nowrap;
+}
+
+.amount[data-tone='income'] {
+  color: var(--color-income-text);
+}
+
+@media (hover: hover) {
+  .line:hover {
+    background: var(--color-surface-muted);
+  }
+}
+
+/* One that was written down a moment ago is lit for a while */
+.line[data-fresh] {
+  animation: fresh 2.6s;
+}
+
+@keyframes fresh {
+  from {
+    background: var(--color-income-soft);
+  }
+}

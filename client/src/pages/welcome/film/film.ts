@@ -15,6 +15,9 @@ interface Film {
 }
 
 const isUpright = () => window.innerHeight > window.innerWidth;
+// A phone gets its first frames and then rests until somebody touches it. They look like the picture under them.
+const isTouched = () => Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+const FIRST_LOOK = 500;
 
 // Puts the pictures on the stage. The first two are all the first scene needs, the others come while it is being read.
 async function loadPictures(stage: Stage, pictures: Pictures, signal: AbortSignal, onFirst: () => void, onNext: () => void) {
@@ -29,20 +32,21 @@ async function loadPictures(stage: Stage, pictures: Pictures, signal: AbortSigna
   }
 }
 
-function listen(stage: Stage, scenes: Scenes, signal: AbortSignal, wake: () => void, onResize: () => void) {
-  const pointer = makePointer();
+interface Listeners {
+  onMove: (x: number, y: number) => void; // the pointer, from 0 to 1, from the top left
+  wake: () => void;
+  onResize: () => void;
+}
+
+function listen(signal: AbortSignal, { onMove, wake, onResize }: Listeners) {
   const quietly = { passive: true, signal };
   window.addEventListener('scroll', wake, quietly);
   window.addEventListener('resize', onResize, quietly);
   document.addEventListener('visibilitychange', () => !document.hidden && wake(), quietly);
   window.addEventListener('pointermove', ({ clientX, clientY }) => {
-    const [x, y] = [clientX / window.innerWidth, clientY / window.innerHeight];
-    pointer.move(x, y);
-    const inMist = scenes.mist.getBoundingClientRect().top < 40 && scenes.paper.getBoundingClientRect().top > 0;
-    if (inMist) stage.wipe(x, y);
+    onMove(clientX / window.innerWidth, clientY / window.innerHeight);
     wake();
   }, quietly);
-  return pointer;
 }
 
 async function play({ place, scenes, pictures, onReady }: Film, canvas: HTMLCanvasElement, signal: AbortSignal, stop: () => void) {
@@ -54,27 +58,40 @@ async function play({ place, scenes, pictures, onReady }: Film, canvas: HTMLCanv
   canvas.addEventListener('webglcontextlost', stop, { signal });
 
   const quality = makeQuality();
-  const camera = makeCamera(scenes);
+  const camera = makeCamera(scenes, signal);
+  const pointer = makePointer();
   const fit = () => stage.size(...quality.sizeFor(place.clientWidth, place.clientHeight, window.devicePixelRatio));
   const wake = makeLoop((time, ms) => {
     if (signal.aborted) return false;
-    const look = camera(time, pointer.step(), stage.has);
+    const look = camera.look(time, ms, pointer.step(ms), stage.has);
     if (!look) return true;
-    stage.draw(look);
-    const verdict = quality.frameTook(ms);
+    const verdict = quality.frameTook(ms, !camera.isResting());
+    if (verdict === 'give up') {
+      stop();
+      return false;
+    }
+    // Before the drawing: a new size empties the canvas
     if (verdict === 'changed') fit();
-    if (verdict === 'give up') stop();
-    return verdict !== 'give up';
+    stage.draw(look);
+    return true;
   });
 
   let upright = isUpright();
-  const load = () => loadPictures(stage, pictures, signal, () => (fit(), wake(), onReady()), () => wake(2000));
-  const pointer = listen(stage, scenes, signal, () => wake(), () => {
-    fit();
-    wake();
-    // A phone that is turned needs the other pictures
-    if (upright !== isUpright()) load().catch(stop);
-    upright = isUpright();
+  const first = isTouched() ? FIRST_LOOK : undefined;
+  const load = () => loadPictures(stage, pictures, signal, () => (fit(), wake(first), onReady()), () => wake(FIRST_LOOK));
+  listen(signal, {
+    onMove(x, y) {
+      pointer.move(x, y);
+      if (camera.isInMist()) stage.wipe(x, y);
+    },
+    wake: () => wake(),
+    onResize() {
+      fit();
+      wake();
+      // A phone that is turned needs the other pictures
+      if (upright !== isUpright()) load().catch(stop);
+      upright = isUpright();
+    },
   });
   await load();
 }

@@ -1,4 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+
+// The keys work from the moment the page is on screen (useLayoutEffect). With useEffect there was a gap after that, and a key that was
+// pressed in it did nothing.
 
 // True when a shortcut key must be ignored: the user is typing, holds a modifier, or a dialog is open.
 //   - typing: in an <input>, <textarea>, <select> or an editable element, "n" is just a letter
@@ -27,7 +30,7 @@ export function useCommandKey(handler: () => void) {
     latest.current = handler;
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (!isCommandKey(event)) return;
       event.preventDefault();
@@ -39,7 +42,7 @@ export function useCommandKey(handler: () => void) {
 }
 
 // Calls handlers[key](event) when that key is pressed outside an input and no dialog is open.
-//   useHotkeys({ n: openQuickAdd, '/': focusSearch, '?': showShortcuts });
+//   useHotkeys({ n: openEntry, '/': openSearch, '?': showShortcuts });
 // Two keys after each other are one name: 'g t' runs when T follows G within a second. The first of them alone does nothing.
 // Keys are compared as typed ("n" and "N" are the same letter; "?" and "/" are what the key types).
 const SECOND_KEY_MS = 1000;
@@ -52,7 +55,7 @@ export function useHotkeys(handlers: HotkeyHandlers) {
     latest.current = handlers;
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (shouldIgnoreHotkey(event)) return;
       const key = event.key.toLowerCase();

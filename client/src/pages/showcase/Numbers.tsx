@@ -3,11 +3,9 @@ import { formatSignedVnd, formatVnd } from '../../utils/format.ts';
 import Amount from '../../components/Amount/Amount.tsx';
 import FittingNumber from '../../components/Amount/FittingNumber.tsx';
 import Avatar from '../../components/Avatar/Avatar.tsx';
-import CategoryChip from '../../components/CategoryChip/CategoryChip.tsx';
 import CategoryMark from '../../components/CategoryMark/CategoryMark.tsx';
 import Pager from '../../components/Pager/Pager.tsx';
 import ProgressBar from '../../components/ProgressBar/ProgressBar.tsx';
-import { presetColors } from '../../utils/presetColors.ts';
 import Row from './Row.tsx';
 import styles from './Numbers.module.css';
 
@@ -15,7 +13,6 @@ const ICONS = ['utensils', 'bus', 'house', 'gift'];
 
 export default function Numbers() {
   const [page, setPage] = useState(2);
-  const [categories] = useState(() => presetColors().slice(0, ICONS.length).map(({ hex }, index) => ({ name: `Category ${index + 1}`, color: hex, icon: ICONS[index]! })));
 
   return (
     <>
@@ -44,17 +41,15 @@ export default function Numbers() {
         ))}
       </Row>
       <Row name="Category">
-        {categories.map((category, index) => (
-          <CategoryChip key={category.name} category={category} selected={index === 0} />
-        ))}
-        {categories.map((category) => (
-          <CategoryMark key={category.name} category={category} size="lg" />
+        {ICONS.map((icon) => (
+          <CategoryMark key={icon} category={{ name: icon, icon }} />
         ))}
       </Row>
       <Row name="Person">
-        <Avatar name="Mai" size="xs" />
-        <Avatar name="Linh" />
-        <Avatar name="An" size="xl" />
+        <Avatar name="Mai" />
+        <Avatar name="Linh" avatar={{ type: 'preset', value: 'letter-3' }} />
+        <Avatar name="An" avatar={{ type: 'preset', value: 'beach' }} size="lg" />
+        <Avatar name="An" avatar={{ type: 'preset', value: 'coffee' }} size="lg" />
       </Row>
       <Row name="Pager">
         <Pager meta={{ page, total: 137, totalPages: 7 }} onPage={setPage} />

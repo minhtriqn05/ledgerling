@@ -14,6 +14,7 @@ export interface CalendarDay {
   date: string;
   day: number;
   total: number;
+  saving: number;
   level: number;
 }
 
@@ -65,7 +66,7 @@ export const isAhead = (day: string, spent: number) => spent === 0 && day > toda
 // then one cell per day. The list is padded with nulls to whole weeks, so it always has 28, 35 or 42 cells.
 // dailyExpense: [{ date: 'YYYY-MM-DD', total, saving }] for every day of the month, like the monthly report.
 // weekStartsOn: 'monday' | 'sunday', the user's preference.
-// Returns [null | { date, day, total, level }] where total is what went out that day (daySpending).
+// Returns [null | { date, day, total, saving, level }] where total is what went out that day (daySpending).
 export function buildCalendar(month: string, dailyExpense: DaySpending[], weekStartsOn: WeekStart = 'monday') {
   const [year, monthNumber] = numbersOf(month);
   // getUTCDay(): 0 = Sunday ... 6 = Saturday. Monday first means Monday = 0 ... Sunday = 6; Sunday first keeps it as is.
@@ -79,6 +80,7 @@ export function buildCalendar(month: string, dailyExpense: DaySpending[], weekSt
       date: d.date,
       day: Number(d.date.slice(8, 10)),
       total: daySpending(d),
+      saving: d.saving ?? 0,
       level: intensityLevel(daySpending(d), amounts),
     })),
   ];
@@ -88,16 +90,13 @@ export function buildCalendar(month: string, dailyExpense: DaySpending[], weekSt
 
 // The short names of the days of a week that starts on Monday (default) or Sunday:
 // ['Mon', 'Tue', ...] or ['Sun', 'Mon', ...] in the user's language.
+// In Vietnamese "T2" ... "CN": its short names ("Thứ 2") are nearly as long as the long ones, but the narrow ones are what a calendar shows.
 export function weekdayLabels(weekStartsOn: WeekStart = 'monday') {
-  const format = new Intl.DateTimeFormat(currentLocale(), { weekday: 'short', timeZone: 'UTC' });
+  const locale = currentLocale();
+  const format = new Intl.DateTimeFormat(locale, { weekday: locale.startsWith('vi') ? 'narrow' : 'short', timeZone: 'UTC' });
   // 31 December 2023 was a Sunday, 1 January 2024 a Monday
   const first = weekStartsOn === 'sunday' ? 31 : 32;
   return Array.from({ length: 7 }, (_, index) => format.format(new Date(Date.UTC(2023, 11, first + index))));
-}
-
-// The Transactions page showing one day: '/transactions?from=2026-10-10&to=2026-10-10'
-export function dayTransactionsPath(day: string) {
-  return `/transactions?from=${day}&to=${day}`;
 }
 
 // "2026-10-09" -> "9 October 2026" (the accessible name of a calendar cell)

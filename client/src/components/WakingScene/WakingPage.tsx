@@ -11,7 +11,7 @@ export default function WakingPage() {
   const waking = useWaking(true);
   if (!waking.asleep) return <LoadingState fullScreen />;
   return (
-    <main id="main" className={styles.page} data-tone="noir">
+    <main id="main" className={styles.page}>
       <WakingScene {...waking} />
       <div className={styles.words}>
         <Logo size={96} showName={false} />

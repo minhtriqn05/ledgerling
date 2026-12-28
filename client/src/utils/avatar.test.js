@@ -27,7 +27,7 @@ describe('avatarTone', () => {
 
   it('gives one of the accent colors', () => {
     for (const name of ['A', 'Bob', 'Minh Tri', '山田', '']) {
-      expect(['sky', 'coral', 'teal', 'sun', 'periwinkle', 'mint']).toContain(avatarTone(name));
+      expect([1, 2, 3, 4, 5, 6, 7, 8]).toContain(avatarTone(name));
     }
   });
 

@@ -3,14 +3,12 @@
 //   its wallet but is neither income nor expense, and it carries the label "Vay nợ".
 // - a savings line: an expense with a `goal`, made when money is set aside for a savings goal. It counts in the expenses
 //   but stays in its wallet, and it carries the label "Tiết kiệm". A negative one took money back from the goal.
-import type { TFunction } from 'i18next';
 import type { Transaction } from '../api/types.ts';
 import { formatForeign, formatSignedVnd } from './format.ts';
 import { moneyDirection, type Money } from './moneyDirection.ts';
 
 // What these look at. A transaction in the history of a debt has the rest in another shape.
 type Kind = Pick<Transaction, 'type' | 'debtKind'>;
-type Named = { category: { name: string }; goal?: unknown };
 
 export const isDebtTransaction = (transaction: Kind) => transaction.type === 'debt';
 
@@ -30,18 +28,4 @@ export function formatTransactionAmount(transaction: Money & { currency?: string
   const tone = amountTone(transaction);
   if (currency === 'VND') return formatSignedVnd(amount, tone);
   return `${tone === 'income' ? '+' : '−'}${formatForeign(amount, currency)}`;
-}
-
-// The name a transaction shows for its category. A savings line is in the hidden savings category: it shows the
-// "Tiết kiệm" label of the app in the language on screen, whatever name the category got. t: from useTranslation().
-export function categoryName(t: TFunction, transaction: Named) {
-  return transaction.goal ? t('transactions.label.saving') : transaction.category.name;
-}
-
-// The title of a row: the note, else for a debt transaction its category and person ("Trả nợ · Anh Nam"), else the
-// name of the category
-export function transactionTitle(t: TFunction, transaction: Named & { note?: string; debt?: { person?: string } }) {
-  if (transaction.note) return transaction.note;
-  if (transaction.debt?.person) return `${transaction.category.name} · ${transaction.debt.person}`;
-  return categoryName(t, transaction);
 }

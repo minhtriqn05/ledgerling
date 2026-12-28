@@ -24,7 +24,7 @@ describe('ErrorBoundary', () => {
         <ErrorBoundary><Broken /></ErrorBoundary>
       </>
     );
-    expect(screen.getByRole('heading', { name: 'Something went wrong', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'This page did not open', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
     expect(screen.getByText('The menu')).toBeInTheDocument();
   });

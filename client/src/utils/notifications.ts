@@ -1,36 +1,36 @@
 import type { TFunction } from 'i18next';
 import type { Notification, Preferences } from '../api/types.ts';
-import type { IconName } from '../components/Icon.tsx';
 import { formatDayMonth, formatPercent, formatVnd } from './format.ts';
 import { formatMonth } from './vnDate.ts';
 
-// What the bell and the Notifications page need to know about a notification.
+// What the Notifications page needs to know about a notification.
 
-// The icon (components/Icon.tsx) and accent color (--accent-<tone> in tokens.css) of each type
-interface Look {
-  icon: IconName;
-  tone: string;
-}
-export const NOTIFICATION_STYLE: Record<string, Look> = {
-  budget_warning: { icon: 'gauge', tone: 'sun' },
-  budget_over: { icon: 'alert', tone: 'coral' },
-  goal_completed: { icon: 'piggyBank', tone: 'mint' },
-  recurring_created: { icon: 'repeat', tone: 'sky' },
-  weekly_summary: { icon: 'reports', tone: 'periwinkle' },
+// The picture of each type, by its name among those of the categories (components/CategoryMark)
+export const NOTIFICATION_PICTURES: Record<string, string> = {
+  budget_warning: 'percent',
+  budget_over: 'receipt',
+  goal_completed: 'piggy-bank',
+  recurring_created: 'calendar',
+  weekly_summary: 'trending-up',
+  announcement: 'pencil',
+  password_reset: 'smartphone',
+  entry_reminder: 'pencil',
+  recurring_due: 'calendar',
+  debt_due: 'hand-coins',
+  monthly_summary: 'trending-up',
 };
-const FALLBACK_STYLE: Look = { icon: 'bell', tone: 'sky' };
+export const pictureOf = (type: string) => NOTIFICATION_PICTURES[type] ?? 'star';
 
-export function styleOf(type: string) {
-  return NOTIFICATION_STYLE[type] ?? FALLBACK_STYLE;
-}
+export type NotificationSwitch = Exclude<keyof Preferences['notifications'], 'entryHour'>;
+// The switches of the settings, in the order they are shown
+export const NOTIFICATION_SWITCHES: NotificationSwitch[] = ['entries', 'recurring', 'debts', 'budget', 'goals', 'weekly', 'monthly', 'quiet'];
+// Every one is on until somebody turns it off, also in an account from before it existed. Only the summary of a month has to be asked for.
+export const isSwitchedOn = (choices: Partial<Preferences['notifications']> | undefined, key: NotificationSwitch) =>
+  choices?.[key] ?? key !== 'monthly';
 
-// The switches of Notification settings, in the order they are shown. Each one turns off the types listed here.
-export const NOTIFICATION_SWITCHES: { key: keyof Preferences['notifications']; icon: IconName; types: string[] }[] = [
-  { key: 'budget', icon: 'gauge', types: ['budget_warning', 'budget_over'] },
-  { key: 'goals', icon: 'piggyBank', types: ['goal_completed'] },
-  { key: 'recurring', icon: 'repeat', types: ['recurring_created'] },
-  { key: 'weekly', icon: 'reports', types: ['weekly_summary'] },
-];
+// About when the app asks for what was forgotten (server/src/modules/notifications/switches.ts)
+export const ENTRY_HOURS = [19, 20, 21];
+export const USUAL_ENTRY_HOUR = 21;
 
 // What the server sends along with the notifications of each type (server/src/modules/notifications)
 interface Params {
@@ -44,6 +44,12 @@ interface Params {
   count?: number;
   total: number;
   topCategory?: string | null;
+  which?: string;
+  name?: string;
+  wallet?: string;
+  available: number;
+  person?: string;
+  difference: number;
 }
 
 const MINUTE = 60 * 1000;
@@ -69,6 +75,26 @@ export function formatAge(date: string, t: TFunction, now = Date.now()) {
   if (age.unit === 'date') return formatDayMonth(date);
   return t(`notifications.time.${age.unit}`, { count: age.count });
 }
+
+// The reminders and the summary of a month: `which` says which of the words of the type fit, some of them in the title
+function reminderText(key: string, { which, month, ...params }: Params, t: TFunction) {
+  const values = {
+    name: params.name,
+    person: params.person,
+    wallet: params.wallet,
+    month: month && formatMonth(month),
+    amount: formatVnd(params.amount),
+    available: formatVnd(params.available),
+    spent: formatVnd(params.spent),
+    difference: formatVnd(params.difference),
+  };
+  return {
+    title: withCapital(t([`${key}.title_${which}`, `${key}.title`], values)),
+    message: t([`${key}.message_${which}`, `${key}.message`], values),
+  };
+}
+
+const withCapital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // The title and message in the user's language, built from the type and the numbers in `params`.
 // A type or params this version does not know shows the English text the API stored.
@@ -111,6 +137,14 @@ export function notificationText(notification: Pick<Notification, 'type' | 'titl
       };
       return { title, message: t(`${key}.message`, values) };
     }
+    case 'recurring_due':
+    case 'debt_due':
+    case 'monthly_summary':
+      return params.which == null ? fallback : reminderText(key, params, t);
+    case 'entry_reminder':
+    case 'password_reset':
+      return { title: t(`${key}.title`), message: t(`${key}.message`) };
+    // An announcement is shown as it was written
     default:
       return fallback;
   }

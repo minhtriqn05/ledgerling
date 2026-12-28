@@ -5,12 +5,17 @@ import { document } from "../../core/http/answers.ts";
 import { idParam, withId } from "../../core/http/params.ts";
 import { todayInVietnam } from "../../core/time/month.ts";
 import { WalletSummary } from "../wallets/walletSchema.ts";
+import { GOAL_SCENES } from "./goalScenes.ts";
 
 const fields = {
   name: name(60).meta({ example: "New laptop" }),
   targetAmount: wholeAmount(1, say("TARGET_INVALID", "Target amount must be a whole number greater than 0")).meta({ description: "In VND", example: 20000000 }),
   deadline: dayOrNone("Deadline").meta({ description: "The last day, in Vietnam time. null or left out: no deadline.", example: "2027-03-31" }),
   color,
+  scene: z
+    .enum(GOAL_SCENES, say("SCENE_INVALID", "Scene must be one of the landscapes of the app"))
+    .nullish()
+    .meta({ description: "The landscape on its card. Left out: it stays as it is (a new goal has none). null: the app picks one.", example: "beach" }),
 };
 
 // userId and savedAmount are never read from a request: the saved amount changes only through the contributions
@@ -59,6 +64,7 @@ export const Goal = document({
   savedAmount: z.number().meta({ description: "In VND, the sum of its contributions, never below 0", example: 5000000 }),
   deadline: z.iso.datetime().nullable().meta({ description: "Noon Vietnam time of the last day; null means no deadline", example: "2027-03-31T05:00:00.000Z" }),
   color: z.string().meta({ example: "#4A9FE3" }),
+  scene: z.enum(GOAL_SCENES).nullable().meta({ description: "The landscape on its card; null when nobody has chosen one", example: "beach" }),
   progress: z.number().meta({ description: "savedAmount / targetAmount in %, 1 decimal rounded down, at most 100", example: 25 }),
   remaining: z.number().meta({ description: "targetAmount - savedAmount, never below 0", example: 15000000 }),
   completed: z.boolean().meta({ description: "true when savedAmount >= targetAmount", example: false }),

@@ -1,64 +1,57 @@
 import { useTranslation } from 'react-i18next';
 import type { AdminStats as Numbers } from '../../api/types.ts';
-import { formatNumber } from '../../utils/format.ts';
+import type { useAnswer } from '../../data/useAnswer.ts';
 import { toChartData } from '../../utils/admin.ts';
-import Card, { CardHeader } from '../../components/Card/Card.tsx';
-import CardRow from '../reports/CardRow.tsx';
-import StatCard from '../reports/StatCard.tsx';
+import { formatNumber } from '../../utils/format.ts';
+import ErrorState from '../../components/ErrorState/ErrorState.tsx';
+import NumberRow from '../../components/NumberRow/NumberRow.tsx';
+import PageSection, { TwoSections } from '../../components/PageSection/PageSection.tsx';
+import { WaitingText } from '../../components/Skeleton/Skeleton.tsx';
 import CountLineChart from './AdminCharts.tsx';
-import styles from './AdminStats.module.css';
 
-interface ChartCardProps {
+interface DaysProps {
   title: string;
-  days: Numbers['newUsersPerDay'] | undefined;
+  days?: Numbers['newUsersPerDay'];
   color: string;
-  ariaLabel: string;
+  label: string;
 }
 
-// One line chart of the last 30 days in its card. days: [{ date, count }] as the API sends them, undefined while they load.
-function ChartCard({ title, days, color, ariaLabel }: ChartCardProps) {
+// One line chart of the last 30 days. days: [{ date, count }] as the API sends them, undefined while they load.
+function Days({ title, days, color, label }: DaysProps) {
   const { t } = useTranslation();
   return (
-    <Card>
-      <CardHeader title={title} subtitle={t('admin.charts.last30')} />
-      <CountLineChart data={days && toChartData(days)} name={title} color={color} ariaLabel={ariaLabel} />
-    </Card>
+    <PageSection title={title} text={t('admin.charts.last30')}>
+      <CountLineChart data={days && toChartData(days)} name={title} color={color} ariaLabel={label} />
+    </PageSection>
   );
 }
 
-// The numbers of the site: three cards with the totals, then the new users and the transactions of every day.
-// stats: null while they load: the places of the numbers are kept.
-export default function AdminStats({ stats }: { stats: Numbers | null }) {
+// The numbers of the site: the totals, then the new users and the transactions of every day. Their places are kept while they load.
+export default function AdminStats({ stats: { data, error, reload } }: { stats: ReturnType<typeof useAnswer<Numbers>> }) {
   const { t } = useTranslation();
-  const total = (name: 'totalUsers' | 'activeUsers7d' | 'totalTransactions') => (stats ? formatNumber(stats[name]) : undefined);
+  if (error) return <ErrorState message={error} onRetry={reload} />;
+  const totals: [string, number | undefined][] = [
+    ['admin.stats.totalUsers', data?.totalUsers],
+    ['admin.stats.activeUsers', data?.activeUsers7d],
+    ['admin.stats.totalTransactions', data?.totalTransactions],
+  ];
 
   return (
     <>
-      <CardRow label={t('admin.stats.label')}>
-        <StatCard tone="balance" icon="user" label={t('admin.stats.totalUsers')} value={total('totalUsers')} />
-        <StatCard tone="neutral" icon="chart" label={t('admin.stats.activeUsers')} value={total('activeUsers7d')} />
-        <StatCard
-          tone="neutral"
-          icon="transactions"
-          label={t('admin.stats.totalTransactions')}
-          value={total('totalTransactions')}
-        />
-      </CardRow>
-
-      <div className={styles.charts}>
-        <ChartCard
-          title={t('admin.charts.newUsers')}
-          days={stats?.newUsersPerDay}
-          color="--chart-3"
-          ariaLabel={t('admin.charts.newUsersLabel')}
-        />
-        <ChartCard
-          title={t('admin.charts.transactions')}
-          days={stats?.transactionsPerDay}
-          color="--chart-1"
-          ariaLabel={t('admin.charts.transactionsLabel')}
-        />
-      </div>
+      <PageSection title={t('admin.stats.label')}>
+        <NumberRow label={t('admin.stats.label')}>
+          {totals.map(([name, total]) => (
+            <div key={name}>
+              <span>{t(name)}</span>
+              <strong>{total === undefined ? <WaitingText /> : formatNumber(total)}</strong>
+            </div>
+          ))}
+        </NumberRow>
+      </PageSection>
+      <TwoSections>
+        <Days title={t('admin.charts.newUsers')} days={data?.newUsersPerDay} color="--chart-spent" label={t('admin.charts.newUsersLabel')} />
+        <Days title={t('admin.charts.transactions')} days={data?.transactionsPerDay} color="--chart-saved" label={t('admin.charts.transactionsLabel')} />
+      </TwoSections>
     </>
   );
 }

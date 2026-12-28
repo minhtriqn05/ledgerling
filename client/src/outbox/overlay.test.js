@@ -78,13 +78,13 @@ describe('the numbers of a month', () => {
 });
 
 describe('the lists', () => {
-  const list = { items: [row('t2', { date: '2026-12-24T05:00:00.000Z' }), row('t1')], meta: { total: 2, days: [{ day: '2026-12-24', net: -45000 }, { day: '2026-12-20', net: -45000 }] } };
+  const list = { items: [row('t2', { date: '2026-12-24T05:00:00.000Z' }), row('t1')], meta: { total: 2, days: [{ day: '2026-12-24', net: -45000, spent: 45000 }, { day: '2026-12-20', net: -45000, spent: 45000 }] } };
   const key = ['transactions', { month: '2026-12' }];
 
   it('have the new one at its place, and count it', () => {
     const shown = show(key, list, add({}, { late: true }));
     expect(shown.items.map(({ _id, waiting }) => [_id, waiting])).toEqual([['t2', undefined], ['new-1', true], ['t1', undefined]]);
-    expect(shown.meta).toMatchObject({ total: 3, days: [{ day: '2026-12-24', net: -45000 }, { day: '2026-12-20', net: -90000 }] });
+    expect(shown.meta).toMatchObject({ total: 3, days: [{ day: '2026-12-24', net: -45000 }, { day: '2026-12-20', net: -90000, spent: 90000 }] });
   });
 
   it('lose a deleted one with its money', () => {
@@ -96,6 +96,18 @@ describe('the lists', () => {
   it('lock a row whose form waits for the answer, and let go of one that has to wait for long', () => {
     expect(show(key, list, add()).items[1]).toMatchObject({ saving: true });
     expect(show(key, list, add({}, { late: true })).items[1].saving).toBeUndefined();
+  });
+
+  it('show a new one once when the API has it already and only its answer was lost, also after an edit', () => {
+    const arrived = { ...list, items: [list.items[0], row('t1', { clientId: '1' })] };
+    const once = show(key, arrived, add({}, { late: true, tried: true }));
+    expect(once.items.map(({ _id, waiting }) => [_id, waiting])).toEqual([['t2', undefined], ['new-1', true]]);
+    expect(once.meta).toEqual(list.meta);
+
+    const edit = entry('update', { before: row('new-1'), after: row('new-1', { amount: 60000 }), body: {} }, { late: true });
+    const edited = show(key, arrived, add({}, { late: true, tried: true }), edit);
+    expect(edited.items.map(({ _id, amount }) => [_id, amount])).toEqual([['t2', 45000], ['new-1', 60000]]);
+    expect(edited.meta).toMatchObject({ total: 2, days: [{ day: '2026-12-24' }, { day: '2026-12-20', net: -60000, spent: 60000 }] });
   });
 
   it('do not guess the place in a search', () => {

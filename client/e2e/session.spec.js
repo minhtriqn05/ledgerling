@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { PASSWORD, apiCall, openDemo, register } from './helpers/account.js';
 import { chooseOption } from './helpers/controls.js';
-import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { logOut } from './helpers/device.js';
+import { deleteRow, rowsWith } from './helpers/entry.js';
 import { keptAnswers } from './helpers/kept.js';
 
 // Who is signed in: in every tab of the browser, at the next start of the app, and in the demo, which many people share.
@@ -14,13 +15,6 @@ async function openTab(page, path) {
   return tab;
 }
 
-async function openAccountMenu(page) {
-  await openMenuIfNeeded(page);
-  await page.getByTestId('account').click();
-}
-
-const visibleNote = (page, note) => page.getByText(note).filter({ visible: true });
-
 async function addExpense(page, note) {
   const food = (await apiCall(page, 'GET', '/categories')).find(({ name }) => name === 'Food');
   await apiCall(page, 'POST', '/transactions', { categoryId: food._id, amount: 45000, note });
@@ -30,8 +24,7 @@ test('a log out in one tab closes the other tabs too', { tag: '@smoke' }, async 
   await register(page, testInfo, 'tabs-out');
   const other = await openTab(page, '/budgets');
 
-  await openAccountMenu(page);
-  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await logOut(page);
   await expect(page).toHaveURL(/\/welcome$/);
   await expect(other).toHaveURL(/\/login$/);
   await expect(other.getByRole('dialog')).toHaveCount(0);
@@ -42,18 +35,20 @@ test('after a changed password the other tabs go on with the new session', async
   await register(page, testInfo, 'tabs-password');
   await addExpense(page, 'Before the change');
   const other = await openTab(page, '/transactions');
-  await expect(visibleNote(other, 'Before the change')).toBeVisible();
+  await expect(rowsWith(other, 'Before the change')).toBeVisible();
 
   await page.goto('/settings/security');
-  await page.getByLabel('Current password').fill(PASSWORD);
-  await page.getByLabel('New password', { exact: true }).fill('Correct-Horse-42');
-  await page.getByLabel('Repeat new password').fill('Correct-Horse-42');
   await page.getByRole('button', { name: 'Change password' }).click();
+  const form = page.getByRole('dialog', { name: 'Change password' });
+  await form.getByLabel('Current password').fill(PASSWORD);
+  await form.getByLabel('New password', { exact: true }).fill('Correct-Horse-42');
+  await form.getByLabel('Repeat new password').fill('Correct-Horse-42');
+  await form.getByRole('button', { name: 'Change password' }).click();
   await expect(page.getByText('Password changed. Other devices were logged out.')).toBeVisible();
 
   // Its live connection uses the new token: it hears of what is saved now, and never asked for a login
   await addExpense(page, 'After the change');
-  await expect(visibleNote(other, 'After the change')).toBeVisible({ timeout: 10000 });
+  await expect(rowsWith(other, 'After the change')).toBeVisible({ timeout: 10000 });
   await expect(other.getByRole('dialog', { name: 'Session expired' })).toHaveCount(0);
 });
 
@@ -83,43 +78,38 @@ test('a deleted transaction does not come back when the app is closed before the
 
   // A phone that ends the page lets nothing out any more
   await page.route('**/api/transactions/*', (route) => (route.request().method() === 'DELETE' ? route.abort() : route.fallback()));
-  if (isPhone(testInfo)) {
-    await visibleNote(page, 'Lunch').click();
-    await page.getByRole('dialog', { name: 'Transaction details' }).getByRole('button', { name: 'Delete', exact: true }).click();
-  } else {
-    await page.getByRole('button', { name: 'Delete Lunch' }).click();
-  }
-  await expect(visibleNote(page, 'Lunch')).toHaveCount(0);
+  await deleteRow(page, testInfo, 'Lunch');
+  await expect(rowsWith(page, 'Lunch')).toHaveCount(0);
 
   const again = await page.context().newPage();
   await page.close();
   await again.goto('/transactions');
-  await expect(visibleNote(again, 'Dinner')).toBeVisible();
-  await expect(visibleNote(again, 'Lunch')).toHaveCount(0);
+  await expect(rowsWith(again, 'Dinner')).toBeVisible();
+  await expect(rowsWith(again, 'Lunch')).toHaveCount(0);
   await expect.poll(async () => (await apiCall(again, 'GET', '/transactions')).map(({ note }) => note)).toEqual(['Dinner']);
 });
 
 test('the language and the theme of one visitor of the demo are not those of the next one', async ({ browser, baseURL }, testInfo) => {
+  test.slow(); // two visitors, each with a browser of their own
   const visit = async () => (await browser.newContext({ baseURL, ...testInfo.project.use })).newPage();
   const html = (page) => page.locator('html');
 
   const first = await visit();
   await openDemo(first);
   await first.goto('/settings/appearance');
-  await first.getByRole('radio', { name: 'Light' }).click();
-  await expect(html(first)).toHaveAttribute('data-theme', 'light');
-  await openMenuIfNeeded(first);
-  await chooseOption(first.getByTestId('language-select'), 'Tiếng Việt');
+  await first.getByRole('group', { name: 'Appearance' }).getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect(html(first)).toHaveAttribute('data-theme', 'dark');
+  await chooseOption(first.getByTestId('language-select').filter({ visible: true }), 'Tiếng Việt');
   await expect(html(first)).toHaveAttribute('lang', 'vi');
 
   const second = await visit();
   await openDemo(second);
   await expect(html(second)).toHaveAttribute('lang', 'en');
-  await expect(html(second)).toHaveAttribute('data-theme', 'dark');
+  await expect(html(second)).toHaveAttribute('data-theme', 'light');
 
   // The first one finds the app as they left it
   await first.reload();
   await expect(html(first)).toHaveAttribute('lang', 'vi');
-  await expect(html(first)).toHaveAttribute('data-theme', 'light');
+  await expect(html(first)).toHaveAttribute('data-theme', 'dark');
   await Promise.all([first.context().close(), second.context().close()]);
 });

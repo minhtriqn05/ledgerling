@@ -1,7 +1,7 @@
 import type { QueryKey } from '@tanstack/react-query';
 import type { TransactionFilters } from '../api/transactions.ts';
 import type { Budget, Daily, Summary, Wallet } from '../api/types.ts';
-import type { Entry, Row } from './entry.ts';
+import { clientIdOf, type Entry, type Row } from './entry.ts';
 import { metaWith, rowsWith, type List } from './lists.ts';
 import { budgetsWith, dailyWith, summaryWith, walletsWith, type Change } from './numbers.ts';
 
@@ -28,9 +28,16 @@ function rowOf(entry: Entry): Row | undefined {
   return late || !navigator.onLine ? { ...after, waiting: true } : { ...after, saving: true };
 }
 
+// The API can have a new transaction before this device hears of it: the answer got lost, or the page was closed meanwhile. In the list
+// it then has the id of the API, and here still its own. It is one row all the same, and it is counted once.
 function listWith(list: List, filters: TransactionFilters, entries: Entry[]): List {
-  const items = entries.reduce((rows, entry) => rowsWith(rows, filters, entry.before, rowOf(entry)), list.items);
-  return { ...list, items, meta: metaWith(list, filters, changesOf(entries)) };
+  const arrived = entries.filter(({ kind, transactionId }) => kind === 'create' && list.items.some(({ clientId }) => clientId === clientIdOf(transactionId)));
+  const known = list.items.map((item) => {
+    const own = arrived.find(({ transactionId }) => clientIdOf(transactionId) === item.clientId);
+    return own ? { ...item, _id: own.transactionId } : item;
+  });
+  const items = entries.reduce((rows, entry) => rowsWith(rows, filters, entry.before, rowOf(entry)), known);
+  return { ...list, items, meta: metaWith(list, filters, changesOf(entries.filter((entry) => !arrived.includes(entry)))) };
 }
 
 const SHOWN_WITH: Record<string, (data: never, entries: Entry[], key: QueryKey) => unknown> = {

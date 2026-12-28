@@ -6,7 +6,7 @@ import { whenIdle } from '../../utils/whenIdle.ts';
 
 // A part of a page that is not on screen at first, like its dialogs (components/Dialog/lazyDialogs.tsx): its code comes once
 // the browser has nothing better to do, or at once when the part is wanted. Until then there is nothing.
-//   const Tour = lazyPart(() => import('../Tour/Tour.tsx'));
+//   const Tour = lazyPart(() => import(…));   the file of the part, in quotes
 //   <Tour wanted onFail={closeTour} />
 // When the code cannot be downloaded, the press that wanted it has failed, and not the page: a toast says why, and onFail()
 // takes back that it is wanted, so the next press asks again.

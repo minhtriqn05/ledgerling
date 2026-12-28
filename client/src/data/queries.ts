@@ -1,4 +1,4 @@
-import { getAdminStats, getAdminUsers, type AdminUsersOptions } from '../api/admin.ts';
+import { getAdminLog, getAdminSite, getAdminStats, getAdminUsers, type AdminUsersOptions } from '../api/admin.ts';
 import { getBudgets } from '../api/budgets.ts';
 import { getCategories } from '../api/categories.ts';
 import { getDebt, getDebts } from '../api/debts.ts';
@@ -29,11 +29,15 @@ export const transactionsWith = (filters: TransactionFilters) => ({
   passing: Boolean(filters.q),
 });
 // The newest of a month, for the Dashboard: a list like the others, so a saved transaction shows in it at once
-const RECENT = 5;
+const RECENT = 8;
 export const recentOf = (month: string) => ({
   key: ['transactions', { month, limit: RECENT }],
   load: () => getRecentTransactions(month, RECENT),
 });
+
+// The newest of all months: with a first day the API does not take this month
+const LATEST = { from: '2000-01-01', limit: 6 };
+export const latestTransactions = { key: ['transactions', LATEST], load: () => getTransactions(LATEST) };
 
 // The transfers and the notifications come in pages
 const PER_PAGE = 10;
@@ -69,10 +73,10 @@ export const unreadCount = { key: ['unread'], load: () => getUnreadCount(), askO
 // options: those of getNotifications
 const notificationsWith = (options: NotificationsOptions) => ({ key: ['notifications', options], load: () => getNotifications(options) });
 export const notificationsOn = (page: number, unread = false) => notificationsWith({ page, limit: PER_PAGE, unread });
-// The dropdown of the bell shows these; the page shows all of them
-export const newestNotifications = notificationsWith({ limit: 8 });
 
 // About other people. Nobody tells this device when they change something.
 const ofOthers = { passing: true, goodFor: GOOD_ALONE_MS };
 export const adminStats = { key: ['admin', 'stats'], load: () => getAdminStats(), ...ofOthers };
 export const adminUsers = (options: AdminUsersOptions) => ({ key: ['admin', 'users', options], load: () => getAdminUsers(options), ...ofOthers });
+export const adminSite = { key: ['admin', 'site'], load: () => getAdminSite(), ...ofOthers };
+export const adminLogOn = (page: number) => ({ key: ['admin', 'log', page], load: () => getAdminLog(page), ...ofOthers });

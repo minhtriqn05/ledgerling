@@ -1,63 +1,54 @@
-/* The bar at the bottom of a phone: against the edge, as wide as the screen, dark in both themes like the sidebar */
+/* A pill that floats over the bottom of a phone, as high as --bottom-bar-height keeps free (styles/parts.css) */
 .bar {
   position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
+  z-index: 5;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  display: none;
+  grid-template-columns: 1fr 1fr 66px 1fr 1fr;
   align-items: center;
-  height: var(--bottom-bar-height);
-  padding: 0 max(var(--space-1), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--space-1), env(safe-area-inset-left));
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  width: min(440px, 100% - 20px);
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-menu);
+  box-shadow: var(--shadow-md);
+  translate: -50% 0;
 }
 
-/* As wide as its word needs: "Transaktionen" takes the room that "Mehr" leaves */
 .place {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
   gap: 2px;
   min-width: 0;
-  height: 100%;
-  padding: 0 2px;
+  padding: var(--space-2) 0;
   border: none;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: calc(var(--font-size-xs) / var(--text-scale, 1));
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
   text-decoration: none;
   cursor: pointer;
+  transition: background 0.25s, color 0.25s;
 }
 
-.place[aria-current],
-.place[aria-expanded='true'],
-.place[data-here] {
-  color: var(--color-text);
-}
-
-.place[aria-current] > svg,
-.place[data-here] > svg {
-  color: var(--color-primary-text);
-}
-
-.place:active > svg {
-  transform: scale(0.92);
-}
-
-.place:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
-}
-
-.label {
+.place > span {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.place[aria-current] {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+@media (max-width: 960px) {
+  .bar {
+    display: grid;
+  }
 }
 
 @media print {

@@ -38,7 +38,7 @@
     />
     <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
     <meta name="twitter:image:alt" content="Ledgerling: know where your money goes" />
-    <meta name="theme-color" content="#07090b" />
+    <meta name="theme-color" content="#0b1820" />
     <!--
       Applies the saved color theme before the page is drawn, so a dark theme never flashes white on load.
       Same steps as utils/theme.ts and the same localStorage key. The background below is only a stand-in for the
@@ -48,19 +48,17 @@
       (function () {
         try {
           var choice = localStorage.getItem('ledgerling.theme');
-          var dark =
-            choice === 'system'
-              ? Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-              : choice !== 'light';
+          var ofDevice = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var dark = choice === 'dark' || (choice !== 'light' && ofDevice);
           document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         } catch (error) {
-          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.setAttribute('data-theme', 'light');
         }
       })();
     </script>
     <style>
       html[data-theme='dark'] {
-        background: #07090b;
+        background: #0f2529;
         color-scheme: dark;
       }
     </style>

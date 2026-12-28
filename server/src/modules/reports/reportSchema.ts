@@ -56,6 +56,7 @@ const slice = {
   icon: z.string().nullable().meta({ description: "The emoji of the category, or null", example: "🍜" }),
   type: z.enum(["expense", "saving"]).meta({ description: "saving = money set aside for savings goals", example: "expense" }),
   total: money(4800000),
+  previousTotal: money(4100000).meta({ description: "The same category in the days of the month before that this month is compared with: a running month with its first days" }),
 };
 
 export const Summary = z
@@ -149,7 +150,7 @@ export const YearlyReport = z
   .strictObject({
     year: z.number().int().meta({ example: 2026 }),
     currency: oneCurrency,
-    months: z.array(balanced.extend({ month: oneOfMonths, previousExpense: money(1000000).meta({ description: "The expense of that month a year earlier" }) })).meta({ description: "Always 12, January first; a month without transactions has 0" }),
+    months: z.array(balanced.extend({ month: oneOfMonths, saving: money(0).meta({ description: "The savings part of expense" }), previousExpense: money(1000000).meta({ description: "The expense of that month a year earlier" }) })).meta({ description: "Always 12, January first; a month without transactions has 0" }),
     totals: balanced,
     topExpenseMonth: z
       .strictObject({ month: oneOfMonths, expense: money(1250000) })

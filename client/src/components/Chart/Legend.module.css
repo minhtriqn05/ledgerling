@@ -46,7 +46,7 @@
   white-space: nowrap;
 }
 
-/* The room is that of the box around the legend (container-type), not of the window: the sidebar takes its part of it */
+/* The room is that of the box around the legend (container-type), not of the window: a page may put something beside it */
 @container (max-width: 560px) {
   .compact {
     display: grid;

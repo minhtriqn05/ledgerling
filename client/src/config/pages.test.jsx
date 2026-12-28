@@ -37,12 +37,12 @@ describe('the pages of the menu', () => {
 
   // A page asks for what it shows with the same questions as the mouse on its link did. One that is different would be a
   // request too many, and the page would wait again.
-  it.each(Object.keys(pages))('%s: asks at most 2 things, and nothing more once it was made ready', async (path) => {
+  it.each([...Object.keys(pages), '/transactions?month=2026-10&kind=expense'])('%s: asks at most 2 things, and nothing more once it was made ready', async (path) => {
     await act(async () => getPageReady(path));
     const before = asked();
     expect(before.length).toBeLessThanOrEqual(2);
 
-    const { default: Page } = await pages[path].load();
+    const { default: Page } = await pages[path.split('?')[0]].load();
     // A data router, like the one of the app (main.tsx)
     render(<RouterProvider router={createMemoryRouter([{ path: '*', element: <Page /> }], { initialEntries: [path] })} />);
     await act(async () => {});

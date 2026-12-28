@@ -1,0 +1,14 @@
+.category {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3h);
+}
+
+.category div {
+  display: grid;
+}
+
+.category small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}

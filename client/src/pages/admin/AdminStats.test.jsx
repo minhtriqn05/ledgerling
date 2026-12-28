@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import AdminStats from './AdminStats.tsx';
 
@@ -13,11 +13,12 @@ const STATS = {
   ],
 };
 
-const totals = () => screen.getByRole('region');
+const answer = (data) => ({ data, error: '', reload: vi.fn() });
+const totals = () => screen.getByRole('group', { name: 'Site totals' });
 
 describe('AdminStats', () => {
   it('shows the three totals and the days of both charts', () => {
-    render(<AdminStats stats={STATS} />);
+    render(<AdminStats stats={answer(STATS)} />);
     expect(totals()).toHaveTextContent(/1,204.*87.*53,210/);
     const [users, transactions] = screen.getAllByRole('slider');
     expect(users).toHaveAttribute('aria-valuetext', '1 Oct 2026: New users 2');
@@ -27,9 +28,9 @@ describe('AdminStats', () => {
   });
 
   it('has the same cards while the numbers are on their way', () => {
-    render(<AdminStats />);
-    expect(totals()).toHaveTextContent(/^UsersActive in the last 7 daysTransactions$/);
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
+    render(<AdminStats stats={answer(null)} />);
+    expect(totals()).toHaveTextContent(/^UsersWrote entries in the last 7 daysTransactions$/);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3);
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
   });
 });

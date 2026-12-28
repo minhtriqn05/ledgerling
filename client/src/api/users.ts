@@ -20,8 +20,14 @@ export const logoutAllDevices = () => call('POST /auth/logout-all');
 
 export const updatePreferences = (body: BodyOf<'PATCH /users/me/preferences'>) => call('PATCH /users/me/preferences', { body });
 
+// The code that opens the account when its password is forgotten. The one from before stops working.
+export const makeRecoveryCode = (password: string) => call('POST /users/me/recovery-code', { body: { password } });
+
 // Everything the user owns, as one object
 export const exportMyData = () => call('GET /users/me/export');
+
+// The same, brought back in. preview: only says what would be added.
+export const importMyData = (body: BodyOf<'POST /users/me/import'>) => call('POST /users/me/import', { body });
 
 // Deletes the account and all its data. Throws a 400 (WRONG_PASSWORD) for a wrong password.
 export async function deleteAccount(password: string) {

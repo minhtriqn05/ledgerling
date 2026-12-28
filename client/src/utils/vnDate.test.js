@@ -50,8 +50,10 @@ describe('partOfDay', () => {
     ['17:00', 'night'], // midnight in Vietnam
     ['21:59', 'night'],
     ['22:00', 'morning'],
-    ['04:59', 'morning'],
-    ['05:00', 'afternoon'],
+    ['03:59', 'morning'],
+    ['04:00', 'noon'],
+    ['06:59', 'noon'],
+    ['07:00', 'afternoon'],
     ['10:59', 'afternoon'],
     ['11:00', 'evening'],
     ['16:59', 'evening'],

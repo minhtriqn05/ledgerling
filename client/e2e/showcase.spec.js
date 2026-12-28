@@ -27,9 +27,9 @@ test('a high contrast theme of the system still shows what is chosen and what a 
   expect(await outline(kinds.getByRole('button', { pressed: true }))).toBe('solid');
   expect(await outline(kinds.getByRole('button', { pressed: false }))).toBe('none');
 
-  const colors = await page.getByRole('progressbar', { name: '45%' }).evaluate((bar) => [getComputedStyle(bar.firstElementChild).backgroundColor, getComputedStyle(bar).forcedColorAdjust]);
+  const colors = await page.getByRole('progressbar', { name: '45%' }).evaluate((bar) => [getComputedStyle(bar.firstElementChild).backgroundImage, getComputedStyle(bar).forcedColorAdjust]);
   expect(colors[1]).toBe('none');
-  expect(colors[0]).not.toBe('rgba(0, 0, 0, 0)');
+  expect(colors[0]).toContain('gradient');
 });
 
 test('nothing leaves its place on a narrow screen', async ({ page }) => {

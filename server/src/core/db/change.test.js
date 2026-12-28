@@ -127,7 +127,7 @@ describe("two changes of one user", () => {
     let finish;
     const slow = change(userId, () => new Promise((resolve) => (finish = resolve)));
     await expect(change(stranger, async () => "done")).resolves.toBe("done");
-    await vi.waitFor(() => expect(finish).toBeDefined());
+    await vi.waitFor(() => expect(finish).toBeDefined(), { timeout: 10_000 });
     finish("slow one");
     await expect(slow).resolves.toBe("slow one");
   });

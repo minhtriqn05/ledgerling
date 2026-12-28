@@ -4,14 +4,14 @@ import IconButton from '../../components/IconButton/IconButton.tsx';
 import RemovableChip from '../../components/RemovableChip/RemovableChip.tsx';
 import SegmentedControl from '../../components/SegmentedControl/SegmentedControl.tsx';
 import Select from '../../components/Select/Select.tsx';
-import StatusDot from '../../components/StatusDot/StatusDot.tsx';
+import Chip from '../../components/Chip/Chip.tsx';
 import Switch from '../../components/Switch/Switch.tsx';
 import Row from './Row.tsx';
 
 const VARIANTS = ['primary', 'secondary', 'danger'] as const;
 const SIDES = [
-  { value: 'expense', label: 'Expense', tone: 'expense' },
-  { value: 'income', label: 'Income', tone: 'income' },
+  { value: 'expense', label: 'Expense' },
+  { value: 'income', label: 'Income' },
 ];
 const CITIES = [
   { value: 'hue', label: 'Huế' },
@@ -61,13 +61,16 @@ export default function Controls() {
         <input type="checkbox" aria-label="Ticked or not" checked={on} onChange={(event) => setOn(event.target.checked)} />
         <input type="checkbox" aria-label="Locked" checked disabled readOnly />
       </Row>
-      <Row name="Chip and dot">
+      <Row name="Chips">
         <RemovableChip removeLabel="Remove the tag" onRemove={nothing}>
           #dalat
         </RemovableChip>
-        <StatusDot tone="income" glow />
-        <StatusDot tone="expense" />
-        <StatusDot />
+        <Chip chosen onClick={nothing}>
+          Chosen
+        </Chip>
+        <Chip chosen={false} onClick={nothing}>
+          Not chosen
+        </Chip>
       </Row>
     </>
   );

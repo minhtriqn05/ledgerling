@@ -18,7 +18,7 @@ test('nothing on the landing page is blurred, and the slow turn of the logo goes
       .map((element) => element.className)
   );
   expect(blurred).toEqual([]);
-  expect(await turnOf(page, 'footer').evaluate((span) => getComputedStyle(span).animationTimingFunction)).toMatch(/^steps\(/);
+  await expect(turnOf(page, 'footer')).toHaveCSS('animation-timing-function', /^steps\(/);
 });
 
 test('the logo of the footer waits while it is out of the window and goes on when it comes back', async ({ page }) => {
@@ -32,8 +32,12 @@ test('the logo of the footer waits while it is out of the window and goes on whe
 });
 
 test('the film rests when nobody touches the page', async ({ page }) => {
-  // Counts the frames that are asked for
+  // Counts the frames that are asked for. The computers that run the tests may have no graphics card: the film plays here all the same.
   await page.addInitScript(() => {
+    const extension = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function getExtension(name) {
+      return name === 'WEBGL_debug_renderer_info' ? null : extension.call(this, name);
+    };
     window.asked = 0;
     const ask = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (callback) => {
@@ -45,6 +49,8 @@ test('the film rests when nobody touches the page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.mouse.move(300, 300);
   await page.mouse.wheel(0, 200);
+
+  await expect(page.locator('canvas')).toBeAttached({ timeout: 25000 });
 
   const askedIn = async (ms) => {
     const before = await page.evaluate(() => window.asked);

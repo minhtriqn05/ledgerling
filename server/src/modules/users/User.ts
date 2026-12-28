@@ -4,8 +4,11 @@ import { onceSaved } from "../../core/db/change.ts";
 import { publicJson } from "../../core/db/modelJson.ts";
 import { LANGUAGE_CODES } from "../../core/languages.ts";
 import { isDemoEmail } from "../demo/demoAccount.ts";
+import { ENTRY_HOURS, SWITCHES, USUAL_ENTRY_HOUR, type Switch } from "../notifications/switches.ts";
 
 export const THEMES = ["light", "dark", "system"] as const;
+// The light over the scenes of the app: the hour of the day, or always the same one
+export const DAYLIGHTS = ["hour", "dawn", "noon", "dusk"] as const;
 export const WEEK_STARTS = ["monday", "sunday"] as const;
 
 // The picture of the user. "preset" = the id of a ready-made avatar (avatars.ts), "upload" = a data URL of the user's own
@@ -25,27 +28,35 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     // Only the bcrypt hash is stored, never the password
     passwordHash: { type: String, required: true },
+    // The hash of the code that opens the account when the password is forgotten (core/auth/recoveryCode.ts). An account from before
+    // there were any has none until its owner makes one.
+    recoveryHash: { type: String },
     avatar: { type: avatarSchema },
     // Stored in the JWT (as "tv"). Raising it makes every token issued before invalid, which logs out every device.
     tokenVersion: { type: Number, default: 0 },
-    // "admin" can open the Admin pages (/api/admin/*). Nobody can become one through the API: see scripts/make-admin.ts.
+    // "admin" can open the Admin pages (/api/admin/*). The first one is made by scripts/make-admin.ts and is the owner of the site;
+    // the owner can give the role to others in the app, and they have the owner in adminBy.
     role: { type: String, enum: ["user", "admin"], default: "user" },
+    adminBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     // A "disabled" account cannot log in; disabling also raises tokenVersion so the tokens it already has stop working
     status: { type: String, enum: ["active", "disabled"], default: "active" },
     // How far the data of this account has been brought up to date with the app (upgradeService.ts). A new account starts at
     // the current version; an older one is upgraded once, on its first request that says its language (requireAuth).
     dataVersion: { type: Number, default: 0 },
+    // The last day (in Vietnam) on which the account was used, like "2026-12-27"
+    seenOn: { type: String },
+    // When its owner last took a copy of everything home
+    lastBackupAt: { type: Date },
     preferences: {
-      theme: { type: String, enum: THEMES, default: "dark" },
+      theme: { type: String, enum: THEMES, default: "system" },
+      daylight: { type: String, enum: DAYLIGHTS, default: "hour" },
       weekStartsOn: { type: String, enum: WEEK_STARTS, default: "monday" },
       // No default: until the user picks one, each device keeps the language it already has
       language: { type: String, enum: LANGUAGE_CODES },
-      // One switch per kind of notification; an account made before this field existed counts as "all on"
+      // One switch per kind of notification, and the hour at which the app asks for what was not written down
       notifications: {
-        budget: { type: Boolean, default: true },
-        goals: { type: Boolean, default: true },
-        recurring: { type: Boolean, default: true },
-        weekly: { type: Boolean, default: true },
+        ...Object.fromEntries(Object.entries(SWITCHES).map(([name, isOn]) => [name, { type: Boolean, default: isOn }])) as Record<Switch, { type: BooleanConstructor; default: boolean }>,
+        entryHour: { type: Number, enum: ENTRY_HOURS, default: USUAL_ENTRY_HOUR },
       },
     },
   },
@@ -70,7 +81,8 @@ userSchema.post(/^(update|delete|findOneAnd)/, function forgetAccount(this: unkn
 userSchema.set(
   "toJSON",
   publicJson({}, (json) => {
-    for (const field of ["passwordHash", "tokenVersion", "dataVersion", "version"]) delete json[field];
+    json.hasRecoveryCode = Boolean(json.recoveryHash);
+    for (const field of ["passwordHash", "recoveryHash", "tokenVersion", "dataVersion", "version", "adminBy", "seenOn"]) delete json[field];
     json.isDemo = isDemoEmail(String(json.email));
   })
 );

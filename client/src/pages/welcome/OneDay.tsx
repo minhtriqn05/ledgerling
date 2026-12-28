@@ -1,14 +1,13 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import Scene from '../../components/Scene/Scene.tsx';
-import type { Daylight } from '../../utils/daylight.ts';
 import { DAY_CARDS } from './DayCards.tsx';
+import DayScene, { type DayLight } from './DayScene.tsx';
 import { LATE } from './pictures.ts';
 import { useDayStory } from './useDayStory.ts';
 import scenes from './Scenes.module.css';
 import styles from './OneDay.module.css';
 
-const MOMENTS: { name: keyof typeof DAY_CARDS; clock: string; light?: Daylight }[] = [
+const MOMENTS: { name: keyof typeof DAY_CARDS; clock: string; light?: DayLight }[] = [
   { name: 'coffee', clock: '07:00', light: 'dawn' },
   { name: 'lunch', clock: '12:00', light: 'noon' },
   { name: 'fuel', clock: '17:00', light: 'dusk' },
@@ -35,7 +34,7 @@ export default function OneDay() {
           {MOMENTS.map((moment, index) => (
             <div key={moment.name} className={styles.light} data-shown={index === at || undefined}>
               {moment.light ? (
-                <Scene panel lazy light={moment.light} />
+                <DayScene light={moment.light} />
               ) : (
                 <img src={LATE} width="1080" height="1240" alt="" loading="lazy" decoding="async" className={styles.late} />
               )}
@@ -55,6 +54,7 @@ export default function OneDay() {
               aria-controls="welcome-moment"
               className={styles.moment}
               data-state={index < at ? 'over' : index === at ? (plays ? 'plays' : 'over') : undefined}
+              data-early={`moment-${moment.name}`}
               {...tab(index)}
               onClick={() => choose(index)}
             >

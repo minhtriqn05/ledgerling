@@ -1,0 +1,13 @@
+.picture {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.scene {
+  border-radius: var(--radius-tile);
+  object-fit: cover;
+}

@@ -5,15 +5,37 @@ import { useToast } from '../../context/ToastContext.tsx';
 import { forget, keep } from '../../data/patch.ts';
 import { historyOfDebt } from '../../data/queries.ts';
 import { useAnswer } from '../../data/useAnswer.ts';
-import { formatVnd } from '../../utils/format.ts';
+import { formatDate, formatVnd } from '../../utils/format.ts';
 import { amountTone, formatTransactionAmount, isDebtOpening } from '../../utils/transactionKinds.ts';
+import Button from '../../components/Button/Button.tsx';
+import Facts, { Fact } from '../../components/Facts/Facts.tsx';
 import MoneyHistoryDialog from '../../components/MoneyHistoryDialog/MoneyHistoryDialog.tsx';
 
 type Entry = NonNullable<Debt['history']>[number];
 
-// Every transaction of one debt, newest first: the payments (with a delete button for one made by mistake) and, at the
-// bottom, the transaction that opened it. It loads the debt itself.
-export default function DebtHistoryDialog({ debt, onClose }: { debt: Debt; onClose: () => void }) {
+interface DebtHistoryDialogProps {
+  debt: Debt;
+  onEdit: () => void;
+  onDelete: () => void;
+  onClose: () => void;
+}
+
+// What stands on the debt beside its numbers: the day, the due date, the wallet and the note
+function DebtFacts({ debt }: { debt: Debt }) {
+  const { t } = useTranslation();
+  return (
+    <Facts>
+      <Fact name={t(debt.kind === 'borrow' ? 'debts.borrowedOn' : 'debts.lentOn')}>{formatDate(debt.date)}</Fact>
+      {debt.dueDate && <Fact name={t('debts.dueDate')}>{formatDate(debt.dueDate)}</Fact>}
+      {debt.wallet && <Fact name={t('debts.wallet')}>{debt.wallet.name}</Fact>}
+      {debt.note && <Fact name={t('common.note')}>{debt.note}</Fact>}
+    </Facts>
+  );
+}
+
+// Everything about one debt: what it is, and every transaction of it, newest first: the payments (with a delete button for one made
+// by mistake) and, at the bottom, the transaction that opened it. It loads the debt itself.
+export default function DebtHistoryDialog({ debt, onEdit, onDelete, onClose }: DebtHistoryDialogProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const history = historyOfDebt(debt._id);
@@ -48,16 +70,32 @@ export default function DebtHistoryDialog({ debt, onClose }: { debt: Debt; onClo
       state={state}
       loadingText={t('debts.history.loading')}
       summary={
-        full &&
-        t(full.kind === 'borrow' ? 'debts.history.summaryBorrow' : 'debts.history.summaryLend', {
-          paid: formatVnd(full.paid),
-          principal: formatVnd(full.principal),
-        })
+        full && (
+          <>
+            <DebtFacts debt={full} />
+            <p>
+              {t(full.kind === 'borrow' ? 'debts.history.summaryBorrow' : 'debts.history.summaryLend', {
+                paid: formatVnd(full.paid),
+                principal: formatVnd(full.principal),
+              })}
+            </p>
+          </>
+        )
       }
       entries={full?.history}
       describe={describe}
       question={{ title: t('debts.history.deleteQuestion'), text: t('debts.history.deleteText') }}
       onDelete={handleDelete}
+      actions={
+        <>
+          <Button needsNetwork variant="danger" onClick={onDelete}>
+            {t('common.delete')}
+          </Button>
+          <Button needsNetwork variant="secondary" onClick={onEdit}>
+            {t('common.edit')}
+          </Button>
+        </>
+      }
       onClose={onClose}
     />
   );

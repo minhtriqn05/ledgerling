@@ -40,6 +40,9 @@ export interface Line {
 const MONEY_IN: readonly LineKind[] = ["income", "debtIn", "transferIn"];
 export const movementOf = ({ kind, amount }: Line) => (MONEY_IN.includes(kind) ? amount : -amount);
 
+// Whether a line counts in the expense of its month, like in the totals
+export const isExpense = ({ kind }: Line) => (EFFECTS[kind].month as readonly MonthSum[]).includes("expense");
+
 // What the ledger reads of a transaction and of a transfer, as the database holds them
 export interface MoneyTransaction {
   type: "income" | "expense" | "debt";

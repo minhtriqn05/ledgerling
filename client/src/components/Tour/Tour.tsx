@@ -1,6 +1,6 @@
-import { useEffect, useEffectEvent, useId, useRef, useState, type SyntheticEvent } from 'react';
+import { useEffect, useId, useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TOUR_STEPS, type TourStep } from '../../utils/tour.ts';
+import { TOUR_STEPS } from '../../utils/tour.ts';
 import { useModal } from '../../hooks/useModal.ts';
 import Button from '../Button/Button.tsx';
 import { useTourPlace } from './useTourPlace.ts';
@@ -13,17 +13,9 @@ function Shade({ hole }: { hole: DOMRect | null }) {
   return <span className={styles.spot} style={box} aria-hidden="true" />;
 }
 
-interface TourProps {
-  onClose: () => void;
-  onStepChange?: (step: TourStep) => void;
-  menuOpen: boolean;
-}
-
 // The guided tour, written by hand: the page goes dark except for one element, with a card next to it that explains it.
 // A native <dialog> keeps the keyboard inside and lets Escape skip; the hole is a big shadow around a transparent box.
-// onStepChange(step): AppLayout opens or closes the phone menu, where most of the elements live.
-// menuOpen: the state of that menu.
-export default function Tour({ onClose, onStepChange, menuOpen }: TourProps) {
+export default function Tour({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -33,11 +25,9 @@ export default function Tour({ onClose, onStepChange, menuOpen }: TourProps) {
   const isLast = index === TOUR_STEPS.length - 1;
   // Before the effect that measures the card: inside a closed <dialog> the card has no size yet
   useModal(dialogRef);
-  const { spot, place } = useTourPlace(step, menuOpen, cardRef);
+  const { spot, place } = useTourPlace(step, cardRef);
 
-  const tellStep = useEffectEvent(() => onStepChange?.(step));
   useEffect(() => {
-    tellStep();
     // The main button keeps the focus from step to step, also when Back disappears on the first one
     dialogRef.current!.querySelector<HTMLElement>('[data-autofocus]')?.focus();
   }, [step]);
@@ -49,7 +39,7 @@ export default function Tour({ onClose, onStepChange, menuOpen }: TourProps) {
   }
 
   return (
-    <dialog ref={dialogRef} className={styles.overlay} aria-labelledby={titleId} data-keep-menu data-testid="tour" onCancel={handleCancel}>
+    <dialog ref={dialogRef} className={styles.overlay} aria-labelledby={titleId} data-testid="tour" onCancel={handleCancel}>
       <Shade hole={spot} />
       <div ref={cardRef} className={styles.card} style={place ?? { visibility: 'hidden' }}>
         <p className={styles.counter}>{t('tour.counter', { step: index + 1, total: TOUR_STEPS.length })}</p>

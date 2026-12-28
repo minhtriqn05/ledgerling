@@ -14,7 +14,13 @@ async function shutDown(uri) {
 // tests/setup.js gives every file a database of its own on it, so the files can run at the same time.
 // It is a replica set of one, because only a replica set has transactions. Atlas always is one.
 export default async function startDatabase(project) {
-  const database = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+  // It has a minute to start: on a busy machine the usual 10 seconds were not enough, and a run was red without one failed test
+  const database = await MongoMemoryReplSet.create({
+    // Nothing is deleted because of its age. MongoDB goes by the real clock, and many tests by a day of their own: once a minute it
+    // took away what a test had only just written.
+    replSet: { count: 1, args: ["--setParameter", "ttlMonitorEnabled=false"] },
+    instanceOpts: [{ launchTimeout: 60_000 }],
+  });
   project.provide("mongoUri", database.getUri());
   return async () => {
     await shutDown(database.getUri());

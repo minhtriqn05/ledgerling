@@ -8,6 +8,7 @@ import { allGoals, historyOfGoal } from '../../data/queries.ts';
 import { useAnswer } from '../../data/useAnswer.ts';
 import { formatSignedVnd, formatVnd } from '../../utils/format.ts';
 import MoneyHistoryDialog from '../../components/MoneyHistoryDialog/MoneyHistoryDialog.tsx';
+import GoalFacts from './GoalFacts.tsx';
 
 // The money set aside for one goal and taken back, each with its wallet (a delete also takes its savings line out of the
 // expenses). It loads the goal itself: the list on the page has no history, so only the id and the name of `goal` are used.
@@ -42,7 +43,7 @@ export default function HistoryDialog({ goal, onClose }: { goal: Goal; onClose: 
       title={t('goals.historyTitle', { name: goal.name })}
       state={state}
       loadingText={t('goals.loadingHistory')}
-      summary={full && t('goals.savedOf', { saved: formatVnd(full.savedAmount), target: formatVnd(full.targetAmount) })}
+      summary={full && <GoalFacts goal={full} />}
       entries={full?.contributions}
       emptyText={t('goals.noHistory')}
       describe={describe}

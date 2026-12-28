@@ -22,7 +22,7 @@ export const FILM_PICTURES = {
   map: { wide: mapWide, tall: mapTall },
 };
 
-// Eleven at night, for the last moment of the day. The other ones are the scenes of the app (components/Scene).
+// Eleven at night, for the last moment of the day. The other ones are in DayScene.tsx.
 export const LATE = latePanel;
 
 // The coin of the film as a picture with nothing around it

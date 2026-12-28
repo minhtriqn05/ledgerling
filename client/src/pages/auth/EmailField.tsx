@@ -8,7 +8,7 @@ export default function EmailField({ value, onChange }: { value: string; onChang
     <TextField
       name="email"
       label={t('auth.email')}
-      icon="mail"
+      placeholder={t('auth.emailPlaceholder')}
       type="email"
       autoComplete="email"
       required

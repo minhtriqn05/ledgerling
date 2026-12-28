@@ -12,6 +12,7 @@ import Debt from "../debts/Debt.ts";
 import { openBooks } from "../ledger/books.ts";
 import { rebuildLedger } from "../ledger/ledger.ts";
 import { addTransactions, addTransfer } from "../ledger/store.ts";
+import { SWITCHES, USUAL_ENTRY_HOUR } from "../notifications/switches.ts";
 import { ensureWeeklySummary } from "../notifications/weeklySummary.ts";
 import { runDueRules } from "../recurring/dueRules.ts";
 import RecurringRule from "../recurring/RecurringRule.ts";
@@ -49,9 +50,10 @@ async function resetUser(userId: string, passwordHash: string) {
     role: "user",
     status: "active",
     dataVersion: DATA_VERSION,
-    "preferences.theme": "dark",
+    "preferences.theme": "system",
+    "preferences.daylight": "hour",
     "preferences.weekStartsOn": "monday",
-    "preferences.notifications": { budget: true, goals: true, recurring: true, weekly: true },
+    "preferences.notifications": { ...SWITCHES, entryHour: USUAL_ENTRY_HOUR },
   };
   // The language stays the visitor's own choice
   await User.updateOne({ _id: userId }, { $set: fields, $unset: { "preferences.language": "" } }, { upsert: true, runValidators: true });
@@ -217,10 +219,17 @@ async function summaryOf({ userId, today, months }: Demo) {
 // Returns a short summary of what was made. `password` becomes the demo account's password (DEMO_PASSWORD in .env).
 export async function seedDemo({ password }: { password?: string }) {
   if (!password || password.length < 6) throw new Error("The demo password must be at least 6 characters (DEMO_PASSWORD)");
-  const passwordHash = await hashPassword(password);
   const known = await User.findOne({ email: DEMO_EMAIL }).select("_id").lean();
-  const userId = String(known?._id ?? new ObjectId());
+  return makeDemo(String(known?._id ?? new ObjectId()), await hashPassword(password));
+}
 
+// The numbers as they were at first, counted back from today: an admin presses a button for it
+export async function refreshDemo() {
+  const known = await User.findOne({ email: DEMO_EMAIL }).select("passwordHash").lean();
+  if (known) await makeDemo(String(known._id), known.passwordHash);
+}
+
+async function makeDemo(userId: string, passwordHash: string) {
   const demo = await change(userId, async () => {
     await resetUser(userId, passwordHash);
     const basis = await createBasis(userId);

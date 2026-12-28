@@ -2,7 +2,7 @@ import i18n, { type BackendModule, type LanguageDetectorModule, type ResourceLan
 import { initReactI18next } from 'react-i18next';
 import en from '../locales/en.json?part=shared';
 import { forgetDrawn } from '../utils/compilerMemory.ts';
-import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_STORAGE_KEY } from './languages.ts';
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES, LANGUAGES, LANGUAGE_STORAGE_KEY, languageOfDevice } from './languages.ts';
 
 // i18next setup. In a component: const { t } = useTranslation(); outside React (helpers): import i18n and call i18n.t().
 // The texts come in parts (scripts/localeParts.js): the shared ones in every language, those of the app, the landing page and the
@@ -66,17 +66,19 @@ export function loadTexts(part: TextPart) {
   return loading.get(part)!;
 }
 
-// The choice is kept on this device. Only that is looked at, not the language of the browser, so a first visit is always in
-// English. Without localStorage (blocked storage) a choice lasts until the page is closed.
+// The choice is kept on this device. Before there is one, the app speaks the language of the phone, or English when it has not got
+// that. Without localStorage (blocked storage) a choice lasts until the page is closed.
 export const languageChoice: LanguageDetectorModule = {
   type: 'languageDetector',
   init() {},
   detect() {
+    let chosen: string | null = null;
     try {
-      return localStorage.getItem(LANGUAGE_STORAGE_KEY) ?? undefined;
+      chosen = localStorage.getItem(LANGUAGE_STORAGE_KEY);
     } catch {
-      return undefined;
+      // Nobody can have chosen one
     }
+    return chosen ?? languageOfDevice(navigator.languages, LANGUAGE_CODES);
   },
   cacheUserLanguage(language) {
     try {
@@ -95,7 +97,7 @@ void i18n
     resources: { en: { translation: en } },
     // English comes with the code, the backend loads the others
     partialBundledLanguages: true,
-    supportedLngs: LANGUAGES.map((language) => language.code),
+    supportedLngs: LANGUAGE_CODES,
     fallbackLng: DEFAULT_LANGUAGE,
     load: 'currentOnly', // 'zh-CN' stays 'zh-CN' and is not looked up as 'zh'
     initAsync: false, // English is bundled, so the first render already has it

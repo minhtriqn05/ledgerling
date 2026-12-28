@@ -26,12 +26,11 @@ const ALL = {
   rules: questions.allRules,
   'number on the bell': questions.unreadCount,
   notifications: questions.notificationsOn(1),
-  'newest notifications': questions.newestNotifications,
   'admin numbers': questions.adminStats,
   users: questions.adminUsers({ q: '', page: 1 }),
 };
 const NUMBERS = ['summary', 'daily', 'insights', 'budgets', 'report of a month', 'report of a year'];
-const NOTIFICATIONS = ['number on the bell', 'notifications', 'newest notifications'];
+const NOTIFICATIONS = ['number on the bell', 'notifications'];
 const HISTORIES = ['history of a goal', 'history of a debt'];
 const OF_A_TRANSACTION = [
   ...NUMBERS, 'transactions', 'recent transactions', 'tags', 'wallets', 'goals', 'debts', ...HISTORIES,

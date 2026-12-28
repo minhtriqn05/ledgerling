@@ -1,6 +1,7 @@
 import Alert from '../../components/Alert/Alert.tsx';
 import Button from '../../components/Button/Button.tsx';
 import EmptyState from '../../components/EmptyState/EmptyState.tsx';
+import type { ObjectName } from '../../components/GlassObject/objects.ts';
 import CardFailed from '../../components/ErrorBoundary/CardFailed.tsx';
 import ErrorState from '../../components/ErrorState/ErrorState.tsx';
 import LoadingState from '../../components/LoadingState/LoadingState.tsx';
@@ -39,8 +40,8 @@ export default function Messages() {
         </span>
       </Row>
       <Row name="Empty">
-        {(['rise', 'lost', 'rest'] as const).map((art) => (
-          <EmptyState key={art} art={art} title={`Nothing here (${art})`} text="What to do next stands here.">
+        {(['piggy', 'search'] satisfies ObjectName[]).map((object) => (
+          <EmptyState key={object} object={object} titleAs="h3" title={`Nothing here (${object})`} text="What to do next stands here.">
             <Button icon="plus">Add</Button>
           </EmptyState>
         ))}

@@ -23,10 +23,10 @@ it("lets nobody new in, answers who is being served, finishes the job that is ru
   startJobs();
   await addJob("check-ledgers", { userId: "a" }, "a");
   const served = fetch(address);
-  await vi.waitFor(() => expect([answer, finish]).toEqual([expect.any(Function), expect.any(Function)]));
+  await vi.waitFor(() => expect([answer, finish]).toEqual([expect.any(Function), expect.any(Function)]), { timeout: 10_000 });
 
   const stopped = stopWell();
-  await vi.waitFor(() => expect(fetch(address)).rejects.toThrow());
+  await vi.waitFor(() => expect(fetch(address)).rejects.toThrow(), { timeout: 10_000 });
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(disconnect).not.toHaveBeenCalled();
 

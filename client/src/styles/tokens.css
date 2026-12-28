@@ -1,11 +1,118 @@
 /*
- * The second of three layers of design tokens for Ledgerling ("Noir", with "Porcelain" as its light theme): what a color or a
- * shadow means. palette.css is the layer below, parts.css the one above.
- * Components use these names with var() and never hardcode a value (scripts/design-check.js).
+ * The second of three layers of design tokens for Ledgerling: what a color or a shadow means. palette.css is the layer below,
+ * parts.css the one above. Components use these names with var() and never hardcode a value (scripts/design-check.js).
  * The decisions behind each value are documented in docs/ui-style.md.
- * :root holds Porcelain. Noir (the block further down) replaces the colors.
+ * :root is the valley by day, the dark theme the same valley at night. The landing page has two looks of its own, further down.
  */
-:root,
+:root {
+  color-scheme: light;
+
+  /* Controls are ink by day and mist by night. Color belongs to the money. */
+  --color-primary: #0f1c1f;       /* primary buttons, the chosen chip, the chosen day */
+  --color-primary-text: #0a6b55;  /* links, a tag: jade */
+  --color-primary-soft: #f0f6ee;
+  --color-on-primary: #ffffff;
+
+  /* Surfaces: the sheet of paper over the valley, and what is set off on it */
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff; /* sheets, menus */
+  --color-surface-muted: #f0f6ee;  /* chips, fields, panels */
+  --color-surface-hover: #dfeadb;  /* a chip under the mouse, the track of a bar */
+  --color-input: #f0f6ee;
+  --color-menu: #ffffff;           /* what floats over the page: the menu, the bar of a phone */
+  --color-skeleton: #dfeadb;       /* loading placeholders */
+  --color-overlay: rgba(4, 22, 26, 0.56); /* behind a sheet */
+
+  /* Text */
+  --color-text: #0f1c1f;
+  --color-text-secondary: #53666a; /* 5.5:1 or more on every surface */
+  --color-text-muted: #53666a;
+
+  /* Borders */
+  --color-border: #dfe8df;         /* hairlines */
+  --color-border-strong: #7f918c;  /* the edge of a box to tick: 3:1 on white */
+  --color-focus-ring: #4a9fe3;
+
+  /* Money. Jade: what comes in and what can be used. Fill = bars, icons. Text = amounts written in text. */
+  --color-income: #0c7d63;
+  --color-income-text: #0a6b55;
+  --color-income-soft: #dcf1e7;
+  --color-expense: #dd5236;
+  --color-expense-text: #ab3219;
+  --color-expense-soft: #fde6df;
+
+  /* Feedback */
+  --color-danger: #c4402a;         /* a count on the bell: white text 5:1 */
+  --color-danger-text: #ab3219;
+  --color-danger-soft: #fde6df;
+  --color-warning: #d8921f;
+  --color-warning-text: #7d4f00;
+  --color-warning-soft: #fdf0d3;
+
+  /* Accents: the same hues as the category colors. Soft tints are mixed in CSS with color-mix(). */
+  --accent-sky: var(--chart-1);
+  --accent-coral: var(--chart-2);
+  --accent-teal: var(--chart-3);
+  --accent-sun: var(--chart-4);
+  --accent-periwinkle: var(--chart-5);
+  --accent-mint: var(--chart-6);
+
+  /* Shadows */
+  --shadow-sm: 0 3px 10px -4px rgba(10, 50, 50, 0.4);          /* the chosen part of a switch */
+  --shadow-md: 0 14px 44px -14px rgba(10, 40, 45, 0.38), 0 0 0 1px rgba(10, 40, 45, 0.05); /* the menu */
+  --shadow-lg: 0 60px 120px -40px rgba(3, 24, 26, 0.7);        /* sheets */
+}
+
+/*
+ * The dark theme. Screen only: paper always gets the ink colors above.
+ */
+@media screen {
+  [data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-primary: #eef6f2;
+    --color-primary-text: #66dfbc;
+    --color-primary-soft: #163338;
+    --color-on-primary: #0f1c1f;
+
+    --color-bg: #0f2529;
+    --color-surface: #0f2529;
+    --color-surface-raised: #0f2529;
+    --color-surface-muted: #163338;
+    --color-surface-hover: #204248;
+    --color-input: #163338;
+    --color-menu: #1b3b41;
+    --color-skeleton: #204248;
+
+    --color-text: #eef6f2;
+    --color-text-secondary: #a5bbb8;
+    --color-text-muted: #a5bbb8;
+
+    --color-border: #234046;
+    --color-border-strong: #6f8a88;
+
+    --color-income: #1b8e70;
+    --color-income-text: #66dfbc;
+    --color-income-soft: #17443c;
+    --color-expense: #cf4e34;
+    --color-expense-text: #ffae99;
+    --color-expense-soft: #452b27;
+
+    --color-danger-text: #ffae99;
+    --color-danger-soft: #452b27;
+    --color-warning: #b97b16;
+    --color-warning-text: #f5cb7b;
+    --color-warning-soft: #3b3420;
+
+    --shadow-sm: 0 3px 10px -4px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 20px 50px -14px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/*
+ * The landing page keeps its own two looks in both themes: Porcelain for the sheet in the middle ...
+ */
 [data-tone='porcelain'] {
   color-scheme: light;
 
@@ -14,7 +121,6 @@
   --color-primary-text: #0b6a63;  /* links, the active item: deep teal */
   --color-primary-soft: #e3f1ee;  /* selected items */
   --color-on-primary: #ffffff;
-  --color-on-danger: #ffffff;
 
   /* Surfaces */
   --color-bg: #f3f3ef;            /* the canvas: warm porcelain */
@@ -45,44 +151,19 @@
   --color-expense-soft: #fceae6;
 
   /* Feedback */
-  --color-danger: #c23f2d;        /* delete buttons: white text 5.2:1 */
-  --color-danger-hover: #a83423;
   --color-danger-text: #b5381f;   /* error messages and icons */
   --color-danger-soft: #fceae6;
 
   /* Not an error, but worth a look: a budget that is almost used, more money than what is available */
   --color-warning: var(--accent-sun);
   --color-warning-text: color-mix(in srgb, var(--accent-sun) 45%, var(--color-text));
-
-  /* Accents: icon tiles, tinted cards, illustrations. Same hues as the category colors; soft tints are mixed in CSS with
-     color-mix(). */
-  --accent-sky: var(--chart-1);
-  --accent-coral: var(--chart-2);
-  --accent-teal: var(--chart-3);
-  --accent-sun: var(--chart-4);
-  --accent-periwinkle: var(--chart-5);
-  --accent-mint: var(--chart-6);
-
-  /* Soft washes */
-  --gradient-soft: linear-gradient(135deg, #e6f2f6 0%, #e6f4ec 100%);
-  --ambient-1: rgba(47, 199, 156, 0.07);  /* the light behind the panels, fixed to the window */
-  --ambient-2: rgba(79, 159, 240, 0.07);
-  --grain-opacity: 0.05;
-
-  /* Shadows. A negative spread keeps a shadow tight under the element, without a grey halo. */
   --shadow-sm: 0 1px 1px rgba(16, 21, 23, 0.03), 0 14px 32px -24px rgba(16, 21, 23, 0.22);
   --shadow-md: 0 22px 44px -26px rgba(16, 21, 23, 0.32);
   --shadow-lg: 0 40px 90px -36px rgba(16, 21, 23, 0.45), 0 0 0 1px rgba(16, 21, 23, 0.04); /* dialogs, floating cards */
 }
 
-/*
- * Noir: the dark theme, and the look of any part marked data-tone="noir" in both themes (the sidebar, the hero).
- * The script in index.html (and utils/theme.ts) puts data-theme="dark" on <html>. Screen only: paper always gets the ink colors above.
- * Contrast (checked with the WCAG formula): text 14:1 or more, secondary 8.6:1, muted 5.7:1 on every surface;
- * blue, green, coral and red text 7.7:1 or more; ink on the pearl button 15:1.
- */
+/* ... and Noir for the night around it */
 @media screen {
-  [data-theme='dark'],
   [data-tone='noir'] {
     color-scheme: dark;
 
@@ -114,15 +195,8 @@
     --color-expense: #ff8a78;
     --color-expense-text: #ffa494;
     --color-expense-soft: #2e1714;
-
-    /* The red button keeps its fill; red written as text gets a lighter red */
     --color-danger-text: #ff9d8c;
     --color-danger-soft: #2e1714;
-
-    --gradient-soft: linear-gradient(135deg, #14262c 0%, #12281f 100%);
-    --ambient-1: rgba(47, 199, 156, 0.075);
-    --ambient-2: rgba(79, 159, 240, 0.075);
-    --grain-opacity: 0.06;
 
     --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 40px -28px rgba(0, 0, 0, 0.9);
     --shadow-md: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 48px -24px rgba(0, 0, 0, 0.85);

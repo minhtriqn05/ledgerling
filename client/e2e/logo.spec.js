@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { waitUntilStill } from './helpers/still.js';
 
 // The logo: it turns by itself, the mouse changes how it moves, a press tosses it, and reduced motion keeps it still.
 const logoOf = (page) => page.getByRole('img', { name: 'Ledgerling' }).first();
@@ -42,8 +43,11 @@ test('a press tosses the coin once and it lands back in its place', async ({ pag
   const tossing = logo.locator('[data-tossing]');
 
   // Only the press: a full click would follow the link of the logo
-  await logo.dispatchEvent('pointerdown');
-  await expect(tossing).toHaveCount(1);
+  // Again until the code of the page is there to feel it
+  await expect(async () => {
+    await logo.dispatchEvent('pointerdown');
+    await expect(tossing).toHaveCount(1, { timeout: 500 });
+  }).toPass();
   await expect(tossing).toHaveCount(0, { timeout: 5000 });
 });
 
@@ -52,10 +56,10 @@ test('every plate of the coin is drawn in its place, and none in the corner of t
   await page.goto('/login');
   const coin = page.getByTestId('logo-coin').first();
   await expect(coin).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-
   // On a phone the logo stands in the corner itself, so it is moved away from there
   await page.addStyleTag({ content: '#root { padding: 60px 0 0 60px }' });
+  // The picture behind the page must not come between the two pictures that are compared
+  await waitUntilStill(page);
 
   // The part of the window above and beside the logo, without the light around the coin
   const { x, y, width } = await coin.boundingBox();

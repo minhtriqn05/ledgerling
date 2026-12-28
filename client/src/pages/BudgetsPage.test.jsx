@@ -1,30 +1,25 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
 import BudgetsPage from './BudgetsPage.tsx';
 import { getCategories } from '../api/categories.ts';
 import { deleteBudget, getBudgets } from '../api/budgets.ts';
 import { markChanged } from '../data/changes.ts';
 import { patch } from '../data/patch.ts';
+import { renderInApp } from '../test/inApp.jsx';
 
 vi.mock('../api/categories.ts', () => ({ getCategories: vi.fn() }));
 vi.mock('../api/budgets.ts', () => ({ getBudgets: vi.fn(), copyBudgets: vi.fn(), deleteBudget: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('../context/ToastContext.tsx', () => ({ useToast: () => toast }));
-// The cards and the form have their own tests: here a card shows the category with its two buttons, and the form says what it
-// is about
-vi.mock('./budgets/BudgetCard.tsx', () => ({
-  default: ({ budget, onEdit, onDelete }) => (
+// The form has its own tests: here it says what it is about, and has the button that leads to the question
+vi.mock('./budgets/BudgetFormDialog.tsx', () => ({
+  default: ({ budget, month, category, onDelete }) => (
     <div>
-      <h3>{budget.category.name}</h3>
-      <button onClick={() => onEdit(budget)}>Edit {budget.category.name}</button>
-      <button onClick={() => onDelete(budget)}>Delete {budget.category.name}</button>
+      <p>{`Form: ${budget?.category.name ?? category?.name ?? 'a new budget'} in ${month}`}</p>
+      {budget && <button onClick={onDelete}>Remove the limit</button>}
     </div>
   ),
-}));
-vi.mock('./budgets/BudgetFormDialog.tsx', () => ({
-  default: ({ budget, month }) => <p>{`Form: ${budget?.category.name ?? 'a new budget'} in ${month}`}</p>,
 }));
 
 const budgetOf = (month, id, name) => ({
@@ -40,23 +35,21 @@ const budgetOf = (month, id, name) => ({
 const FOOD = budgetOf('2026-11', 'b1', 'Food');
 const TRAVEL = budgetOf('2026-11', 'b2', 'Travel');
 
-function renderPage() {
-  render(
-    <MemoryRouter initialEntries={['/budgets?month=2026-11']}>
-      <BudgetsPage />
-    </MemoryRouter>
-  );
-}
+const renderPage = () => renderInApp(<BudgetsPage />, '/budgets?month=2026-11');
 
-const card = (name) => screen.queryByRole('heading', { name });
+const row = (name) => screen.queryAllByTestId('budget-row').find((one) => within(one).queryByText(name)) ?? null;
+const findRow = async (name) => (await screen.findByText(name)) && row(name);
+const press = (name) => userEvent.click(within(row(name)).getByRole('button'));
 const click = (name) => userEvent.click(screen.getByRole('button', { name }));
-// "Are you sure?" of the button on a card
+// "Are you sure?" of the button in the form
 const question = () => screen.queryByRole('dialog', { name: 'Delete this budget?' });
 async function askToDelete(name) {
-  await click(`Delete ${name}`);
+  await press(name);
+  // Another form can be open below this one
+  await userEvent.click((await screen.findAllByRole('button', { name: 'Remove the limit' })).at(-1));
   return within(await screen.findByRole('dialog', { name: 'Delete this budget?' }));
 }
-async function deleteCard(name) {
+async function deleteRow(name) {
   await askToDelete(name);
   await click('Delete');
 }
@@ -81,7 +74,7 @@ describe('BudgetsPage', () => {
   it('asks before it deletes a budget, and says which one: Cancel keeps it', async () => {
     getBudgets.mockResolvedValue([FOOD, TRAVEL]);
     renderPage();
-    await screen.findByRole('heading', { name: 'Food' });
+    await findRow('Food');
 
     const asked = await askToDelete('Food');
     expect(asked.getByText('Food')).toBeInTheDocument();
@@ -92,7 +85,7 @@ describe('BudgetsPage', () => {
     await click('Cancel');
     await waitFor(() => expect(question()).not.toBeInTheDocument());
     expect(deleteBudget).not.toHaveBeenCalled();
-    expect(card('Food')).toBeInTheDocument();
+    expect(row('Food')).toBeInTheDocument();
   });
 
   it('deletes a budget at once, and brings it back when the API says no', async () => {
@@ -100,16 +93,16 @@ describe('BudgetsPage', () => {
     let refuse;
     deleteBudget.mockReturnValue(new Promise((_resolve, reject) => (refuse = reject)));
     renderPage();
-    await screen.findByRole('heading', { name: 'Food' });
+    await findRow('Food');
 
-    await deleteCard('Food');
+    await deleteRow('Food');
     expect(deleteBudget).toHaveBeenCalledWith('b1');
-    expect(card('Food')).not.toBeInTheDocument();
+    expect(row('Food')).not.toBeInTheDocument();
     // The question is out of sight, so it cannot be answered twice
     expect(question()).not.toBeInTheDocument();
 
     await act(async () => refuse({ response: { status: 404, data: { message: 'Budget not found', code: 'BUDGET_NOT_FOUND' } } }));
-    expect(card('Food')).toBeInTheDocument();
+    expect(row('Food')).toBeInTheDocument();
     expect(toast.error).toHaveBeenCalledWith('Budget not found');
     expect(toast.success).not.toHaveBeenCalled();
   });
@@ -117,7 +110,7 @@ describe('BudgetsPage', () => {
   it('a budget deleted while a live refresh was on its way does not come back', async () => {
     getBudgets.mockResolvedValueOnce([FOOD, TRAVEL]);
     renderPage();
-    expect(await screen.findByRole('heading', { name: 'Food' })).toBeInTheDocument();
+    expect(await findRow('Food')).toBeInTheDocument();
 
     // An expense on another device: the list is asked for again, and that answer is slow and still has Food
     const answerRefresh = slowBudgets();
@@ -125,62 +118,63 @@ describe('BudgetsPage', () => {
     act(() => void markChanged(['transactions']));
     expect(getBudgets).toHaveBeenCalledTimes(2);
 
-    await deleteCard('Food');
-    expect(card('Food')).not.toBeInTheDocument();
+    await deleteRow('Food');
+    expect(row('Food')).not.toBeInTheDocument();
     expect(toast.success).toHaveBeenCalledWith('Budget deleted');
 
     await answerRefresh([FOOD, TRAVEL]);
-    expect(card('Food')).not.toBeInTheDocument();
-    expect(card('Travel')).toBeInTheDocument();
+    expect(row('Food')).not.toBeInTheDocument();
+    expect(row('Travel')).toBeInTheDocument();
   });
 
   it('shows the budgets also when the categories could not be loaded', async () => {
     getCategories.mockRejectedValue(new Error('Network Error'));
     getBudgets.mockResolvedValue([FOOD]);
     renderPage();
-    expect(await screen.findByRole('heading', { name: 'Food' })).toBeInTheDocument();
+    expect(await findRow('Food')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('adds up the budgets that are saved: nobody knows yet what was spent in the category of a new one', async () => {
     getBudgets.mockResolvedValue([FOOD, TRAVEL]);
     renderPage();
-    await screen.findByRole('heading', { name: 'Food' });
-    const totals = screen.getByRole('region', { name: 'Totals for November 2026' });
-    expect(totals).toHaveTextContent(/Total budget ?2,000,000 ₫ ?Spent ?400,000 ₫ ?Left to spend ?1,600,000 ₫/);
+    await findRow('Food');
+    const left = screen.getByTestId('budgets-left');
+    expect(left).toHaveTextContent(/1,600,000/);
 
     const { _id, category, month, amount } = budgetOf('2026-11', 'new-1', 'Books');
     await act(async () => void patch(['budgets', '2026-11'], (list) => [...list, { _id, category, month, amount, saving: true }]));
-    expect(card('Books')).toBeInTheDocument();
-    expect(totals).toHaveTextContent(/2,000,000 ₫.*400,000 ₫.*1,600,000 ₫/);
+    expect(row('Books')).toBeInTheDocument();
+    expect(left).toHaveTextContent(/1,600,000/);
+    expect(left).not.toHaveTextContent(/2,600,000/);
   });
 });
 
 describe('BudgetsPage: while another month is on its way', () => {
-  // The cards of November are still on screen
+  // The rows of November are still on screen
   async function goToDecember() {
     getBudgets.mockResolvedValueOnce([FOOD, TRAVEL]);
     renderPage();
-    await screen.findByRole('heading', { name: 'Food' });
+    await findRow('Food');
     const answerDecember = slowBudgets();
     await click('Next month');
-    expect(card('Food')).toBeInTheDocument();
+    expect(row('Food')).toBeInTheDocument();
     return answerDecember;
   }
 
-  it('edits and deletes a card in the month it belongs to', async () => {
+  it('edits and deletes a budget in the month it belongs to', async () => {
     const answerDecember = await goToDecember();
-    await click('Edit Travel');
+    await press('Travel');
     expect(await screen.findByText('Form: Travel in 2026-11')).toBeInTheDocument();
-    await deleteCard('Food');
+    await deleteRow('Food');
     expect(deleteBudget).toHaveBeenCalledWith('b1');
 
     // Back in November it is gone from the first moment, before the API says it too
     await answerDecember([]);
     getBudgets.mockReturnValue(new Promise(() => {}));
     await click('Previous month');
-    expect(card('Travel')).toBeInTheDocument();
-    expect(card('Food')).not.toBeInTheDocument();
+    expect(row('Travel')).toBeInTheDocument();
+    expect(row('Food')).not.toBeInTheDocument();
   });
 
   it('says that a month is loading, not that the one before it has no budgets', async () => {
@@ -192,11 +186,21 @@ describe('BudgetsPage: while another month is on its way', () => {
     await click('Next month');
     expect(screen.queryByRole('heading', { name: /^No budgets/ })).not.toBeInTheDocument();
     expect(within(screen.getByRole('status')).getByText('Loading budgets…')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add budget' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add: Set a limit' })).toBeDisabled();
 
     await answerDecember([budgetOf('2026-12', 'b3', 'Rent')]);
-    expect(card('Rent')).toBeInTheDocument();
-    await click('Add budget');
+    expect(row('Rent')).toBeInTheDocument();
+    await click('Add: Set a limit');
     expect(await screen.findByText('Form: a new budget in 2026-12')).toBeInTheDocument();
+  });
+
+  it('a category without a limit is one press away from having one', async () => {
+    getBudgets.mockResolvedValue([FOOD]);
+    getCategories.mockResolvedValue([FOOD.category, { _id: 'c9', name: 'Taxi', type: 'expense' }, { _id: 'c8', name: 'Salary', type: 'income' }]);
+    renderPage();
+    const free = await screen.findByRole('list', { name: 'Categories' });
+    expect(within(free).getAllByRole('button').map((tile) => tile.textContent)).toEqual(['Taxi']);
+    await click('Taxi');
+    expect(await screen.findByText('Form: Taxi in 2026-11')).toBeInTheDocument();
   });
 });

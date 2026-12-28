@@ -1,0 +1,105 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2h) var(--space-4);
+  margin-bottom: var(--space-4h);
+}
+
+.head h2,
+.about h2 {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.text {
+  margin: calc(-1 * var(--space-2h)) 0 var(--space-4h);
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.side {
+  scroll-margin-top: var(--space-8); /* an address leads here (hooks/useOpensAt.ts), and the menu floats over the top of the page */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
+  align-items: start;
+  gap: var(--column-gap);
+}
+
+.side + .side {
+  padding-top: var(--section-inset);
+  border-top: 1px solid var(--color-border);
+}
+
+.about {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.about p {
+  max-width: 26em;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.about p b {
+  color: var(--color-text);
+}
+
+.beside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--column-gap);
+}
+
+@media screen and (max-width: 960px) {
+  .side,
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    gap: var(--space-4h);
+  }
+
+  .about {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3h);
+    width: 100%;
+  }
+
+  .about p {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+/* The switch over a chart takes the whole line */
+@media (max-width: 700px) {
+  .actions:has(> [role='group']) {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .actions > [role='group'] {
+    flex: 1;
+  }
+}

@@ -35,7 +35,7 @@ beforeEach(() => {
 describe('App routes (lazy pages)', () => {
   it('shows the Not found page for an unknown address once its code is loaded', async () => {
     renderApp('/no-such-page');
-    expect(await screen.findByText('404')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Lost', level: 1 })).toBeInTheDocument();
   });
 
   it('shows the Login form inside the auth layout', async () => {

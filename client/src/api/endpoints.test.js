@@ -37,7 +37,6 @@ beforeEach(() => {
 
 // [function call, method, the arguments the client gets]
 const CALLS = [
-  [() => auth.register({ name: 'Tri', email: 'tri@example.com', password: 'secret123' }), 'post', ['/auth/register', { name: 'Tri', email: 'tri@example.com', password: 'secret123' }]],
   [() => auth.login({ email: 'tri@example.com', password: 'secret123' }), 'post', ['/auth/login', { email: 'tri@example.com', password: 'secret123' }]],
   [() => auth.loginDemo(), 'post', ['/auth/demo']],
   [() => categories.getCategories(), 'get', ['/categories']],
@@ -101,6 +100,15 @@ const CALLS = [
   [() => wallets.createTransfer({ amount: 1 }), 'post', ['/transfers', { amount: 1 }]],
   [() => wallets.deleteTransfer('x1'), 'delete', ['/transfers/x1']],
   [() => admin.getAdminStats(), 'get', ['/admin/stats']],
+  [() => users.makeRecoveryCode('secret123'), 'post', ['/users/me/recovery-code', { password: 'secret123' }]],
+  [() => users.importMyData({ mode: 'merge', preview: true, backup: {} }), 'post', ['/users/me/import', { mode: 'merge', preview: true, backup: {} }]],
+  [() => admin.signOutUser('u1'), 'post', ['/admin/users/u1/logout']],
+  [() => admin.makeResetLink('u1', 'secret123'), 'post', ['/admin/users/u1/reset-link', { password: 'secret123' }]],
+  [() => admin.setUserRole('u1', 'admin', 'secret123'), 'patch', ['/admin/users/u1/role', { role: 'admin', password: 'secret123' }]],
+  [() => admin.getAdminSite(), 'get', ['/admin/site']],
+  [() => admin.openRegistration(false), 'patch', ['/admin/site', { registrationOpen: false }]],
+  [() => admin.announce({ title: 'New', text: 'Backups' }), 'post', ['/admin/announcements', { title: 'New', text: 'Backups' }]],
+  [() => admin.refreshDemo(), 'post', ['/admin/demo']],
   [() => admin.setUserStatus('u1', 'disabled'), 'patch', ['/admin/users/u1/status', { status: 'disabled' }]],
 ];
 
@@ -127,6 +135,18 @@ describe('src/api', () => {
     expect(await auth.getMe()).toEqual({ user: DATA, unread: undefined });
   });
 
+  it.each([
+    ['register', { name: 'Tri', email: 'tri@example.com', password: 'secret123' }, '/auth/register'],
+    ['resetWithCode', { email: 'tri@example.com', code: 'K7QX', newPassword: 'secret456' }, '/auth/reset-password'],
+    ['resetWithLink', { token: 't0', newPassword: 'secret456' }, '/auth/reset-with-link'],
+  ])('%s brings a recovery code along with the session', async (name, body, address) => {
+    api.post.mockResolvedValueOnce({ data: { success: true, data: { ...DATA, recoveryCode: 'K7QX-9M2T' }, meta: { unreadNotifications: 1, hasTransactions: false } } });
+    const { session, recoveryCode } = await auth[name](body);
+    expect(api.post).toHaveBeenCalledWith(address, body);
+    expect(recoveryCode).toBe('K7QX-9M2T');
+    expect(session).toMatchObject({ ...DATA, unread: 1, hasTransactions: false });
+  });
+
   it('a paginated list gives its items and its meta', async () => {
     expect(await transactions.getTransactions({ month: '2026-10' })).toEqual({ items: DATA, meta: META });
     expect(api.get).toHaveBeenCalledWith('/transactions', { params: { month: '2026-10' } });
@@ -136,6 +156,9 @@ describe('src/api', () => {
 
     expect(await admin.getAdminUsers({ q: '', page: 2 })).toEqual({ users: DATA, meta: META });
     expect(api.get).toHaveBeenCalledWith('/admin/users', { params: { q: undefined, page: 2 } });
+
+    expect(await admin.getAdminLog(2)).toEqual({ entries: DATA, meta: META });
+    expect(api.get).toHaveBeenCalledWith('/admin/log', { params: { page: 2 } });
   });
 
   it('notifications: unread only when asked, and the count of the unread ones', async () => {

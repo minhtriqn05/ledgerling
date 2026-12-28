@@ -1,8 +1,13 @@
 import { disconnectUser } from "../../core/events/realtime.ts";
 import { afterAnswer } from "../../core/http/afterAnswer.ts";
-import { get, patch, remove, type RouteGroup } from "../../core/http/route.ts";
+import { EVERYTHING } from "../../core/events/events.ts";
+import { get, patch, post, remove, type RouteGroup } from "../../core/http/route.ts";
 import { Session } from "../auth/authSchema.ts";
-import { Export, User, confirmation, deletedAccount, newAvatar, newName, newPassword, newPreferences } from "./userSchema.ts";
+import { renewCode } from "../auth/recoveryService.ts";
+import { importResult, newImport } from "./backup/backupSchema.ts";
+import { exportData } from "./backup/exportBackup.ts";
+import { importBackup } from "./backup/importBackup.ts";
+import { Export, User, confirmation, deletedAccount, newAvatar, newName, newPassword, newPreferences, newRecoveryCode } from "./userSchema.ts";
 import * as users from "./userService.ts";
 
 export const userRoutes: RouteGroup = {
@@ -48,6 +53,20 @@ export const userRoutes: RouteGroup = {
         return session;
       }
     ),
+    post(
+      "/me/recovery-code",
+      {
+        summary: "Make a new recovery code",
+        description:
+          "16 signs in four groups that open the account when its password is forgotten (POST /auth/reset-password). The answer is the only time it is shown, and the code from before stops working. The password is sent again to confirm.",
+        body: confirmation,
+        answer: newRecoveryCode,
+        errors: ["PASSWORD_REQUIRED", "WRONG_PASSWORD"],
+        isSecret: true,
+        notForDemo: true,
+      },
+      ({ userId, body }) => renewCode(userId, body)
+    ),
     patch(
       "/me/avatar",
       {
@@ -74,9 +93,9 @@ export const userRoutes: RouteGroup = {
     patch(
       "/me/preferences",
       {
-        summary: "Change my preferences (theme, first day of the week, language, notifications)",
+        summary: "Change my preferences (theme, light of the scenes, first day of the week, language, notifications)",
         description:
-          "Only the fields in the body change, the others keep their value. At least one field is needed. A notification switch that is off means that kind of notification is never created. The demo account does not save the theme and the language, because its visitors share it.",
+          "Only the fields in the body change, the others keep their value. At least one field is needed. A notification switch that is off means that kind of notification is never created. The demo account does not save the theme, the light and the language, because its visitors share it.",
         body: newPreferences,
         answer: User,
       },
@@ -89,7 +108,21 @@ export const userRoutes: RouteGroup = {
         description: "One JSON document with the profile (never the password hash) and everything the user owns. The app saves `data` as a .json file.",
         answer: Export,
       },
-      ({ userId }) => users.exportData(userId)
+      ({ user }) => exportData(user)
+    ),
+    post(
+      "/me/import",
+      {
+        summary: "Bring a copy of my data back in",
+        description:
+          "Reads the file of GET /users/me/export, also one of another account. Everything in it gets a new id that follows from the old one, so the same file brought in twice adds nothing the second time. With preview nothing is saved and the answer says what would be added. All of it is saved, or nothing. This route accepts a JSON body of up to 25 MB.",
+        body: newImport,
+        answer: importResult,
+        errors: ["BACKUP_INVALID", "BACKUP_TOO_NEW", "BACKUP_TOO_BIG", "PAYLOAD_TOO_LARGE"],
+        changes: [EVERYTHING],
+        notForDemo: true,
+      },
+      ({ user, body }) => importBackup(user.id, user.language, body)
     ),
   ],
 };

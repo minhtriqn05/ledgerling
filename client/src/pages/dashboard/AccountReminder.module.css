@@ -1,0 +1,36 @@
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4h);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-muted);
+}
+
+.line > svg {
+  flex-shrink: 0;
+  color: var(--color-income-text);
+}
+
+.line p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .line {
+    flex-wrap: wrap;
+    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4h);
+  }
+
+  /* The words and the cross in the first line, the button below them */
+  .line p {
+    flex: 1 1 60%;
+  }
+
+  .line > :nth-child(3) {
+    order: 1;
+    margin-left: var(--space-6);
+  }
+}

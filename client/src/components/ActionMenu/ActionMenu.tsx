@@ -19,10 +19,8 @@ interface ActionMenuProps {
 
 // A list of things to do with something, such as a row of a list. The focus moves in, and goes back to where it was.
 export default function ActionMenu({ place, label, onClose, children }: ActionMenuProps) {
-  const anchorRef = useRef<MenuPlace>(null);
-  useEffect(() => {
-    anchorRef.current = place;
-  }, [place]);
+  // Not set in an effect: the panel measures where its anchor is before an effect of this component runs
+  const anchorRef = { current: place };
 
   return (
     // The panel only asks its anchor where it is and what is in it

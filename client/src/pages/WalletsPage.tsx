@@ -14,8 +14,7 @@ export default function WalletsPage() {
   const dialogs = useDialogs();
 
   return (
-    <Page tight>
-      <WalletsHeader data={data} onOpen={dialogs.open} />
+    <Page head={<WalletsHeader wallets={data.wallets} />}>
       <WalletList data={data} onOpen={dialogs.open} />
       <WalletDialogs dialogs={dialogs} data={data} />
     </Page>

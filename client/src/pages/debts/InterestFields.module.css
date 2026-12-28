@@ -1,9 +1,0 @@
-/* Around the fieldset, not on it: a legend stands on the top edge of its fieldset, so half of it would be outside the box */
-.box {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-}

@@ -3,13 +3,13 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: var(--icon-button, 36px);
-  height: var(--icon-button, 36px);
+  width: var(--icon-button, 44px);
+  height: var(--icon-button, 44px);
   padding: 0;
   border: none;
   border-radius: var(--radius-full);
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--color-text);
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
@@ -22,6 +22,14 @@
 .button:hover {
   background: color-mix(in srgb, var(--color-text) 9%, transparent);
   color: var(--color-text);
+}
+
+.filled {
+  background: var(--color-surface-muted);
+}
+
+.filled:hover {
+  background: var(--color-surface-hover);
 }
 
 .danger:hover {

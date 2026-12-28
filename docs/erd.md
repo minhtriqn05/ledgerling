@@ -21,6 +21,7 @@ erDiagram
     CATEGORY ||--o{ TRANSACTION_TEMPLATE : prefills
     GOAL ||--o{ CONTRIBUTION : holds
     USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ PUSH_DEVICE : "is told on"
     USER ||--o{ WALLET : holds
     USER ||--o{ TRANSFER : makes
     WALLET |o--o{ TRANSACTION : "keeps (none = default wallet)"
@@ -34,11 +35,24 @@ erDiagram
     USER ||--o{ LEDGER_MONTH : "is added up in"
     USER ||--o{ EVENT : "causes"
     USER ||--o{ KEPT_ANSWER : "got"
+    USER ||--o{ ADMIN_LOG : "as an admin, causes"
+    USER ||--o| RESET_LINK : "gets a new password with"
+    USER |o--o{ USER : "makes an admin of"
+    USER ||--o{ PUSH_DEVICE : "is told on"
 
     ACCOUNT_STATE {
         ObjectId _id PK "the id of the user"
         number seq "how many writes there were: the version of everything the user sees"
         number ledger "with which formula the ledger months were made, 0 = not yet"
+    }
+
+    ADMIN_LOG {
+        ObjectId _id PK
+        ObjectId adminId FK "who did it"
+        string action "disabled | enabled | signedOut | linkMade | deleted | madeAdmin | madeUser | opened | closed | announced | demoRefreshed"
+        string admin "the name of the admin at that moment"
+        string person "the name of the account, or the title of a message"
+        date createdAt
     }
 
     BUDGET {
@@ -96,6 +110,7 @@ erDiagram
         number savedAmount "default 0, never below 0"
         date deadline "optional, noon Vietnam time"
         string color "hex, e.g. #4A9FE3"
+        string scene "beach | bay | blossom | tea | snow | lavender | city | autumn | aurora | pines | balloons | terraces | hillside | farmhouse"
         date createdAt
         date updatedAt
         number version
@@ -154,7 +169,7 @@ erDiagram
     NOTIFICATION {
         ObjectId _id PK
         ObjectId userId FK
-        string type "budget_warning, budget_over, goal_completed, recurring_created, weekly_summary"
+        string type "budget_warning, budget_over, goal_completed, recurring_created, weekly_summary, entry_reminder, recurring_due, debt_due, monthly_summary, password_reset, announcement"
         string title "English text, up to 100 characters"
         string message "English text, up to 300 characters"
         string link "path inside the app"
@@ -164,6 +179,24 @@ erDiagram
         date createdAt
         date updatedAt
         number version
+    }
+
+    PUSH_DEVICE {
+        ObjectId _id PK
+        ObjectId userId FK
+        string endpoint UK "unique: the address of the device at its push service"
+        object keys "p256dh, auth"
+        string name "Chrome · Android"
+        string language "en | vi | fr | de | es | zh-CN | ja | ko"
+        number session "the tokenVersion it signed in with"
+        date seenAt "when the app was last opened on it"
+        date testedAt
+    }
+
+    PUSH_KEY {
+        string _id PK
+        string publicKey
+        string privateKey
     }
 
     RECURRING_RULE {
@@ -181,6 +214,18 @@ erDiagram
         date createdAt
         date updatedAt
         number version
+    }
+
+    RESET_LINK {
+        ObjectId _id PK
+        ObjectId userId FK
+        string tokenHash UK "SHA-256; the token itself is only in the link"
+        date expiresAt "30 minutes later; deleted then"
+    }
+
+    SITE {
+        string _id PK "always 'site': one document, or none before the first change"
+        boolean registrationOpen "default true"
     }
 
     TRANSACTION {
@@ -234,12 +279,16 @@ erDiagram
         string name
         string email UK "unique, lowercase"
         string passwordHash
+        string recoveryHash "bcrypt, of the recovery code; none until one is made"
         object avatar "optional { type: preset | upload, value }: a preset id or a small data URL; none = the first letter of the name"
         number tokenVersion "default 0, stored in the JWT as tv; +1 logs out every device"
-        string role "user | admin, default user; set only by npm run make-admin"
+        string role "user | admin, default user"
+        ObjectId adminBy FK "the owner who gave the role; an admin without it is an owner"
         string status "active | disabled, default active"
         number dataVersion "default 0; how far the account was upgraded, a new account starts up to date"
-        object preferences "theme, weekStartsOn, language, notifications { budget, goals, recurring, weekly }"
+        string seenOn "YYYY-MM-DD, Vietnam time: the last day the account was used"
+        date lastBackupAt "when the owner last took a copy home"
+        object preferences "theme, daylight, weekStartsOn, language, notifications { entries, recurring, debts, budget, goals, weekly, monthly, quiet, entryHour }"
         date createdAt
         date updatedAt
     }
@@ -289,18 +338,18 @@ erDiagram
 - One User has many Notifications (`Notification.userId`). A notification is unique per user + event: compound unique index on `(userId, dedupeKey)`, so the same event (a budget level, a goal, a week) can never notify twice even when two requests race.
 - Indexes on Notification: `(userId, createdAt -1)` for the list, and `(userId, read, createdAt -1)` for the unread ones and their count.
 - `Notification.params` is an extra field next to the ones in the data model: it keeps the numbers and names, so the app can write the text in the user's language.
-- `User.preferences.notifications` has one boolean per kind (`budget`, `goals`, `recurring`, `weekly`). A user without the field counts as all on. A kind that is off is not created at all.
+- `User.preferences.notifications` has one boolean per kind (`entries`, `recurring`, `debts`, `budget`, `goals`, `weekly`, `monthly`), `quiet` for the nights and `entryHour`. A user without the field counts as all on, but for `monthly`. A kind that is off is not created at all.
 - `User.tokenVersion` (Number, default 0) is copied into every JWT as `tv`. `requireAuth` compares the two on each request, so raising it (new password, "log out of all devices") makes every older token invalid. It is never sent to the client.
-- `User.preferences.theme` (`light` | `dark` | `system`, default `dark`), `weekStartsOn` (`monday` | `sunday`, default `monday`) and `language` (one of the 8 app languages, no default: until it is chosen each device keeps its own).
+- `User.preferences.theme` (`light` | `dark` | `system`, default `system`), `daylight` (`hour` | `dawn` | `noon` | `dusk`, default `hour`: the light over the scenes of the app), `weekStartsOn` (`monday` | `sunday`, default `monday`) and `language` (one of the 8 app languages, no default: until it is chosen each device keeps its own).
 - `User.avatar` (optional) is `{ type, value }`: `preset` + the id of one of the 32 ready-made avatars (`server/src/modules/users/avatars.ts`, drawings in `client/src/assets/avatars`), or `upload` + a data URL of a 256x256 WebP made in the browser (at most 120 kB). A new account gets a random preset; the demo account has the fixed preset `panda`. No separate collection: a photo is small enough to live in the user document.
-- `User.role` (`user` | `admin`, default `user`) and `User.status` (`active` | `disabled`, default `active`). Only `server/src/scripts/make-admin.ts` sets a role; no API route can. `requireAuth` reads both from the database, remembers them for at most a minute, and forgets them at once when the API changes the account. Disabling an account (`PATCH /admin/users/:id/status`) also raises `tokenVersion`, so its tokens stop working; a disabled user cannot log in (403).
+- `User.role` (`user` | `admin`, default `user`) and `User.status` (`active` | `disabled`, default `active`). `server/src/scripts/make-admin.ts` makes an owner (an admin without `adminBy`), whom no admin can change; the owner gives the role to others through the API, and they get the owner's id in `adminBy`. `requireAuth` reads both from the database, remembers them for at most a minute, and forgets them at once when the API changes the account. Disabling an account (`PATCH /admin/users/:id/status`) also raises `tokenVersion`, so its tokens stop working; a disabled user cannot log in (403).
 - One User has many Wallets (`Wallet.userId`). The name is unique per user, ignoring case: compound unique index with a collation on `(userId, name)`. One default wallet per user: partial unique index on `(userId, isDefault)`, only for `isDefault: true`, so two requests at the same time can never make two.
 - `balance` of a wallet is not stored: it is `initialBalance + income − expense + debtIn − debtOut + transfersIn − transfersOut`, worked out on every read from the sums of all months (`LedgerMonth`; the savings lines are not in `expense`). `saved` (the contributions of the goals in this wallet) and `available` (`balance − saved`) are added up the same way.
 - `Transaction.walletId` is not "required" in the schema: a transaction saved before wallets existed has none and must still save when it is edited. The service sets it on every new transaction (the chosen wallet, or the default one). Without it a transaction counts in the default wallet (`walletId: null` in the sums, `$in: [id, null]` in the filter). Nothing is migrated.
 - A wallet with transactions or transfers cannot be deleted (409), because the balances would change: it can be archived. The default wallet can be neither.
 - One User has many Transfers (`Transfer.userId`). A transfer is a separate collection and not a transaction, so stats, budgets, reports and insights can never count it.
 - Indexes: on Transaction `(userId, walletId, date -1)` for the wallet filter; on Transfer `(userId, date -1)` for the history, `(userId, fromWalletId)` and `(userId, toWalletId)` for the balances and the check before a wallet is deleted.
-- Deleting a User deletes every document with that `userId`: Category, Transaction, Budget, RecurringRule, Goal, TransactionTemplate, Notification, Wallet, Transfer, Debt, LedgerMonth, Event and KeptAnswer, and the AccountState with the user's id.
+- Deleting a User deletes every document with that `userId`: Category, Transaction, Budget, RecurringRule, Goal, TransactionTemplate, Notification, Wallet, Transfer, Debt, LedgerMonth, Event, KeptAnswer, PushDevice and ResetLink, and the AccountState with the user's id.
 - One User has one Account State. Its `seq` counts the writes of the user; every write raises it first, inside its MongoDB transaction.
 - One User has many Ledger Months, one per month and currency. They are made from the Transactions and the Transfers and can be made again at any time.
 - Events, Kept Answers and Jobs delete themselves after 14 days, a day and 7 days after they are done.
@@ -338,9 +387,11 @@ queries with `explain()`). Mongoose builds them when the server connects; one th
 | transactions | `(userId, goalId)`, only when `goalId` is set | the savings lines of a goal |
 | transactions | `(userId, clientId)` unique, only when `clientId` is set | a transaction that is sent again is saved once |
 | budgets | `(userId, categoryId, month)` unique | one budget per category and month |
+| pushdevices | `endpoint` unique; `(userId, seenAt -1)` | one user per device; the devices of a user, the one used last first |
 | budgets | `(userId, month)` | the budgets of a month |
 | budgets | `userId` | deleting the budgets of a user |
 | recurringrules | `(userId, active, nextRunDate)` | the rules that are due |
+| recurringrules | `(active, nextRunDate)` | the reminders: the rules of everybody that are due tomorrow |
 | recurringrules | `(userId, categoryId)` | the check before a category is deleted |
 | goals | `userId` | the list |
 | transactiontemplates | `userId`, `categoryId` | the list, deleting the templates of a category |
@@ -353,12 +404,17 @@ queries with `explain()`). Mongoose builds them when the server connects; one th
 | transfers | `(userId, date -1)` | the history |
 | transfers | `(userId, fromWalletId)` and `(userId, toWalletId)` | the balances, the check before a wallet is deleted |
 | debts | `(userId, createdAt -1)` | the list |
+| debts | `dueDate` | the reminders: the debts of everybody that are due |
 | ledgermonths | `(userId, month, currency)` unique | the sums of a month, of a year and of all time |
 | events | `(userId, seq)` | what a device has missed |
 | events | `at`, only when `done` is false | what a stopped server left to do |
 | events | `at`, deletes after 14 days | old events |
 | keptanswers | `(userId, key)` unique | the answer to a repeated request |
 | keptanswers | `at`, deletes after a day | old answers |
+| adminlogs | `createdAt`, deletes after a year | old entries |
+| resetlinks | `userId` unique | one link for each account |
+| resetlinks | `tokenHash` unique | who a link belongs to |
+| resetlinks | `expiresAt`, deletes at that moment | links that are over |
 | jobs | `(state, runAt)` | the next job |
 | jobs | `key` unique, only when `state` is `waiting` | the same job not twice |
 | jobs | `doneAt`, deletes after 7 days | old jobs |

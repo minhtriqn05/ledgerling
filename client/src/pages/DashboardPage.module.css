@@ -1,6 +1,6 @@
-/* The cards below the hero, with the same room between them as between the parts of the page */
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+/* The parts of the page, with the same room between them as everywhere on the paper */
+.parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
 }

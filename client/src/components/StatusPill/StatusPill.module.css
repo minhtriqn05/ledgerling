@@ -1,0 +1,67 @@
+/* Under the menu; on a phone over the bar at the bottom. A click goes through it. */
+.place {
+  position: fixed;
+  z-index: 5;
+  top: calc(max(14px, env(safe-area-inset-top, 0px)) + 72px);
+  right: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2h);
+  min-height: 42px;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-menu);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-semibold);
+  animation: arrive var(--duration-base) var(--ease-settle);
+}
+
+.pill > svg {
+  flex: none;
+  color: var(--color-income-text);
+}
+
+.pill[data-state='offline'] > svg,
+.pill[data-state='unreachable'] > svg {
+  color: var(--color-expense-text);
+}
+
+.pill[data-state='decide'] > svg {
+  color: var(--color-warning-text);
+}
+
+.pill > button {
+  margin-right: calc(-1 * var(--space-2));
+  pointer-events: auto;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 960px) {
+  .place {
+    top: auto;
+    bottom: calc(var(--bottom-bar-height) + var(--space-2));
+  }
+}
+
+@media print {
+  .place {
+    display: none;
+  }
+}

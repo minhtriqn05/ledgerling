@@ -37,6 +37,13 @@ export const apiLimiter = () => limiter(3000, { skip: (req) => req.path === "/he
 // 20 logins / 15 minutes that were refused, to slow down password guessing. The ones that succeed do not count.
 export const loginLimiter = () => limiter(20, { skipSuccessfulRequests: true });
 
+// A recovery code: 5 wrong ones / 15 minutes from one address, and 5 for one account wherever they come from
+const RECOVERY_TRIES = 5;
+export const recoveryLimiters = (): RequestHandler[] => [
+  limiter(RECOVERY_TRIES, { skipSuccessfulRequests: true }),
+  limiter(RECOVERY_TRIES, { skipSuccessfulRequests: true, keyGenerator: ({ body }) => String((body as { email?: unknown } | undefined)?.email).trim().toLowerCase().slice(0, 254) }),
+];
+
 // 60 new accounts / 15 minutes
 export const registerLimiter = () => limiter(60);
 

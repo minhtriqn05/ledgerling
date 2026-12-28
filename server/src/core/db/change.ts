@@ -62,6 +62,15 @@ function inTurn<T>(userId: string, task: () => Promise<T>): Promise<T> {
   return turn;
 }
 
+// Thrown at the end of a change that was only a look at what would happen: nothing of it is saved, and the answer is what it says
+export class OnlyLooked extends Error {
+  readonly answer: unknown;
+  constructor(answer: unknown) {
+    super("Nothing was saved");
+    this.answer = answer;
+  }
+}
+
 export async function change<T>(userId: string, work: (change: Change) => Promise<T>): Promise<T> {
   // A service that is called by another one takes part in its change
   const outer = current.getStore();

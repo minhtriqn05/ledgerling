@@ -47,7 +47,7 @@ export function useRowKeys(listRef: RefObject<HTMLElement | null>, rows: Shown<T
     k: () => move(-1),
     e: () => withRow((transaction) => !isSavingLine(transaction) && actions.onEdit(transaction)),
     f2: () => withRow((transaction) => quickFieldsOf(transaction).includes('note') && actions.onQuickField(transaction, 'note')),
-    x: (event) => withRow(({ _id }) => actions.onToggle?.(_id, event.shiftKey)),
+    x: (event) => withRow(({ _id }) => actions.onToggle(_id, event.shiftKey)),
     delete: () => withRow(remove),
   });
 }

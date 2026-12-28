@@ -30,6 +30,42 @@ describe("GET /api/transactions search, sort and date range", () => {
     expect(paren.body.data).toHaveLength(1);
   });
 
+  it("finds words without their accents, in the tags, the category and the wallet, and digits in the amount", async () => {
+    const other = await registerUser();
+    const food = await findCategory(other.token, "Food");
+    const add = (amount, note, tags) =>
+      api().post("/api/transactions").set(auth(other.token)).send({ categoryId: food._id, amount, note, tags, date: "2026-10-05T08:00:00+07:00" });
+    await add(35000, "Bún bò");
+    await add(90000, "Khách sạn", ["da-lat"]);
+    const found = async (q) => {
+      const res = await api().get(`/api/transactions?month=2026-10&q=${encodeURIComponent(q)}`).set(auth(other.token));
+      return res.body.data.map(({ note }) => note).sort();
+    };
+
+    expect(await found("bun bo")).toEqual(["Bún bò"]);
+    expect(await found("Đà-Lạt")).toEqual(["Khách sạn"]);
+    expect(await found("35.000")).toEqual(["Bún bò"]);
+    expect(await found("food")).toEqual(["Bún bò", "Khách sạn"]);
+    expect(await found("cash")).toEqual(["Bún bò", "Khách sạn"]);
+    expect(await found("pizza")).toEqual([]);
+  });
+
+  it("tells what was set aside for a goal from what was spent", async () => {
+    const saver = await registerUser();
+    const food = await findCategory(saver.token, "Food");
+    const goal = await api().post("/api/goals").set(auth(saver.token)).send({ name: "Trip", targetAmount: 1000000, color: "#0A66C2" });
+    const [wallet] = (await api().get("/api/wallets").set(auth(saver.token))).body.data;
+    await api().patch(`/api/wallets/${wallet._id}`).set(auth(saver.token)).send({ initialBalance: 5000000 });
+    await api().post("/api/transactions").set(auth(saver.token)).send({ categoryId: food._id, amount: 50000, note: "Lunch" });
+    await api().post(`/api/goals/${goal.body.data._id}/contributions`).set(auth(saver.token)).send({ amount: 200000, walletId: wallet._id });
+    const amounts = async (query) => (await api().get(`/api/transactions?${query}`).set(auth(saver.token))).body.data.map(({ amount }) => amount);
+
+    expect(await amounts("kind=expense")).toEqual([50000]);
+    expect(await amounts("kind=saving")).toEqual([200000]);
+    expect(await amounts("type=expense")).toHaveLength(2);
+    expect((await api().get("/api/transactions?kind=other").set(auth(saver.token))).status).toBe(400);
+  });
+
   it("sorts by amount", async () => {
     const res = await list("month=2026-10&sort=amount");
     expect(res.body.data.map((t) => t.amount)).toEqual([35000, 45000, 120000, 20000000]);

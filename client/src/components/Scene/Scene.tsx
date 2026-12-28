@@ -1,44 +1,46 @@
-import dawnPanel from '../../assets/scene/dawn-panel.webp';
-import dawnTall from '../../assets/scene/dawn-tall.webp';
-import dawnWide from '../../assets/scene/dawn-wide.webp';
-import duskPanel from '../../assets/scene/dusk-panel.webp';
-import duskTall from '../../assets/scene/dusk-tall.webp';
-import duskWide from '../../assets/scene/dusk-wide.webp';
-import nightPanel from '../../assets/scene/night-panel.webp';
-import nightTall from '../../assets/scene/night-tall.webp';
-import nightWide from '../../assets/scene/night-wide.webp';
-import noonPanel from '../../assets/scene/noon-panel.webp';
-import noonTall from '../../assets/scene/noon-tall.webp';
-import noonWide from '../../assets/scene/noon-wide.webp';
-import { daylight, type Daylight } from '../../utils/daylight.ts';
+import { useState } from 'react';
+import { useMediaQuery } from '../../hooks/useMediaQuery.ts';
+import { useSceneLight } from '../../hooks/useSceneLight.ts';
+import type { Daylight } from '../../utils/daylight.ts';
+import { scenePicture, type Place } from './places.ts';
 import styles from './Scene.module.css';
 
-const PICTURES: Record<Daylight, { wide: string; tall: string; panel: string }> = {
-  night: { wide: nightWide, tall: nightTall, panel: nightPanel },
-  dawn: { wide: dawnWide, tall: dawnTall, panel: dawnPanel },
-  noon: { wide: noonWide, tall: noonTall, panel: noonPanel },
-  dusk: { wide: duskWide, tall: duskTall, panel: duskPanel },
-};
+const TALL_SCREEN = '(max-width: 699px) and (orientation: portrait)';
 
 interface SceneProps {
-  side?: 'left' | 'below'; // where the text stands, and so where the shade is
-  panel?: boolean; // the high half of a page instead of a strip
-  light?: Daylight;
-  lazy?: boolean; // further down a page: it is loaded when somebody comes near it
-  shown?: number; // from 0 to 1: how much of it is there, over another scene
+  place: Place;
+  light?: Daylight; // one that does not follow the hour
+  dawning?: number; // from 0 to 1: how much of the morning has come over it
 }
 
-// The rice terraces under the light of this hour in Vietnam, behind what stands on them: the head of the Dashboard and the
-// login. It is a still picture that says nothing a screen reader has to know. The shade over it keeps the text readable.
-export default function Scene({ side = 'left', panel = false, light = daylight(), lazy = false, shown }: SceneProps) {
-  const pictures = PICTURES[light];
-  const [width, height] = panel ? [1080, 1240] : [2000, 640];
+// The valley behind a page, under the light of this hour in Vietnam. Another page or another hour is another picture, which comes
+// over the one before it once it is there: nothing flashes white. It says nothing a screen reader has to know.
+export default function Scene({ place, light: fixed, dawning }: SceneProps) {
+  const light = useSceneLight(fixed);
+  const tall = useMediaQuery(TALL_SCREEN);
+  const wanted = scenePicture(place, light, tall);
+  // The pictures that are there, the one on show last. The one before it is kept: a step back finds it, and the browser does not say
+  // a second time that it has loaded.
+  const [ready, setReady] = useState<string[]>([]);
+  const putLast = (picture: string) => setReady((last) => [...last.filter((other) => other !== picture), picture].slice(-2));
+  if (ready.includes(wanted) && ready.at(-1) !== wanted) putLast(wanted);
+
   return (
-    <div className={`${styles.scene} ${styles[side]}`} data-light={light} style={{ opacity: shown }} aria-hidden="true">
-      <picture>
-        <source media="(max-width: 767px)" srcSet={pictures.tall} width="900" height="780" />
-        <img src={panel ? pictures.panel : pictures.wide} width={width} height={height} alt="" decoding="async" {...(lazy ? { loading: 'lazy' } : { fetchPriority: 'high' })} />
-      </picture>
+    <div className={`${styles.scene} ${place === 'full' ? styles.full : ''}`} data-scene={`${place}-${light}`} aria-hidden="true">
+      {[...new Set([...ready, wanted])].map((picture) => (
+        <img
+          key={picture}
+          src={picture}
+          alt=""
+          decoding="async"
+          fetchPriority="high"
+          data-shown={picture === ready.at(-1) || undefined}
+          onLoad={() => putLast(picture)}
+        />
+      ))}
+      {dawning !== undefined && <img src={scenePicture(place, 'dawn', tall)} alt="" className={styles.morning} style={{ opacity: dawning }} />}
+      <span className={styles.shade} />
+      <span className={styles.sky} />
     </div>
   );
 }

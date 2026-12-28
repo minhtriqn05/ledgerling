@@ -6,13 +6,16 @@ import { readAddresses, withOwnAddresses } from './lib/addresses.mjs';
 import { SCHEMA, writeApiTypes } from './lib/api-types.mjs';
 import { livingDocuments, syncDocument } from './lib/documents.mjs';
 import { readFacts } from './lib/facts.mjs';
+import { syncPushTexts } from './lib/push-texts.mjs';
 import { readText, writeText } from './lib/repo.mjs';
 
+// First: the server cannot be read without them
+const texts = syncPushTexts();
 const facts = await readFacts();
 const { client: addresses } = await readAddresses();
 const others = ['package.json', 'client/package.json', 'server/package.json'];
 
-let changed = 0;
+let changed = texts;
 function update(path, old, text) {
   if (text === old) return;
   writeText(path, text);

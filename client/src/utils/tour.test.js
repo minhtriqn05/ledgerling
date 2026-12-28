@@ -38,8 +38,8 @@ describe('placeTourCard', () => {
 });
 
 describe('the steps of the tour', () => {
-  it('are 6, and point at Quick add, Dashboard, Budgets, Reports, Settings and the account', () => {
-    expect(TOUR_STEPS.map((step) => step.target)).toEqual(['quick-add', 'nav:/', 'nav:/budgets', 'nav:/reports', 'nav:/settings', 'account']);
+  it('are 4, and point at the button for an entry, Savings, the search and the other pages', () => {
+    expect(TOUR_STEPS.map((step) => step.target)).toEqual(['quick-add', 'nav:/savings', 'search', 'more']);
   });
 
   it.each(TOUR_STEPS.map((step) => step.id))('%s has a title and a text in every language', (id) => {

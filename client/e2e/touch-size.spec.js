@@ -5,7 +5,8 @@ import { PAGES } from './helpers/pages.js';
 import { waitUntilStill } from './helpers/still.js';
 
 // A finger needs 44px. What counts is the place that takes the press, not what is drawn: a small round button may have a
-// larger area around it. So every control is pressed (in thought) 21px away from its middle, to all four sides.
+// larger area around it. So every control is pressed (in thought) at its middle, and from there up and down, left and right, until the
+// presses go nowhere: that has to be 44px in both directions.
 // Two controls that stand closer than that share the space between them, which is what WCAG 2.5.8 allows from 24px on:
 // a point that hits another control is not a miss, as long as each keeps 24px of its own.
 const tooSmall = (page) =>
@@ -13,8 +14,10 @@ const tooSmall = (page) =>
     const CONTROLS = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="slider"], [role="switch"], [role="tab"]';
     const isControl = (element) => element?.closest(`${CONTROLS}, label`);
     const isInText = (element) => getComputedStyle(element).display === 'inline';
-    // A press anywhere in the row of a transaction does what its title does
-    const largerSelf = (control) => (control.getAttribute('aria-label')?.startsWith('Open details of ') ? control.closest('[data-testid="transaction-row"]') : null);
+    // A press anywhere in the row of a transaction does what its title does. The days of a chart are one control: a finger slides over
+    // them and reads one after the other (daily-chart.spec.js does it).
+    const largerSelf = (control) =>
+      control.getAttribute('aria-label')?.startsWith('Open details of ') ? control.closest('[data-testid="transaction-row"]') : control.closest('[role="toolbar"][data-kind="day"]');
 
     function problemOf(control) {
       control.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
@@ -25,13 +28,25 @@ const tooSmall = (page) =>
         if (atX < 0 || atY < 0 || atX >= innerWidth || atY >= innerHeight) return 'edge';
         const found = document.elementFromPoint(atX, atY);
         if (control.contains(found) || (control.labels && [...control.labels].some((label) => label.contains(found)))) return 'self';
-        if (isControl(found)) return 'other';
-        return largerSelf(control)?.contains(found) ? 'self' : 'nothing';
+        const larger = largerSelf(control);
+        if (isControl(found) && !(larger?.role === 'toolbar' && larger.contains(found))) return 'other';
+        if (larger?.contains(found)) return 'self';
+        // Of the row of another transaction every place is its title, too
+        const row = found?.closest('[data-testid="transaction-row"]');
+        return row && !row.contains(control) ? 'other' : 'nothing';
       };
       if (hits(0, 0) !== 'self') return null; // under something else: a closed panel, a bar
-      const sides = [[-21, 0], [21, 0], [0, -21], [0, 21]];
-      const near = [[-11, 0], [11, 0], [0, -11], [0, 11]];
-      const misses = sides.some(([dx, dy]) => hits(dx, dy) === 'nothing') || near.some(([dx, dy]) => !['self', 'edge'].includes(hits(dx, dy)));
+      // How many px the presses go on being good ones, from one side of the middle to the other
+      const reach = (dx, dy, good) => {
+        const oneWay = (sign) => {
+          let far = 0;
+          while (far < 42 && good.includes(hits(sign * dx * (far + 1), sign * dy * (far + 1)))) far += 1;
+          return far;
+        };
+        return oneWay(1) + oneWay(-1);
+      };
+      const isWide = (px, ...good) => reach(1, 0, good) >= px && reach(0, 1, good) >= px;
+      const misses = !isWide(42, 'self', 'other', 'edge') || !isWide(22, 'self', 'edge');
       const name = control.getAttribute('aria-label') ?? control.textContent.trim().slice(0, 40);
       return misses ? `${control.tagName.toLowerCase()} "${name}" ${Math.round(box.width)} x ${Math.round(box.height)}` : null;
     }
@@ -59,7 +74,7 @@ for (const { link, path } of SCREENS) {
 }
 
 test('the public pages: a finger finds every control', async ({ page }) => {
-  for (const path of ['/welcome', '/login', '/register']) {
+  for (const path of ['/welcome', '/login', '/register', '/forgot-password', '/reset-password']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await waitUntilStill(page);

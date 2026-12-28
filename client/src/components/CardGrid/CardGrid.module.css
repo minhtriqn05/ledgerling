@@ -1,8 +1,8 @@
 /* --card-width is set inline. min() lets a card shrink with a screen that is narrower than that. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-width), 100%), 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-width, 330px), 100%), 1fr));
+  gap: var(--space-4h);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -11,4 +11,23 @@
 /* The cards of one row are equally high */
 .grid > li > * {
   height: 100%;
+}
+
+/* On a narrow screen the cards stand in one line, and the next one looks in from the side */
+@media (max-width: 960px) {
+  .slides {
+    display: flex;
+    gap: var(--space-3);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .slides > li {
+    flex: 0 0 min(84%, 340px);
+    scroll-snap-align: start;
+  }
 }

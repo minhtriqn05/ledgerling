@@ -1,11 +1,13 @@
 import type { Model } from "mongoose";
 import Event from "../../core/events/Event.ts";
 import KeptAnswer from "../../core/http/KeptAnswer.ts";
+import ResetLink from "../auth/ResetLink.ts";
 import Budget from "../budgets/Budget.ts";
 import Category from "../categories/Category.ts";
 import Debt from "../debts/Debt.ts";
 import LedgerMonth from "../ledger/LedgerMonth.ts";
 import Notification from "../notifications/Notification.ts";
+import PushDevice from "../push/PushDevice.ts";
 import RecurringRule from "../recurring/RecurringRule.ts";
 import Goal from "../savings/Goal.ts";
 import Transaction from "../transactions/Transaction.ts";
@@ -28,7 +30,7 @@ export const OWNED_MODELS = {
   debts: Debt,
 };
 // What the server keeps about them for itself
-const BEHIND_THEM = [LedgerMonth, Event, KeptAnswer];
+const BEHIND_THEM = [LedgerMonth, Event, KeptAnswer, ResetLink, PushDevice];
 
 // One after the other: it is part of a change (core/db/change.ts). The number of the last write (core/db/AccountState.ts) stays
 // for an account that goes on: starting again at 1, it would name an older answer that a device still keeps.

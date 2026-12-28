@@ -10,17 +10,19 @@ function Item<Thing extends Saved>({ item, children }: { item: Thing; children: 
 
 // A grid of cards, one per item. children(item) draws the card of an item.
 // minWidth: a row takes as many cards as fit with at least this width, so it is one card per row on a phone.
+// slides: on a phone they stand beside each other instead, and a finger moves them (a part of a longer page).
 interface CardGridProps<Thing> {
   items: Thing[];
   minWidth?: string;
+  slides?: boolean;
   children: (item: Thing) => ReactNode;
 }
 
-export default function CardGrid<Thing extends Saved>({ items, minWidth, children }: CardGridProps<Thing>) {
+export default function CardGrid<Thing extends Saved>({ items, minWidth, slides = false, children }: CardGridProps<Thing>) {
   return (
     <LongList items={items}>
       {(shown) => (
-        <ul className={styles.grid} style={{ '--card-width': minWidth }}>
+        <ul className={`${styles.grid} ${slides ? styles.slides : ''}`} style={{ '--card-width': minWidth }}>
           {shown.map((item) => (
             <Item key={stableKey(item)} item={item}>
               {children}

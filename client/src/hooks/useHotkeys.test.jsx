@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -196,5 +197,28 @@ describe('useHotkeys', () => {
     unmount();
     await user.keyboard('n');
     expect(onN).not.toHaveBeenCalled();
+  });
+});
+
+describe('from the first moment', () => {
+  it('a key works as soon as the page is drawn, before the browser has a rest', () => {
+    const search = vi.fn();
+    const add = vi.fn();
+    function Keys() {
+      useCommandKey(search);
+      useHotkeys({ n: add });
+      return null;
+    }
+    function Page() {
+      // This runs when the page is in the document and before anything that comes after the paint
+      useLayoutEffect(() => {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true }));
+      });
+      return <Keys />;
+    }
+    render(<Page />);
+    expect(search).toHaveBeenCalledOnce();
+    expect(add).toHaveBeenCalledOnce();
   });
 });

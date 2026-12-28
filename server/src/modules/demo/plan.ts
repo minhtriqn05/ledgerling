@@ -1,6 +1,7 @@
 // What the demo account holds: the money of a junior developer in Ho Chi Minh City who also tutors English at the weekend,
 // written in Vietnamese like the default categories of an account made in Vietnamese.
 // Only data: plannedTransactions.ts makes the days out of it, demoSeed.ts writes it into the database.
+import type { GOAL_SCENES } from "../savings/goalScenes.ts";
 
 export type WalletKey = "cash" | "bank" | "momo";
 
@@ -45,49 +46,49 @@ export const WALLETS = {
 } as const;
 
 const WEEKEND_COFFEE: Spending = {
-  category: "food", wallet: "momo", tags: ["friends"],
+  category: "food", wallet: "momo", tags: ["ban-be"],
   notes: ["Cà phê cuối tuần với bạn", "Học bài ở quán cà phê", "Ăn sáng ở quận 1"],
   prices: [45000, 55000, 65000, 89000, 120000],
 };
 const COFFEE: Spending = {
-  category: "food", wallet: "momo", tags: ["work"], weekend: WEEKEND_COFFEE,
+  category: "food", wallet: "momo", tags: ["cong-ty"], weekend: WEEKEND_COFFEE,
   notes: ["Cà phê sữa đá", "Highlands Coffee", "Trà sữa Phúc Long", "Cà phê muối", "Cà phê dừa"],
   prices: [29000, 35000, 39000, 45000, 55000],
 };
 // Lunch at the office is ordered and paid for the whole week on Monday
 export const OFFICE_LUNCH: Spending = {
-  category: "food", wallet: "cash", tags: ["work"],
+  category: "food", wallet: "cash", tags: ["cong-ty"],
   notes: ["Tiền cơm trưa cả tuần"],
   prices: [250000, 275000, 300000],
 };
 const DINNER_OUT: Spending = {
-  category: "food", wallet: "cash", tags: ["friends"],
+  category: "food", wallet: "cash", tags: ["ban-be"],
   notes: ["Lẩu với bạn bè", "Đồ nướng với bạn bè", "Bánh xèo buổi tối", "Hải sản quận 4"],
   min: 150000, max: 420000,
 };
 const DELIVERY: Spending = {
-  category: "food", wallet: "momo", tags: ["food"],
+  category: "food", wallet: "momo", tags: ["an-khuya"],
   notes: ["GrabFood - ăn khuya", "ShopeeFood - cơm chiên", "Giao trà sữa"],
   min: 55000, max: 135000,
 };
 const WEEKEND_RIDE: Spending = {
-  category: "transport", wallet: "momo", tags: ["friends"],
+  category: "transport", wallet: "momo", tags: ["ban-be"],
   notes: ["Grab ra quận 1", "Be qua nhà bạn"],
   prices: [34000, 42000, 48000, 56000],
 };
 const RIDE: Spending = {
-  category: "transport", wallet: "momo", tags: ["work"], weekend: WEEKEND_RIDE,
+  category: "transport", wallet: "momo", tags: ["cong-ty"], weekend: WEEKEND_RIDE,
   notes: ["Grab bike đi làm", "Grab về nhà sau giờ làm", "Be đi làm", "GrabCar ngày mưa"],
   prices: [22000, 28000, 32000, 36000, 41000, 89000],
 };
 const PETROL: Spending = { category: "transport", wallet: "cash", notes: ["Đổ xăng"], prices: [80000, 85000, 90000, 95000] };
 const FUN: Spending = {
-  category: "leisure", wallet: "bank", tags: ["friends"],
+  category: "leisure", wallet: "bank", tags: ["ban-be"],
   notes: ["Vé xem phim CGV", "Hát karaoke với bạn", "Quán board game", "Chơi bowling", "Nghe nhạc acoustic"],
   min: 90000, max: 360000,
 };
 export const GROCERIES: Spending = {
-  category: "food", wallet: "cash", tags: ["home"],
+  category: "food", wallet: "cash", tags: ["nha"],
   notes: ["Đi chợ Bách Hóa Xanh", "Mua đồ ở Co.opmart", "Rau củ ở chợ", "WinMart - trứng, gạo, sữa"],
   min: 140000, max: 520000,
 };
@@ -102,30 +103,30 @@ export const EVERYDAY_DECK = [COFFEE, COFFEE, DINNER_OUT, DINNER_OUT, RIDE, RIDE
 // Same day of every month. Amounts that differ per month are listed oldest month first.
 export const MONTHLY: (Omit<Item, "amount"> & { day: number; amounts: number[] })[] = [
   { day: 2, category: "health", note: "Phí tập gym", amounts: [450000], wallet: "bank" },
-  { day: 6, category: "growth", note: "Lớp IELTS buổi tối", amounts: [1500000], wallet: "bank", tags: ["study"] },
-  { day: 7, category: "otherExpense", note: "Gửi tiền cho bố mẹ", amounts: [2000000], wallet: "bank", tags: ["family"] },
+  { day: 6, category: "growth", note: "Lớp IELTS buổi tối", amounts: [1500000], wallet: "bank", tags: ["hoc"] },
+  { day: 7, category: "otherExpense", note: "Gửi tiền cho bố mẹ", amounts: [2000000], wallet: "bank", tags: ["gia-dinh"] },
   { day: 8, category: "home", note: "Internet FPT", amounts: [220000], wallet: "bank" },
   { day: 14, category: "home", note: "Tiền điện", amounts: [612400, 648900, 571300, 498700], wallet: "bank" },
 ];
 // One-off items, by month (0 = the oldest month, 3 = the current one). Those after today are left out.
 export const ONE_OFF: (Item & { month: number; day: number })[] = [
-  { month: 0, day: 12, category: "freelance", note: "Làm website cho tiệm bánh", amount: 3200000, wallet: "bank", tags: ["freelance"] },
+  { month: 0, day: 12, category: "freelance", note: "Làm website cho tiệm bánh", amount: 3200000, wallet: "bank", tags: ["lam-them"] },
   { month: 0, day: 21, category: "health", note: "Lấy cao răng", amount: 350000, wallet: "bank" },
-  { month: 0, day: 27, category: "leisure", note: "Vé concert", amount: 650000, wallet: "bank", tags: ["friends"] },
-  { month: 1, day: 9, category: "occasions", note: "Mừng cưới bạn thân", amount: 500000, wallet: "cash", tags: ["friends"] },
+  { month: 0, day: 27, category: "leisure", note: "Vé concert", amount: 650000, wallet: "bank", tags: ["ban-be"] },
+  { month: 1, day: 9, category: "occasions", note: "Mừng cưới bạn thân", amount: 500000, wallet: "cash", tags: ["ban-be"] },
   { month: 1, day: 19, category: "clothing", note: "Giày chạy bộ", amount: 1190000, wallet: "bank" },
-  { month: 1, day: 24, category: "bonus", note: "Thưởng hiệu suất nhóm", amount: 1500000, wallet: "bank", tags: ["work"] },
-  { month: 2, day: 15, category: "freelance", note: "Landing page cho quán cà phê", amount: 2500000, wallet: "bank", tags: ["freelance"] },
-  { month: 2, day: 26, category: "growth", note: "Mua sách ở Fahasa", amount: 268000, wallet: "bank", tags: ["study"] },
+  { month: 1, day: 24, category: "bonus", note: "Thưởng hiệu suất nhóm", amount: 1500000, wallet: "bank", tags: ["cong-ty"] },
+  { month: 2, day: 15, category: "freelance", note: "Landing page cho quán cà phê", amount: 2500000, wallet: "bank", tags: ["lam-them"] },
+  { month: 2, day: 26, category: "growth", note: "Mua sách ở Fahasa", amount: 268000, wallet: "bank", tags: ["hoc"] },
   { month: 2, day: 28, category: "savingsInterest", note: "Lãi tiết kiệm Vietcombank", amount: 42000, wallet: "bank" },
-  { month: 3, day: 2, category: "clothing", note: "Áo sơ mi đi làm", amount: 350000, wallet: "bank", tags: ["work"] },
-  { month: 3, day: 3, category: "otherExpense", note: "Bàn phím cơ", amount: 1350000, wallet: "bank", tags: ["work"] },
-  { month: 3, day: 9, category: "gifts", note: "Bố mẹ cho tiền sinh nhật", amount: 1000000, wallet: "cash", tags: ["family"] },
+  { month: 3, day: 2, category: "clothing", note: "Áo sơ mi đi làm", amount: 350000, wallet: "bank", tags: ["cong-ty"] },
+  { month: 3, day: 3, category: "otherExpense", note: "Bàn phím cơ", amount: 1350000, wallet: "bank", tags: ["cong-ty"] },
+  { month: 3, day: 9, category: "gifts", note: "Bố mẹ cho tiền sinh nhật", amount: 1000000, wallet: "cash", tags: ["gia-dinh"] },
 ];
 // Spending of today, so the current month always reaches today and the budgets below have something to measure
 export const TODAY_SPENDING: Item[] = [
-  { category: "food", note: "Cà phê sữa đá", amount: 29000, wallet: "momo", tags: ["work"] },
-  { category: "food", note: "Đi chợ Bách Hóa Xanh", amount: 186000, wallet: "cash", tags: ["home"] },
+  { category: "food", note: "Cà phê sữa đá", amount: 29000, wallet: "momo", tags: ["cong-ty"] },
+  { category: "food", note: "Đi chợ Bách Hóa Xanh", amount: 186000, wallet: "cash", tags: ["nha"] },
 ];
 // Money moved between the wallets, same day of every month
 export const MONTHLY_TRANSFERS: { day: number; from: WalletKey; to: WalletKey; amount: number; note: string }[] = [
@@ -171,32 +172,33 @@ export const BUDGET_PLANS = [
   { category: "clothing", target: 46, min: 30, max: 70 },
 ];
 
-// Savings goals at three different stages. Each contribution is set aside from a wallet on a [month, day] like the
+// Savings goals at three different stages, each a landscape of its own. Each contribution is set aside from a wallet on a [month, day] like the
 // one-off items; the ones of the current month are on the 1st, so the stages hold on any day of the month.
 interface PlannedGoal {
   name: string;
   targetAmount: number;
   deadlineInDays: number | null;
   color: string;
+  scene: (typeof GOAL_SCENES)[number];
   contributions: [at: At, amount: number, wallet: WalletKey, note: string][];
 }
 export const GOALS: PlannedGoal[] = [
   {
-    name: "Du lịch Đà Nẵng", targetAmount: 6000000, deadlineInDays: 60, color: "#4A9FE3",
+    name: "Du lịch Đà Nẵng", targetAmount: 6000000, deadlineInDays: 60, color: "#4A9FE3", scene: "beach",
     contributions: [
       [[0, 17], 1500000, "bank", "Từ tiền làm website"], [[1, 19], 1200000, "bank", ""],
       [[2, 18], 1000000, "bank", "Từ tiền làm landing page"], [[3, 1], 1500000, "cash", "Để dành tháng này"],
     ],
   },
   {
-    name: "Quỹ khẩn cấp", targetAmount: 30000000, deadlineInDays: null, color: "#3DB383",
+    name: "Quỹ khẩn cấp", targetAmount: 30000000, deadlineInDays: null, color: "#3DB383", scene: "terraces",
     contributions: [
       [[0, 3], 3000000, "bank", "Lần đầu"], [[1, 3], 2500000, "bank", ""], [[2, 2], 2000000, "bank", ""],
       [[3, 1], 1500000, "bank", "Một phần tiền thưởng"],
     ],
   },
   {
-    name: "Laptop mới", targetAmount: 25000000, deadlineInDays: 240, color: "#7D8CE8",
+    name: "Laptop mới", targetAmount: 25000000, deadlineInDays: 240, color: "#7D8CE8", scene: "city",
     contributions: [[[2, 14], 2000000, "bank", "Bắt đầu"], [[3, 1], 1500000, "bank", ""]],
   },
 ];

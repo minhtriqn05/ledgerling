@@ -5,7 +5,7 @@ import { addContribution, removeContribution } from "./contributionService.ts";
 import { Goal, contributionId, goalId, newContribution, newGoal, wholeGoal } from "./goalSchema.ts";
 import * as goals from "./goalService.ts";
 
-const WRONG = ["NAME_REQUIRED", "NAME_TOO_LONG", "TARGET_INVALID", "DATE_INVALID", "COLOR_INVALID"] as const;
+const WRONG = ["NAME_REQUIRED", "NAME_TOO_LONG", "TARGET_INVALID", "DATE_INVALID", "COLOR_INVALID", "SCENE_INVALID"] as const;
 
 export const goalRoutes: RouteGroup = {
   path: "/goals",

@@ -1,145 +1,80 @@
-import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.tsx';
-import { BreadcrumbProvider } from '../../context/BreadcrumbContext.tsx';
 import { SocketProvider } from '../../context/SocketContext.tsx';
 import { navItems } from '../../config/navItems.ts';
 import { useLiveAnswers } from '../../data/useLiveAnswers.ts';
 import { useHotkeys } from '../../hooks/useHotkeys.ts';
-import { useSpotlight } from '../../hooks/useSpotlight.ts';
+import { NARROW_SCREEN, useMediaQuery } from '../../hooks/useMediaQuery.ts';
 import { useTour } from '../../hooks/useTour.ts';
-import ApiStatus from '../ApiStatus/ApiStatus.tsx';
-import Breadcrumbs from '../Breadcrumbs/Breadcrumbs.tsx';
+import type { EntryOptions } from '../Entry/useEntry.ts';
 import { lazyDialogs } from '../Dialog/lazyDialogs.tsx';
 import { lazyPart } from '../LazyPart/lazyPart.tsx';
 import PullToRefresh from '../PullToRefresh/PullToRefresh.tsx';
-import OutboxNotice from '../Outbox/OutboxNotice.tsx';
-import UpdatingPill from '../UpdatingPill/UpdatingPill.tsx';
+import { placeOf } from '../Scene/places.ts';
+import Scene from '../Scene/Scene.tsx';
+import StatusPill from '../StatusPill/StatusPill.tsx';
+import type { AppOutlet } from './appOutlet.ts';
+import BottomBar from './BottomBar.tsx';
+import Menu from './Menu.tsx';
 import PageArea from './PageArea.tsx';
-import Sidebar from './Sidebar.tsx';
-import TopBar from './TopBar.tsx';
 import { useOutboxSender } from './useOutboxSender.ts';
 import { useAppBadge } from './useAppBadge.ts';
+import { usePushDevice } from './usePushDevice.ts';
 import { useSharedDialogs } from './useSharedDialogs.ts';
-import { useSidebar } from './useSidebar.ts';
 import styles from './AppLayout.module.css';
 
 const SharedDialogs = lazyDialogs(() => import('./SharedDialogs.tsx'));
 const Tour = lazyPart(() => import('../Tour/Tour.tsx'));
 
-// Shared layout for signed-in pages. On wide screens: a dark floating sidebar on the left, and a top bar over the page with
-// the breadcrumb, the search, the theme and the bell. Below 768px: one floating bar with the logo, the bell and a menu button.
-// It also holds what every signed-in page shares: the "+" button / N key (Quick add), the shortcuts / and ? and [, G and a letter,
-// the command palette (Ctrl+K), the guided tour and the "Session expired" dialog.
-
+// What every signed-in page shares: the valley behind it, the menu over it (and a bar at the bottom of a phone), the dialogs that open
+// from everywhere with their keys (useSharedDialogs), G and a letter for each page, the guided tour and "Session expired".
 // SocketProvider opens the real-time connection; this layout is only on screen for a signed-in user.
 export default function AppLayout() {
   useOutboxSender();
   return (
     <SocketProvider>
-      <BreadcrumbProvider>
-        <Layout />
-      </BreadcrumbProvider>
+      <Layout />
     </SocketProvider>
-  );
-}
-
-function Footer({ onShortcuts }: { onShortcuts: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <footer className={styles.footer}>
-      <ApiStatus />
-      <button type="button" className={styles.shortcutsLink} onClick={onShortcuts}>
-        <kbd>?</kbd> {t('shortcuts.title')}
-      </button>
-    </footer>
-  );
-}
-
-interface LayoutTourProps {
-  tour: ReturnType<typeof useTour>;
-  narrow: boolean;
-  menuOpen: boolean;
-  setMenuOpen: (open: boolean) => void;
-}
-
-// The guided tour. On a phone it opens the menu for the steps that point into it.
-function LayoutTour({ tour, narrow, menuOpen, setMenuOpen }: LayoutTourProps) {
-  function close() {
-    tour.finish();
-    if (narrow) setMenuOpen(false);
-  }
-
-  if (!tour.open) return null;
-  return (
-    <Tour
-      wanted
-      onFail={tour.cancel}
-      onClose={close}
-      menuOpen={menuOpen}
-      onStepChange={(step) => narrow && setMenuOpen(Boolean(step.inMenu))}
-    />
   );
 }
 
 function Layout() {
   const navigate = useNavigate();
-  const { narrow, collapsed, fold, crumbsInPage, menuOpen, setMenuOpen } = useSidebar();
-  const { sessionExpired } = useAuth();
+  const { pathname } = useLocation();
+  const narrow = useMediaQuery(NARROW_SCREEN);
+  const { user, sessionExpired } = useAuth();
   const dialogs = useSharedDialogs();
   const { open } = dialogs;
-  const openQuickAdd = () => open('quickAdd');
-  const openShortcuts = () => open('shortcuts');
+  const openEntry = (options?: EntryOptions) => open('entry', { ...options });
+  const openNew = () => openEntry();
+  const openDetails: AppOutlet['openDetails'] = (transaction, onShow) => open('details', { transaction, onShow });
+  const openMore = () => open('more');
   const tour = useTour();
   useLiveAnswers();
   useAppBadge();
-  useSpotlight();
-
-  // "/" jumps to the search box of the Transactions page (and opens that page first if it is not the one shown)
-  function focusSearch() {
-    const input = document.querySelector<HTMLInputElement>('[data-hotkey-search]');
-    if (input) input.focus();
-    else navigate('/transactions', { state: { focusSearch: true } });
-  }
-  // G and the letter of a page (config/navItems.ts). AdminRoute sends everybody else away from the page of the admins.
-  const pageKeys = Object.fromEntries(navItems.map(({ letter, path }) => [`g ${letter}`, () => navigate(path)]));
-  useHotkeys({ ...pageKeys, '/': focusSearch, '[': fold });
-
-  function openPalette() {
-    setMenuOpen(false);
-    open('palette');
-  }
+  usePushDevice();
+  // AdminRoute sends everybody else away from the page of the admins
+  useHotkeys(Object.fromEntries(navItems.map(({ letter, path }) => [`g ${letter}`, () => navigate(path)])));
 
   return (
-    <div className={`${styles.layout} ${collapsed ? styles.collapsed : ''}`} data-sidebar={collapsed ? 'collapsed' : 'open'}>
-      <Sidebar
-        narrow={narrow}
-        collapsed={collapsed}
-        onFold={fold}
-        menuOpen={menuOpen}
-        touring={tour.open}
-        onMenuChange={setMenuOpen}
-        onQuickAdd={openQuickAdd}
-        onSearch={openPalette}
-        onShortcuts={openShortcuts}
-        onTour={tour.start}
-        onLogout={(leave) => open('logout', { leave })}
-      />
+    <>
+      <Scene place={placeOf(pathname)} />
+      <Menu user={user} onSearch={() => open('palette')} onQuickAdd={openNew} onMore={openMore} />
+      <main id="main" className={styles.main}>
+        <PageArea
+          openEntry={openEntry}
+          openDetails={openDetails}
+          openAvatar={() => open('avatar')}
+          openShortcuts={() => open('shortcuts')}
+          startTour={tour.start}
+        />
+      </main>
+      {narrow && <BottomBar onQuickAdd={openNew} onMore={openMore} />}
 
-      <div className={styles.body}>
-        {!narrow && <TopBar showCrumbs={!crumbsInPage} onQuickAdd={openQuickAdd} onSearch={openPalette} />}
-        <main id="main" className={styles.main}>
-          <OutboxNotice onDecide={() => open('problems')} />
-          {crumbsInPage && <Breadcrumbs />}
-          <PageArea openQuickAdd={openQuickAdd} />
-        </main>
-        <Footer onShortcuts={openShortcuts} />
-      </div>
-
-      <UpdatingPill />
+      <StatusPill onDecide={() => open('problems')} />
       {narrow && <PullToRefresh />}
       <SharedDialogs wanted={dialogs.any || sessionExpired} dialogs={dialogs} />
-      <LayoutTour tour={tour} narrow={narrow} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-    </div>
+      {tour.open && <Tour wanted onFail={tour.cancel} onClose={tour.finish} />}
+    </>
   );
 }

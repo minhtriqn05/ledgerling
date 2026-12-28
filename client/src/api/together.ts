@@ -4,6 +4,7 @@ import type { AnswerOf } from './types.ts';
 // The parts of a page that are asked for in the same moment travel in one request:
 //   the numbers of a month (the Dashboard)    ->  GET /dashboard?month=...  (with the wallets, the goals and the debts)
 //   the lists to choose from (a form, a filter)  ->  GET /lookups?lists=categories,wallets
+//   both of them for one page (Transactions)     ->  GET /lookups?lists=summary,categories,wallets&month=...
 // A part that is asked for alone uses its own route. The cards of a page need not know each other for this: React runs what
 // they all do when the page opens in one go, and the request leaves at the end of it.
 
@@ -21,7 +22,7 @@ interface Part {
 
 const OF_A_MONTH: Name[] = ['summary', 'daily', 'insights', 'budgets', 'recent'];
 const ON_THE_DASHBOARD: Name[] = [...OF_A_MONTH, 'wallets', 'goals', 'debts'];
-const LISTS: Name[] = ['categories', 'wallets', 'templates', 'tags'];
+const LISTS: Name[] = ['summary', 'categories', 'wallets', 'templates', 'tags'];
 
 async function askAlone({ url, params, resolve, reject }: Part) {
   try {
@@ -32,10 +33,10 @@ async function askAlone({ url, params, resolve, reject }: Part) {
   }
 }
 
-const isNotThereYet = (error: unknown) => (error as { response?: { status: number } }).response?.status === 404;
+const isNotThereYet = (error: unknown) => [404, 400].includes((error as { response?: { status: number } }).response?.status ?? 0);
 
 // Every part of the answer goes to the one who asked for it. For some minutes after a deploy the app can be newer than the
-// API: a route that is not there yet answers 404, and each part then uses its own.
+// API: a route that is not there yet answers 404, one that does not know a part 400, and each part then uses its own.
 async function askForAll(parts: Part[], url: string, params: Params) {
   try {
     const { data } = await api.get<{ data: Partial<Parts> }>(url, { params });
@@ -64,7 +65,8 @@ function sendAll() {
   const isList = ({ name }: Part) => LISTS.includes(name);
   if (parts.filter(isList).length > 1) {
     const lists = take(isList);
-    void askForAll(lists, '/lookups', { lists: lists.map(({ name }) => name).join(',') });
+    const month = lists.find(({ params }) => params?.month)?.params?.month;
+    void askForAll(lists, '/lookups', { lists: lists.map(({ name }) => name).join(','), ...(month && { month }) });
   }
   parts.forEach(askAlone);
 }

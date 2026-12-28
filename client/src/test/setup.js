@@ -23,6 +23,9 @@ window.matchMedia = (query) => ({
   removeListener: () => {},
 });
 
+// jsdom has no window that scrolls, and says so with an error
+window.scrollTo = () => {};
+
 // The answers of the API that one test left behind are not there in the next one (data/queryClient.ts), and no half filled form
 afterEach(() => {
   cleanup();

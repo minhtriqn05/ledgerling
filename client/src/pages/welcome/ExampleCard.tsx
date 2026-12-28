@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import ProgressBar from '../../components/ProgressBar/ProgressBar.tsx';
 import { formatPercent } from '../../utils/format.ts';
 import styles from './ExampleCard.module.css';
 
@@ -37,8 +36,16 @@ export function Typed({ children }: { children: ReactNode }) {
 // How much of something is used, as a bar in its color. percent: from 0 to 100. label: what the bar is about.
 export function Used({ percent, label, color }: { percent: number; label: string; color: string }) {
   return (
-    <div style={{ '--tone': color }}>
-      <ProgressBar percent={percent} percentText={formatPercent(percent)} aria-label={label} />
+    <div
+      className={styles.track}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent}
+      aria-valuetext={formatPercent(percent)}
+    >
+      <span style={{ width: `${percent}%`, background: color }} />
     </div>
   );
 }

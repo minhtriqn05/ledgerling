@@ -9,9 +9,12 @@ const AT_ONCE = 6;
 const { client } = await readAddresses();
 const isShown = (path) => isText(path) && !/package-lock\.json$|\.test\.jsx?$|^server\/tests\/|^scripts\/tests\/|^docs\/review\//.test(path);
 
+// The examples of a device that takes notifications: no page, and only the server of the browser knows them
+const isExample = (url) => url.startsWith('https://fcm.googleapis.com/fcm/send');
+
 const places = new Map();
 for (const path of repoFiles().filter(isShown)) {
-  for (const { url, line } of addressesIn(readText(path))) places.set(url, [...(places.get(url) ?? []), `${path}:${line}`]);
+  for (const { url, line } of addressesIn(readText(path)).filter((found) => !isExample(found.url))) places.set(url, [...(places.get(url) ?? []), `${path}:${line}`]);
 }
 
 // The free server of the API sleeps when nobody uses it, and answers 503 until it is awake

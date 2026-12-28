@@ -1,0 +1,66 @@
+/* As a phone shows a notification: a card that comes down from the top edge */
+.card {
+  position: fixed;
+  z-index: 70;
+  top: calc(var(--space-2h) + env(safe-area-inset-top, 0px));
+  right: var(--space-2h);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  width: min(392px, calc(100vw - 2 * var(--space-2h)));
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  touch-action: none;
+  animation: come 600ms var(--ease-settle);
+}
+
+@keyframes come {
+  from {
+    transform: translateY(calc(-100% - 30px));
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.head b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.head button {
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) auto;
+}
+
+.card strong {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.card p {
+  margin: 0 0 var(--space-2h);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-note);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
+
+@media print {
+  .card {
+    display: none;
+  }
+}

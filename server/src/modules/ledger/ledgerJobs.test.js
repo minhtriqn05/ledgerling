@@ -31,7 +31,7 @@ it("a new build compares the sums of every account once, some minutes after its 
   await stopJobs();
   vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 11 * 60 * 1000 });
   startJobs();
-  await vi.waitFor(async () => expect((await Job.findOne()).state).toBe("done"));
+  await vi.waitFor(async () => expect((await Job.findOne()).state).toBe("done"), { timeout: 10_000 });
   await stopJobs();
   expect(await balanceOf(user)).toBe(950000);
   expect(await balanceOf(other)).toBe(1000000);

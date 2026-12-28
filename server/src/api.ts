@@ -5,6 +5,7 @@ import { budgetRoutes } from "./modules/budgets/budgetRoutes.ts";
 import { categoryRoutes } from "./modules/categories/categoryRoutes.ts";
 import { debtRoutes } from "./modules/debts/debtRoutes.ts";
 import { notificationRoutes } from "./modules/notifications/notificationRoutes.ts";
+import { pushRoutes } from "./modules/push/pushRoutes.ts";
 import { recurringRoutes } from "./modules/recurring/recurringRoutes.ts";
 import { dashboardRoutes, lookupRoutes } from "./modules/reports/dashboardRoutes.ts";
 import { insightRoutes, reportRoutes, statsRoutes } from "./modules/reports/reportRoutes.ts";
@@ -15,8 +16,9 @@ import { tagRoutes, transactionRoutes } from "./modules/transactions/transaction
 import { userRoutes } from "./modules/users/userRoutes.ts";
 import { transferRoutes } from "./modules/wallets/transferRoutes.ts";
 import { walletRoutes } from "./modules/wallets/walletRoutes.ts";
-// They answer no request: they hear what happened and write the notifications (core/events/events.ts)
+// They answer no request: they hear what happened (core/events/events.ts), write the notifications and send them out
 import "./modules/notifications/notify.ts";
+import "./modules/push/pushSender.ts";
 
 // Every route of the API, in the order of the documentation
 export const API: readonly RouteGroup[] = [
@@ -38,6 +40,7 @@ export const API: readonly RouteGroup[] = [
   transferRoutes,
   debtRoutes,
   notificationRoutes,
+  pushRoutes,
   userRoutes,
   adminRoutes,
 ];

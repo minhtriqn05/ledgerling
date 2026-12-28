@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { apiCall, openDemo, register } from './helpers/account.js';
-import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { isPhone } from './helpers/device.js';
 import { forgetKept } from './helpers/kept.js';
 import { waitUntilStill } from './helpers/still.js';
 
@@ -15,6 +15,11 @@ async function useLanguage(page, code) {
   await expect(page.locator('html')).toHaveAttribute('lang', code);
 }
 
+const middle = async (locator) => {
+  const { left, top, width, height } = await box(locator);
+  return { x: left + width / 2, y: top + height / 2 };
+};
+
 // The box of an element, or null when it is not on screen
 const box = (locator) => locator.evaluate((el) => {
   const r = el.getBoundingClientRect();
@@ -22,40 +27,45 @@ const box = (locator) => locator.evaluate((el) => {
 });
 const overlap = (a, b) => Boolean(a && b) && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
 
-test.describe('phone top bar', () => {
-  test('the connection status, the bell, the face and the menu never overlap, in Vietnamese and German at 360 px', { tag: '@smoke' }, async ({ page }, testInfo) => {
-    test.skip(!isPhone(testInfo), 'The phone top bar only');
+test.describe('over the page of a phone', () => {
+  test('what is said about the connection never runs under the menu or the bar, in Vietnamese and German at 360 px', { tag: '@smoke' }, async ({ page, context }, testInfo) => {
+    test.skip(!isPhone(testInfo), 'The phone layout only');
     await page.setViewportSize({ width: 360, height: 780 });
     await openDemo(page);
     for (const language of ['vi', 'de', 'en']) {
       await useLanguage(page, language);
-      const status = page.getByTestId('live-status');
-      await expect(status).toBeVisible();
-      const statusBox = await box(status);
-      const bar = page.locator('aside').first();
-      const barBox = await box(bar);
-      expect(statusBox.left).toBeGreaterThanOrEqual(barBox.left);
-      expect(statusBox.bottom).toBeLessThanOrEqual(barBox.bottom);
-      for (const control of await bar.locator('button, a[data-testid="bar-avatar"]').filter({ visible: true }).all()) {
-        expect(overlap(statusBox, await box(control)), `${language}: the status runs under a button`).toBe(false);
+      await expect(page.locator('main h1')).toBeAttached();
+      await context.setOffline(true);
+      const pill = page.locator('[data-state="offline"]');
+      await expect(pill).toBeVisible();
+      await waitUntilStill(page);
+      const pillBox = await box(pill);
+      expect(pillBox.left).toBeGreaterThanOrEqual(0);
+      expect(pillBox.right).toBeLessThanOrEqual(360);
+      const controls = page.getByTestId('menu').or(page.getByTestId('bottom-bar')).locator('a, button').filter({ visible: true });
+      for (const control of await controls.all()) {
+        expect(overlap(pillBox, await box(control)), `${language}: the pill runs under a button`).toBe(false);
       }
       // the words are not cut by their box
-      await expect(status).toHaveAttribute('data-status', 'live');
-      expect(await status.locator('span').last().evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      expect(await pill.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      await context.setOffline(false);
+      await expect(pill).toHaveCount(0);
     }
   });
 
-  test('while the page scrolls, the top bar stays against the top edge (nothing shows above it)', async ({ page }, testInfo) => {
-    test.skip(!isPhone(testInfo), 'The phone top bar only');
+  test('while the page scrolls, the menu stays where it is', async ({ page }, testInfo) => {
+    test.skip(!isPhone(testInfo), 'The phone layout only');
     await openDemo(page);
     await page.goto('/transactions');
     await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
+    await waitUntilStill(page);
+    const { top } = await box(page.getByTestId('menu'));
     await page.evaluate(() => window.scrollTo(0, 600));
-    await expect.poll(async () => (await box(page.locator('aside').first())).top).toBeLessThan(1);
+    await expect.poll(async () => Math.abs((await box(page.getByTestId('menu'))).top - top)).toBeLessThan(12);
   });
 });
 
-test('Recurring: the Active switch never covers the date of the next run, at 360 px in Vietnamese and German', { tag: '@smoke' }, async ({ page }) => {
+test('Recurring: the switch never covers the date of the next run, at 360 px in Vietnamese and German', { tag: '@smoke' }, async ({ page }) => {
   // It measures every text of every rule in two languages, and the demo account has four rules: more time than usual
   test.slow();
   await page.setViewportSize({ width: 360, height: 780 });
@@ -63,11 +73,11 @@ test('Recurring: the Active switch never covers the date of the next run, at 360
   await page.goto('/recurring');
   for (const language of ['vi', 'de']) {
     await useLanguage(page, language);
-    const rows = page.locator('main li').filter({ has: page.getByRole('switch') });
+    const rows = page.getByTestId('rule-row');
     await expect(rows.first()).toBeVisible();
     for (const row of await rows.all()) {
       const sw = await box(row.getByRole('switch'));
-      for (const part of await row.locator('span, button').filter({ visible: true }).all()) {
+      for (const part of await row.locator('span, small, button').filter({ visible: true }).all()) {
         if (await part.evaluate((el) => el.getAttribute('role') === 'switch' || el.closest('[role="switch"]'))) continue;
         const text = await part.evaluate((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()));
         if (text || (await part.evaluate((el) => el.tagName === 'BUTTON'))) {
@@ -88,68 +98,59 @@ test.describe('chart tooltips', () => {
     else await page.mouse.move(x, y, { steps: 4 });
   }
 
-  test('the tooltip of the monthly bars stands over its bar, inside the card, never on a bar, and a tap elsewhere hides it', { tag: '@smoke' }, async ({ page }, testInfo) => {
+  test('the card of the daily line stays inside its part of the page and covers no title, and a tap elsewhere hides it', { tag: '@smoke' }, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openDemo(page);
-    const card = page.locator('[data-card="dashboard.expenseByMonth"]');
-    const chart = card.getByRole('slider');
+    await page.goto('/reports');
+    const chart = page.getByRole('slider').first();
     await chart.scrollIntoViewIfNeeded();
-    // the chart 260 px below the top of the window: room above it for the tooltip, under the top bar
+    await waitUntilStill(page);
+    // the chart 260 px below the top of the window: room above it for the card, under the menu
     await page.evaluate((top) => window.scrollBy(0, top - 260), (await box(chart)).top);
-    const bars = chart.locator('[data-track]');
-    await expect(bars).toHaveCount(6);
-    // The month names under the bars: "Dec", and the card says "December 2026"
-    const months = await card.locator('[class*="names"] > span').allTextContents();
-    expect(months).toHaveLength(6);
+    const section = await box(chart.locator('xpath=ancestor::section[1]'));
+    const before = new Set();
 
-    for (const index of [0, 3, 5]) {
-      const bar = await box(bars.nth(index));
-      const b = await box(chart);
-      await point(page, testInfo, chart, (bar.left + bar.width / 2 - b.left) / b.width, 0.6);
-      const tip = chart.locator('[data-chart-card]');
-      // The card of this bar: the card of the bar before is still on screen until the tap is handled, and a busy
-      // machine measured that one (1 to 3 runs in 100)
-      await expect(tip).toContainText(months[index]);
-      const t = await box(tip);
-      const c = await box(card);
-      // inside the card
-      expect(t.left).toBeGreaterThanOrEqual(c.left - 1);
-      expect(t.right).toBeLessThanOrEqual(c.right + 1);
-      expect(t.top).toBeGreaterThanOrEqual(c.top - 1);
-      // centred over the bar, unless the edge of the chart holds it back
-      const centred = Math.abs((t.left + t.right) / 2 - (bar.left + bar.right) / 2) < 2;
-      const atEdge = Math.abs(t.left - b.left) < 2 || Math.abs(t.right - b.right) < 2;
-      expect(centred || atEdge).toBe(true);
-      // on no bar
-      for (const other of await bars.all()) expect(overlap(t, await box(other))).toBe(false);
+    for (const share of [0.02, 0.4, 0.75]) {
+      await point(page, testInfo, chart, share, 0.6);
+      const card = chart.locator('xpath=ancestor::section[1]').locator('[data-chart-card]');
+      // The card of this point: the card of the point before is still there until the tap is handled
+      await expect.poll(async () => !before.has(await card.locator('p').first().textContent())).toBe(true);
+      before.add(await card.locator('p').first().textContent());
+      const place = await box(card);
+      expect(place.left).toBeGreaterThanOrEqual(section.left - 1);
+      expect(place.right).toBeLessThanOrEqual(section.right + 1);
+      expect(overlap(place, await box(page.getByTestId('menu'))), 'the card is under the menu').toBe(false);
       // it does not glide from its last place
-      expect(await tip.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
+      expect(await card.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
     }
 
     if (isPhone(testInfo)) {
-      await page.getByRole('heading', { name: 'Dashboard', level: 1 }).tap();
-      await expect(chart.locator('[data-chart-card]')).toHaveCount(0);
+      await page.touchscreen.tap(section.left + 4, (await box(chart)).bottom + 30);
+      await expect(page.locator('[data-chart-card]')).toHaveCount(0);
     }
   });
 
-  test('the donut tooltip never covers the total in the middle', async ({ page }, testInfo) => {
+  test('the columns of the months are read over the chart, and never leave their part of the page', async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openDemo(page);
-    const donut = page.locator('[data-card="dashboard.spendingByCategory"] [role="slider"]');
-    await donut.scrollIntoViewIfNeeded();
-    await page.evaluate((top) => window.scrollBy(0, top - 260), (await box(donut)).top);
-    // The total in the middle of the ring (the card of the tooltip has its own <strong> amount)
-    const total = donut.locator('[class*="donutCenter"] strong');
-    let shown = 0;
-    for (const [fx, fy] of [[0.5, 0.05], [0.95, 0.5], [0.5, 0.95], [0.05, 0.5]]) {
-      await point(page, testInfo, donut, fx, fy);
-      const tip = donut.locator('[data-chart-card]');
-      // The card comes with the next frame; a point between two slices shows none
-      if (!(await tip.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false))) continue;
-      shown += 1;
-      expect(overlap(await box(tip), await box(total))).toBe(false);
+    await page.getByRole('button', { name: 'By month' }).click();
+    const part = page.getByRole('region', { name: 'The last six months' });
+    const columns = part.locator('button[data-key]');
+    await expect(columns).toHaveCount(6);
+    await columns.first().scrollIntoViewIfNeeded();
+    const section = await box(part);
+    for (const index of [0, 3, 5]) {
+      const column = columns.nth(index);
+      const month = await column.getAttribute('data-key');
+      await point(page, testInfo, column, 0.5, 0.6);
+      if (!isPhone(testInfo)) await page.mouse.click(...Object.values(await middle(column)));
+      await expect(column).toHaveAttribute('aria-pressed', 'true');
+      await expect(part.getByTestId('spending-total')).toHaveText(/₫$/);
+      const place = await box(column);
+      expect(place.left, month).toBeGreaterThanOrEqual(section.left - 1);
+      expect(place.right, month).toBeLessThanOrEqual(section.right + 1);
+      expect(overlap(await box(part.getByTestId('spending-total')), place), month).toBe(false);
     }
-    expect(shown).toBeGreaterThan(0);
   });
 });
 
@@ -194,12 +195,13 @@ test('the hero of a page keeps its size when the count arrives (Spanish, 1440 px
   }
 });
 
-test('cards that rise on hover stay still when the mouse rests on their bottom edge', async ({ page }, testInfo) => {
+test('cards that change on hover stay still when the mouse rests on their bottom edge', async ({ page }, testInfo) => {
   test.skip(isPhone(testInfo), 'Hover needs a mouse');
   await openDemo(page);
   for (const { path, selector } of [
-    { path: '/reports?tab=monthly', selector: 'main section article' },
-    { path: '/budgets', selector: 'main li > [data-spot]' },
+    { path: '/savings', selector: '[data-testid="goal-card"]' },
+    { path: '/wallets', selector: '[data-testid="wallet-card"]' },
+    { path: '/budgets', selector: '[data-testid="budget-row"]' },
   ]) {
     await page.goto(path);
     const card = page.locator(selector).first();
@@ -246,7 +248,7 @@ test('where a page cannot be scrolled further, the + covers nothing', async ({ p
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');
-      const plus = page.getByRole('button', { name: 'Quick add', exact: true });
+      const plus = page.getByRole('button', { name: 'New entry', exact: true }).filter({ visible: true });
       const isAtTheTop = (await box(plus)).bottom < (await page.evaluate(() => innerHeight / 2));
       await page.evaluate((atTheTop) => window.scrollTo(0, atTheTop ? 0 : document.scrollingElement.scrollHeight), isAtTheTop);
       const fab = await box(plus);
@@ -297,15 +299,14 @@ test('a page whose code cannot be downloaded offline opens by itself when the ne
   await openDemo(page);
   await page.waitForLoadState('networkidle');
   await context.setOffline(true);
-  await openMenuIfNeeded(page);
   // Savings was never opened: its code is not in the browser yet
-  await page.getByRole('link', { name: 'Savings' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Something went wrong', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Savings', exact: true }).filter({ visible: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'This page did not open', level: 1 })).toBeVisible();
   await context.setOffline(false);
   await expect(page.getByRole('heading', { name: 'Savings', level: 1 })).toBeVisible({ timeout: 15000 });
 });
 
-test('on a tablet the users table of the admin scrolls inside its card, not the whole page', async ({ page }, testInfo) => {
+test('on a tablet the list of accounts of the admin fits the page', async ({ page }, testInfo) => {
   test.skip(isPhone(testInfo), 'The tablet width of the desktop layout');
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto('/login');
@@ -313,13 +314,13 @@ test('on a tablet the users table of the admin scrolls inside its card, not the 
   await page.getByLabel('Password', { exact: true }).fill('secret123');
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-  await page.goto('/admin/users');
-  await expect(page.getByRole('table')).toBeVisible();
+  await page.goto('/admin');
+  await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(await page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth)).toBeLessThanOrEqual(1);
 });
 
-test('a page nobody touches stops its endless decorations after 8 s, and they go on with the next input', async ({ page }, testInfo) => {
+test('on a page nobody touches the light over the logo stops after 8 s and goes on with the next input, while the coin keeps turning', async ({ page }, testInfo) => {
   test.setTimeout(60000);
   // The real motion of the page (the tests run with reduced motion elsewhere, which stops the decorations anyway)
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -327,7 +328,9 @@ test('a page nobody touches stops its endless decorations after 8 s, and they go
   await page.goto('/welcome');
   const turn = page.locator('header [data-testid="logo-coin"] > span > span');
   await expect(turn).toBeAttached();
-  const state = () => turn.evaluate((el) => getComputedStyle(el).animationPlayState);
+  const light = page.locator('header [data-testid="logo-coin"] [class*="sheen"]').first();
+  const state = () => light.evaluate((el) => getComputedStyle(el).animationPlayState);
+  const turns = () => turn.evaluate((el) => getComputedStyle(el).animationPlayState);
   const idle = () => page.evaluate(() => document.documentElement.hasAttribute('data-idle'));
 
   // Moving while the page is used
@@ -336,9 +339,10 @@ test('a page nobody touches stops its endless decorations after 8 s, and they go
   expect(await idle()).toBe(false);
   expect(await state()).toBe('running');
 
-  // No input for 8 s: the coin of the logo waits where it is
+  // No input for 8 s
   await expect.poll(idle, { timeout: 12000, intervals: [1000] }).toBe(true);
   expect(await state()).toBe('paused');
+  expect(await turns()).toBe('running');
 
   // The next input: it goes on
   if (isPhone(testInfo)) await page.touchscreen.tap(5, 320);
@@ -351,7 +355,7 @@ test('a page nobody touches stops its endless decorations after 8 s, and they go
 
 const sidewaysScroll = (page) => page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth);
 
-test('a very large amount stays inside its pane of the Dashboard hero, on a phone and on a wide screen', async ({ page }, testInfo) => {
+test('a very large amount stays inside its place on the Dashboard, on a phone and on a wide screen', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(isPhone(testInfo) ? { width: 360, height: 780 } : { width: 1440, height: 900 });
   await register(page, testInfo, 'big-amount');
@@ -373,24 +377,26 @@ test('a very large amount stays inside its pane of the Dashboard hero, on a phon
     const r = range.getBoundingClientRect();
     return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
   });
-  const paneOf = (id) => page.getByTestId(id).locator('xpath=ancestor::*[self::article or self::section][1]');
-  for (const id of ['stat-available', 'stat-balance', 'stat-income', 'stat-expense']) {
+  // The four numbers of the month are links, the parts of the balance stand on the glass
+  const paneOf = (id) => page.getByTestId(id).locator('xpath=ancestor::*[self::a or @data-balance][1]');
+  for (const id of ['stat-balance', 'stat-income', 'stat-expense']) {
     const value = await digits(page.getByTestId(id));
     const pane = await box(paneOf(id));
     expect(value.right, `${id} leaves its pane`).toBeLessThanOrEqual(pane.right + 1);
     expect(value.left).toBeGreaterThanOrEqual(pane.left - 1);
   }
-  // Income, expense and balance stand beside each other in one pane
   const income = await digits(page.getByTestId('stat-income'));
   const expense = await digits(page.getByTestId('stat-expense'));
   expect(overlap(income, expense), 'the income runs over the expense').toBe(false);
   expect(overlap(await digits(balance), income), 'the balance runs over the income').toBe(false);
   expect(overlap(await digits(balance), expense), 'the balance runs over the expense').toBe(false);
-  const incomePane = await box(paneOf('stat-income'));
-  expect(overlap(await digits(page.getByTestId('stat-available')), incomePane), 'the money in the wallets runs over the income pane').toBe(false);
+  const available = await digits(page.getByTestId('stat-available'));
+  expect(available.right, 'the money in the wallets leaves the window').toBeLessThanOrEqual(page.viewportSize().width);
+  expect(overlap(available, await box(paneOf('stat-income'))), 'the money in the wallets runs over the income').toBe(false);
+  expect(overlap(available, await box(paneOf('stat-balance'))), 'the money in the wallets runs over the glass').toBe(false);
 });
 
-test('one long word in a category name breaks inside its budget card instead of running under the buttons', async ({ page }, testInfo) => {
+test('one long word in a category name breaks inside its budget instead of running under the button', async ({ page }, testInfo) => {
   if (isPhone(testInfo)) await page.setViewportSize({ width: 360, height: 780 });
   await register(page, testInfo, 'long-word');
   const name = 'Gesundheitsvorsorgeleistungen';
@@ -398,35 +404,40 @@ test('one long word in a category name breaks inside its budget card instead of 
   const month = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 7);
   await apiCall(page, 'POST', '/budgets', { categoryId: category._id, month, amount: 1000000 });
   await page.goto('/budgets');
-  const card = page.locator('main li').filter({ hasText: name });
+  const card = page.getByTestId('budget-row').filter({ hasText: name });
   await expect(card).toBeVisible();
   const title = await box(card.getByText(name, { exact: true }));
-  for (const button of await card.getByRole('button').filter({ visible: true }).all()) {
+  // The row itself is a button too, with the name inside
+  const besideTheName = card.getByRole('button').filter({ visible: true, hasNotText: name });
+  await expect(card.getByText('0%')).toBeVisible();
+  expect(overlap(title, await box(card.getByText('0%'))), 'the name runs under the percent').toBe(false);
+  for (const button of await besideTheName.all()) {
     expect(overlap(title, await box(button)), `the name runs under "${await button.getAttribute('aria-label')}"`).toBe(false);
   }
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(1);
 });
 
-test('Profile: the tabs of the avatar groups never make the page scroll sideways (Vietnamese, French, Spanish)', async ({ page }, testInfo) => {
-  // The demo account has no avatar choices: a new account
+test('the groups of the pictures never make the page scroll sideways (Vietnamese, French, Spanish)', async ({ page }, testInfo) => {
+  // The demo account keeps its picture: a new account
   await page.setViewportSize(isPhone(testInfo) ? { width: 360, height: 780 } : { width: 1024, height: 768 });
   await register(page, testInfo, 'avatar-tabs');
   for (const language of ['vi', 'fr', 'es']) {
     await useLanguage(page, language);
     await page.goto('/settings/profile');
-    const tabs = page.locator('main [role="group"]').filter({ has: page.locator('button[aria-pressed]') }).first();
+    await page.locator('#settings-account button').first().click();
+    const tabs = page.getByRole('dialog').getByRole('group').first();
     await expect(tabs).toBeVisible();
     expect(await sidewaysScroll(page), `${language}: the page scrolls sideways`).toBeLessThanOrEqual(1);
-    // Every tab can still be reached: the last one is scrolled into view inside its row
+    // Every group can still be reached: the last one is scrolled into view inside its row
     const last = tabs.getByRole('button').last();
     await last.scrollIntoViewIfNeeded();
     const card = await box(tabs.locator('xpath=..'));
     const tab = await box(last);
-    expect(tab.right, `${language}: the last tab stays out of reach`).toBeLessThanOrEqual(card.right + 1);
+    expect(tab.right, `${language}: the last group stays out of reach`).toBeLessThanOrEqual(card.right + 1);
   }
 });
 
-test('Categories: with many categories the form is not pushed down when the list arrives (1060 px)', async ({ page }, testInfo) => {
+test('Categories: with many categories nothing jumps when the list arrives (1060 px)', async ({ page }, testInfo) => {
   test.skip(isPhone(testInfo), 'The one-column layout of a narrow desktop window');
   await page.setViewportSize({ width: 1060, height: 800 });
   await register(page, testInfo, 'many-categories');
@@ -444,54 +455,11 @@ test('Categories: with many categories the form is not pushed down when the list
     await new Promise((resolve) => setTimeout(resolve, 800));
     await route.fallback();
   });
+  await forgetKept(page);
   await page.goto('/categories');
   await expect(page.getByText('Category number 24')).toBeVisible();
   await waitUntilStill(page);
   expect(await page.evaluate(() => window.__shift)).toBeLessThan(0.05);
-});
-
-test('on a tablet the whole breadcrumb is readable: above the page with the sidebar open, in the top bar otherwise (German)', async ({ page }, testInfo) => {
-  test.skip(isPhone(testInfo), 'The tablet width of the desktop layout');
-  const CRUMBS = { name: 'Brotkrümelnavigation' }; // the label of the breadcrumb in German
-  const trail = page.getByRole('navigation', CRUMBS);
-  // Every name whole (no "…"), and no name drawn over a › or another name
-  async function readable() {
-    return trail.evaluate((nav) => {
-      const parts = [...nav.querySelectorAll('li > a, li > span')].filter((el) => el.getClientRects().length);
-      const cut = parts.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent);
-      const boxes = parts.map((el) => el.getBoundingClientRect());
-      let overlaps = 0;
-      for (let i = 0; i < boxes.length; i += 1) {
-        for (let j = i + 1; j < boxes.length; j += 1) {
-          const [a, b] = [boxes[i], boxes[j]];
-          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) overlaps += 1;
-        }
-      }
-      return { cut, overlaps, lines: Math.round(nav.querySelector('ol').getBoundingClientRect().height) };
-    });
-  }
-
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await openDemo(page);
-  await useLanguage(page, 'de');
-  // A tablet starts with the sidebar folded
-  await page.getByRole('button', { name: 'Seitenleiste ausklappen' }).first().click();
-  for (const path of ['/reports?tab=monthly', '/notifications', '/settings/security']) {
-    await page.goto(path);
-    await expect(page.locator('main h1')).toBeVisible();
-    // The sidebar is open: the top bar has no room, the trail is above the page
-    await expect(page.locator('main').getByRole('navigation', CRUMBS)).toBeVisible();
-    await expect(page.locator('header').getByRole('navigation', CRUMBS)).toHaveCount(0);
-    expect(await readable(), path).toEqual({ cut: [], overlaps: 0, lines: 42 });
-  }
-
-  // The sidebar closed: room again in the top bar, and the trail goes back there, not under the search box
-  await page.getByRole('button', { name: 'Seitenleiste einklappen' }).first().click();
-  await page.goto('/reports?tab=monthly');
-  await expect(page.locator('header').getByRole('navigation', CRUMBS)).toBeVisible();
-  expect(await readable()).toEqual({ cut: [], overlaps: 0, lines: 42 });
-  const search = await box(page.locator('header').getByRole('button').first());
-  expect(overlap(await box(trail), search)).toBe(false);
 });
 
 test('the canonical link names the open public page, not the root of the site', async ({ page }) => {

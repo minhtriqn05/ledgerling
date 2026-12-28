@@ -22,7 +22,7 @@ export default function ProtectedRoute() {
   if (!user && unreachable) {
     return (
       <FullPageMessage title={t('session.unreachableTitle')} text={t('session.unreachableText')}>
-        <Button variant="secondary" onClick={retryCheck}>
+        <Button variant="light" onClick={retryCheck}>
           {t('common.tryAgain')}
         </Button>
       </FullPageMessage>

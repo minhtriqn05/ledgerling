@@ -49,9 +49,6 @@
 .sheen {
   opacity: calc(1 - var(--logo-lit));
   transform: translateX(-22px);
-}
-
-[data-turning] .sheen {
   animation: sheen 6s steps(11) infinite;
 }
 
@@ -104,8 +101,8 @@
   }
 }
 
-/* The light waits together with the coin: out of the window, or when nobody has touched the page for a while */
-[data-turning][data-offscreen] .sheen,
-:global(html[data-idle]) [data-turning] .sheen {
+/* The light costs more than the turn of the coin. It waits out of the window, and when nobody has touched the page for a while. */
+[data-offscreen] .sheen,
+:global(html[data-idle]) .sheen {
   animation-play-state: paused;
 }

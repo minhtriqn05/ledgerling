@@ -6,7 +6,9 @@ import { connectDatabase } from "./core/db/connect.ts";
 import { envProblems } from "./core/env.ts";
 import { handleLeftOver } from "./core/events/events.ts";
 import { attachSocket } from "./core/events/realtime.ts";
+import { startReminders } from "./modules/reminders/reminders.ts";
 import { startJobs } from "./core/jobs/jobs.ts";
+import { keepConnections } from "./core/keepAlive.ts";
 import { log } from "./core/log.ts";
 import { stopWell } from "./core/stop.ts";
 import { DEMO_EMAIL } from "./modules/demo/demoAccount.ts";
@@ -51,6 +53,7 @@ async function start(): Promise<Server> {
     if (error) giveUp(`The server cannot use port ${PORT}: ${error.message}`);
     log.info(`Server running on http://localhost:${PORT}`);
   });
+  keepConnections(server);
   // The real-time news shares the port of the API
   attachSocket(server);
   return server;
@@ -71,4 +74,5 @@ process.once("SIGINT", closeWell());
 
 // What the server before this one could not finish, once everybody can be served
 startJobs();
+startReminders();
 await Promise.all([handleLeftOver(), queueLedgerCheck(buildName()), warnWithoutDemo()]).catch((error: unknown) => log.warn({ err: error }, "The start could not be finished"));

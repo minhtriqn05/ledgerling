@@ -1,20 +1,19 @@
-// The "Get started" card of an empty Dashboard: four steps, each with a tick once it is done.
-// key: the translation key under "onboarding.steps"; to: the page where the step is done.
+// The first steps of an empty Dashboard: three of them, each with a tick once it is done.
+// key: the translation key under "onboarding.steps". picture: that of a category (components/CategoryMark).
 interface Progress {
   hasMoney: boolean; // some wallet knows what is in it
   hasTransactions: boolean;
   budgetCount: number;
-  goalCount: number;
 }
-const STEPS: { key: string; to: string; doneWhen: (progress: Progress) => boolean }[] = [
-  { key: 'wallet', to: '/wallets', doneWhen: ({ hasMoney }) => hasMoney },
-  { key: 'transaction', to: '/transactions', doneWhen: ({ hasTransactions }) => hasTransactions },
-  { key: 'budget', to: '/budgets', doneWhen: ({ budgetCount }) => budgetCount > 0 },
-  { key: 'goal', to: '/savings', doneWhen: ({ goalCount }) => goalCount > 0 },
+export type StepName = 'wallet' | 'transaction' | 'budget';
+const STEPS: { key: StepName; picture: string; doneWhen: (progress: Progress) => boolean }[] = [
+  { key: 'wallet', picture: 'wallet', doneWhen: ({ hasMoney }) => hasMoney },
+  { key: 'transaction', picture: 'receipt', doneWhen: ({ hasTransactions }) => hasTransactions },
+  { key: 'budget', picture: 'utensils', doneWhen: ({ budgetCount }) => budgetCount > 0 },
 ];
 
-// progress: { hasMoney, hasTransactions, budgetCount, goalCount } -> [{ key, to, done }] in the order of the steps
-export function getStartedSteps({ hasMoney = false, hasTransactions = false, budgetCount = 0, goalCount = 0 }: Partial<Progress> = {}) {
-  const progress = { hasMoney, hasTransactions, budgetCount, goalCount };
-  return STEPS.map(({ key, to, doneWhen }) => ({ key, to, done: Boolean(doneWhen(progress)) }));
+// progress: { hasMoney, hasTransactions, budgetCount } -> [{ key, picture, done }] in the order of the steps
+export function getStartedSteps({ hasMoney = false, hasTransactions = false, budgetCount = 0 }: Partial<Progress> = {}) {
+  const progress = { hasMoney, hasTransactions, budgetCount };
+  return STEPS.map(({ key, picture, doneWhen }) => ({ key, picture, done: doneWhen(progress) }));
 }

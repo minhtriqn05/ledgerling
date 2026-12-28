@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { openDemo } from './helpers/account.js';
-import { showFilters } from './helpers/controls.js';
-import { isPhone, openMenuIfNeeded } from './helpers/device.js';
+import { openFilters } from './helpers/controls.js';
+import { openMore } from './helpers/device.js';
+import { openEntry } from './helpers/entry.js';
+import { settingsLine } from './helpers/settings.js';
 import { waitUntilStill } from './helpers/still.js';
 
 // Accessibility check with axe-core. Every page below must have no violation of impact "serious" or "critical"
@@ -52,8 +54,10 @@ test.describe('public pages', () => {
     ['About', '/about'],
     ['Privacy', '/privacy'],
     ['Terms', '/terms'],
-    ['Register', '/register', 'Create your account'],
-    ['Page not found', '/this-page-does-not-exist'],
+    ['Register', '/register', 'Open a book of your own'],
+    ['Forgot password', '/forgot-password', 'Reset your password'],
+    ['Reset link', '/reset-password', 'Reset your password'],
+    ['Page not found', '/this-page-does-not-exist', 'Lost'],
   ]) {
     test(name, async ({ page }) => {
       await page.goto(path);
@@ -78,11 +82,6 @@ test.describe('signed-in pages (demo account)', () => {
     { name: 'Recurring', path: '/recurring', heading: 'Recurring' },
     { name: 'Notifications', path: '/notifications', heading: 'Notifications' },
     { name: 'Settings', path: '/settings', heading: 'Settings' },
-    ...['profile', 'appearance', 'preferences', 'notifications', 'app', 'data'].map((section) => ({
-      name: `Settings > ${section}`,
-      path: `/settings/${section}`,
-      heading: 'Settings',
-    })),
   ];
 
   for (const { name, path, heading } of pages) {
@@ -99,78 +98,94 @@ test.describe('signed-in pages (demo account)', () => {
   }
 });
 
-// The pages the demo account cannot open: the Admin pages and the two Settings sections hidden from the demo
-test.describe('signed-in pages (admin account)', () => {
-  for (const { name, path, heading } of [
-    { name: 'Admin', path: '/admin', heading: 'Admin' },
-    { name: 'Admin > Users', path: '/admin/users', heading: 'Users' },
-    { name: 'Settings > security', path: '/settings/security', heading: 'Settings' },
-    { name: 'Settings > danger', path: '/settings/danger', heading: 'Settings' },
-  ]) {
-    test(name, async ({ page }) => {
-      await page.goto('/login');
-      await page.getByLabel('Email').fill('admin@e2e.test');
-      await page.getByLabel('Password', { exact: true }).fill('secret123');
-      await page.getByRole('button', { name: 'Log in' }).click();
-      await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-      await page.goto(path);
-      await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
-      await expectNoSeriousViolations(page);
-
-      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-      await expectNoSeriousViolations(page);
+// The light of the day behind the head of a page: its words are read at every hour
+test.describe('every hour of the valley', () => {
+  for (const hour of ['06:30', '12:00', '17:45', '22:00']) {
+    test(`Dashboard, Savings and Settings at ${hour}`, async ({ page }) => {
+      test.slow(); // three pages, each looked through by axe
+      const today = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      await page.clock.setFixedTime(new Date(`${today}T${hour}:00+07:00`));
+      await page.emulateMedia({ colorScheme: 'light' });
+      await openDemo(page);
+      for (const path of ['/', '/savings', '/settings']) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+        await expectNoSeriousViolations(page);
+      }
     });
   }
 });
 
-test.describe('what opens over a page', () => {
-  test('the sidebar folded, the user menu and the command palette', async ({ page }, testInfo) => {
-    await openDemo(page);
-    if (!isPhone(testInfo)) {
-      await page.getByTestId('sidebar-toggle').click();
+// What the demo account cannot open: the Admin page, and the dialogs of its own password and of the end of the account
+test('signed-in pages (admin account)', async ({ page }) => {
+  test.slow();
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('admin@e2e.test');
+  await page.getByLabel('Password', { exact: true }).fill('secret123');
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+  const inBothThemes = async () => {
+    for (const theme of ['dark', 'light']) {
+      await page.evaluate((chosen) => document.documentElement.setAttribute('data-theme', chosen), theme);
       await expectNoSeriousViolations(page);
     }
+  };
 
-    await openMenuIfNeeded(page);
-    await page.getByTestId('account').click();
-    await expect(page.getByRole('menu')).toBeVisible();
+  await page.goto('/admin');
+  await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
+  await inBothThemes();
+
+  await page.goto('/settings');
+  for (const [line, title] of [['Password', 'Change password'], ['Danger zone', 'Danger zone']]) {
+    await settingsLine(page, line).getByRole('button').click();
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+    await inBothThemes();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+});
+
+test.describe('what opens over a page', () => {
+  test('the sheet of the menu and the search', async ({ page }) => {
+    await openDemo(page);
+    await openMore(page);
     await expectNoSeriousViolations(page);
 
     await page.keyboard.press('Escape');
+    await expect(page.getByTestId('more')).toBeHidden();
     await page.keyboard.press('Control+k');
     await expect(page.getByTestId('command-input')).toBeFocused();
     await expectNoSeriousViolations(page);
   });
 
   test('a list with more options than fit on the screen', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 480 });
-    await openDemo(page);
-    await page.goto('/transactions');
-    await showFilters(page);
-    await page.getByRole('combobox', { name: 'Category' }).click();
+    await page.setViewportSize({ width: 390, height: 360 });
+    await page.goto('/login');
+    await page.getByTestId('language-select').click();
     const list = page.getByRole('listbox');
     await expect(list).toBeVisible();
-    // The categories can come a moment after the list has opened
     await expect.poll(() => list.evaluate((box) => box.scrollHeight > box.clientHeight)).toBe(true);
     await expectNoSeriousViolations(page);
   });
 
-  test('a dialog and the drawer of a transaction, dark and light', async ({ page }, testInfo) => {
+  test('the filters of the transactions', async ({ page }) => {
     await openDemo(page);
     await page.goto('/transactions');
-    await page.getByRole('button', { name: 'Add transaction' }).first().click();
-    await expect(page.getByRole('dialog', { name: 'Add transaction' })).toBeVisible();
+    await openFilters(page);
+    await expectNoSeriousViolations(page);
+  });
+
+  test('the entry sheet and the details of a transaction, dark and light', async ({ page }) => {
+    await openDemo(page);
+    await page.goto('/transactions');
+    const sheet = await openEntry(page);
     await expectNoSeriousViolations(page);
     await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
 
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-    // A wide screen opens a row with its "Open details" button, a phone with the card itself
-    const row =
-      isPhone(testInfo)
-        ? page.getByRole('listitem').getByRole('button').filter({ visible: true }).first()
-        : page.getByRole('button', { name: /^Open details of/ }).first();
-    await row.click();
-    await expect(page.getByRole('dialog').filter({ hasText: 'Transaction details' })).toBeVisible();
+    await page.getByRole('button', { name: /^Open details of/ }).first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
     await expectNoSeriousViolations(page);
   });
 

@@ -10,15 +10,15 @@ function openAt(address) {
   return { open: dialogs.list.map(({ name, what }) => [name, what.line]), address: location.pathname + location.search };
 }
 
-describe('the addresses that open Quick add', () => {
+describe('the addresses that open the sheet of a new entry', () => {
   it('the shortcut of the icon opens it empty, once', () => {
-    expect(openAt('/?quickAdd=1')).toEqual({ open: [['quickAdd', '']], address: '/' });
+    expect(openAt('/?quickAdd=1')).toEqual({ open: [['entry', '']], address: '/' });
   });
 
   it('a text that another app shares is the line, in one piece and no longer than the field', () => {
     const text = `Paid 45,000 VND\n at   Highlands`;
     expect(openAt(`/transactions?shared=${encodeURIComponent(text)}`)).toEqual({
-      open: [['quickAdd', 'Paid 45,000 VND at Highlands']], address: '/transactions',
+      open: [['entry', 'Paid 45,000 VND at Highlands']], address: '/transactions',
     });
     expect(openAt(`/transactions?shared=${'a'.repeat(500)}`).open[0][1]).toHaveLength(200);
   });

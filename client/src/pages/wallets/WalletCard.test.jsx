@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import i18n from '../../i18n/index.ts';
 import WalletCard from './WalletCard.tsx';
+import WalletTools from './WalletTools.tsx';
 
 const bank = {
   _id: 'w1',
@@ -19,80 +21,67 @@ const bank = {
   isDefault: false,
 };
 
-function renderCard(wallet) {
+// tools: the card of the Wallets page, where something can be done with it
+function renderCard(wallet, tools = false) {
   const handlers = { onEdit: vi.fn(), onArchive: vi.fn(), onRestore: vi.fn(), onDelete: vi.fn() };
-  render(<WalletCard wallet={wallet} {...handlers} />);
+  render(
+    <MemoryRouter>
+      <WalletCard wallet={wallet}>{tools && <WalletTools wallet={wallet} {...handlers} />}</WalletCard>
+    </MemoryRouter>
+  );
   return handlers;
 }
+const items = () => screen.getAllByRole('menuitem').map((item) => item.textContent);
+const openMenu = () => fireEvent.contextMenu(screen.getByTestId('wallet-card'));
 
 describe('WalletCard', () => {
-  it('shows the name, the type, the balance and where the money came from', () => {
+  it('has the name of the wallet, which leads to its transactions', () => {
     renderCard(bank);
-    const card = screen.getByTestId('wallet-card');
-
-    expect(within(card).getByRole('heading', { name: 'Vietcombank' })).toBeInTheDocument();
-    expect(within(card).getByText('Bank')).toBeInTheDocument();
-    expect(within(card).getByTestId('wallet-balance')).toHaveTextContent('1,150,000');
-    expect(within(card).getByText(/Started with 1,000,000/)).toBeInTheDocument();
-    // Money in = income + transfers in; money out = expense + transfers out
-    expect(within(card).getByText(/\+550,000/)).toBeInTheDocument();
-    expect(within(card).getByText(/−400,000/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Vietcombank' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Vietcombank' })).toHaveAttribute('href', '/transactions?wallet=w1');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('shows no plus or minus sign on nothing', () => {
-    renderCard({ ...bank, income: 0, expense: 0, transfersIn: 0, transfersOut: 0, balance: 1000000 });
-    expect(screen.queryByText(/\+0/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/−0/)).not.toBeInTheDocument();
+  it('a normal wallet can be edited, archived and deleted, with its button or a right click', async () => {
+    const handlers = renderCard(bank, true);
+    await userEvent.click(screen.getByRole('button', { name: /Vietcombank/ }));
+    expect(items()).toEqual(['Edit', 'Archive wallet', 'Delete']);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+    expect(handlers.onEdit).toHaveBeenCalledOnce();
+    openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Archive wallet' }));
+    expect(handlers.onArchive).toHaveBeenCalledOnce();
+    openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    expect(handlers.onDelete).toHaveBeenCalledOnce();
   });
 
-  it('a normal wallet can be edited, archived and deleted', async () => {
-    const handlers = renderCard(bank);
-    await userEvent.click(screen.getByRole('button', { name: 'Edit Vietcombank' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Archive Vietcombank' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Vietcombank' }));
-
-    expect(handlers.onEdit).toHaveBeenCalledWith(bank);
-    expect(handlers.onArchive).toHaveBeenCalledWith(bank);
-    expect(handlers.onDelete).toHaveBeenCalledWith(bank);
-  });
-
-  it('the default wallet says so, and can only be edited', () => {
-    renderCard({ ...bank, name: 'Cash', type: 'cash', isDefault: true });
-    expect(screen.getByText('Default')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit Cash' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Archive Cash' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Delete Cash' })).not.toBeInTheDocument();
+  it('the default wallet can only be edited', () => {
+    renderCard({ ...bank, name: 'Cash', type: 'cash', isDefault: true }, true);
+    openMenu();
+    expect(items()).toEqual(['Edit']);
   });
 
   it('an archived wallet can come back', async () => {
-    const wallet = { ...bank, archived: true };
-    const handlers = renderCard(wallet);
-    expect(screen.queryByRole('button', { name: 'Archive Vietcombank' })).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Bring back Vietcombank' }));
-    expect(handlers.onRestore).toHaveBeenCalledWith(wallet);
-  });
-
-  it('a balance below 0 shows its minus', () => {
-    renderCard({ ...bank, balance: -2500 });
-    expect(screen.getByTestId('wallet-balance')).toHaveTextContent('−2,500');
+    const handlers = renderCard({ ...bank, archived: true }, true);
+    openMenu();
+    expect(items()).toEqual(['Edit', 'Bring back wallet', 'Delete']);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Bring back wallet' }));
+    expect(handlers.onRestore).toHaveBeenCalledOnce();
   });
 });
 
 describe('WalletCard: available, actual balance and set aside', () => {
   // 400,000 ₫ of the 1,150,000 ₫ in the bank is set aside for savings goals
   const withSavings = { ...bank, saved: 400000, available: 750000 };
-  // The amount beside "In" or "Out"
-  const flow = (label) => screen.getByText(label, { selector: 'em' }).nextElementSibling;
-
   afterEach(() => i18n.changeLanguage('en'));
 
   it('leads with the money that can be used, then says what is really there and what is set aside', () => {
     renderCard(withSavings);
 
-    // The text in reading order: Available comes first, the two numbers it is worked out from come after it
+    // The text in reading order: Available comes first, the two numbers it belongs to come after it
     expect(screen.getByTestId('wallet-card')).toHaveTextContent(
-      /Available ?750,000 ₫ ?Actual balance 1,150,000 ₫ ?Set aside 400,000 ₫/
+      /Available ?750,000 ₫ ?Set aside ?400,000 ₫ ?Actual balance ?1,150,000 ₫/
     );
   });
 
@@ -112,19 +101,16 @@ describe('WalletCard: available, actual balance and set aside', () => {
     expect(screen.getByTestId('wallet-saved')).toHaveTextContent(/^0 ₫$/);
   });
 
+  it('a balance below 0 shows its minus', () => {
+    renderCard({ ...bank, balance: -2500 });
+    expect(screen.getByTestId('wallet-balance')).toHaveTextContent('−2,500');
+  });
+
   it('shows a minus when more is set aside than the wallet still holds', () => {
     renderCard({ ...bank, balance: 300000, saved: 400000, available: -100000 });
 
     expect(screen.getByTestId('wallet-available')).toHaveTextContent(/^−100,000 ₫$/);
     expect(screen.getByTestId('wallet-balance')).toHaveTextContent(/^300,000 ₫$/);
-  });
-
-  it('counts the money of debts in what came in and what went out', () => {
-    renderCard({ ...bank, debtIn: 2000000, debtOut: 700000, balance: 2450000 });
-
-    // In: 550,000 and 2,000,000 borrowed or collected. Out: 400,000 and 700,000 lent or paid back.
-    expect(flow('In')).toHaveTextContent('+2,550,000 ₫');
-    expect(flow('Out')).toHaveTextContent('−1,100,000 ₫');
   });
 
   it('keeps the ₫ sign on the same line as the main number', () => {
@@ -139,7 +125,7 @@ describe('WalletCard: available, actual balance and set aside', () => {
     renderCard(withSavings);
 
     expect(screen.getByTestId('wallet-card')).toHaveTextContent(
-      /Có thể sử dụng ?750\.000đ ?Số dư thực tế 1\.150\.000đ ?Đã để dành 400\.000đ/
+      /Có thể sử dụng ?750\.000đ ?Đã để dành ?400\.000đ ?Số dư thực tế ?1\.150\.000đ/
     );
   });
 });

@@ -1,3 +1,5 @@
+import { openOnCard } from '../../../utils/graphicsCard.ts';
+import { whenIdle } from '../../../utils/whenIdle.ts';
 import { FRAGMENT, VERTEX } from './shader.ts';
 
 export type Hour = 'night' | 'dawn' | 'noon' | 'dusk';
@@ -55,6 +57,15 @@ async function finished(gl: WebGL2RenderingContext, program: WebGLProgram) {
   return Boolean(gl.getProgramParameter(program, gl.LINK_STATUS));
 }
 
+const idle = () => new Promise<void>((resolve) => void whenIdle(resolve));
+
+// The picture is taken apart next to the page, not on it: a large one takes longer than a frame. Upside down, as WebGL wants it.
+async function pictureFrom(url: string) {
+  const answer = await fetch(url);
+  if (!answer.ok) throw new Error(`No picture at ${url}`);
+  return createImageBitmap(await answer.blob(), { imageOrientation: 'flipY' });
+}
+
 function texture(gl: WebGL2RenderingContext, source: TexImageSource | null) {
   const made = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, made);
@@ -100,7 +111,7 @@ function makeWipe() {
 
 // The canvas behind the whole page. null when this device cannot draw it: the page then stays with its pictures.
 export async function openStage(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+  const gl = openOnCard(canvas, 'webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   const program = compile(gl);
   if (!(await finished(gl, program))) return null;
@@ -132,14 +143,15 @@ export async function openStage(canvas: HTMLCanvasElement) {
     has: (name: Picture) => pictures.has(name),
     // Takes the place of an earlier picture of that name: the upright ones come when a phone is turned
     async load(name: Picture, url: string) {
-      const image = new Image();
-      image.src = url;
-      await image.decode();
+      const image = await pictureFrom(url);
+      // Handing it to the graphics card holds the page back for a moment, so that waits for a quiet one
+      await idle();
       const old = pictures.get(name);
       gl.activeTexture(gl.TEXTURE0);
       pictures.set(name, texture(gl, image));
       if (old) gl.deleteTexture(old);
-      if (name !== 'map') pictureSize = [image.naturalWidth, image.naturalHeight];
+      if (name !== 'map') pictureSize = [image.width, image.height];
+      image.close();
     },
     size(width: number, height: number) {
       if (canvas.width === width && canvas.height === height) return;

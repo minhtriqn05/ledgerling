@@ -20,7 +20,7 @@ function useSum(typed: string, onQuickAdd: (text: string) => void): PaletteComma
   return {
     id: 'typed:sum',
     group: 'sum',
-    icon: 'plus',
+    category: { name: '', icon: 'receipt' },
     label: `${typed.trim()} = ${formatVnd(amount)}`,
     detail: t('commandPalette.useSum'),
     run: () => onQuickAdd(String(amount)),
@@ -47,7 +47,7 @@ function useLine(typed: string, onQuickAdd: (text: string) => void): PaletteComm
   return {
     id: 'typed:line',
     group: 'add',
-    icon: 'plus',
+    category: category ?? { name: note, icon: null },
     label: t('commandPalette.addLine', { note }),
     detail: parts.filter(Boolean).join(' · '),
     run() {

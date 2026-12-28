@@ -11,7 +11,7 @@ export interface Shortcut {
   then?: boolean;
 }
 
-const EVERYWHERE = { N: 'quickAdd', '/': 'search', 'Ctrl K, ⌘ K': 'palette', '[': 'sidebar', '?': 'help', Esc: 'close' };
+const EVERYWHERE = { N: 'quickAdd', '/, Ctrl K, ⌘ K': 'palette', '?': 'help', Esc: 'close' };
 const LIST = { 'J, K': 'move', Enter: 'open', E: 'edit', F2: 'editNote', X: 'tick', Delete: 'remove' };
 
 const rowsOf = (keys: Record<string, string>, t: TFunction): Shortcut[] =>

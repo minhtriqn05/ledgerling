@@ -24,7 +24,9 @@ describe('NotFoundPage', () => {
   it('leads somebody who is signed in back to the Dashboard', async () => {
     renderPage({ _id: 'u1' });
 
-    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Lost', level: 1 })).toBeInTheDocument();
+    // Every other page is one press away too
+    expect(screen.getByRole('link', { name: 'Budgets' })).toHaveAttribute('href', '/budgets');
     await userEvent.click(screen.getByRole('button', { name: 'Go to Dashboard' }));
     expect(screen.getByText('The Dashboard')).toBeInTheDocument();
   });

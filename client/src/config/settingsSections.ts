@@ -1,29 +1,21 @@
-import type { IconName } from '../components/Icon.tsx';
-
-// The sections of the Settings page, in the order of the menu. Each one has its own address: /settings/<id>.
-// The text is in the translations: settings.sections.<id>.label and .description.
+// Settings is one page with five parts. What somebody may look for has an address of its own, /settings/<id>, which leads to its part;
+// the search lists them. The text is in the translations: settings.sections.<id>.
 // hideForDemo: the shared demo account cannot use it (the API answers 403), so the demo never sees it.
-// danger: drawn in red, with some room above it.
-export interface SettingsSection {
-  id: string;
-  icon: IconName;
-  tone: string;
-  hideForDemo?: boolean;
-  danger?: boolean;
-}
-export const SETTINGS_SECTIONS: SettingsSection[] = [
-  { id: 'profile', icon: 'user', tone: 'sky' },
-  { id: 'security', icon: 'lock', tone: 'periwinkle', hideForDemo: true },
-  { id: 'appearance', icon: 'sun', tone: 'sun' },
-  { id: 'preferences', icon: 'calendar', tone: 'teal' },
-  { id: 'notifications', icon: 'bell', tone: 'mint' },
-  { id: 'app', icon: 'monitor', tone: 'sky' },
-  { id: 'data', icon: 'download', tone: 'periwinkle' },
-  { id: 'danger', icon: 'alert', tone: 'coral', hideForDemo: true, danger: true },
+export type SettingsPart = 'appearance' | 'account' | 'notifications' | 'data' | 'app';
+
+export const SETTINGS_SECTIONS: { id: string; part: SettingsPart; hideForDemo?: boolean }[] = [
+  { id: 'appearance', part: 'appearance' },
+  { id: 'preferences', part: 'appearance' },
+  { id: 'profile', part: 'account' },
+  { id: 'security', part: 'account', hideForDemo: true },
+  { id: 'notifications', part: 'notifications' },
+  { id: 'data', part: 'data' },
+  { id: 'danger', part: 'data', hideForDemo: true },
+  { id: 'app', part: 'app' },
 ];
 
 export const settingsPath = (id: string) => `/settings/${id}`;
-export const settingsLabelKey = (id: string) => `settings.sections.${id}.label`;
+export const settingsLabelKey = (id: string) => `settings.sections.${id}`;
 
 // The sections this person can open
 export function visibleSections(user?: { isDemo?: boolean } | null) {

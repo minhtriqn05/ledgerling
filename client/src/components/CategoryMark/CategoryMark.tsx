@@ -1,29 +1,37 @@
 import type { CategorySummary } from '../../api/types.ts';
 import { resolveCategoryIcon } from '../../utils/categoryIcons.ts';
+import { categoryPicture } from './pictures.ts';
 import styles from './CategoryMark.module.css';
 
-// The small tile in front of a category name: a line icon on a light tint of the category's color.
-// The icon comes from the category (or is guessed from its name), see utils/categoryIcons.ts.
-// The name next to it already says everything, so the tile is hidden from screen readers.
-// size: 'sm' (chips, legends), 'md' (lists) or 'lg' (cards, list rows).
-const ICON_SIZES = { sm: 14, md: 18, lg: 20 };
-
 interface CategoryMarkProps {
-  category: Pick<CategorySummary, 'name' | 'color' | 'icon'>;
-  size?: keyof typeof ICON_SIZES;
+  category: Pick<CategorySummary, 'name' | 'icon'>;
+  size?: number;
 }
 
-export default function CategoryMark({ category, size = 'sm' }: CategoryMarkProps) {
-  const { Icon, emoji } = resolveCategoryIcon(category);
-
+// The small glass thing in front of a category name. Which one comes from the category, or is guessed from its name
+// (utils/categoryIcons.ts). The name next to it already says everything, so it is hidden from screen readers.
+// size: in px. 48 in a list, 26 in a chip.
+export default function CategoryMark({ category, size = 48 }: CategoryMarkProps) {
+  const { picture, emoji } = resolveCategoryIcon(category);
+  if (emoji !== undefined) {
+    return (
+      <span className={`${styles.mark} ${styles.emoji}`} style={{ '--size': `${size}px` }} data-testid="category-mark" aria-hidden="true">
+        {emoji}
+      </span>
+    );
+  }
   return (
-    <span
-      className={`${styles.mark} ${styles[size]}`}
-      style={{ '--tone': category.color }}
+    <img
+      className={styles.mark}
+      src={categoryPicture(picture)}
+      width={size}
+      height={size}
+      alt=""
+      loading="lazy"
+      decoding="async"
       data-testid="category-mark"
+      data-picture={picture}
       aria-hidden="true"
-    >
-      {Icon ? <Icon size={ICON_SIZES[size]} strokeWidth={2} /> : emoji}
-    </span>
+    />
   );
 }

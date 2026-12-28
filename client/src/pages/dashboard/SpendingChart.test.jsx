@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom';
 import SpendingChart from './SpendingChart.tsx';
 import { getDaily } from '../../api/stats.ts';
 import { getTransactions } from '../../api/transactions.ts';
@@ -10,8 +10,6 @@ import { markChanged } from '../../data/changes.ts';
 // The real API client sends HTTP requests; here each test decides what the API answers.
 vi.mock('../../api/stats.ts', () => ({ getDaily: vi.fn() }));
 vi.mock('../../api/transactions.ts', () => ({ getTransactions: vi.fn() }));
-
-const monthlyChart = () => screen.queryByRole('slider', { name: 'Expense of the last 6 months' });
 
 // The last 6 months of GET /api/stats/summary, up to the month of the Dashboard
 const byMonth = [
@@ -52,192 +50,137 @@ const lunchOn = (day) => ({
   category: { _id: 'c1', name: 'Food', color: '#F07D62' },
 });
 
-const chart = (month) => (
-  <MemoryRouter>
-    <SpendingChart month={month} byMonth={byMonth} />
-  </MemoryRouter>
-);
-
 function renderChart(month = '2026-12') {
-  return { user: userEvent.setup(), ...render(chart(month)) };
-}
-
-// Opens the card with the daily chart of December on screen
-async function renderDailyChart() {
-  const view = renderChart();
-  await view.user.click(screen.getByRole('button', { name: 'By day' }));
-  await findDays('December 2026');
-  return view;
+  const page = (shown) => {
+    const element = <SpendingChart month={shown} byMonth={byMonth} />;
+    const router = createMemoryRouter([{ element: <Outlet context={{}} />, children: [{ path: '*', element }] }]);
+    return <RouterProvider key={shown} router={router} />;
+  };
+  const view = render(page(month));
+  return { user: userEvent.setup(), showMonth: (next) => view.rerender(page(next)), ...view };
 }
 
 const findDays = (month) => screen.findByRole('toolbar', { name: `Spending on each day of ${month}` });
-const dayButton = (day) => screen.getByRole('button', { name: new RegExp(`^${day}:`) });
+const months = () => screen.queryByRole('toolbar', { name: 'Expense of the last 6 months' });
+const column = (key) => document.querySelector(`[data-key="${key}"]`);
+const read = () => ['total', 'actual', 'saving'].map((part) => screen.getByTestId(`spending-${part}`).textContent.replace(/\s/g, ' '));
+const listed = () => screen.getByTestId('day-list').dataset.day;
 
+// It is 10 December 2026
 beforeEach(() => {
-  // The choice between the two charts is kept there
-  localStorage.clear();
-  getDaily.mockReset();
-  getDaily.mockImplementation(async (month) => answers[month] ?? makeMonth(month));
-  getTransactions.mockReset();
-  getTransactions.mockImplementation(async ({ from }) => ({ items: [lunchOn(from)], meta: { page: 1, limit: 100, total: 1, totalPages: 1 } }));
+  vi.useFakeTimers({ now: new Date('2026-12-10T05:00:00.000Z'), toFake: ['Date'] });
+  localStorage.clear(); // the choice between the two charts is kept there
+  getDaily.mockReset().mockImplementation(async (month) => answers[month] ?? makeMonth(month));
+  getTransactions.mockReset().mockImplementation(async ({ from }) => ({ items: [lunchOn(from)], meta: { page: 1, limit: 100, total: 1, totalPages: 1 } }));
 });
+afterEach(() => vi.useRealTimers());
 
 describe('SpendingChart', () => {
-  it('starts with the monthly chart of the last 6 months, without asking for the days', () => {
+  it('starts with the days of the month, and reads today', async () => {
     renderChart();
-
-    expect(screen.getByRole('heading', { name: 'Expense by month' })).toBeInTheDocument();
-    expect(screen.getByText('Last 6 months')).toBeInTheDocument();
-    expect(monthlyChart()).toHaveAttribute('aria-valuemax', '6');
-    // The amount over each capsule and the name below it
-    for (const text of ['1M', '5M', '2.1M', 'Jul', 'Nov', 'Dec']) expect(screen.getByText(text)).toBeInTheDocument();
-    expect(monthlyChart()).toHaveAttribute('aria-valuetext', expect.stringMatching(/^December 2026: Expense 2,050,000.₫$/));
-    fireEvent.keyDown(monthlyChart(), { key: 'Home' });
-    expect(monthlyChart()).toHaveAttribute('aria-valuetext', expect.stringMatching(/^July 2026: Expense 1,000,000.₫$/));
-    expect(getDaily).not.toHaveBeenCalled();
+    expect(within(await findDays('December 2026')).getAllByRole('button')).toHaveLength(31);
+    expect(screen.getByRole('heading', { name: 'Which days the money went' })).toBeInTheDocument();
+    expect(getDaily).toHaveBeenCalledExactlyOnceWith('2026-12');
+    expect(column('2026-12-10')).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText('Lunch on 2026-12-10')).toBeInTheDocument();
   });
 
-  it('switches to the days of the month of the Dashboard, and back to the months', async () => {
+  it('reads the last day with spending in a month that is over', async () => {
+    renderChart('2026-11');
+    expect(within(await findDays('November 2026')).getAllByRole('button')).toHaveLength(30);
+    expect(await screen.findByText('Lunch on 2026-11-30')).toBeInTheDocument();
+    expect(read()).toEqual(['70,000 ₫', '70,000 ₫', '0 ₫']);
+  });
+
+  it('reads the day that is pressed: its total, the two parts of it, and its transactions', async () => {
+    const { user } = renderChart();
+    await screen.findByText('Lunch on 2026-12-10');
+    await user.click(column('2026-12-02'));
+    expect(read()).toEqual(['2,200,000 ₫', '200,000 ₫', '2,000,000 ₫']);
+    expect(column('2026-12-02')).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText('Lunch on 2026-12-02')).toBeInTheDocument();
+    expect(listed()).toBe('2026-12-02');
+
+    // One at a time. Savings taken back lower the total of their day.
+    await user.click(column('2026-12-09'));
+    expect(read()).toEqual(['−500,000 ₫', '0 ₫', '−500,000 ₫']);
+    expect(column('2026-12-02')).toHaveAttribute('aria-pressed', 'false');
+    expect(await screen.findByText('Lunch on 2026-12-09')).toBeInTheDocument();
+    expect(screen.queryByText('Lunch on 2026-12-02')).not.toBeInTheDocument();
+  });
+
+  it('is one Tab stop, and the arrows read one day after the other', async () => {
+    const { user } = renderChart();
+    await screen.findByText('Lunch on 2026-12-10');
+    const days = within(await findDays('December 2026')).getAllByRole('button');
+    expect(days.filter(({ tabIndex }) => tabIndex === 0)).toEqual([column('2026-12-10')]);
+
+    act(() => column('2026-12-10').focus());
+    await user.keyboard('{ArrowRight}');
+    expect(column('2026-12-11')).toHaveFocus();
+    expect(screen.getByTestId('spending-total')).toHaveTextContent('Still to come');
+    await user.keyboard('{Home}');
+    expect(column('2026-12-01')).toHaveFocus();
+    await user.keyboard('{ArrowLeft}{End}');
+    expect(column('2026-12-31')).toHaveFocus();
+  });
+
+  it('says every column in words, for a screen reader', async () => {
+    renderChart();
+    await screen.findByText('Lunch on 2026-12-10');
+    expect(column('2026-12-02')).toHaveAccessibleName(/2,200,000.*spent 200,000.*savings 2,000,000/);
+    expect(column('2026-12-03')).toHaveAccessibleName(/no spending$/);
+  });
+
+  it('switches to the last 6 months, where a column says what came in, what went out and what was left', async () => {
     const { user } = renderChart();
     const choice = within(screen.getByRole('group', { name: 'Show by' }));
-    expect(choice.getByRole('button', { pressed: true })).toHaveTextContent('By month');
+    expect(choice.getByRole('button', { pressed: true })).toHaveTextContent('By day');
+    await user.click(choice.getByRole('button', { name: 'By month' }));
+
+    expect(screen.getByRole('heading', { name: 'The last six months' })).toBeInTheDocument();
+    expect(within(months()).getAllByRole('button')).toHaveLength(6);
+    expect(read()).toEqual(['2,050,000 ₫', '550,000 ₫', '1,500,000 ₫']);
+    expect(screen.queryByTestId('day-list')).not.toBeInTheDocument();
+
+    await user.click(column('2026-07'));
+    expect(read()).toEqual(['1,000,000 ₫', '1,000,000 ₫', '0 ₫']);
+    expect(screen.getByTestId('month-income')).toHaveTextContent('9,000,000 ₫');
+    expect(screen.getByTestId('month-expense')).toHaveTextContent('1,000,000 ₫');
+    expect(screen.getByTestId('month-left')).toHaveTextContent('8,000,000 ₫');
 
     await user.click(choice.getByRole('button', { name: 'By day' }));
-    expect(within(await findDays('December 2026')).getAllByRole('button')).toHaveLength(31);
-    expect(screen.getByRole('heading', { name: 'Expense by day' })).toBeInTheDocument();
-    expect(screen.getByText('Choose a day to see its total and its transactions.')).toBeInTheDocument();
-    expect(choice.getByRole('button', { pressed: true })).toHaveTextContent('By day');
-    expect(monthlyChart()).not.toBeInTheDocument();
-    expect(getDaily).toHaveBeenCalledTimes(1);
-    expect(getDaily).toHaveBeenCalledWith('2026-12');
-
-    await user.click(choice.getByRole('button', { name: 'By month' }));
-    expect(screen.getByRole('heading', { name: 'Expense by month' })).toBeInTheDocument();
-    expect(monthlyChart()).toBeInTheDocument();
-    expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+    expect(await findDays('December 2026')).toBeInTheDocument();
   });
 
   it('opens with the chart that was chosen last on this device', async () => {
-    const first = await renderDailyChart();
+    const first = renderChart();
+    await first.user.click(screen.getByRole('button', { name: 'By month' }));
     first.unmount();
 
     const second = renderChart();
-    expect(await findDays('December 2026')).toBeInTheDocument();
-    await second.user.click(screen.getByRole('button', { name: 'By month' }));
+    expect(months()).toBeInTheDocument();
+    await second.user.click(screen.getByRole('button', { name: 'By day' }));
     second.unmount();
-
     renderChart();
-    expect(monthlyChart()).toBeInTheDocument();
-  });
-});
-
-describe('the daily chart in SpendingChart', () => {
-  it('goes to another month with the arrows next to the name of the month', async () => {
-    const { user } = await renderDailyChart();
-
-    await user.click(screen.getByRole('button', { name: 'Previous month' }));
-    expect(within(await findDays('November 2026')).getAllByRole('button')).toHaveLength(30);
-    expect(screen.getByText('November 2026')).toBeInTheDocument();
-    expect(getDaily).toHaveBeenLastCalledWith('2026-11');
-
-    // Also into the next year
-    await user.click(screen.getByRole('button', { name: 'Next month' }));
-    await user.click(screen.getByRole('button', { name: 'Next month' }));
-    expect(await findDays('January 2027')).toBeInTheDocument();
-    expect(getDaily).toHaveBeenLastCalledWith('2027-01');
+    expect(await findDays('December 2026')).toBeInTheDocument();
   });
 
-  it('follows the Dashboard to another month', async () => {
-    const { rerender } = await renderDailyChart();
+  it('follows the Dashboard to another month, and starts again with the day that is read first', async () => {
+    const { user, showMonth } = renderChart();
+    await screen.findByText('Lunch on 2026-12-10');
+    await user.click(column('2026-12-05'));
 
-    rerender(chart('2026-11'));
+    showMonth('2026-11');
+    expect(await screen.findByText('Lunch on 2026-11-30')).toBeInTheDocument();
     expect(await findDays('November 2026')).toBeInTheDocument();
     expect(getDaily).toHaveBeenLastCalledWith('2026-11');
   });
 
-  it('has the totals of the month in its legend: what was spent, and the savings without what was taken back', async () => {
-    const { user } = await renderDailyChart();
-
-    expect(screen.getByTestId('daily-spent')).toHaveTextContent(/^550,000 ₫$/);
-    expect(screen.getByTestId('daily-spent').closest('li')).toHaveTextContent('Actually spent');
-    expect(screen.getByTestId('daily-saved')).toHaveTextContent(/^1,500,000 ₫$/);
-    expect(screen.getByTestId('daily-saved').closest('li')).toHaveTextContent('Savings');
-
-    await user.click(screen.getByRole('button', { name: 'Previous month' }));
-    await findDays('November 2026');
-    expect(screen.getByTestId('daily-spent')).toHaveTextContent(/^70,000 ₫$/);
-    expect(screen.getByTestId('daily-saved')).toHaveTextContent(/^0 ₫$/);
-  });
-
-  it('opens the details of the chosen day under the chart, until they are closed', async () => {
-    const { user } = await renderDailyChart();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
-
-    await user.click(dayButton('2 December 2026'));
-    const details = screen.getByRole('region', { name: '2 December 2026' });
-    expect(within(details).getByTestId('day-total')).toHaveTextContent(/^2,200,000 ₫$/);
-    expect(await within(details).findByText('Lunch on 2026-12-02')).toBeInTheDocument();
-    expect(dayButton('2 December 2026')).toHaveAttribute('aria-pressed', 'true');
-
-    await user.click(within(details).getByRole('button', { name: 'Close 2 December 2026' }));
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
-    expect(dayButton('2 December 2026')).toHaveAttribute('aria-pressed', 'false');
-  });
-
-  it('gives the focus back to the day when its details are closed with the keyboard', async () => {
-    const { user } = await renderDailyChart();
-    await user.click(dayButton('5 December 2026'));
-
-    screen.getByRole('button', { name: 'Close 5 December 2026' }).focus();
-    await user.keyboard('{Enter}');
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
-    expect(dayButton('5 December 2026')).toHaveFocus();
-
-    // So the arrows go on from that day
-    await user.keyboard('{ArrowRight}');
-    expect(dayButton('6 December 2026')).toHaveFocus();
-  });
-
-  it('names its month picker, because the Dashboard has one too', async () => {
-    await renderDailyChart();
-    const picker = screen.getByRole('group', { name: 'Expense by day' });
-    expect(within(picker).getByRole('button', { name: 'Previous month' })).toBeInTheDocument();
-  });
-
-  it('shows one day at a time, and a second click on the day closes it', async () => {
-    const { user } = await renderDailyChart();
-
-    await user.click(dayButton('2 December 2026'));
-    await user.click(dayButton('5 December 2026'));
-    const details = screen.getByRole('region');
-    expect(details).toHaveAccessibleName('5 December 2026');
-    expect(within(details).getByTestId('day-total')).toHaveTextContent(/^350,000 ₫$/);
-    expect(await within(details).findByText('Lunch on 2026-12-05')).toBeInTheDocument();
-    expect(within(details).queryByText('Lunch on 2026-12-02')).not.toBeInTheDocument();
-
-    await user.click(dayButton('5 December 2026'));
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
-  });
-
-  it('closes the details of the day when another month is chosen', async () => {
-    const { user } = await renderDailyChart();
-    await user.click(dayButton('5 December 2026'));
-    expect(screen.getByRole('region', { name: '5 December 2026' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Previous month' }));
-    await findDays('November 2026');
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
-
-    // They stay closed on the way back
-    await user.click(screen.getByRole('button', { name: 'Next month' }));
-    await findDays('December 2026');
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
-    expect(dayButton('5 December 2026')).toHaveAttribute('aria-pressed', 'false');
-  });
-
-  it('follows a change on another device in place: the chosen day stays open, with its new amounts', async () => {
-    const { user } = await renderDailyChart();
-    await user.click(dayButton('5 December 2026'));
+  it('follows a change on another device in place: the day that is read stays, with its new amounts', async () => {
+    const { user } = renderChart();
+    await screen.findByText('Lunch on 2026-12-10');
+    await user.click(column('2026-12-05'));
     await screen.findByText('Lunch on 2026-12-05');
 
     let answer;
@@ -245,43 +188,31 @@ describe('the daily chart in SpendingChart', () => {
     await act(async () => void markChanged(['transactions']));
     // Nothing moves while the new numbers are on their way
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(screen.getByTestId('day-total')).toHaveTextContent(/^350,000 ₫$/);
+    expect(read()[0]).toBe('350,000 ₫');
 
     await act(async () => answer(makeMonth('2026-12', { 5: { actual: 400000 } })));
-    expect(screen.getByTestId('daily-spent')).toHaveTextContent(/^400,000 ₫$/);
-    const details = screen.getByRole('region', { name: '5 December 2026' });
-    expect(within(details).getByTestId('day-total')).toHaveTextContent(/^400,000 ₫$/);
+    expect(read()[0]).toBe('400,000 ₫');
+    expect(listed()).toBe('2026-12-05');
   });
 
-  it('says that it is loading, without totals, until the API answers', async () => {
+  it('keeps its place while the days are on their way, and asks for no list yet', async () => {
     let answer;
     getDaily.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    const { user } = renderChart();
-    await user.click(screen.getByRole('button', { name: 'By day' }));
-
-    expect(screen.getByRole('status')).toHaveTextContent('Loading the daily chart…');
-    // A 0 here would say that nothing was spent
-    expect(screen.queryByTestId('daily-spent')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('daily-saved')).not.toBeInTheDocument();
-
-    answer(answers['2026-12']);
-    expect(await findDays('December 2026')).toBeInTheDocument();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(screen.getByTestId('daily-spent')).toHaveTextContent(/^550,000 ₫$/);
+    renderChart();
+    expect(within(await findDays('December 2026')).getAllByRole('button')).toHaveLength(31);
+    expect(getTransactions).not.toHaveBeenCalled();
+    await act(async () => answer(answers['2026-12']));
+    expect(await screen.findByText('Lunch on 2026-12-10')).toBeInTheDocument();
   });
 
   it('says when the days cannot be loaded, and "Try again" asks for them once more', async () => {
     getDaily.mockRejectedValueOnce(new Error('Network Error'));
     const { user } = renderChart();
-    await user.click(screen.getByRole('button', { name: 'By day' }));
-
     expect(await screen.findByText('The daily chart could not be loaded.')).toBeInTheDocument();
-    expect(screen.queryByTestId('daily-spent')).not.toBeInTheDocument();
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await findDays('December 2026')).toBeInTheDocument();
-    expect(screen.queryByText('The daily chart could not be loaded.')).not.toBeInTheDocument();
     expect(getDaily.mock.calls).toEqual([['2026-12'], ['2026-12']]);
   });
 });

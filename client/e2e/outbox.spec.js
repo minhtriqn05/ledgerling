@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PASSWORD, apiCall, register } from './helpers/account.js';
-import { isPhone, openMenuIfNeeded } from './helpers/device.js';
-import { addQuickly, rowsWith } from './helpers/quickly.js';
+import { isPhone, logOut } from './helpers/device.js';
+import { addQuickly, amountIn, choose, entrySheet, lineIn, openEntry, rowsWith, save } from './helpers/entry.js';
 
 // What is written while the server does not answer: it is on screen at once, it is safe on the device, and it is saved exactly once.
 // offline.spec.js has the same without a network at all.
@@ -47,11 +47,11 @@ test('while the server sleeps, the app opens with the last numbers and takes thr
 
   for (const line of LUNCHES) await addQuickly(page, line);
   await expect.poll(() => digits(available(page))).toBe(10000000 - SUM);
-  await expect(page.getByText('3 changes saved here, waiting for the server')).toBeVisible();
+  await expect(page.getByText('3 entries waiting to be sent')).toBeVisible();
 
   await page.waitForTimeout(Math.max(0, asleepFor - (Date.now() - sleptAt)));
   await wakeUp();
-  await expect(page.getByText('waiting for the server')).toBeHidden({ timeout: 40000 });
+  await expect(page.getByText('waiting to be sent')).toBeHidden({ timeout: 40000 });
   expect((await saved(page)).map(({ amount }) => amount).sort()).toEqual([40000, 41000, 42000]);
   await page.reload();
   await expect.poll(() => digits(available(page))).toBe(10000000 - SUM);
@@ -88,12 +88,11 @@ test('a transaction that was changed on another device meanwhile is not written 
   await page.reload();
 
   const wakeUp = await putToSleep(page);
-  await rowsWith(page, 'Lunch').getByText('Lunch').click();
-  await page.getByRole('dialog', { name: 'Transaction details' }).getByRole('button', { name: 'Edit', exact: true }).click();
-  const form = page.getByRole('dialog', { name: 'Edit transaction' });
-  await form.getByLabel('Amount').fill('60000');
-  await form.getByRole('button', { name: 'Save changes' }).click();
-  // The form has stopped waiting: from here on a refusal is a decision for later
+  await rowsWith(page, 'Lunch').getByRole('button', { name: /^Open details/ }).click();
+  await page.getByRole('dialog', { name: 'Lunch' }).getByRole('button', { name: 'Edit', exact: true }).click();
+  await amountIn(entrySheet(page)).fill('60000');
+  await save(entrySheet(page));
+  // The sheet has stopped waiting: from here on a refusal is a decision for later
   await expect(rowsWith(page, 'Lunch').getByText('Waiting to sync')).toBeVisible();
   await apiCall(page, 'PATCH', `/transactions/${_id}`, { amount: 50000, version });
   await wakeUp();
@@ -116,9 +115,7 @@ test('what waits belongs to its account: it stays on the device after a log out 
   const wakeUp = await putToSleep(page);
   await addQuickly(page, 'Lunch 40k');
 
-  await openMenuIfNeeded(page);
-  await page.getByTestId('account').click();
-  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await logOut(page);
   await page.getByRole('dialog', { name: 'Log out now?' }).getByRole('button', { name: 'Log out, keep them here' }).click();
   await expect(page).toHaveURL(/\/(login|welcome)$/);
   await wakeUp();
@@ -147,21 +144,19 @@ test('"Try the demo" opens at once while the server sleeps, and what is added me
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible({ timeout: 5000 });
   await expect.poll(() => digits(available(page))).toBeGreaterThan(0);
 
-  await page.getByRole('button', { name: 'Quick add', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Quick add' });
-  await dialog.getByLabel('Quick text').fill(`${note} 35k`);
-  await dialog.getByRole('button', { name: 'Ăn uống' }).click();
-  await dialog.getByRole('button', { name: 'Save transaction' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.getByText('1 change saved here, waiting for the server')).toBeVisible();
+  const sheet = await openEntry(page);
+  await lineIn(sheet).fill(`${note} 35k`);
+  await choose(sheet, 'Category', 'Ăn uống');
+  await save(sheet);
+  await expect(page.getByText('1 entry waiting to be sent')).toBeVisible();
 
   // Loaded again, or another page by its address: the demo is still there, and so is what was added
   await page.goto('/transactions');
   await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
-  await expect(page.getByText('1 change saved here, waiting for the server')).toBeVisible();
+  await expect(page.getByText('1 entry waiting to be sent')).toBeVisible();
 
   await wakeUp();
-  await expect(page.getByText('waiting for the server')).toBeHidden({ timeout: 40000 });
+  await expect(page.getByText('waiting to be sent')).toBeHidden({ timeout: 40000 });
   const ours = (await apiCall(page, 'GET', '/transactions?limit=50')).filter((transaction) => transaction.note === note);
   expect(ours).toHaveLength(1);
   // Every visitor shares this account, and so do the other tests

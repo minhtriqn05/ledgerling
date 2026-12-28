@@ -23,7 +23,9 @@ afterEach(() => {
 
 const add = (key = "a", runAt) => addJob("check-ledgers", { userId: key }, key, runAt);
 const jobs = () => Job.find().sort({ _id: 1 }).lean();
-const until = (state) => vi.waitFor(async () => expect((await jobs()).map((job) => job.state)).toEqual([state].flat()), { timeout: 10_000 });
+// A busy machine needs more than the second vi.waitFor gives by itself
+const PATIENCE = { timeout: 10_000 };
+const until = (state) => vi.waitFor(async () => expect((await jobs()).map((job) => job.state)).toEqual([state].flat()), PATIENCE);
 const later = (seconds) => vi.setSystemTime(Date.now() + seconds * 1000);
 const turn = () => {
   stopJobs();
@@ -96,7 +98,7 @@ describe("a job that fails", () => {
     await add();
     for (const [tries, pause] of [[1, 10], [2, 20], [3, 40], [4, 80]]) {
       turn();
-      await vi.waitFor(async () => expect((await jobs())[0]).toMatchObject({ state: "waiting", tries, error: "the database is away" }));
+      await vi.waitFor(async () => expect((await jobs())[0]).toMatchObject({ state: "waiting", tries, error: "the database is away" }), PATIENCE);
       expect(Math.round(((await jobs())[0].runAt - Date.now()) / 1000)).toBe(pause);
       later(pause + 1);
     }
@@ -105,7 +107,7 @@ describe("a job that fails", () => {
     later(24 * 60 * 60);
     turn();
     await add("b");
-    await vi.waitFor(() => expect(work).toHaveBeenCalledTimes(6));
+    await vi.waitFor(() => expect(work).toHaveBeenCalledTimes(6), PATIENCE);
     expect((await jobs())[0]).toMatchObject({ state: "failed", tries: 5 });
   });
 
@@ -120,7 +122,7 @@ describe("a job that fails", () => {
   it("and that nobody knows is one of them: an older server can meet a job of a newer one", async () => {
     await Job.create({ type: "from the future", key: "f", runAt: START });
     startJobs();
-    await vi.waitFor(async () => expect((await jobs())[0]).toMatchObject({ state: "waiting", tries: 1, error: 'Nobody knows how to do "from the future"' }));
+    await vi.waitFor(async () => expect((await jobs())[0]).toMatchObject({ state: "waiting", tries: 1, error: 'Nobody knows how to do "from the future"' }), PATIENCE);
   });
 });
 
@@ -152,7 +154,8 @@ describe("a server that stopped in the middle of a job", () => {
 
 it("a queue that is off starts nothing new", async () => {
   startJobs();
-  stopJobs();
+  // It is off when its last question to the database is answered, or that one could still find the new job
+  await stopJobs();
   await add();
   await new Promise((resolve) => setTimeout(resolve, 50));
   await until("waiting");

@@ -24,6 +24,14 @@ export async function register(page, testInfo, label, name = 'Test Person') {
   return email;
 }
 
+// The code that a new account shows before the app opens. Gives it.
+export async function keepTheCode(page, words = { title: 'Keep this code safe', kept: 'I have kept the code' }) {
+  await expect(page.getByRole('heading', { name: words.title, level: 1 })).toBeVisible();
+  const code = await page.getByText(/^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$/).innerText();
+  await page.getByRole('button', { name: words.kept }).click();
+  return code;
+}
+
 // The shared demo account with its months of data, opened like a visitor does it. A finger on a phone: a mouse click would leave
 // Playwright's mouse over the page, and Chrome then ignores the hover of later taps (a tap on the donut showed no tooltip).
 export async function openDemo(page) {
@@ -31,6 +39,8 @@ export async function openDemo(page) {
   const button = page.getByRole('button', { name: 'Try the demo' });
   await (isPhone(test.info()) ? button.tap() : button.click());
   await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+  // A server that takes long is not waited for: the app opens with packed numbers (src/context/earlyDemo.ts). A test wants the real account.
+  await page.waitForFunction(() => localStorage.getItem('token') !== null);
 }
 
 // Calls the API as the signed-in user, for the setup that is not what the test is about. Gives the data of the answer.

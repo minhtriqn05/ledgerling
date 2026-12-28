@@ -1,16 +1,17 @@
-/* A pill with a white knob, green when on */
+/* A pill with a white knob, jade when on */
 .switch {
   position: relative;
-  flex-shrink: 0;
-  width: 44px;
-  height: 24px;
+  flex: none;
+  width: 54px;
+  height: 32px;
   padding: 0;
   border: none;
   border-radius: var(--radius-full);
-  background: var(--color-border-strong);
+  background: var(--color-surface-hover);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 8%, transparent);
   cursor: pointer;
   forced-color-adjust: none; /* its color is what it says, also in a high contrast theme */
-  transition: background var(--duration-base) var(--ease-out);
+  transition: background 0.25s;
 }
 
 .switch[aria-checked='true'] {
@@ -24,16 +25,16 @@
 
 .knob {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius-full);
   background: var(--color-hero-text);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--glass-shade) 40%, transparent);
-  transition: transform var(--duration-base) var(--ease-out);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--glass-ink) 30%, transparent);
+  transition: transform 0.35s var(--ease-pop);
 }
 
 .switch[aria-checked='true'] .knob {
-  transform: translateX(20px);
+  transform: translateX(22px);
 }

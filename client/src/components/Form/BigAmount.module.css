@@ -1,0 +1,88 @@
+.block {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3h);
+}
+
+/* The input is as wide as its number, so number and "đ" stand in the middle together. A long one gets smaller: twelve digits still
+   fit on the narrowest phone. */
+.amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  max-width: 100%;
+  font-size: min(clamp(52px, 13vw, 76px), calc(100cqi / (var(--signs) * 0.54 + 0.6) / var(--text-scale, 1)));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: var(--letter-spacing-number);
+  cursor: text;
+}
+
+.amount input {
+  field-sizing: content;
+  min-width: 0.62em;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: right;
+  caret-color: var(--color-focus-ring);
+}
+
+@supports not (field-sizing: content) {
+  .amount input {
+    width: 6ch;
+  }
+}
+
+.amount input::placeholder {
+  color: var(--color-surface-hover);
+  opacity: 1;
+}
+
+.amount input[aria-invalid='true'] {
+  color: var(--color-expense-text);
+}
+
+.amount small {
+  margin-left: 0.08em;
+  font-size: 0.5em;
+}
+
+.result {
+  margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1));
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.result:empty {
+  position: absolute;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.steps:empty {
+  display: none;
+}
+
+/* Only for fingers, and only once somebody was in the box */
+.keys {
+  width: 100%;
+  margin: 0;
+}
+
+@media (pointer: coarse) {
+  .block[data-visited] > .keys {
+    display: flex;
+  }
+}

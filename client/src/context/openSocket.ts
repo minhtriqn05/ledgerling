@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
 import { setSocketId } from '../api/client.ts';
+import { onPushChange, pushDevice } from '../utils/pushState.ts';
 import type { LiveEvents, Publish } from './SocketContext.tsx';
 
 // How long a closed socket waits before it tries again
@@ -11,6 +12,10 @@ interface Heard {
   'data:changed': (payload: LiveEvents['data:changed']) => void;
   'notification:new': (payload: LiveEvents['notification:new']) => void;
   'data:position': (payload: { seq: number }) => void;
+}
+// What this device says
+interface Said {
+  device: (id: string | null) => void;
 }
 interface Connection {
   address: string;
@@ -30,7 +35,7 @@ export function openSocket({ address, token, publish, onStatus, onRefused, late 
   // The number of the last write this device has heard of. The server says everything that came after it, so a connection that
   // was gone for a while makes nobody ask for all numbers again.
   let since: number | undefined;
-  const socket: Socket<Heard> = io(address, { auth: (answer) => answer({ token, since }) });
+  const socket: Socket<Heard, Said> = io(address, { auth: (answer) => answer({ token, since }) });
   // A first connection that comes a moment after the first numbers misses nothing: the server says again what has just changed.
   // Any other one may have missed more than that, unless it knows its place.
   let missedSome = late;
@@ -46,8 +51,16 @@ export function openSocket({ address, token, publish, onStatus, onRefused, late 
     onStatus('reconnecting');
   }
 
+  // A device on which somebody looks at the app needs no message beside it
+  const sayDevice = () => {
+    if (socket.connected) socket.emit('device', document.visibilityState === 'visible' ? pushDevice() : null);
+  };
+  document.addEventListener('visibilitychange', sayDevice);
+  const forget = onPushChange(sayDevice);
+
   socket.on('connect', () => {
     setSocketId(socket.id);
+    sayDevice();
     onStatus('live');
     if (missedSome && since === undefined) publish('reconnected');
     missedSome = true;
@@ -80,6 +93,8 @@ export function openSocket({ address, token, publish, onStatus, onRefused, late 
 
   return () => {
     clearTimeout(retry);
+    document.removeEventListener('visibilitychange', sayDevice);
+    forget();
     socket.close();
     handleLost();
   };

@@ -3,6 +3,7 @@ import { holdPage } from '../utils/leaving.ts';
 import { noteAnswer, requestFinished, requestStarted } from '../utils/requestTracker.ts';
 import { SESSION_EXPIRED_EVENT } from '../utils/sessionEvents.ts';
 import { heldUntil } from './hold.ts';
+import { takeNewToken } from './newToken.ts';
 import { keyFor, noteSent } from './sendKeys.ts';
 import { answerAgain, etagOf, rememberAnswer } from './unchanged.ts';
 import { noteNewest, type Versioned } from './versions.ts';
@@ -134,6 +135,7 @@ async function send(method: Method, url: string, body: unknown, token: Token, op
     body: text,
     keepalive: outlivesPage(method, text),
   });
+  takeNewToken(response.headers, token);
   if (response.status === 304) return null;
   const data = await readBody(response, responseType);
   if (!response.ok) throw new RequestError(`The API answered ${response.status}`, { response: { status: response.status, data: data as ErrorBody | Blob } });

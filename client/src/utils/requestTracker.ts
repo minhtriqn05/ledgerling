@@ -18,7 +18,7 @@ export function requestFinished() {
   publish();
 }
 
-// Did the API answer the last request? null until the first one is over (components/ApiStatus)
+// Did the API answer the last request? null until the first one is over (components/StatusPill)
 let answered: boolean | null = null;
 export const didAnswer = () => answered;
 export function noteAnswer(value: boolean) {

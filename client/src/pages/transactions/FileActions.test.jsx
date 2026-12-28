@@ -10,31 +10,27 @@ vi.mock('../../utils/downloadFile.ts', () => ({ downloadFile: vi.fn() }));
 
 const FILTERS = { month: '2026-12', from: '', to: '', q: '', hasRange: false };
 const onImport = vi.fn();
-function open({ phone = false, empty = false } = {}) {
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-    matches: phone && query.includes('767px'), media: query, addEventListener: () => {}, removeEventListener: () => {},
-  }));
+function open({ empty = false } = {}) {
   render(
     <ToastProvider>
       <FileActions filters={FILTERS} empty={empty} onImport={onImport} />
     </ToastProvider>
   );
 }
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => vi.clearAllMocks());
 
-it('has a button with words for each on a wide screen', () => {
+it('opens the import, and has nothing to save when no transaction fits', () => {
   open({ empty: true });
   fireEvent.click(screen.getByRole('button', { name: 'Import CSV' }));
   expect(onImport).toHaveBeenCalledOnce();
   expect(screen.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
 });
 
-it('has one button on a phone, and its menu says what both do', async () => {
+it('saves every transaction that fits the filters as a file', async () => {
   const file = { blob: new Blob(['a']), filename: 'transactions.csv' };
   exportTransactions.mockResolvedValue(file);
-  open({ phone: true });
-  fireEvent.click(screen.getByRole('button', { name: 'Import and export' }));
-  expect(await screen.findByRole('menuitem', { name: 'Import CSV' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Export CSV' }));
+  open();
+  fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
   await waitFor(() => expect(downloadFile).toHaveBeenCalledWith(file.blob, file.filename));
+  expect(exportTransactions).toHaveBeenCalledWith(expect.objectContaining({ month: '2026-12' }));
 });

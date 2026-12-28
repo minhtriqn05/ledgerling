@@ -1,0 +1,450 @@
+{
+  "en": {
+    "budget_over": {
+      "message": "{{category}} is over its {{month}} budget: {{spent}} spent of {{amount}}.",
+      "title": "Over budget: {{category}}"
+    },
+    "budget_warning": {
+      "message": "{{spent}} spent of {{amount}} for {{month}}.",
+      "title": "{{category}} has used {{percent}} of its budget"
+    },
+    "goal_completed": {
+      "message": "You saved {{target}} for \"{{goal}}\". Well done!",
+      "title": "Savings goal reached: {{goal}}"
+    },
+    "recurring_created": {
+      "message_one": "{{count}} recurring transaction was added.",
+      "message_other": "{{count}} recurring transactions were added.",
+      "title": "Recurring transactions added"
+    },
+    "weekly_summary": {
+      "message_one": "You spent {{total}} in {{count}} transaction in the last 7 days. Top category: {{category}}.",
+      "message_other": "You spent {{total}} in {{count}} transactions in the last 7 days. Top category: {{category}}.",
+      "messageEmpty": "You did not spend anything in the last 7 days.",
+      "title": "Your week in numbers"
+    },
+    "password_reset": {
+      "title": "Your password was reset",
+      "message": "You came back with a link from an admin. If that was not you, change your password now."
+    },
+    "entry_reminder": {
+      "title": "Nothing written down today",
+      "message": "One line before it is forgotten, it takes a few seconds."
+    },
+    "recurring_due": {
+      "title": "Due tomorrow: {{name}} {{amount}}",
+      "message_enough": "There is enough in {{wallet}} to pay it.",
+      "message_short": "{{wallet}} only has {{available}} left to use.",
+      "message_income": "It goes into {{wallet}}."
+    },
+    "debt_due": {
+      "title_borrowSoon": "Three days left to pay back {{person}}",
+      "title_borrowToday": "Today you pay back {{person}}",
+      "title_lendSoon": "{{person}} pays you back in three days",
+      "title_lendToday": "{{person}} pays you back today",
+      "message": "{{amount}} left."
+    },
+    "monthly_summary": {
+      "title": "You spent {{spent}} in {{month}}",
+      "message_less": "That is {{difference}} less than the month before.",
+      "message_more": "That is {{difference}} more than the month before.",
+      "message_same": "As much as the month before."
+    },
+    "test": {
+      "title": "Notifications work here",
+      "message": "This is how your phone tells you, also while the app is closed."
+    }
+  },
+  "vi": {
+    "budget_over": {
+      "message": "{{category}} đã vượt ngân sách {{month}}: đã chi {{spent}} trên {{amount}}.",
+      "title": "Vượt ngân sách: {{category}}"
+    },
+    "budget_warning": {
+      "message": "Đã chi {{spent}} trên {{amount}} của {{month}}.",
+      "title": "{{category}} đã dùng {{percent}} hạn mức"
+    },
+    "goal_completed": {
+      "message": "Bạn đã tiết kiệm đủ {{target}} cho \"{{goal}}\". Chúc mừng bạn!",
+      "title": "{{goal}} đã đủ"
+    },
+    "recurring_created": {
+      "message_one": "Đã thêm {{count}} giao dịch định kỳ.",
+      "message_other": "Đã thêm {{count}} giao dịch định kỳ.",
+      "title": "Đã thêm giao dịch định kỳ"
+    },
+    "weekly_summary": {
+      "message_one": "7 ngày qua bạn đã chi {{total}} qua {{count}} giao dịch. Danh mục chi nhiều nhất: {{category}}.",
+      "message_other": "7 ngày qua bạn đã chi {{total}} qua {{count}} giao dịch. Danh mục chi nhiều nhất: {{category}}.",
+      "messageEmpty": "Bạn chưa chi khoản nào trong 7 ngày qua.",
+      "title": "Tóm tắt tuần của bạn"
+    },
+    "password_reset": {
+      "title": "Mật khẩu đã được đặt lại",
+      "message": "Bạn vừa vào lại bằng link do quản trị viên cấp. Nếu không phải bạn, hãy đổi mật khẩu ngay."
+    },
+    "entry_reminder": {
+      "title": "Hôm nay bạn chưa ghi khoản nào",
+      "message": "Ghi một dòng cho khỏi quên, vài giây là xong."
+    },
+    "recurring_due": {
+      "title": "Mai tới hạn {{name}} {{amount}}",
+      "message_enough": "Ví {{wallet}} còn đủ để trả.",
+      "message_short": "Ví {{wallet}} chỉ còn {{available}} có thể sử dụng.",
+      "message_income": "Tiền sẽ vào ví {{wallet}}."
+    },
+    "debt_due": {
+      "title_borrowSoon": "Ba ngày nữa tới hẹn trả {{person}}",
+      "title_borrowToday": "Hôm nay tới hẹn trả {{person}}",
+      "title_lendSoon": "Ba ngày nữa {{person}} hẹn trả bạn",
+      "title_lendToday": "Hôm nay {{person}} hẹn trả bạn",
+      "message": "Còn {{amount}}."
+    },
+    "monthly_summary": {
+      "title": "{{month}} bạn chi {{spent}}",
+      "message_less": "Ít hơn tháng trước đó là {{difference}}.",
+      "message_more": "Nhiều hơn tháng trước đó là {{difference}}.",
+      "message_same": "Bằng tháng trước đó."
+    },
+    "test": {
+      "title": "Thông báo nổi đã chạy",
+      "message": "Tới giờ thì điện thoại tự báo như thế này, kể cả khi app đang đóng."
+    }
+  },
+  "fr": {
+    "budget_over": {
+      "message": "{{category}} a dépassé son budget de {{month}} : {{spent}} dépensés sur {{amount}}.",
+      "title": "Budget dépassé : {{category}}"
+    },
+    "budget_warning": {
+      "message": "{{spent}} dépensés sur {{amount}} pour {{month}}.",
+      "title": "{{category}} : {{percent}} du budget utilisé"
+    },
+    "goal_completed": {
+      "message": "Vous avez économisé {{target}} pour « {{goal}} ». Bravo !",
+      "title": "Objectif d’épargne atteint : {{goal}}"
+    },
+    "recurring_created": {
+      "message_one": "{{count}} transaction récurrente a été ajoutée.",
+      "message_other": "{{count}} transactions récurrentes ont été ajoutées.",
+      "title": "Transactions récurrentes ajoutées"
+    },
+    "weekly_summary": {
+      "message_one": "Vous avez dépensé {{total}} en {{count}} transaction ces 7 derniers jours. Catégorie principale : {{category}}.",
+      "message_other": "Vous avez dépensé {{total}} en {{count}} transactions ces 7 derniers jours. Catégorie principale : {{category}}.",
+      "messageEmpty": "Vous n’avez rien dépensé ces 7 derniers jours.",
+      "title": "Votre semaine en chiffres"
+    },
+    "password_reset": {
+      "title": "Votre mot de passe a été changé",
+      "message": "Vous êtes revenu avec un lien d’un administrateur. Si ce n’était pas vous, changez de mot de passe maintenant."
+    },
+    "entry_reminder": {
+      "title": "Rien de noté aujourd’hui",
+      "message": "Une ligne avant d’oublier, cela prend quelques secondes."
+    },
+    "recurring_due": {
+      "title": "À payer demain : {{name}} {{amount}}",
+      "message_enough": "Il y a assez sur {{wallet}}.",
+      "message_short": "Il ne reste que {{available}} disponibles sur {{wallet}}.",
+      "message_income": "L’argent ira sur {{wallet}}."
+    },
+    "debt_due": {
+      "title_borrowSoon": "Plus que trois jours pour rembourser {{person}}",
+      "title_borrowToday": "C’est aujourd’hui que vous remboursez {{person}}",
+      "title_lendSoon": "{{person}} vous rembourse dans trois jours",
+      "title_lendToday": "{{person}} vous rembourse aujourd’hui",
+      "message": "Reste {{amount}}."
+    },
+    "monthly_summary": {
+      "title": "Vous avez dépensé {{spent}} en {{month}}",
+      "message_less": "C’est {{difference}} de moins que le mois d’avant.",
+      "message_more": "C’est {{difference}} de plus que le mois d’avant.",
+      "message_same": "Autant que le mois d’avant."
+    },
+    "test": {
+      "title": "Les notifications fonctionnent",
+      "message": "Votre téléphone vous prévient ainsi, même quand l’app est fermée."
+    }
+  },
+  "de": {
+    "budget_over": {
+      "message": "{{category}} hat das Budget für {{month}} überschritten: {{spent}} von {{amount}} ausgegeben.",
+      "title": "Budget überschritten: {{category}}"
+    },
+    "budget_warning": {
+      "message": "{{spent}} von {{amount}} für {{month}} ausgegeben.",
+      "title": "{{category}}: {{percent}} des Budgets verbraucht"
+    },
+    "goal_completed": {
+      "message": "Du hast {{target}} für „{{goal}}“ gespart. Gut gemacht!",
+      "title": "Sparziel erreicht: {{goal}}"
+    },
+    "recurring_created": {
+      "message_one": "{{count}} wiederkehrende Buchung wurde hinzugefügt.",
+      "message_other": "{{count}} wiederkehrende Buchungen wurden hinzugefügt.",
+      "title": "Wiederkehrende Buchungen hinzugefügt"
+    },
+    "weekly_summary": {
+      "message_one": "Du hast in den letzten 7 Tagen {{total}} in {{count}} Buchung ausgegeben. Top-Kategorie: {{category}}.",
+      "message_other": "Du hast in den letzten 7 Tagen {{total}} in {{count}} Buchungen ausgegeben. Top-Kategorie: {{category}}.",
+      "messageEmpty": "Du hast in den letzten 7 Tagen nichts ausgegeben.",
+      "title": "Deine Woche in Zahlen"
+    },
+    "password_reset": {
+      "title": "Dein Passwort wurde neu gesetzt",
+      "message": "Du bist mit einem Link von einem Admin zurückgekommen. Wenn du das nicht warst, ändere jetzt dein Passwort."
+    },
+    "entry_reminder": {
+      "title": "Heute noch nichts notiert",
+      "message": "Eine Zeile, bevor es vergessen ist. Das dauert nur Sekunden."
+    },
+    "recurring_due": {
+      "title": "Morgen fällig: {{name}} {{amount}}",
+      "message_enough": "Auf {{wallet}} ist genug dafür.",
+      "message_short": "Auf {{wallet}} sind nur noch {{available}} verfügbar.",
+      "message_income": "Das Geld kommt auf {{wallet}}."
+    },
+    "debt_due": {
+      "title_borrowSoon": "Noch drei Tage, um {{person}} zurückzuzahlen",
+      "title_borrowToday": "Heute zahlst du {{person}} zurück",
+      "title_lendSoon": "{{person}} zahlt dir in drei Tagen zurück",
+      "title_lendToday": "{{person}} zahlt dir heute zurück",
+      "message": "Noch {{amount}} offen."
+    },
+    "monthly_summary": {
+      "title": "Du hast im {{month}} {{spent}} ausgegeben",
+      "message_less": "Das sind {{difference}} weniger als im Monat davor.",
+      "message_more": "Das sind {{difference}} mehr als im Monat davor.",
+      "message_same": "So viel wie im Monat davor."
+    },
+    "test": {
+      "title": "Mitteilungen funktionieren",
+      "message": "So meldet sich dein Handy, auch wenn die App geschlossen ist."
+    }
+  },
+  "es": {
+    "budget_over": {
+      "message": "{{category}} superó su presupuesto de {{month}}: {{spent}} gastados de {{amount}}.",
+      "title": "Presupuesto superado: {{category}}"
+    },
+    "budget_warning": {
+      "message": "{{spent}} gastados de {{amount}} en {{month}}.",
+      "title": "{{category}} ha usado el {{percent}} de su presupuesto"
+    },
+    "goal_completed": {
+      "message": "Has ahorrado {{target}} para «{{goal}}». ¡Bien hecho!",
+      "title": "Meta de ahorro alcanzada: {{goal}}"
+    },
+    "recurring_created": {
+      "message_one": "Se añadió {{count}} movimiento recurrente.",
+      "message_other": "Se añadieron {{count}} movimientos recurrentes.",
+      "title": "Movimientos recurrentes añadidos"
+    },
+    "weekly_summary": {
+      "message_one": "Gastaste {{total}} en {{count}} movimiento en los últimos 7 días. Categoría principal: {{category}}.",
+      "message_other": "Gastaste {{total}} en {{count}} movimientos en los últimos 7 días. Categoría principal: {{category}}.",
+      "messageEmpty": "No gastaste nada en los últimos 7 días.",
+      "title": "Tu semana en cifras"
+    },
+    "password_reset": {
+      "title": "Se cambió tu contraseña",
+      "message": "Volviste con un enlace de un administrador. Si no fuiste tú, cambia la contraseña ahora."
+    },
+    "entry_reminder": {
+      "title": "Hoy no has anotado nada",
+      "message": "Una línea antes de que se olvide, son unos segundos."
+    },
+    "recurring_due": {
+      "title": "Vence mañana: {{name}} {{amount}}",
+      "message_enough": "Hay suficiente en {{wallet}} para pagarlo.",
+      "message_short": "En {{wallet}} solo quedan {{available}} disponibles.",
+      "message_income": "El dinero irá a {{wallet}}."
+    },
+    "debt_due": {
+      "title_borrowSoon": "Quedan tres días para devolverle el dinero a {{person}}",
+      "title_borrowToday": "Hoy le devuelves el dinero a {{person}}",
+      "title_lendSoon": "{{person}} te paga en tres días",
+      "title_lendToday": "{{person}} te paga hoy",
+      "message": "Quedan {{amount}}."
+    },
+    "monthly_summary": {
+      "title": "Gastaste {{spent}} en {{month}}",
+      "message_less": "Son {{difference}} menos que el mes anterior.",
+      "message_more": "Son {{difference}} más que el mes anterior.",
+      "message_same": "Lo mismo que el mes anterior."
+    },
+    "test": {
+      "title": "Las notificaciones funcionan",
+      "message": "Así te avisa el teléfono, también con la app cerrada."
+    }
+  },
+  "zh-CN": {
+    "budget_over": {
+      "message": "{{category}} 已超出 {{month}} 的预算：已花 {{spent}}，预算 {{amount}}。",
+      "title": "超出预算：{{category}}"
+    },
+    "budget_warning": {
+      "message": "{{month}}已支出 {{spent}}，预算 {{amount}}。",
+      "title": "{{category}}已用掉预算的 {{percent}}"
+    },
+    "goal_completed": {
+      "message": "你已为“{{goal}}”存够 {{target}}。做得好！",
+      "title": "储蓄目标达成：{{goal}}"
+    },
+    "recurring_created": {
+      "message_one": "已添加 {{count}} 笔定期交易。",
+      "message_other": "已添加 {{count}} 笔定期交易。",
+      "title": "已添加定期交易"
+    },
+    "weekly_summary": {
+      "message_one": "过去 7 天你在 {{count}} 笔交易中花了 {{total}}。支出最多的类别：{{category}}。",
+      "message_other": "过去 7 天你在 {{count}} 笔交易中花了 {{total}}。支出最多的类别：{{category}}。",
+      "messageEmpty": "过去 7 天你没有任何支出。",
+      "title": "数字里的这一周"
+    },
+    "password_reset": {
+      "title": "你的密码已重设",
+      "message": "你刚用管理员提供的链接重新登录。如果不是你本人，请立即修改密码。"
+    },
+    "entry_reminder": {
+      "title": "今天还没有记账",
+      "message": "趁没忘记写一笔，几秒钟就好。"
+    },
+    "recurring_due": {
+      "title": "明天到期：{{name}} {{amount}}",
+      "message_enough": "{{wallet}} 的余额足够支付。",
+      "message_short": "{{wallet}} 只剩 {{available}} 可用。",
+      "message_income": "这笔钱会进入 {{wallet}}。"
+    },
+    "debt_due": {
+      "title_borrowSoon": "还有三天就该还 {{person}} 钱了",
+      "title_borrowToday": "今天该还 {{person}} 钱了",
+      "title_lendSoon": "{{person}} 三天后还你钱",
+      "title_lendToday": "{{person}} 今天还你钱",
+      "message": "还剩 {{amount}}。"
+    },
+    "monthly_summary": {
+      "title": "{{month}}你花了 {{spent}}",
+      "message_less": "比前一个月少 {{difference}}。",
+      "message_more": "比前一个月多 {{difference}}。",
+      "message_same": "和前一个月一样多。"
+    },
+    "test": {
+      "title": "通知已经可以用了",
+      "message": "到时候手机会这样提醒你，应用关着也一样。"
+    }
+  },
+  "ja": {
+    "budget_over": {
+      "message": "{{category}} は {{month}} の予算を超えました：{{amount}} のうち {{spent}} を使用。",
+      "title": "予算超過：{{category}}"
+    },
+    "budget_warning": {
+      "message": "{{month}}の予算{{amount}}のうち{{spent}}を使いました。",
+      "title": "{{category}}は予算の{{percent}}を使いました"
+    },
+    "goal_completed": {
+      "message": "「{{goal}}」のために {{target}} を貯めました。お疲れさまです！",
+      "title": "貯蓄目標を達成：{{goal}}"
+    },
+    "recurring_created": {
+      "message_one": "定期取引を {{count}} 件追加しました。",
+      "message_other": "定期取引を {{count}} 件追加しました。",
+      "title": "定期取引を追加しました"
+    },
+    "weekly_summary": {
+      "message_one": "過去 7 日間に {{count}} 件の取引で {{total}} を使いました。最も多いカテゴリ：{{category}}。",
+      "message_other": "過去 7 日間に {{count}} 件の取引で {{total}} を使いました。最も多いカテゴリ：{{category}}。",
+      "messageEmpty": "過去 7 日間の支出はありません。",
+      "title": "数字で見る今週"
+    },
+    "password_reset": {
+      "title": "パスワードが再設定されました",
+      "message": "管理者のリンクで再びログインしました。心当たりがなければ、すぐにパスワードを変更してください。"
+    },
+    "entry_reminder": {
+      "title": "今日はまだ何も書いていません",
+      "message": "忘れないうちに一行だけ。数秒で終わります。"
+    },
+    "recurring_due": {
+      "title": "明日が期限：{{name}} {{amount}}",
+      "message_enough": "{{wallet}} の残高で足ります。",
+      "message_short": "{{wallet}} で使えるのはあと {{available}} です。",
+      "message_income": "{{wallet}} に入ります。"
+    },
+    "debt_due": {
+      "title_borrowSoon": "{{person}} さんへの返済まであと 3 日",
+      "title_borrowToday": "今日は {{person}} さんへの返済日です",
+      "title_lendSoon": "{{person}} さんからの返済まであと 3 日",
+      "title_lendToday": "今日は {{person}} さんから返済される日です",
+      "message": "残り {{amount}}。"
+    },
+    "monthly_summary": {
+      "title": "{{month}}の支出は {{spent}}",
+      "message_less": "その前の月より {{difference}} 少ないです。",
+      "message_more": "その前の月より {{difference}} 多いです。",
+      "message_same": "その前の月と同じです。"
+    },
+    "test": {
+      "title": "通知が届きます",
+      "message": "時間になると、アプリを閉じていてもこのように知らせます。"
+    }
+  },
+  "ko": {
+    "budget_over": {
+      "message": "{{category}}이(가) {{month}} 예산을 초과했습니다: {{amount}} 중 {{spent}} 사용.",
+      "title": "예산 초과: {{category}}"
+    },
+    "budget_warning": {
+      "message": "{{month}} 예산 {{amount}} 중 {{spent}}을 썼습니다.",
+      "title": "{{category}} 예산의 {{percent}}를 썼습니다"
+    },
+    "goal_completed": {
+      "message": "'{{goal}}'을(를) 위해 {{target}}을(를) 모았습니다. 잘하셨어요!",
+      "title": "저축 목표 달성: {{goal}}"
+    },
+    "recurring_created": {
+      "message_one": "정기 거래 {{count}}건이 추가되었습니다.",
+      "message_other": "정기 거래 {{count}}건이 추가되었습니다.",
+      "title": "정기 거래가 추가되었습니다"
+    },
+    "weekly_summary": {
+      "message_one": "지난 7일간 거래 {{count}}건에 {{total}}을(를) 썼습니다. 가장 많이 쓴 카테고리: {{category}}.",
+      "message_other": "지난 7일간 거래 {{count}}건에 {{total}}을(를) 썼습니다. 가장 많이 쓴 카테고리: {{category}}.",
+      "messageEmpty": "지난 7일간 지출이 없습니다.",
+      "title": "숫자로 보는 이번 주"
+    },
+    "password_reset": {
+      "title": "비밀번호가 다시 설정되었습니다",
+      "message": "관리자가 준 링크로 다시 로그인했습니다. 본인이 아니라면 지금 비밀번호를 바꾸세요."
+    },
+    "entry_reminder": {
+      "title": "오늘은 아직 적은 것이 없어요",
+      "message": "잊기 전에 한 줄만 적어 보세요. 몇 초면 됩니다."
+    },
+    "recurring_due": {
+      "title": "내일 예정: {{name}} {{amount}}",
+      "message_enough": "{{wallet}} 잔액이면 충분해요.",
+      "message_short": "{{wallet}}에서 쓸 수 있는 돈은 {{available}}뿐이에요.",
+      "message_income": "{{wallet}}(으)로 들어와요."
+    },
+    "debt_due": {
+      "title_borrowSoon": "{{person}} 님께 갚을 날이 3일 남았어요",
+      "title_borrowToday": "오늘은 {{person}} 님께 갚는 날이에요",
+      "title_lendSoon": "{{person}} 님이 3일 뒤에 갚기로 했어요",
+      "title_lendToday": "{{person}} 님이 오늘 갚기로 했어요",
+      "message": "{{amount}} 남았어요."
+    },
+    "monthly_summary": {
+      "title": "{{month}}에 {{spent}} 썼어요",
+      "message_less": "그 전달보다 {{difference}} 적어요.",
+      "message_more": "그 전달보다 {{difference}} 많아요.",
+      "message_same": "그 전달과 같아요."
+    },
+    "test": {
+      "title": "알림이 잘 작동해요",
+      "message": "시간이 되면 앱이 닫혀 있어도 휴대폰이 이렇게 알려 줘요."
+    }
+  }
+}
