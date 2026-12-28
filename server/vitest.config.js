@@ -32,7 +32,6 @@ export default defineConfig({
       // src/app.ts turns the rate limits off when NODE_ENV is "test"
       NODE_ENV: "test",
       JWT_SECRET: "test-secret",
-      JWT_EXPIRES_IN: "1h",
       // A test that is about the log listens to it (vi.spyOn(log, "error"))
       LOG_LEVEL: "silent",
     },

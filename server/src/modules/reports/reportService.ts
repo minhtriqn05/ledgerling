@@ -119,7 +119,7 @@ export async function getMonthlyReport(userId: string, { month = currentMonth(),
 export async function getYearlyReport(userId: string, { year = Number(currentYear()), currency = VND }: WhichYear) {
   const books = await openBooksOfToday(userId);
   const both = await books.totals(`${year}-12`, currency, 24);
-  const months = both.slice(12).map((one, index) => ({ month: one.month, ...withBalance(one), previousExpense: both[index]!.expense }));
+  const months = both.slice(12).map((one, index) => ({ month: one.month, ...withBalance(one), saving: one.saving, previousExpense: both[index]!.expense }));
   const sum = (field: "income" | "expense") => months.reduce((total, one) => total + one[field], 0);
   // The first month wins a tie
   const biggest = months.reduce((best, one) => (one.expense > best.expense ? one : best));

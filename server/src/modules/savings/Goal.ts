@@ -1,6 +1,7 @@
 import mongoose, { type HydratedDocumentFromSchema } from "mongoose";
 import { publicJson } from "../../core/db/modelJson.ts";
 import { versioned } from "../../core/db/version.ts";
+import { GOAL_SCENES } from "./goalScenes.ts";
 
 const ObjectId = mongoose.Schema.Types.ObjectId;
 
@@ -33,6 +34,8 @@ const goalSchema = new mongoose.Schema(
     deadline: { type: Date, default: null },
     // Hex code like #FF7043
     color: { type: String, required: true, match: /^#[0-9A-Fa-f]{6}$/ },
+    // The landscape on its card. null: a goal from before there were any, or from an older client; the app then picks one by its id.
+    scene: { type: String, enum: [...GOAL_SCENES, null], default: null },
     contributions: { type: [contributionSchema], default: [] },
   },
   { timestamps: true, ...versioned }

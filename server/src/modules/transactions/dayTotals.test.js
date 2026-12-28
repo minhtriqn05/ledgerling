@@ -23,22 +23,22 @@ beforeAll(async () => {
 describe("GET /api/transactions?days=true", () => {
   it("adds up each day in Vietnam time, newest first, without other currencies", async () => {
     expect(await daysOf("month=2026-10")).toEqual([
-      { day: "2026-10-06", net: -20000 },
-      { day: "2026-10-05", net: 420000 },
+      { day: "2026-10-06", net: -20000, spent: 20000 },
+      { day: "2026-10-05", net: 420000, spent: 80000 },
     ]);
   });
 
   it("says the whole sum of a day that is cut in two by the pages", async () => {
     // The page starts in the middle of the 5th
-    expect(await daysOf("month=2026-10&limit=2&page=2")).toEqual([{ day: "2026-10-05", net: 420000 }]);
+    expect(await daysOf("month=2026-10&limit=2&page=2")).toEqual([{ day: "2026-10-05", net: 420000, spent: 80000 }]);
   });
 
   it("follows the filters", async () => {
     expect(await daysOf("month=2026-10&q=coffee")).toEqual([
-      { day: "2026-10-06", net: -20000 },
-      { day: "2026-10-05", net: -35000 },
+      { day: "2026-10-06", net: -20000, spent: 20000 },
+      { day: "2026-10-05", net: -35000, spent: 35000 },
     ]);
-    expect(await daysOf(`from=2026-10-05&to=2026-10-05&categoryId=${food._id}`)).toEqual([{ day: "2026-10-05", net: -80000 }]);
+    expect(await daysOf(`from=2026-10-05&to=2026-10-05&categoryId=${food._id}`)).toEqual([{ day: "2026-10-05", net: -80000, spent: 80000 }]);
   });
 
   it("is empty for a month without transactions, and is not there unless it is asked for", async () => {

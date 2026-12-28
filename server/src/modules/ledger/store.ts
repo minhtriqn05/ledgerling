@@ -54,6 +54,11 @@ export async function addTransfer(fields: Fields<TransferDoc>) {
   return transfer;
 }
 
+export async function addTransfers(list: Fields<TransferDoc>[]) {
+  const transfers = (await Transfer.insertMany(list)) as TransferDocument[];
+  transfers.forEach(({ date }) => touch(date));
+}
+
 export async function removeTransfer(transfer: TransferDocument) {
   touch(transfer.date);
   await transfer.deleteOne();

@@ -85,6 +85,7 @@ export const Transaction = document({
 
 // The debt transactions can be shown alone too
 const LIST_TYPES = ["income", "expense", "debt"] as const;
+const KINDS = ["expense", "income", "saving", "debt"] as const;
 const SORTS = ["date", "-date", "amount", "-amount"] as const;
 const wrong = (message: string) => say("VALIDATION_ERROR", message);
 
@@ -93,7 +94,7 @@ const search = z
   .trim()
   .max(100, wrong("Search must be at most 100 characters"))
   .meta({
-    description: 'Search in the note, upper and lower case alike. Empty: ignored. Accents count ("an" does not find "ăn").',
+    description: 'Search in the note, the tags, the amount and the names of the category and the wallet, whatever the case and the accents ("an" finds "ăn"). Empty: ignored.',
     example: "lunch",
   });
 
@@ -106,6 +107,9 @@ const filters = {
   type: oneOf(LIST_TYPES, say("TYPE_INVALID", "Type must be income, expense or debt"))
     .optional()
     .meta({ description: "The savings lines are expenses", example: "expense" }),
+  kind: oneOf(KINDS, wrong(`Kind must be one of ${KINDS.join(", ")}`))
+    .optional()
+    .meta({ description: "Like type, but the savings lines are a kind of their own and no expenses", example: "saving" }),
   categoryId: id("Category").optional().meta({ description: "Only this category", example: "6720b1b2c3d4e5f601234568" }),
   walletId: id("Wallet")
     .optional()
@@ -136,7 +140,7 @@ export const whichTransactions = z
       .string()
       .optional()
       .transform((value) => value === "true")
-      .meta({ example: "true", description: '"true" adds meta.days, what came in minus what went out on each day of the page.' }),
+      .meta({ example: "true", description: '"true" adds meta.days, what came in minus what went out on each day of the page, and its expense.' }),
     ...paging(20, 100),
   })
   .superRefine(onePeriod)
@@ -164,6 +168,7 @@ const DayNet = z.strictObject({
       "Income - expenses + debts borrowed or collected - debts lent or repaid, VND only, of everything the filters find on that day, also what is on another page",
     example: -185000,
   }),
+  spent: z.number().int().meta({ description: "The expenses of that day in VND, savings included", example: 185000 }),
 });
 
 export const listMeta = paged.extend({

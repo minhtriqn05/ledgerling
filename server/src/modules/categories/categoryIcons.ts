@@ -6,11 +6,11 @@ export const CATEGORY_ICON_NAMES: readonly string[] = [
   // Transport
   "bus", "car", "bike", "fuel", "train-front", "motorbike",
   // Bills
-  "receipt", "zap", "droplets", "wifi", "smartphone", "landmark",
+  "receipt", "zap", "droplets", "wifi", "smartphone", "landmark", "calendar",
   // Shopping
-  "shopping-bag", "shirt", "gift", "credit-card",
+  "shopping-bag", "shirt", "gift", "credit-card", "red-envelope",
   // Entertainment
-  "clapperboard", "gamepad-2", "music", "ticket",
+  "clapperboard", "gamepad-2", "music", "ticket", "popcorn",
   // Health
   "heart-pulse", "pill", "dumbbell", "stethoscope",
   // Education
@@ -21,6 +21,7 @@ export const CATEGORY_ICON_NAMES: readonly string[] = [
   "plane", "luggage", "map-pin", "hotel",
   // Income
   "banknote", "wallet", "briefcase", "trending-up", "piggy-bank", "hand-coins", "coins",
+  "star", "percent", "sprout", "arrow-in", "arrow-out",
   // Other
-  "tag", "circle-dollar-sign",
+  "tag", "circle-dollar-sign", "shapes",
 ];

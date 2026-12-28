@@ -8,6 +8,11 @@ import Job, { type JobDoc } from "./Job.ts";
 export interface Jobs {
   // modules/ledger/ledgerJobs.ts
   "check-ledgers": Record<string, never>;
+  // modules/admin/siteService.ts
+  announce: { title: string; text: string; key: string };
+  "refresh-demo": Record<string, never>;
+  // modules/push/pushSender.ts. Without a notification it is a test. until: after this moment it is not sent any more
+  push: { device: string; notification?: string; until: number };
 }
 type JobType = keyof Jobs;
 type Handler<Type extends JobType> = (data: Jobs[Type]) => Promise<unknown>;

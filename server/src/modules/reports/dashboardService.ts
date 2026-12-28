@@ -29,17 +29,19 @@ export async function getDashboard(userId: string, { month = currentMonth() }: {
   return { month, summary, daily, insights, budgets, recent, wallets, goals, debts };
 }
 
-// The lists that fill the choices of a form or a filter
+// The lists that fill the choices of a form or a filter. The numbers of a month can come along with them: the Transactions page shows
+// both, and so it asks once.
 const LISTS = {
   categories: (userId: string) => listCategories(userId, {}),
   wallets: (userId: string) => listWallets(userId),
   templates: listTemplates,
   tags: listTags,
+  summary: (userId: string, month?: string) => getSummary(userId, { month }),
 };
 export type LookupName = keyof typeof LISTS;
 
 // Several of them with one request, each exactly the answer of its own route: { categories: [...], wallets: [...] }
-export async function getLookups(userId: string, names: readonly LookupName[]) {
-  const lists = await together(...names.map((name) => () => LISTS[name](userId)));
+export async function getLookups(userId: string, names: readonly LookupName[], month?: string) {
+  const lists = await together(...names.map((name) => () => LISTS[name](userId, month)));
   return Object.fromEntries(names.map((name, i) => [name, lists[i]]));
 }
