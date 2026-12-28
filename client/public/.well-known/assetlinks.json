@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.minhtriqn05.ledgerling",
+      "sha256_cert_fingerprints": [
+        "56:BD:82:CD:16:86:8B:A3:91:BC:23:5C:4E:AF:60:5F:71:53:A0:FE:68:5A:B9:E0:C0:EE:F9:EF:8C:3A:4C:9B"
+      ]
+    }
+  }
+]

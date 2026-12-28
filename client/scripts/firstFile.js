@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_STORAGE_KEY } from '../src/i18n/languages.ts';
+import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_STORAGE_KEY, languageOfDevice } from '../src/i18n/languages.ts';
 
 // When the very first file of the app does not arrive, there is no app yet that could say so: the page would stay empty for
 // good. This small script in index.html loads the page again once, a second later. When that did not help either, it says so in
@@ -8,10 +8,17 @@ const TRIED_KEY = 'ledgerling.firstFileTried';
 const WAIT_MS = 1000;
 
 const localeOf = (code) => JSON.parse(readFileSync(new URL(`../src/locales/${code}.json`, import.meta.url), 'utf8'));
-const textsOf = (locale) => ['errorPage.notLoaded', 'errorPage.reload'].map((key) => key.split('.').reduce((part, name) => part[name], locale));
+// No component asks for these two texts, so nothing else would notice that one is gone
+function textsOf(locale) {
+  return ['errorPage.notLoaded', 'errorPage.reload'].map((key) => {
+    const text = key.split('.').reduce((part, name) => part[name], locale);
+    if (!text) throw new Error(`The text ${key} is missing`);
+    return text;
+  });
+}
 
 // Runs in the browser as it stands here, so it uses nothing from around it
-function watchFirstFile({ texts, usual, languageKey, triedKey, wait }) {
+function watchFirstFile({ texts, usual, languageKey, triedKey, wait }, languageOf) {
   function read(storage, key) {
     try {
       return window[storage].getItem(key);
@@ -21,7 +28,7 @@ function watchFirstFile({ texts, usual, languageKey, triedKey, wait }) {
   }
 
   function sayIt() {
-    const [text, button] = texts[read('localStorage', languageKey)] || texts[usual];
+    const [text, button] = texts[read('localStorage', languageKey) || languageOf(navigator.languages, Object.keys(texts))] || texts[usual];
     const box = document.createElement('main');
     box.setAttribute('role', 'alert');
     box.style.cssText = 'max-width:24rem;margin:30vh auto 0;padding:1rem;font:1rem/1.5 system-ui,sans-serif;text-align:center';
@@ -57,7 +64,7 @@ export function firstFile() {
       const texts = Object.fromEntries(LANGUAGES.map(({ code }) => [code, textsOf(localeOf(code))]));
       const settings = { texts, usual: DEFAULT_LANGUAGE, languageKey: LANGUAGE_STORAGE_KEY, triedKey: TRIED_KEY, wait: WAIT_MS };
       // "<" would end the script when a text had "</script>" in it
-      const children = `(${watchFirstFile})(${JSON.stringify(settings).replaceAll('<', '\\u003c')})`;
+      const children = `(${watchFirstFile})(${JSON.stringify(settings).replaceAll('<', '\\u003c')}, ${languageOfDevice})`;
       return [{ tag: 'script', children, injectTo: 'head-prepend' }];
     },
   };

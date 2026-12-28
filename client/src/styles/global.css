@@ -18,20 +18,13 @@ html {
   }
 }
 
-/* Log in and Sign up are dark in both themes: the empty room would be a light stripe beside them */
-html:has(main[data-tone='noir']) {
-  scrollbar-gutter: auto;
-}
-
-/* isolation: the two lights below stay above the background of <body> when <html> has one of its own (Dialog.module.css).
-   overflow-wrap: a word that is longer than its line, such as a name without a space, breaks instead of leaving its box. */
+/* overflow-wrap: a word that is longer than its line, such as a name without a space, breaks instead of leaving its box. */
 body {
-  isolation: isolate;
   margin: 0;
   font-family: var(--font-sans);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-normal);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
   overflow-wrap: break-word;
   color: var(--color-text);
   background: var(--color-bg);
@@ -39,31 +32,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   font-synthesis: none;
-}
-
-/* Two soft lights behind everything, fixed to the window, and a fine grain over them: the canvas is never a flat color.
-   pointer-events: none, so they can never catch a click. */
-@media screen {
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(52vw 42vh at 8% -6%, var(--ambient-1) 0%, transparent 72%),
-      radial-gradient(46vw 44vh at 96% 4%, var(--ambient-2) 0%, transparent 72%);
-    pointer-events: none;
-  }
-
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background-image: var(--texture-grain);
-    opacity: var(--grain-opacity);
-    pointer-events: none;
-  }
 }
 
 h1,
@@ -253,27 +221,4 @@ input[type='checkbox']:disabled {
 * {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--color-text) 22%, transparent) transparent;
-}
-
-/* ---------- A small label above a number: "Balance this month" ---------- */
-.eyebrow {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-/* ---------- A soft round light in the color --light ----------
-   It has the look of a blurred circle: these are points of the curve a blur gives. A gradient is painted once, while a blur
-   is worked out again whenever something near it moves. The box is about twice as wide as the circle seems to be. */
-.glow {
-  position: absolute;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--light) 97%, transparent),
-    color-mix(in srgb, var(--light) 86%, transparent) 25%,
-    color-mix(in srgb, var(--light) 50%, transparent) 50%,
-    color-mix(in srgb, var(--light) 14%, transparent) 75%,
-    color-mix(in srgb, var(--light) 4%, transparent) 90%,
-    transparent
-  );
-  pointer-events: none;
 }

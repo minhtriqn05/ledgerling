@@ -4,6 +4,7 @@ import { firstFile } from './scripts/firstFile.js';
 import { hoverOnly } from './scripts/hoverOnly.js';
 import { localeParts } from './scripts/localeParts.js';
 import { pagesInAdvance } from './scripts/pagesInAdvance.js';
+import { assetFileNames, assetsInlineLimit } from './scripts/pictureFiles.js';
 import { reactPlugins } from './scripts/reactPlugins.js';
 import { sharedParts } from './scripts/sharedParts.js';
 import { siteAddress } from './scripts/siteAddress.js';
@@ -27,7 +28,16 @@ export default defineConfig(({ mode }) => {
   return {
     css,
     // manifest: which files belong to which page, for pagesInAdvance
-    build: { manifest: true, rolldownOptions: { output: { codeSplitting: sharedParts() } } },
+    build: {
+      manifest: true,
+      assetsInlineLimit,
+      rolldownOptions: {
+        output: {
+          codeSplitting: sharedParts(),
+          assetFileNames,
+        },
+      },
+    },
     plugins: [
       siteUrl(address),
       firstFile(),
@@ -45,8 +55,9 @@ export default defineConfig(({ mode }) => {
           name: 'Ledgerling',
           short_name: 'Ledgerling',
           description: 'Personal expense tracker',
-          theme_color: '#07090b',
-          background_color: '#07090b',
+          // The dark valley: the name of the app and its icon stand on it while the app opens
+          theme_color: '#0b1820',
+          background_color: '#0b1820',
           display: 'standalone',
           start_url: '/',
           icons: [
@@ -54,18 +65,19 @@ export default defineConfig(({ mode }) => {
             { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
             { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
             { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: 'monochrome-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
           ],
-          // Long-press the installed app's icon. AppLayout opens Quick add for this address.
+          // Long-press the installed app's icon. AppLayout opens the entry sheet for this address.
           shortcuts: [
             {
-              name: 'Add transaction',
-              short_name: 'Add',
-              description: 'Open Quick add',
+              name: 'New entry',
+              short_name: 'New',
+              description: 'Write down an expense, an income or savings',
               url: '/?quickAdd=1',
               icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
           ],
-          // "Share" in another app sends a text to Quick add (useSharedDialogs.ts). Not to /: whoever is signed out would land on the
+          // "Share" in another app sends a text to the entry sheet (useSharedDialogs.ts). Not to /: whoever is signed out would land on the
           // landing page, while any other page is still opened after the login. Where a system cannot do it, nothing shows.
           share_target: { action: '/transactions', method: 'GET', params: { text: 'shared' } },
         },
@@ -76,15 +88,17 @@ export default defineConfig(({ mode }) => {
           skipWaiting: true,
           clientsClaim: true,
           navigateFallbackDenylist: [/^\/api/],
+          // Shows the messages of the server while the app is closed
+          importScripts: ['push-sw.js'],
+          globIgnores: ['push-sw.js'],
           // The fonts and the drawings of the avatars too, so the app looks the same without internet
           globPatterns: ['**/*.{js,css,html}', 'assets/*.{woff2,svg}'],
-          // The terraces of each light of the day (components/Scene and the landing page) are kept from the first time they are
-          // seen: all of them would make every install two megabytes larger
+          // The pictures are kept from the first time they are seen: all of them would make every install several megabytes larger
           runtimeCaching: [
             {
-              urlPattern: /\/assets\/(?:night|dawn|noon|dusk)-(?:panel|tall|wide)-[\w-]+\.webp$/,
+              urlPattern: /\/assets\/pictures\/[\w-]+\.webp$/,
               handler: 'CacheFirst',
-              options: { cacheName: 'scene', expiration: { maxEntries: 24 } },
+              options: { cacheName: 'pictures', expiration: { maxEntries: 200 } },
             },
           ],
         },

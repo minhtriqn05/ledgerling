@@ -14,11 +14,11 @@ const SCREENS = [
   { start: 'pages/WelcomePage.tsx', parts: ['welcome'] },
   { start: 'pages/StaticPage.tsx', parts: ['welcome'] },
   { start: 'components/AppLayout/AppLayout.tsx', parts: ['app'] },
-  ...['Dashboard', 'Transactions', 'Categories', 'Budgets', 'Recurring', 'Goals', 'Wallets', 'Debts', 'Reports', 'Notifications', 'Settings'].map(
+  ...['Dashboard', 'Transactions', 'Categories', 'Budgets', 'Recurring', 'Goals', 'Wallets', 'Debts', 'Reports', 'Notifications'].map(
     (name) => ({ start: `pages/${name}Page.tsx`, parts: ['app'] })
   ),
+  { start: 'pages/SettingsPage.tsx', parts: ['app', 'welcome'] },
   { start: 'pages/AdminPage.tsx', parts: ['app', 'admin'] },
-  { start: 'pages/AdminUsersPage.tsx', parts: ['app', 'admin'] },
 ];
 // These two only name the pages, each with its part. What they load later is a screen of the list above.
 const NAMES_THE_PAGES = ['App.tsx', 'config/pages.ts'];

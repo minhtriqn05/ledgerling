@@ -51,13 +51,25 @@ describe('Logo', () => {
     expect(new Set(ids).size).toBe(12);
   });
 
-  it('turns by itself only where the page asks for it', () => {
-    const { rerender } = render(<Logo />);
-    const logo = screen.getByRole('img', { name: 'Ledgerling' });
-    expect(logo).not.toHaveAttribute('data-turning');
+  it('waits while it is out of the window: nobody sees it turn', () => {
+    let tell;
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback) {
+        tell = (isIntersecting) => callback([{ isIntersecting }]);
+      }
 
-    rerender(<Logo turning />);
-    expect(logo).toHaveAttribute('data-turning');
+      observe() {}
+
+      disconnect() {}
+    });
+    render(<Logo />);
+    const logo = screen.getByRole('img', { name: 'Ledgerling' });
+    expect(logo).not.toHaveAttribute('data-offscreen');
+    tell(false);
+    expect(logo).toHaveAttribute('data-offscreen');
+    tell(true);
+    expect(logo).not.toHaveAttribute('data-offscreen');
+    vi.unstubAllGlobals();
   });
 
   it('a press tosses the coin once, and the toss ends with its animation', () => {

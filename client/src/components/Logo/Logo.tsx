@@ -20,26 +20,23 @@ function Wordmark({ height }: { height: number }) {
 interface LogoProps {
   size?: number;
   showName?: boolean;
-  turning?: boolean;
 }
 
 // The Ledgerling logo: an old Vietnamese coin, round outside and square inside, made of four glass L, plus the name
 // drawn as plain strokes, so no font is involved. Design notes: docs/brand/README.md. The word takes the CSS `color` of its parent.
 // The mouse opens it into its four L and spins it; a press tosses it (Logo.module.css).
 // size: the height of the mark in px. showName: false gives the mark alone.
-// turning: it also turns slowly by itself, on the public pages. Inside the app nothing moves without a reason. Out of the
-// window it stands still, so the GPU does not draw it for nobody (usePauseOffscreen).
-export default function Logo({ size = 32, showName = true, turning = false }: LogoProps) {
+// It always turns slowly, the one thing that moves on a page that stands still. Out of the window it waits, so the GPU does not draw it for nobody (usePauseOffscreen).
+export default function Logo({ size = 32, showName = true }: LogoProps) {
   const reduced = useReducedMotion();
   const [tossing, setTossing] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
-  usePauseOffscreen(ref, turning);
+  usePauseOffscreen(ref);
 
   return (
     <span
       ref={ref}
       className={styles.logo}
-      data-turning={turning || undefined}
       role="img"
       aria-label="Ledgerling"
       style={{ '--logo-size': `${size}px` }}

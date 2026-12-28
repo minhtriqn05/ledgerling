@@ -2,64 +2,109 @@
  * The third of three layers of design tokens: the values of single parts of the app. Everything else uses the meanings of
  * tokens.css.
  */
-:root,
-[data-tone='porcelain'] {
-  /* The buttons */
-  --gradient-button: linear-gradient(180deg, #2a3235 0%, #0e1315 100%);
-  --gradient-button-hover: linear-gradient(180deg, #363f42 0%, #171d1f 100%);
-  --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 24px -12px rgba(16, 21, 23, 0.55);
-  --shadow-danger: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -10px rgba(194, 63, 45, 0.6);
-
-  /* The hero of a page: the same in both themes */
-  --color-hero-base: #0b1012;
+:root {
+  /* On a scene and on the glass over it */
+  --color-hero-base: #0b1820;     /* before the first picture is there */
   --color-hero-text: #ffffff;
-  --color-hero-text-soft: rgba(255, 255, 255, 0.78);
+  --color-hero-text-soft: rgba(255, 255, 255, 0.86);
   --color-hero-decor: rgba(255, 255, 255, 0.1);
   --color-hero-line: rgba(255, 255, 255, 0.14);
-  --gradient-hero:
-    radial-gradient(60% 120% at 10% -10%, rgba(45, 190, 150, 0.46) 0%, rgba(45, 190, 150, 0) 70%),
-    radial-gradient(55% 110% at 90% -20%, rgba(70, 150, 235, 0.46) 0%, rgba(70, 150, 235, 0) 70%),
-    linear-gradient(180deg, #0f1719 0%, #0b1012 100%);
+  --glass-panel: rgba(3, 24, 28, 0.62);
 
-  /* A card */
-  --sheen-card: none;             /* the light that falls on a card from above */
-  --spotlight: rgba(16, 21, 23, 0.035); /* the soft light that follows the mouse over a card */
+  /* The three numbers that are easy to mix up keep their colors everywhere: what can be used, what is set aside, what is
+     really there. On glass and on the picture of a wallet; on paper they are jade, gold and ink. */
+  --money-usable: #5fe3bd;
+  --money-saved: #ffd273;
+  --money-actual: #ffffff;
+  --gradient-usable: linear-gradient(90deg, #2fc79b, #74edcb);
+  --gradient-saved: linear-gradient(90deg, #f0a93a, #ffd98a);
+  --gradient-debt: linear-gradient(90deg, #5b5fa8, #8f94e6);
+
+  /* The bar of the browser over each light (hooks/useSceneLight.ts) */
+  --sky-night: #0b1820;
+  --sky-dawn: #efe3dd;
+  --sky-noon: #2f7f96;
+  --sky-dusk: #6b3a52;
 
   /* The thin bar along the top while something loads */
   --gradient-progress: linear-gradient(90deg, #6fe3bd 0%, #7cc4f5 100%);
 
-  /* Charts. One series: quiet capsules on a track, the chosen one in the aurora */
-  --chart-bar: #a9c5d6;
-  --chart-bar-track: #eeeeea;
-  --chart-highlight-from: #1f9e86;
-  --chart-highlight-to: #1e6fa8;
+  /* Charts */
+  --chart-highlight-from: #31b48f;
+  --chart-highlight-to: #0c7d63;
 
-  /* The two parts of the expenses: what was really spent, and what was set aside for savings. In the daily chart the savings
-     are striped too, so the two never differ by color alone. */
-  --chart-spent: var(--chart-5);
-  --chart-saved: var(--chart-6);
-  --pattern-saved: repeating-linear-gradient(135deg, var(--chart-saved) 0 4px, color-mix(in srgb, var(--chart-saved) 60%, transparent) 4px 6px);
+  /* The two parts of the expenses: what was really spent, and what was set aside for savings, over it */
+  --chart-spent: #31b48f;
+  --chart-saved: #f4c65c;
+  --pattern-saved: linear-gradient(var(--chart-saved), var(--color-warning));
 
-  --chart-grid: #e7e7e1;
-  --chart-axis: #5c6664;
+  /* The calendar: the more was spent on a day, the deeper its green */
+  --heat-1: #d2ebdc;
+  --heat-2: #93d3b6;
+  --heat-3: #4db391;
+  --heat-3-text: #0a2420;
+  --heat-4: #0c7d63;
+  --heat-4-text: #ffffff;
 
-  /* The free part of a progress bar: pale diagonal stripes */
-  --pattern-track: repeating-linear-gradient(135deg, #e6e6e0 0 4px, #f3f3ef 4px 8px);
+  /* The first letter of somebody who owes or is owed: white text is readable on each */
+  --person-1: #5b5fa8;
+  --person-2: #b0573c;
+  --person-3: #148c86;
+  --person-4: #a8527a;
+
+  /* The message that comes and goes at the bottom */
+  --color-toast: #0f1c1f;
+  --color-on-toast: #ffffff;
+  --color-toast-action: #7fe6c4;
+
+  /* A person whose avatar is a letter: white text is readable on each, on both themes */
+  --letter-1: #0d7a60;
+  --letter-2: #1a6c8a;
+  --letter-3: #4655a6;
+  --letter-4: #8a4c7c;
+  --letter-5: #a2553a;
+  --letter-6: #806118;
+  --letter-7: #3c6a34;
+  --letter-8: #3a4a53;
+  --color-on-letter: #ffffff;
+  /* The light behind a glass thing in a circle */
+  --avatar-glow: linear-gradient(160deg, #ffffff, #d5e6e2);
+
+  /* The landscape of a savings goal (components/FundScene): its sky, and the veil under the words. Two of them are always night. */
+  --fund-sky: #a7d6ea;
+  --fund-text: #0d2224;
+  --fund-veil: linear-gradient(rgba(236, 248, 252, 0.86), rgba(236, 248, 252, 0.5) 55%, transparent);
+  --fund-button: rgba(255, 255, 255, 0.62);
+  --fund-night-sky: #14264a;
+  --fund-night-veil: linear-gradient(rgba(6, 18, 38, 0.8), rgba(6, 18, 38, 0.56) 55%, transparent);
+  --fund-night-button: rgba(8, 28, 36, 0.55);
+
+  /* The picture of a wallet, under its numbers */
+  --wallet-ground: #12323a;
+  --wallet-shade: linear-gradient(100deg, rgba(4, 24, 28, 0.66), rgba(4, 24, 28, 0.3) 58%, transparent 92%), linear-gradient(0deg, rgba(4, 24, 28, 0.62), transparent 52%);
 
   /* The frame */
-  --sidebar-width: 264px;
-  --sidebar-width-collapsed: 72px; /* only the icons */
-  --frame-gap: 14px;      /* around the floating sidebar */
-  --topbar-height: 60px;  /* the bar at the top of the page */
   --bottom-bar-height: 0px; /* the bar of a phone, set below */
-  --content-max-width: 1520px;
-  --control-height: 42px; /* buttons and inputs share one height */
+  --page-width: 1240px;     /* what stands on the paper */
+  /* From the side of the window to the words */
+  --gutter: max(clamp(18px, 4.6vw, 72px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --page-side: max(var(--gutter), (100% - var(--page-width)) / 2);
+  --section-gap: clamp(40px, 4.6vw, 68px);
+  --section-inset: clamp(36px, 4vw, 60px);                 /* over a section that has a line above it */
+  --paper-inset: clamp(28px, 3.4vw, 52px);                 /* over the first section of a page */
+  --column-gap: clamp(var(--space-5), 5vw, 76px);          /* between two columns of a page */
+  --column-gap-small: clamp(var(--space-5), 4.4vw, 64px);  /* between a chart and what stands beside it */
+  --control-height: 48px; /* buttons and inputs share one height */
   --touch-size: 44px; /* what a finger can press, however small it is drawn (global.css) */
 
   /* The landing page (pages/welcome): what stands over its film. The film itself brings the colors of its pictures. */
   --film-night: #0b1820;                       /* before the first picture is there */
   --film-pearl: #ffffff;
   --film-ink: #0d2a2c;                         /* words on the mist */
+  --film-day-night: #07171c;                   /* under the pictures of a day: white text is readable on it */
+  --film-day-dawn: #3a2f1b;
+  --film-day-noon: #0d3524;
+  --film-day-dusk: #3b1a16;
   --film-shade: rgba(4, 14, 18, 0.72);         /* behind the words over the night */
   --film-glass: rgba(255, 255, 255, 0.14);
   --film-glass-edge: rgba(255, 255, 255, 0.24);
@@ -75,7 +120,7 @@
   --font-size-headline: clamp(2.25rem, 6vw, 5.5rem);
   --font-size-thought: clamp(1.9rem, 5vw, 4.75rem);
   --font-size-chapter: clamp(1.9rem, 4vw, 3.5rem);
-  --film-edge: clamp(var(--space-4), 5vw, 5.5rem); /* from the side of the window to the words */
+  --font-size-storage: 2.375rem;               /* how full the database is */
   --film-text: clamp(1.05rem, 1.4vw, 1.3rem);
   --film-space: clamp(5.5rem, 16vh, 11rem);    /* over and under a scene */
   --film-space-part: clamp(5rem, 13vh, 9rem);  /* between two parts of one scene */
@@ -85,36 +130,97 @@
   --film-gap: clamp(0.5rem, 1.6vw, 1.625rem);
 }
 
-@media (max-width: 767px) {
+/* What follows from the meanings of tokens.css is worked out where they are set: the landing page has tones of its own */
+:root,
+[data-tone] {
+  --color-primary-hover: color-mix(in srgb, var(--color-primary) 86%, var(--color-bg));
+  --chart-grid: var(--color-border);
+  --chart-axis: var(--color-text-secondary);
+}
+
+/* A soft light around the words on a scene. It is worked out where the light is known. */
+:root,
+[data-daylight] {
+  --scene-glow: 0 0 20px rgba(var(--scene-halo), 0.6), 0 0 4px rgba(var(--scene-halo), 0.32);
+}
+
+/* The words on a scene, and the shade between them and the picture, follow the light of the hour (components/Scene): at noon
+   and at dusk it multiplies the colors, so the picture stays clear. */
+:root,
+[data-daylight='night'] {
+  --scene-text: #ffffff;
+  --scene-halo: 4, 18, 20;
+  --scene-blend: normal;
+  --scene-clear: transparent;
+  --scene-shade-1: rgba(4, 18, 20, 0.78);
+  --scene-shade-2: rgba(4, 18, 20, 0.42);
+  --scene-top-1: rgba(4, 18, 28, 0.55);
+  --scene-top-2: rgba(4, 18, 28, 0.28);
+}
+
+[data-daylight='dawn'] {
+  --scene-text: #0d2224;
+  --scene-halo: 255, 249, 242;
+  --scene-shade-1: rgba(255, 249, 242, 0.86);
+  --scene-shade-2: rgba(255, 249, 242, 0.56);
+  --scene-top-1: rgba(255, 246, 240, 0.6);
+  --scene-top-2: rgba(255, 246, 240, 0.36);
+}
+
+[data-daylight='noon'] {
+  --scene-halo: 0, 58, 46;
+  --scene-blend: multiply;
+  --scene-clear: #ffffff;
+  --scene-shade-1: #2f7d62;
+  --scene-shade-2: #62a087;
+  --scene-top-1: #1f6f9f;
+  --scene-top-2: #5f9fc0;
+}
+
+[data-daylight='dusk'] {
+  --scene-halo: 46, 14, 24;
+  --scene-blend: multiply;
+  --scene-clear: #ffffff;
+  --scene-shade-1: #875355;
+  --scene-shade-2: #b39090;
+  --scene-top-1: #865486;
+  --scene-top-2: #b490a4;
+}
+
+@media (max-width: 960px) {
   :root {
-    --bottom-bar-height: calc(60px + env(safe-area-inset-bottom));
+    --bottom-bar-height: calc(84px + env(safe-area-inset-bottom));
   }
 }
 
-@media (pointer: coarse) {
-  :root {
-    --control-height: var(--touch-size);
-  }
-}
-
-/* The dark theme, and the parts that are dark in both themes (tokens.css) */
+/* The dark theme */
 @media screen {
-  [data-theme='dark'],
-  [data-tone='noir'] {
-    --gradient-button: linear-gradient(180deg, #ffffff 0%, #dfe7e5 100%);
-    --gradient-button-hover: linear-gradient(180deg, #ffffff 0%, #eef3f1 100%);
-    --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px -12px rgba(190, 240, 225, 0.42);
-    --shadow-danger: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 26px -12px rgba(194, 63, 45, 0.7);
+  [data-theme='dark'] {
+    --fund-sky: #24505f;
+    --fund-text: #ffffff;
+    --fund-veil: linear-gradient(rgba(9, 32, 40, 0.82), rgba(9, 32, 40, 0.4) 60%, transparent);
+    --fund-button: rgba(8, 28, 36, 0.55);
 
-    --sheen-card: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0) 42%);
-    --spotlight: rgba(255, 255, 255, 0.055);
+    --chart-highlight-from: #3fd0a6;
+    --chart-highlight-to: #1b8e70;
+    --chart-spent: #3fd0a6;
+    --chart-saved: #f0be52;
 
-    --chart-bar: #33424b;
-    --chart-bar-track: #171d21;
-    --chart-highlight-from: #8ff0cd;
-    --chart-highlight-to: #7cc4f5;
-    --chart-grid: #1d2428;
-    --chart-axis: #949fa1;
-    --pattern-track: repeating-linear-gradient(135deg, #1f272c 0 4px, #161b1f 4px 8px);
+    --heat-1: #1c4a45;
+    --heat-2: #1d6c5d;
+    --heat-3: #2f9e82;
+    --heat-3-text: #041a14;
+    --heat-4: #66dfbc;
+    --heat-4-text: #06231c;
+
+    --person-1: #6367b8;
+    --person-2: #b85c40;
+    --person-3: #14807a;
+    --person-4: #b05881;
+    --avatar-glow: linear-gradient(160deg, #3b5d60, #1d3a3f);
+
+    --color-toast: #eef6f2;
+    --color-on-toast: #0f1c1f;
+    --color-toast-action: #0a6b55;
   }
 }

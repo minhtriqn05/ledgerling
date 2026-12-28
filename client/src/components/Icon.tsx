@@ -7,7 +7,7 @@ const drawings = { ...pageIcons, ...actionIcons, ...arrowIcons, ...topicIcons };
 
 export type IconName = keyof typeof drawings;
 
-// Simple line icons drawn for Ledgerling (no icon library).
+// Simple line icons, most of them drawn like those of lucide.
 // Usage: <Icon name="dashboard" /> – the stroke color comes from the CSS `color` of the parent.
 export default function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
@@ -17,7 +17,7 @@ export default function Icon({ name, size = 20 }: { name: IconName; size?: numbe
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
