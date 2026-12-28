@@ -1,15 +1,24 @@
 import mongoose, { type HydratedDocumentFromSchema } from "mongoose";
 import { publicJson } from "../../core/db/modelJson.ts";
 import { versioned } from "../../core/db/version.ts";
+import type { Switch } from "./switches.ts";
 
-// Which switch in User.preferences.notifications turns each type off
+// Which switch in User.preferences.notifications turns each type off. null: nothing does, because it is about the account itself
+// or comes from an admin (at most three a day).
 export const SWITCH_OF_TYPE = {
   budget_warning: "budget",
   budget_over: "budget",
   goal_completed: "goals",
   recurring_created: "recurring",
   weekly_summary: "weekly",
-} as const;
+  // Said by the clock (modules/reminders)
+  entry_reminder: "entries",
+  recurring_due: "recurring",
+  debt_due: "debts",
+  monthly_summary: "monthly",
+  password_reset: null,
+  announcement: null,
+} as const satisfies Record<string, Switch | null>;
 export type NotificationType = keyof typeof SWITCH_OF_TYPE;
 export const NOTIFICATION_TYPES = Object.keys(SWITCH_OF_TYPE) as [NotificationType, ...NotificationType[]];
 

@@ -3,6 +3,7 @@ import { say, when } from "../../core/events/events.ts";
 import { findBudgetProgress } from "../budgets/budgetService.ts";
 import Goal from "../savings/Goal.ts";
 import User from "../users/User.ts";
+import { isSwitchedOn } from "./switches.ts";
 import Notification, { SWITCH_OF_TYPE, type NotificationDocument, type NotificationType } from "./Notification.ts";
 
 // The notifications that the app writes by itself. The other parts only say what happened (core/events/events.ts): a
@@ -23,8 +24,8 @@ export const money = (amount: number) => `${Math.round(amount).toLocaleString("e
 // Creates a notification, unless the user turned this type off or the same event (dedupeKey) already notified: null then.
 export async function notify(userId: string, text: Text): Promise<NotificationDocument | null> {
   const user = await User.findById(userId).select("preferences").lean();
-  // A missing switch (account made before preferences existed) counts as on, only an explicit false turns it off
-  if (!user || user.preferences?.notifications?.[SWITCH_OF_TYPE[text.type]] === false) return null;
+  const name = SWITCH_OF_TYPE[text.type];
+  if (!user || (name && !isSwitchedOn(user.preferences, name))) return null;
 
   return change(userId, async () => {
     if (await Notification.exists({ userId, dedupeKey: text.dedupeKey })) return null;
